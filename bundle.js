@@ -14100,73 +14100,6 @@ class AppView {
         </div>
       </div>
 
-      <!-- ศูนย์สั่งการจัดตาราง (Hero Action Panel) ปรับปรุง UX ให้ชัดเจน ไม่รกรุงรัง -->
-      <div class="hero-action-panel">
-        <div class="hero-action-header">
-          <div>
-            <div class="hero-action-title">
-              <span>ศูนย์สั่งการจัดตาราง (Quick Command Center)</span>
-            </div>
-            <div class="hero-action-desc">
-              ระบบจัดตารางและเกลี่ยภาระงานอัตโนมัติตามเกณฑ์ OCSC (ตรวจสอบกฎข้อบังคับ H1-H8)
-            </div>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <button class="btn btn-accent" id="btn-run-solver-quick" style="padding: 9px 20px;">
-              เริ่มจัดตารางอัตโนมัติ
-            </button>
-            <button class="btn btn-secondary" id="btn-calc-min-proctor">
-              คำนวณผู้คุมขั้นต่ำ
-            </button>
-            <!-- เครื่องมือทดสอบย่อย ยุบรวมใน Dropdown เรียบง่าย ไม่เกะกะสายตา -->
-            <div style="position: relative; display: inline-block;">
-              <button class="btn btn-secondary btn-sm" id="btn-toggle-dash-tools" type="button" onclick="const m=document.getElementById('dash-tools-menu-content'); if(m) m.style.display=(m.style.display==='none'||!m.style.display)?'block':'none'; event.stopPropagation();" style="padding: 8px 12px;">
-                เครื่องมือทดสอบ ${icon('chevron-down', 11)}
-              </button>
-              <div id="dash-tools-menu-content" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 250px; padding: 6px;">
-                <button id="btn-quick-gen-proctors-hero" type="button" style="width: 100%; text-align: left; padding: 9px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                  สุ่มสร้างผู้คุมให้พอดี (80 คน)
-                </button>
-                <button id="btn-add-20-proctors-hero" type="button" style="width: 100%; text-align: left; padding: 9px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                  สุ่มเพิ่ม 20 คน
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- แถบสรุปสถานะความพร้อมแบบแถวเดียว กะทัดรัด (แทนการ์ดย่อย 4 ใบเดิมที่ซ้ำซ้อน) -->
-        <div class="dash-status-strip">
-          <span class="dash-status-item" data-quick-action="floor-plan" role="button" tabindex="0" title="คลิกเพื่อดูผังห้องสอบอาคาร 17">
-            อาคาร 17 (10 ห้อง 520 เครื่อง)
-          </span>
-          <span class="dash-status-sep">•</span>
-          <span class="dash-status-item" data-quick-action="rules-audit" role="button" tabindex="0" title="คลิกเพื่อตรวจสอบรายงานกฎ H1-H8">
-            กฎ H1-H8 ${dashValResult.errorCount === 0 ? 'ผ่านครบถ้วน' : `พบข้อผิดพลาด ${dashValResult.errorCount} ข้อ`}
-          </span>
-          <span class="dash-status-sep">•</span>
-          <span class="dash-status-item" data-quick-action="run-solver" role="button" tabindex="0" title="คลิกเพื่อเริ่มจัดตาราง">
-            ผู้คุมพร้อม ${activeProctors} คน
-          </span>
-        </div>
-      </div>
-
-      ${this.minProctorResult ? `
-      <!-- กล่องแสดงผลลัพธ์การคำนวณจำนวนผู้คุมขั้นต่ำ -->
-      <div class="card" style="border-left: 4px solid var(--primary-500);">
-        <div class="card-header">
-          <div class="card-title">ผลการประเมินจำนวนผู้คุมขั้นต่ำ (Minimum Proctor Calculation)</div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-min-calc">ปิด</button>
-        </div>
-        <div class="card-body">
-          <p style="font-size: 14.5px; margin-bottom: 12px; line-height: 1.6;">${(this.minProctorResult.explanation || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
-          <div style="font-weight: 600; margin-bottom: 6px;">คำแนะนำและทางเลือก:</div>
-          <ul style="padding-left: 20px; line-height: 1.6;">
-            ${this.minProctorResult.recommendations.map(r => `<li>${r.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</li>`).join('')}
-          </ul>
-        </div>
-      </div>` : ''}
-
       ${dashValResult.violations.length > 0 ? `
       <!-- กล่องสรุปข้อผิดพลาดและคำเตือนแบบกระชับ -->
       <div class="violations-summary-card ${dashValResult.errorCount > 0 ? 'has-error' : ''}">
@@ -14201,7 +14134,7 @@ class AppView {
         </div>
       </div>` : ''}
 
-      <!-- รายการรอบการสอบ (Sessions Master Section) จัดกลุ่มตามวันที่ สะอาด สบายตา -->
+      <!-- รายการรอบการสอบ (Sessions Master Section) จัดกลุ่มตามวันที่ สะอาด สบายตา (โหมดดูข้อมูลอย่างเดียว) -->
       <div class="card">
         <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
           <div>
@@ -14218,9 +14151,6 @@ class AppView {
                 การ์ดสรุป
               </button>
             </div>
-            <button class="btn btn-secondary btn-sm" id="btn-add-session-dash">
-              เพิ่มรอบสอบใหม่
-            </button>
             <button class="btn btn-primary btn-sm" id="btn-go-scheduler-full">
               ดูตารางผู้คุมแบบเต็ม →
             </button>
@@ -14283,13 +14213,10 @@ class AppView {
                               </div>
                             </div>
 
-                            <!-- ปุ่มดำเนินการประจำการ์ด -->
+                            <!-- ปุ่มดำเนินการประจำการ์ด (โหมดดูข้อมูล) -->
                             <div class="session-card-actions-clean">
-                              <button class="btn btn-primary btn-sm" data-action="view-session-scheduler" data-session-id="${s.id}" style="flex: 1; font-size: 12px; justify-content: center;">
+                              <button class="btn btn-primary btn-sm" data-action="view-session-scheduler" data-session-id="${s.id}" style="width: 100%; font-size: 12px; justify-content: center;">
                                 ดูตาราง →
-                              </button>
-                              <button class="btn btn-ghost btn-sm" data-action="cancel-session" data-session-id="${s.id}" style="font-size: 12px; color: var(--text-muted); padding: 4px 8px;" title="ยกเลิกรอบการสอบนี้">
-                                ยกเลิก
                               </button>
                             </div>
                           </div>
@@ -14340,14 +14267,9 @@ class AppView {
                           </span>
                         </td>
                         <td style="text-align: center; white-space: nowrap;">
-                          <div style="display: inline-flex; align-items: center; gap: 6px;">
-                            <button class="btn btn-secondary btn-sm" type="button" data-action="view-session-scheduler" data-session-id="${s.id}" style="padding: 3px 10px; font-size: 12px;" title="ดูรายละเอียดและตารางผู้คุมรอบนี้">
-                              ดูรายละเอียด →
-                            </button>
-                            <button class="btn btn-ghost btn-sm" type="button" data-action="cancel-session" data-session-id="${s.id}" style="padding: 3px 8px; font-size: 12px; color: var(--danger-500);" title="ยกเลิกรอบการสอบนี้">
-                              ยกเลิก
-                            </button>
-                          </div>
+                          <button class="btn btn-secondary btn-sm" type="button" data-action="view-session-scheduler" data-session-id="${s.id}" style="padding: 3px 10px; font-size: 12px;" title="ดูรายละเอียดและตารางผู้คุมรอบนี้">
+                            ดูรายละเอียด →
+                          </button>
                         </td>
                       </tr>
                     `;
@@ -14634,6 +14556,10 @@ class AppView {
     const confirmedCount = (appState.confirmedAssignments || []).length;
     const latestDoc = (appState.swapDocHistory && appState.swapDocHistory.length > 0) ? appState.swapDocHistory[0] : null;
 
+    const activeRooms = appState.rooms.filter(r => r.isActive).length;
+    const activeProctors = appState.proctors.filter(p => p.isActive).length;
+    const totalCapacity = appState.rooms.reduce((s, r) => s + r.capacity, 0);
+
     let confirmBarClass = 'is-synced';
     let confirmBadgeText = 'ยืนยันแล้ว';
     let confirmTitle = `ตารางสอบยืนยันใช้งานแล้ว (${confirmedCount}/${totalSlots} ตำแหน่ง)`;
@@ -14657,55 +14583,104 @@ class AppView {
     }
 
     return `
-      <!-- แถบควบคุมบนสุด: สลับมุมมอง 3 แบบ + ปุ่มจัดตาราง -->
-      <div class="scheduler-top-controls" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <!-- แถบสลับมุมมอง -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 8px;">
         <div style="display: flex; background-color: var(--bg-surface); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); gap: 4px;">
           <button class="btn btn-sm ${this.scheduleSubView === 'grid' ? 'btn-primary' : 'btn-secondary'}" id="subview-grid">
             ⊞ ตามรอบ x ห้อง (กริด)
           </button>
-          <!-- ย้ายไปหน้าแดชบอร์ดภาพรวมแล้ว (คอมเมนต์ปิดไว้ตามนโยบาย ไม่ลบโค้ด) -->
-          <!--
-          <button class="btn btn-sm ${this.scheduleSubView === 'personal' ? 'btn-primary' : 'btn-secondary'}" id="subview-personal">
-            รายบุคคล (ปฏิทิน)
-          </button>
-          <button class="btn btn-sm ${this.scheduleSubView === 'workload' ? 'btn-primary' : 'btn-secondary'}" id="subview-workload">
-            สรุปภาระงาน (กราฟ)
-          </button>
-          -->
         </div>
+      </div>
 
-        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          ${appState.isAdmin() ? `
-            <button class="btn btn-accent btn-sm" id="btn-run-solver" style="padding: 7px 16px;">
-              จัดอัตโนมัติ (Auto-Schedule)
-            </button>
-            <button class="btn btn-secondary btn-sm" id="btn-add-session-quick" style="font-weight: 600;">
-              เพิ่มรอบสอบใหม่
-            </button>
-            <!-- เมนูคำสั่งเพิ่มเติม (More Options Dropdown) -->
-            <div style="position: relative; display: inline-block;">
-              <button class="btn btn-secondary btn-sm" id="btn-toggle-sched-more" type="button" onclick="const m=document.getElementById('sched-more-menu-content'); if(m) m.style.display=(m.style.display==='none'||!m.style.display)?'block':'none'; event.stopPropagation();" title="คำสั่งเพิ่มเติม">
-                เพิ่มเติม ⋯
-              </button>
-              <div id="sched-more-menu-content" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 200px; padding: 6px;">
-                <button id="btn-sudden-leave-modal" type="button" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                  แจ้งผู้คุมลากะทันหัน
-                </button>
-                <button id="btn-clear-schedule" type="button" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: #DC2626;" onmouseover="this.style.background='rgba(220, 38, 38, 0.08)'" onmouseout="this.style.background='none'" title="ล้างตารางที่จัดไว้เพื่อจัดใหม่หรือแก้ไขอย่างอิสระ">
-                  ล้างตารางที่จัดไว้
-                </button>
+      ${appState.isAdmin() ? `
+        <!-- ศูนย์สั่งการจัดตาราง (Quick Command Center) รวมไว้ในหน้าตารางผู้คุมสอบ -->
+        <div class="hero-action-panel" style="margin-bottom: 12px;">
+          <div class="hero-action-header">
+            <div>
+              <div class="hero-action-title">
+                <span>ศูนย์สั่งการจัดตาราง (Quick Command Center)</span>
+              </div>
+              <div class="hero-action-desc">
+                ระบบจัดตารางและเกลี่ยภาระงานอัตโนมัติตามเกณฑ์ OCSC (ตรวจสอบกฎข้อบังคับ H1-H8)
               </div>
             </div>
-          ` : `
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button class="btn btn-accent" id="btn-run-solver" style="padding: 8px 18px; font-weight: 700;">
+                จัดอัตโนมัติ (Auto-Schedule)
+              </button>
+              <button class="btn btn-secondary" id="btn-calc-min-proctor" style="padding: 8px 14px; font-weight: 600;">
+                คำนวณผู้คุมขั้นต่ำ
+              </button>
+              <button class="btn btn-secondary" id="btn-add-session-quick" style="padding: 8px 14px; font-weight: 600;">
+                เพิ่มรอบสอบใหม่
+              </button>
+              <!-- เมนูคำสั่งเพิ่มเติม (More Options Dropdown) -->
+              <div style="position: relative; display: inline-block;">
+                <button class="btn btn-secondary btn-sm" id="btn-toggle-sched-more" type="button" onclick="const m=document.getElementById('sched-more-menu-content'); if(m) m.style.display=(m.style.display==='none'||!m.style.display)?'block':'none'; event.stopPropagation();" style="padding: 8px 12px;" title="คำสั่งเพิ่มเติม">
+                  เพิ่มเติม ⋯
+                </button>
+                <div id="sched-more-menu-content" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 230px; padding: 6px;">
+                  <button id="btn-sudden-leave-modal" type="button" style="width: 100%; text-align: left; padding: 9px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
+                    แจ้งผู้คุมลากะทันหัน
+                  </button>
+                  <button id="btn-quick-gen-proctors-hero" type="button" style="width: 100%; text-align: left; padding: 9px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
+                    สุ่มสร้างผู้คุมให้พอดี (80 คน)
+                  </button>
+                  <button id="btn-add-20-proctors-hero" type="button" style="width: 100%; text-align: left; padding: 9px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
+                    สุ่มเพิ่ม 20 คน
+                  </button>
+                  <div style="border-top: 1px solid var(--border-subtle); margin: 4px 0;"></div>
+                  <button id="btn-clear-schedule" type="button" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: #DC2626;" onmouseover="this.style.background='rgba(220, 38, 38, 0.08)'" onmouseout="this.style.background='none'" title="ล้างตารางที่จัดไว้เพื่อจัดใหม่หรือแก้ไขอย่างอิสระ">
+                    ล้างตารางที่จัดไว้
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- แถบสรุปสถานะความพร้อมแบบแถวเดียว กะทัดรัด -->
+          <div class="dash-status-strip">
+            <span class="dash-status-item" data-quick-action="floor-plan" role="button" tabindex="0" title="คลิกเพื่อดูผังห้องสอบอาคาร 17">
+              อาคาร 17 (${activeRooms} ห้อง ${totalCapacity} เครื่อง)
+            </span>
+            <span class="dash-status-sep">•</span>
+            <span class="dash-status-item" data-quick-action="rules-audit" role="button" tabindex="0" title="คลิกเพื่อตรวจสอบรายงานกฎ H1-H8">
+              กฎ H1-H8 ${valResult?.errorCount === 0 ? 'ผ่านครบถ้วน' : `พบข้อผิดพลาด ${valResult?.errorCount || 0} ข้อ`}
+            </span>
+            <span class="dash-status-sep">•</span>
+            <span class="dash-status-item" data-quick-action="run-solver" role="button" tabindex="0" title="คลิกเพื่อเริ่มจัดตาราง">
+              ผู้คุมพร้อม ${activeProctors} คน
+            </span>
+          </div>
+        </div>
+
+        ${this.minProctorResult ? `
+        <!-- กล่องแสดงผลลัพธ์การคำนวณจำนวนผู้คุมขั้นต่ำ -->
+        <div class="card" style="border-left: 4px solid var(--primary-500); margin-bottom: 12px;">
+          <div class="card-header">
+            <div class="card-title">ผลการประเมินจำนวนผู้คุมขั้นต่ำ (Minimum Proctor Calculation)</div>
+            <button class="btn btn-secondary btn-sm" id="btn-close-min-calc">ปิด</button>
+          </div>
+          <div class="card-body">
+            <p style="font-size: 14.5px; margin-bottom: 12px; line-height: 1.6;">${(this.minProctorResult.explanation || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
+            <div style="font-weight: 600; margin-bottom: 6px;">คำแนะนำและทางเลือก:</div>
+            <ul style="padding-left: 20px; line-height: 1.6;">
+              ${this.minProctorResult.recommendations.map(r => `<li>${r.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</li>`).join('')}
+            </ul>
+          </div>
+        </div>` : ''}
+      ` : `
+        <div class="scheduler-top-controls" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button class="btn btn-accent btn-sm" id="btn-goto-my-profile">
               ไปที่ข้อมูลและตารางของฉัน
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-sudden-leave-modal">
               แจ้งขอสลับเวร / ลา
             </button>
-          `}
+          </div>
         </div>
-      </div>
+      `}
 
       ${appState.isAdmin() ? `
         <!-- แถบขั้นตอนยืนยันตาราง & ออกใบเซ็นสลับตัว (Formal Confirmation Workflow Bar) -->
