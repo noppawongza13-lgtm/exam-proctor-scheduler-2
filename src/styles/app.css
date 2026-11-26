@@ -2610,6 +2610,18 @@ h3, .card-subtitle {
   margin-top: 0;
 }
 
+.room-card-modern .proctor-slot-wrapper.is-chief-slot {
+  background: rgba(59, 31, 84, 0.05);
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed rgba(59, 31, 84, 0.35);
+}
+
+[data-theme="dark"] .room-card-modern .proctor-slot-wrapper.is-chief-slot {
+  background: rgba(167, 139, 250, 0.08);
+  border: 1px dashed rgba(167, 139, 250, 0.35);
+}
+
 .room-card-modern .proctor-slot-wrapper.is-large-room-slot {
   background: rgba(229, 168, 35, 0.06);
   padding: 8px;

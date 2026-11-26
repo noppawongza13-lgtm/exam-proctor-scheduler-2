@@ -14932,8 +14932,8 @@ class AppView {
                         </div>
 
                         <!-- ตำแหน่ง 1: หัวหน้าห้อง (Chief) -->
-                        <div class="proctor-slot-wrapper">
-                          <div class="proctor-slot-label is-chief-label">
+                        <div class="proctor-slot-wrapper is-chief-slot">
+                          <div class="proctor-slot-label is-chief-label" style="color: var(--brand-purple); font-weight: 600;">
                             <span>หัวหน้าห้อง (Chief):</span>
                           </div>
                           <div class="proctor-slot-container"
