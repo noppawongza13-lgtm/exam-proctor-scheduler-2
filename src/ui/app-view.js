@@ -1787,21 +1787,6 @@ export class AppView {
               </div>
             </div>
           </div>
-
-          <!-- แถบสรุปสถานะความพร้อมแบบแถวเดียว กะทัดรัด -->
-          <div class="dash-status-strip">
-            <span class="dash-status-item" data-quick-action="floor-plan" role="button" tabindex="0" title="คลิกเพื่อดูผังห้องสอบอาคาร 17">
-              อาคาร 17 (${activeRooms} ห้อง ${totalCapacity} เครื่อง)
-            </span>
-            <span class="dash-status-sep">•</span>
-            <span class="dash-status-item" data-quick-action="rules-audit" role="button" tabindex="0" title="คลิกเพื่อตรวจสอบรายงานกฎ H1-H8">
-              กฎ H1-H8 ${valResult?.errorCount === 0 ? 'ผ่านครบถ้วน' : `พบข้อผิดพลาด ${valResult?.errorCount || 0} ข้อ`}
-            </span>
-            <span class="dash-status-sep">•</span>
-            <span class="dash-status-item" data-quick-action="run-solver" role="button" tabindex="0" title="คลิกเพื่อเริ่มจัดตาราง">
-              ผู้คุมพร้อม ${activeProctors} คน
-            </span>
-          </div>
         </div>
 
         ${this.minProctorResult ? `
@@ -1894,23 +1879,37 @@ export class AppView {
         </div>
       ` : ''}
 
-      <!-- แถวสัญลักษณ์และคำอธิบายสี (ยุบเป็นปุ่มกะทัดรัด ไม่เกะกะสายตา) -->
-      <div class="scheduler-legend-strip" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--bg-surface); padding: 6px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); font-size: 12.5px;">
-        <div style="position: relative; display: inline-block;">
-          <button class="btn btn-ghost btn-sm" id="btn-toggle-legend-pop" type="button" onclick="const p=document.getElementById('legend-popout-content'); if(p) p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none'; event.stopPropagation();" style="font-size: 12px; color: var(--text-muted); padding: 3px 10px; border: 1px solid var(--border-subtle); border-radius: 4px;">
-            ${icon('info', 14)} คำอธิบายสัญลักษณ์และสี ${icon('chevron-down', 11)}
-          </button>
-          <div id="legend-popout-content" style="display: none; position: absolute; left: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 320px; padding: 12px;">
-            <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 8px; color: var(--text-main);">คำอธิบายสัญลักษณ์และสี:</div>
-            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
-              <div><span class="badge badge-normal">ปกติ / ผ่าน</span> จัดผู้คุมถูกต้องตามกฎ H1-H8 ครบถ้วน</div>
-              <div><span class="badge badge-warning">ใกล้เต็ม</span> ภาระงานใกล้ถึงโควต้าสะสม</div>
-              <div><span class="badge badge-danger">ผิดกฎ</span> ขัดต่อเงื่อนไข Hard Constraints</div>
-              <div><span class="badge badge-locked">ล็อกไว้</span> ตำแหน่งนี้ถูกตรึงคงที่ไม่ถูกเปลี่ยน</div>
-              <div><span class="badge" style="border: 1px solid var(--accent-500); background: var(--accent-50); color: var(--accent-600); font-weight: 700;">ตำแหน่งของคุณ</span> ตำแหน่งที่ได้รับมอบหมาย</div>
-            </div>
-            <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-subtle); font-size: 11.5px; color: var(--text-muted);">
-              คลิกที่ชื่อผู้คุมเพื่อเปลี่ยนตัว / สลับห้อง / ปลดล็อก ได้ทันที
+      <!-- แถวสัญลักษณ์และคำอธิบายสี (ลดขนาดให้เท่ากัน เรียง: อาคาร 17 -> กฎ -> ผู้คุมพร้อม -> คำอธิบาย) -->
+      <div class="scheduler-legend-strip" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--bg-surface); padding: 6px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); font-size: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span class="dash-status-item" data-quick-action="floor-plan" role="button" tabindex="0" title="คลิกเพื่อดูผังห้องสอบอาคาร 17" style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); cursor: pointer;">
+            อาคาร 17 (${activeRooms} ห้อง ${totalCapacity} เครื่อง)
+          </span>
+          <span style="color: var(--border-subtle); font-size: 11px;">•</span>
+          <span class="dash-status-item" data-quick-action="rules-audit" role="button" tabindex="0" title="คลิกเพื่อตรวจสอบรายงานกฎ H1-H8" style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); cursor: pointer;">
+            กฎ H1-H8 ${valResult?.errorCount === 0 ? 'ผ่านครบถ้วน' : `พบข้อผิดพลาด ${valResult?.errorCount || 0} ข้อ`}
+          </span>
+          <span style="color: var(--border-subtle); font-size: 11px;">•</span>
+          <span class="dash-status-item" data-quick-action="run-solver" role="button" tabindex="0" title="คลิกเพื่อเริ่มจัดตาราง" style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-muted); cursor: pointer;">
+            ผู้คุมพร้อม ${activeProctors} คน
+          </span>
+          <span style="color: var(--border-subtle); font-size: 11px;">•</span>
+          <div style="position: relative; display: inline-block;">
+            <button class="btn btn-ghost btn-sm" id="btn-toggle-legend-pop" type="button" onclick="const p=document.getElementById('legend-popout-content'); if(p) p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none'; event.stopPropagation();" style="font-size: 12px; color: var(--text-muted); padding: 2px 8px; border: 1px solid var(--border-subtle); border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; height: 26px;">
+              ${icon('info', 13)} คำอธิบายสัญลักษณ์และสี ${icon('chevron-down', 10)}
+            </button>
+            <div id="legend-popout-content" style="display: none; position: absolute; left: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 320px; padding: 12px;">
+              <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 8px; color: var(--text-main);">คำอธิบายสัญลักษณ์และสี:</div>
+              <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+                <div><span class="badge badge-normal">ปกติ / ผ่าน</span> จัดผู้คุมถูกต้องตามกฎ H1-H8 ครบถ้วน</div>
+                <div><span class="badge badge-warning">ใกล้เต็ม</span> ภาระงานใกล้ถึงโควต้าสะสม</div>
+                <div><span class="badge badge-danger">ผิดกฎ</span> ขัดต่อเงื่อนไข Hard Constraints</div>
+                <div><span class="badge badge-locked">ล็อกไว้</span> ตำแหน่งนี้ถูกตรึงคงที่ไม่ถูกเปลี่ยน</div>
+                <div><span class="badge" style="border: 1px solid var(--accent-500); background: var(--accent-50); color: var(--accent-600); font-weight: 700;">ตำแหน่งของคุณ</span> ตำแหน่งที่ได้รับมอบหมาย</div>
+              </div>
+              <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-subtle); font-size: 11.5px; color: var(--text-muted);">
+                คลิกที่ชื่อผู้คุมเพื่อเปลี่ยนตัว / สลับห้อง / ปลดล็อก ได้ทันที
+              </div>
             </div>
           </div>
         </div>
@@ -2182,7 +2181,7 @@ export class AppView {
     const isCurrentUser = appState.currentUser?.proctorId === assignment.proctorId;
 
     return `
-      <div class="proctor-chip ${assignment.status === 'locked' ? 'is-locked' : ''} ${hasViolation ? 'border-danger' : ''} ${isCurrentUser ? 'is-current-user' : ''}" 
+      <div class="proctor-chip ${assignment.role === 'chief' ? 'is-chief' : ''} ${assignment.status === 'locked' ? 'is-locked' : ''} ${hasViolation ? 'border-danger' : ''} ${isCurrentUser ? 'is-current-user' : ''}" 
            draggable="false"
            tabindex="0"
            role="button"
@@ -2593,7 +2592,7 @@ export class AppView {
                   <th style="padding: 10px 14px; width: 145px; text-align: center; white-space: nowrap;">โควต้ารอบสูงสุด</th>
                   <th style="padding: 10px 14px; min-width: 270px;">รอบและวันที่สะดวกปฏิบัติหน้าที่</th>
                   <th style="padding: 10px 14px; width: 180px;">รูปแบบการคุมสอบ (Option)</th>
-                  <th style="padding: 10px 14px; width: 85px; text-align: center;">จัดการ</th>
+                  <th style="padding: 10px 14px; width: 120px; text-align: center; white-space: nowrap;">จัดการ</th>
                 </tr>
               </thead>
               <tbody>
@@ -2670,16 +2669,17 @@ export class AppView {
                       </td>
                       <td style="padding: 12px 14px;">
                         <select class="form-select select-proctor-pattern" data-proctor-id="${p.id}" style="font-size: 12px; padding: 4px 6px; width: 100%;">
+                          <option value="" ${(!p.sessionPattern || p.sessionPattern === '' || p.sessionPattern === 'UNSPECIFIED') ? 'selected' : ''}>- แบบไม่ระบุ</option>
                           <option value="FULL_DAY_PAIRED" ${p.sessionPattern === 'FULL_DAY_PAIRED' ? 'selected' : ''}>เช้า-บ่ายห้องเดิม (FULL_DAY_PAIRED)</option>
                           <option value="SINGLE_PER_DAY" ${p.sessionPattern === 'SINGLE_PER_DAY' ? 'selected' : ''}>ขอคุมวันละรอบ (SINGLE_PER_DAY)</option>
                           <option value="ANY" ${p.sessionPattern === 'ANY' ? 'selected' : ''}>สลับคุมรอบใดก็ได้ (ANY)</option>
                           <option value="EVERY_SESSION" ${p.sessionPattern === 'EVERY_SESSION' ? 'selected' : ''}>คุมทุกรอบตลอดโครงการ (EVERY_SESSION)</option>
                         </select>
                       </td>
-                      <td style="padding: 12px 14px; text-align: center;">
+                      <td style="padding: 12px 14px; text-align: center; white-space: nowrap;">
                         <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
-                          <button class="btn btn-sm btn-save-quota-row" data-action="save-proctor-quota-row" data-proctor-id="${p.id}" title="บันทึกโควต้า & เงื่อนไข" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: #16a34a; font-weight: 800; font-size: 14px; padding: 4px 9px; border-radius: var(--radius-sm); cursor: pointer;">
-                            ${icon('check', 13)}
+                          <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="proctors" data-id="${p.id}" title="แก้ไขข้อมูลผู้คุมท่านนี้" style="padding: 4px 8px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap;">
+                            ${icon('edit', 13)} แก้ไข
                           </button>
                           <button class="btn btn-sm" data-action="delete-proctor" data-proctor-id="${p.id}" title="ลบผู้คุมสอบ" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: #b91c1c; font-size: 13px; padding: 4px 8px; border-radius: var(--radius-sm); cursor: pointer;">
                             ${icon('trash', 13)}
@@ -5100,6 +5100,7 @@ export class AppView {
                   <div class="form-group">
                     <label class="form-label">รูปแบบกะที่ต้องการ (Session Pattern)</label>
                     <select class="form-select" name="sessionPattern">
+                      <option value="" ${(!p.sessionPattern || p.sessionPattern === '') ? 'selected' : ''}>- แบบไม่ระบุ</option>
                       <option value="FULL_DAY_PAIRED" ${p.sessionPattern === 'FULL_DAY_PAIRED' ? 'selected' : ''}>เช้า + บ่าย คู่กัน (FULL_DAY_PAIRED)</option>
                       <option value="SINGLE_PER_DAY" ${p.sessionPattern === 'SINGLE_PER_DAY' ? 'selected' : ''}>ขอคุมวันละ 1 รอบเท่านั้น (SINGLE_PER_DAY)</option>
                       <option value="ANY" ${p.sessionPattern === 'ANY' ? 'selected' : ''}>ยืดหยุ่น รอบใดก็ได้ (ANY)</option>
@@ -5534,6 +5535,7 @@ export class AppView {
                 <div class="form-group">
                   <label class="form-label" style="font-weight: 700;">รูปแบบกะที่ต้องการ (Session Pattern)</label>
                   <select class="form-select" name="sessionPattern">
+                    <option value="" ${(!p.sessionPattern || p.sessionPattern === '') ? 'selected' : ''}>- แบบไม่ระบุ</option>
                     <option value="FULL_DAY_PAIRED" ${p.sessionPattern === 'FULL_DAY_PAIRED' ? 'selected' : ''}>เช้า + บ่าย คู่กัน (FULL_DAY_PAIRED) - แนะนำ</option>
                     <option value="SINGLE_PER_DAY" ${p.sessionPattern === 'SINGLE_PER_DAY' ? 'selected' : ''}>ขอคุมวันละ 1 รอบเท่านั้น (SINGLE_PER_DAY)</option>
                     <option value="ANY" ${p.sessionPattern === 'ANY' ? 'selected' : ''}>ยืดหยุ่น รอบใดก็ได้ (ANY)</option>
@@ -10329,7 +10331,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           projectQuota: fd.get('projectQuota'),
           maxHours: fd.get('maxHours'),
           availableDates: selectedDates,
-          sessionPattern: fd.get('sessionPattern') || 'FULL_DAY_PAIRED',
+          sessionPattern: fd.get('sessionPattern') !== null ? fd.get('sessionPattern') : '',
           isActive: fd.get('isActive') === '1'
         });
         this.activeModal = null;
@@ -10836,7 +10838,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         appState.saveProctor({
           id: pId,
           availableDates: checkedDates,
-          sessionPattern: fd.get('sessionPattern') || 'FULL_DAY_PAIRED',
+          sessionPattern: fd.get('sessionPattern') !== null ? fd.get('sessionPattern') : '',
           dailyQuota: Number(fd.get('dailyQuota')) || 2,
           projectQuota: Number(fd.get('projectQuota')) || 0,
           maxHours: Number(fd.get('maxHours')) || 18,
@@ -10868,7 +10870,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           phone: fd.get('phone'),
           email: fd.get('email'),
           availableDates: checkedDates,
-          sessionPattern: fd.get('sessionPattern') || 'FULL_DAY_PAIRED',
+          sessionPattern: fd.get('sessionPattern') !== null ? fd.get('sessionPattern') : '',
           dailyQuota: Number(fd.get('dailyQuota')) || 2,
           projectQuota: Number(fd.get('projectQuota')) || 0,
           maxHours: Number(fd.get('maxHours')) || 18,

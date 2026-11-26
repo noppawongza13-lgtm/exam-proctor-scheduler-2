@@ -1364,7 +1364,7 @@ export class AppState {
     if (!p) return false;
     this.pushUndo(`ปรับรูปแบบคุมสอบของ ${p.firstName}`);
     p.sessionPattern = pattern;
-    this.logAudit('ADMIN', 'UPDATE_PATTERN', 'PROCTOR', proctorId, null, { sessionPattern: pattern }, `ปรับรูปแบบคุมสอบเป็น ${pattern}`);
+    this.logAudit('ADMIN', 'UPDATE_PATTERN', 'PROCTOR', proctorId, null, { sessionPattern: pattern }, `ปรับรูปแบบคุมสอบเป็น ${pattern || 'ไม่ระบุ'}`);
     this.notify();
     return true;
   }
@@ -1423,7 +1423,7 @@ export class AppState {
     this.proctors.forEach(p => {
       p.pool = 'core';
       p.projectQuota = 3;
-      p.sessionPattern = 'ANY';
+      p.sessionPattern = '';
     });
     this.logAudit('ADMIN', 'RESET_QUOTAS', 'SYSTEM', 'ALL', null, null, 'รีเซ็ตโควต้าทั้งหมดเป็น 3 รอบ และกลุ่มหลัก');
     this.notify();
@@ -1521,7 +1521,7 @@ export class AppState {
       projectQuota: data.projectQuota !== undefined ? Number(data.projectQuota) : (existing?.projectQuota ?? 6),
       maxHours: data.maxHours !== undefined ? Number(data.maxHours) : (existing?.maxHours ?? 18),
       availableDates: data.availableDates !== undefined ? data.availableDates : (existing?.availableDates || []),
-      sessionPattern: data.sessionPattern || existing?.sessionPattern || 'FULL_DAY_PAIRED',
+      sessionPattern: data.sessionPattern !== undefined ? data.sessionPattern : (existing?.sessionPattern || ''),
       keepSameRoom: data.keepSameRoom !== undefined ? Boolean(data.keepSameRoom) : (existing?.keepSameRoom !== undefined ? existing.keepSameRoom : true),
       pool: isSelfEdit ? (existing?.pool || 'core') : (data.pool || existing?.pool || 'core'),
       isActive: data.isActive !== undefined ? Boolean(data.isActive) : (existing?.isActive !== false)
