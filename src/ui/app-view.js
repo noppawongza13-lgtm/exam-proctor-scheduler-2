@@ -463,7 +463,7 @@ export class AppView {
         return 'จัดการห้องสอบและผังอาคาร 17';
       }
       case 'master-data': {
-        if (this.masterDataSubTab === 'proctors') return 'ข้อมูลพื้นฐาน: ข้อมูลผู้คุมสอบ';
+        if (this.masterDataSubTab === 'proctors') return 'ข้อมูลพื้นฐาน: ข้อมูลบุคลากร';
         if (this.masterDataSubTab === 'sessions') return 'ข้อมูลพื้นฐาน: รอบการสอบ';
         if (this.masterDataSubTab === 'examinees') return 'ข้อมูลพื้นฐาน: ข้อมูลผู้เข้าสอบ (CBT Center อาคาร 17)';
         return 'ข้อมูลพื้นฐาน (รอบการสอบ & ช่วงเวลาไม่ว่าง)';
@@ -2359,7 +2359,7 @@ export class AppView {
           <!-- ย้ายไปหน้าข้อมูลระบบแล้ว ซ่อนไว้ ยังไม่ลบ -->
           <!--
           <button type="button" class="btn btn-sm ${this.proctorSubTab === 'info' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-proctor-info" style="${this.proctorSubTab === 'info' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            ข้อมูลผู้คุมสอบ (${appState.proctors.length})
+            ข้อมูลบุคลากร (${appState.proctors.length})
           </button>
           -->
           <!-- ย้ายไปหน้าแดชบอร์ดภาพรวมแล้ว (คอมเมนต์ปิดไว้ตามนโยบาย ไม่ลบโค้ด) -->
@@ -3529,7 +3529,7 @@ export class AppView {
           รอบการสอบ (${appState.sessions.length})
         </button>
         <button class="btn btn-sm ${this.masterDataSubTab === 'proctors' ? 'btn-primary' : 'btn-secondary'}" data-master-tab="proctors">
-          ข้อมูลผู้คุมสอบ (${appState.proctors.length})
+          ข้อมูลบุคลากร (${appState.proctors.length})
         </button>
         <button class="btn btn-sm ${this.masterDataSubTab === 'examinees' ? 'btn-primary' : 'btn-secondary'}" data-master-tab="examinees">
           ข้อมูลผู้เข้าสอบ (${examineesCount})
@@ -3652,7 +3652,7 @@ export class AppView {
   getMasterSubTabLabel() {
     if (this.masterDataSubTab === 'examinees') return 'ข้อมูลผู้เข้าสอบ';
     if (this.masterDataSubTab === 'proctors') {
-      return this.proctorFilterType === 'unavail' ? 'ช่วงเวลาไม่ว่าง' : 'ผู้คุมสอบ';
+      return this.proctorFilterType === 'unavail' ? 'ช่วงเวลาไม่ว่าง' : 'บุคลากร';
     }
     switch (this.masterDataSubTab) {
       case 'rooms': return 'ห้องสอบ';
@@ -5039,7 +5039,7 @@ export class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 640px; width: 95vw;">
             <div class="modal-header">
-              <div class="card-title">${isEdit ? `${icon('edit', 13)} แก้ไขข้อมูลผู้คุมสอบ (${p.id})` : 'เพิ่มผู้คุมสอบใหม่'}</div>
+              <div class="card-title">${isEdit ? `${icon('edit', 13)} แก้ไขข้อมูลบุคลากร (${p.id})` : 'เพิ่มบุคลากรใหม่'}</div>
               <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-master-proctor">
@@ -9396,7 +9396,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const pId = btn.getAttribute('data-proctor-id') || btn.getAttribute('data-id');
         const p = appState.proctors.find(x => x.id === pId);
         const name = p ? `${p.firstName} ${p.lastName} (${pId})` : pId;
-        if (confirm(`คุณต้องการลบข้อมูลผู้คุมสอบ "${name}" ใช่หรือไม่?`)) {
+        if (confirm(`คุณต้องการลบข้อมูลบุคลากร "${name}" ใช่หรือไม่?`)) {
           appState.deleteProctor(pId);
           this.showToast(`ลบข้อมูล ${name} เรียบร้อยแล้ว`, 'info');
           this.render();
@@ -10335,7 +10335,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           isActive: fd.get('isActive') === '1'
         });
         this.activeModal = null;
-        this.showToast('บันทึกข้อมูลผู้คุมสอบเรียบร้อยแล้ว', 'success');
+        this.showToast('บันทึกข้อมูลบุคลากรเรียบร้อยแล้ว', 'success');
         this.render();
       });
     }

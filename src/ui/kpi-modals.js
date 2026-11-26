@@ -224,7 +224,7 @@ export function renderKpiProctorsModal(appState) {
 
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
           <button class="btn btn-primary btn-sm" data-action="nav-master-proctors" style="font-weight: 600;">
-            จัดการข้อมูลผู้คุมสอบ (Master Data)
+            จัดการข้อมูลบุคลากร (Master Data)
           </button>
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>
         </div>
