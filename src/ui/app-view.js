@@ -185,22 +185,22 @@ export class AppView {
                 </li>
                 <li class="nav-item ${this.currentTab === 'scheduler' ? 'active' : ''}" data-tab="scheduler">
                   <span class="icon" aria-hidden="true">${this.svgIcon('calendar')}</span>
-                  <span>ตารางผู้คุมสอบ</span>
+                  <span>จัดตารางคุมสอบ</span>
                   ${valResult.errorCount > 0 ? `<span class="badge-count">${valResult.errorCount}</span>` : ''}
                 </li>
                 <li class="nav-item ${this.currentTab === 'proctors' ? 'active' : ''}" data-tab="proctors">
                   <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
-                  <span>ผู้คุมสอบ</span>
+                  <span>จัดการผู้คุมสอบ</span>
                   <span class="badge-count" style="background: rgba(124, 58, 237, 0.12); color: var(--primary-700); font-weight: 700; margin-left: auto;">${appState.proctors.length}</span>
                 </li>
                 <li class="nav-item ${this.currentTab === 'rooms' ? 'active' : ''}" data-tab="rooms">
                   <span class="icon" aria-hidden="true">${this.svgIcon('building')}</span>
-                  <span>ห้องสอบ</span>
+                  <span>จัดการห้องสอบ</span>
                   <span class="badge-count" style="background: rgba(124, 58, 237, 0.12); color: var(--primary-700); font-weight: 700; margin-left: auto;">${appState.rooms.length}</span>
                 </li>
                 <li class="nav-item ${this.currentTab === 'master-data' ? 'active' : ''}" data-tab="master-data">
                   <span class="icon" aria-hidden="true">${this.svgIcon('database')}</span>
-                  <span>ข้อมูลระบบ</span>
+                  <span>ข้อมูลพื้นฐาน</span>
                 </li>
                 <!-- ซ่อนไว้ ยังไม่ลบ -->
                 <li class="nav-item ${this.currentTab === 'what-if' ? 'active' : ''}" data-tab="what-if" style="display: none;" aria-hidden="true">
@@ -446,27 +446,27 @@ export class AppView {
         if (this.dashboardSubTab === 'workload') return 'แดชบอร์ด: ภาระงานและสถิติการกระจายงาน';
         return 'แดชบอร์ดภาพรวมการจัดสอบ';
       }
-      case 'scheduler': return 'จัดตารางและตรวจสอบผู้คุมสอบ';
+      case 'scheduler': return 'จัดตารางคุมสอบและตรวจสอบ';
       case 'proctors': {
-        if (this.proctorSubTab === 'quota') return 'จัดการกลุ่มบุคลากร & กำหนดโควต้าการคุมสอบ (Core & Reserve Pool)';
-        if (this.proctorSubTab === 'info') return 'จัดการข้อมูลผู้คุมสอบ';
-        if (this.proctorSubTab === 'personal-summary') return 'จัดการข้อมูลผู้คุมสอบ';
-        if (this.proctorSubTab === 'swaps') return 'คำขอเปลี่ยนตัว & สลับตัวผู้คุมสอบ';
-        if (this.proctorSubTab === 'docs') return 'เอกสารและคำสั่งแต่งตั้งกรรมการคุมสอบ';
-        return 'จัดการข้อมูลผู้คุมสอบ';
+        if (this.proctorSubTab === 'quota') return 'จัดการผู้คุมสอบ: กำหนดกลุ่มบุคลากร & โควต้า (Core & Reserve Pool)';
+        if (this.proctorSubTab === 'info') return 'จัดการผู้คุมสอบ';
+        if (this.proctorSubTab === 'personal-summary') return 'จัดการผู้คุมสอบ';
+        if (this.proctorSubTab === 'swaps') return 'จัดการผู้คุมสอบ: คำขอเปลี่ยนตัว & สลับตัว';
+        if (this.proctorSubTab === 'docs') return 'จัดการผู้คุมสอบ: เอกสารและคำสั่งแต่งตั้ง';
+        return 'จัดการผู้คุมสอบ';
       }
       case 'rooms': {
-        if (this.roomsSubTab === 'seating-grid') return 'ห้องสอบและผังที่นั่ง (10 ห้องสอบมาตรฐาน)';
-        if (this.roomsSubTab === 'table') return 'จัดการข้อมูลห้องสอบ (10 ห้อง)';
-        if (this.roomsSubTab === 'blueprint') return 'ผังอาคาร 17 (ศูนย์สอบ CBT)';
-        if (this.roomsSubTab === 'directory') return 'สารบบอาคาร 17 (Building Directory)';
-        return 'จัดการข้อมูลห้องสอบและผังอาคาร 17';
+        if (this.roomsSubTab === 'seating-grid') return 'จัดการห้องสอบและผังที่นั่ง (10 ห้องสอบมาตรฐาน)';
+        if (this.roomsSubTab === 'table') return 'จัดการห้องสอบ (10 ห้อง)';
+        if (this.roomsSubTab === 'blueprint') return 'จัดการห้องสอบ: ผังอาคาร 17 (ศูนย์สอบ CBT)';
+        if (this.roomsSubTab === 'directory') return 'จัดการห้องสอบ: สารบบอาคาร 17';
+        return 'จัดการห้องสอบและผังอาคาร 17';
       }
       case 'master-data': {
-        if (this.masterDataSubTab === 'proctors') return 'ข้อมูลระบบ: ข้อมูลผู้คุมสอบ';
-        if (this.masterDataSubTab === 'sessions') return 'ข้อมูลระบบ: รอบการสอบ';
-        if (this.masterDataSubTab === 'examinees') return 'ข้อมูลระบบ: ข้อมูลผู้เข้าสอบ (CBT Center อาคาร 17)';
-        return 'ข้อมูลระบบ (รอบการสอบ & ช่วงเวลาไม่ว่าง)';
+        if (this.masterDataSubTab === 'proctors') return 'ข้อมูลพื้นฐาน: ข้อมูลผู้คุมสอบ';
+        if (this.masterDataSubTab === 'sessions') return 'ข้อมูลพื้นฐาน: รอบการสอบ';
+        if (this.masterDataSubTab === 'examinees') return 'ข้อมูลพื้นฐาน: ข้อมูลผู้เข้าสอบ (CBT Center อาคาร 17)';
+        return 'ข้อมูลพื้นฐาน (รอบการสอบ & ช่วงเวลาไม่ว่าง)';
       }
       case 'what-if': return 'เครื่องมือจำลองสถานการณ์ (What-if Simulator)';
       case 'versions': return 'ประวัติเวอร์ชันและเปรียบเทียบการเปลี่ยนแปลง';
@@ -1302,7 +1302,7 @@ export class AppView {
               </button>
             </div>
             <button class="btn btn-primary btn-sm" id="btn-go-scheduler-full">
-              ดูตารางผู้คุมแบบเต็ม →
+              ดูการจัดตารางคุมสอบ →
             </button>
           </div>
         </div>
@@ -1471,7 +1471,7 @@ export class AppView {
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button class="btn btn-primary btn-sm" id="btn-goto-scheduler-from-dash-personal" data-action="goto-scheduler" type="button" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-              <span>ไปแก้ไขที่ตารางผู้คุมสอบ</span>
+              <span>ไปที่จัดตารางคุมสอบ</span>
               <span>→</span>
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-export-workload-csv" data-action="export-csv-proctors" type="button" style="font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
@@ -1631,7 +1631,7 @@ export class AppView {
           </div>
           <div>
             <button class="btn btn-primary btn-sm" id="btn-goto-scheduler-from-dash-workload" data-action="goto-scheduler" type="button" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-              <span>ไปแก้ไขที่ตารางผู้คุมสอบ</span>
+              <span>ไปที่จัดตารางคุมสอบ</span>
               <span>→</span>
             </button>
           </div>
