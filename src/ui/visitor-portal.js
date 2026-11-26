@@ -12,6 +12,7 @@
  */
 
 import { formatThaiDate, formatThaiTimeRange } from '../utils/thai-date.js';
+import { icon } from './icons.js';
 import { BRU_LOGO_DATA_URI } from '../data/branding.js';
 
 // ข้อมูลจำลองผู้เข้าสอบตัวอย่างสำหรับทดสอบค้นหา (ศูนย์สอบ ก.พ. และ คุรุสภา CBT อาคาร 17)
@@ -210,6 +211,14 @@ export function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
               </a>
             </div>
 
+            ${!onVisitorMode ? `
+              <!-- ปุ่มสลับกลับไปหน้าหลักผู้เข้าชม (แสดงเฉพาะโหมด Admin / Staff) -->
+              <button class="btn btn-secondary btn-sm btn-switch-to-visitor" id="btn-back-to-visitor" title="กลับสู่หน้าหลักสำหรับผู้เข้าชมและผู้เข้าสอบ" style="margin-left: 12px; font-size: 12px; padding: 5px 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; background: #FFFFFF; border: 1px solid var(--border-subtle); cursor: pointer;">
+                ${icon('external-link', 14)}
+                <span>หน้าหลักผู้เข้าชม</span>
+              </button>
+            ` : ''}
+
             <!-- ตราประจำมหาวิทยาลัยมุมขวาบน (Official BRU Crest) -->
             <div class="uni-top-right-crest" title="ตราประจำมหาวิทยาลัยราชภัฏบุรีรัมย์">
               ${getUniversityEmblem(46, 'uni-seal-img-right')}
@@ -218,54 +227,47 @@ export function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
         </div>
       </div>
 
-      <!-- 2. Main University Navigation Bar (แถบสีม่วงราชภัฏบุรีรัมย์ #3B1F54 พร้อมปุ่มสีเหลืองทอง) -->
-      <div class="uni-primary-navbar ${!onVisitorMode ? 'staff-mode-mobile-hide' : ''}">
-        <div class="uni-navbar-inner">
-          <ul class="uni-nav-links">
-            <li class="uni-nav-item">
-              <a href="#visitor-news" class="uni-nav-link active" data-scroll="visitor-news">หน้าแรกศูนย์สอบ CBT</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-search" class="uni-nav-link" data-scroll="visitor-search">🔍 ค้นหาที่นั่งสอบ</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-rooms" class="uni-nav-link" data-scroll="visitor-rooms">🏢 อาคาร 17 & ห้องสอบ (10 ห้อง)</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-rules" class="uni-nav-link" data-scroll="visitor-rules">📜 ระเบียบการเข้าสอบ</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-schedule" class="uni-nav-link" data-scroll="visitor-schedule">📅 ตารางสอบ</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-contact" class="uni-nav-link" data-scroll="visitor-contact">ติดต่อศูนย์สอบ</a>
-            </li>
-          </ul>
+      ${onVisitorMode ? `
+        <!-- 2. Main University Navigation Bar (แถบสีม่วงราชภัฏบุรีรัมย์ #3B1F54 พร้อมปุ่มสีเหลืองทอง - แสดงเฉพาะหน้าผู้ชม) -->
+        <div class="uni-primary-navbar">
+          <div class="uni-navbar-inner">
+            <ul class="uni-nav-links">
+              <li class="uni-nav-item">
+                <a href="#visitor-news" class="uni-nav-link active" data-scroll="visitor-news">หน้าแรกศูนย์สอบ CBT</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-search" class="uni-nav-link" data-scroll="visitor-search">ค้นหาที่นั่งสอบ</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-rooms" class="uni-nav-link" data-scroll="visitor-rooms">อาคาร 17 & ห้องสอบ (10 ห้อง)</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-rules" class="uni-nav-link" data-scroll="visitor-rules">ระเบียบการเข้าสอบ</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-schedule" class="uni-nav-link" data-scroll="visitor-schedule">ตารางสอบ</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-contact" class="uni-nav-link" data-scroll="visitor-contact">ติดต่อศูนย์สอบ</a>
+              </li>
+            </ul>
 
-          <!-- Action Switcher CTA Button (ปุ่มสีเหลืองทองแบบแคปซูล ตามภาพต้นแบบเว็บมหาลัย) -->
-          <div class="uni-navbar-right">
-            ${currentTab === 'visitor' ? `
+            <!-- Action Switcher CTA Button (ปุ่มสีเหลืองทองแบบแคปซูล ตามภาพต้นแบบเว็บมหาลัย) -->
+            <div class="uni-navbar-right">
               <button class="uni-cta-pill" id="btn-enter-staff-system" title="เข้าสู่ระบบจัดการและจัดตารางคุมสอบสำหรับเจ้าหน้าที่ / อาจารย์">
-                <span class="icon">🛡️</span>
+                <span class="icon">${icon('shield', 16)}</span>
                 <span>เข้าสู่ระบบจัดตาราง (Staff)</span>
-                <span class="arrow">➔</span>
+                <span class="arrow">${icon('chevron-right', 14)}</span>
               </button>
-            ` : `
-              <button class="uni-cta-pill btn-switch-to-visitor" id="btn-back-to-visitor" title="กลับสู่หน้าหลักสำหรับผู้เข้าชมและผู้เข้าสอบ">
-                <span class="icon">🌐</span>
-                <span>หน้าหลักผู้เข้าชม / ผู้เข้าสอบ</span>
-                <span class="arrow">➔</span>
-              </button>
-            `}
-
+            </div>
           </div>
         </div>
-      </div>
+      ` : ''}
     </header>
   `;
 }
@@ -317,7 +319,7 @@ export function renderVisitorPortal(appState) {
                 <button class="share-icon" title="แชร์ลง Facebook">f</button>
                 <button class="share-icon" title="แชร์ลง Twitter">t</button>
                 <button class="share-icon" title="แชร์ลง Google+">G+</button>
-                <button class="share-icon" id="btn-copy-portal-link" title="คัดลอกลิงก์ประกาศ">🔗</button>
+                <button class="share-icon" id="btn-copy-portal-link" title="คัดลอกลิงก์ประกาศ" aria-label="คัดลอกลิงก์">${icon('copy', 16)}</button>
               </div>
             </div>
 
@@ -349,10 +351,10 @@ export function renderVisitorPortal(appState) {
 
               <!-- Action Prompt inside Banner (ตามภาพต้นแบบศูนย์สอบ) -->
               <div class="banner-action-card">
-                <div class="card-title">🔍 ตรวจสอบสิทธิ์และที่นั่งสอบ</div>
+                <div class="card-title">ตรวจสอบสิทธิ์และที่นั่งสอบ</div>
                 <p class="card-desc">กรอกเลขประจำตัวสอบ หรือเลือกรายชื่อตัวอย่างเพื่อดูผังที่นั่งจริงในอาคาร 17</p>
-                <a href="#visitor-search" class="btn btn-accent btn-block" style="text-align: center; font-weight: 700; padding: 10px 16px; border-radius: 9999px; text-decoration: none; display: block;">
-                  ไปที่ระบบค้นหาที่นั่งสอบ ⬇
+                <a href="#visitor-search" class="btn btn-accent btn-block" style="text-align: center; font-weight: 700; padding: 10px 16px; border-radius: 6px; text-decoration: none; display: block;">
+                  ไปที่ระบบค้นหาที่นั่งสอบ
                 </a>
               </div>
             </div>
@@ -364,29 +366,29 @@ export function renderVisitorPortal(appState) {
       <section class="visitor-search-section" id="visitor-search">
         <div class="visitor-container">
           <div class="search-box-wrapper">
-            <div class="section-badge">🔍 บริการผู้เข้าสอบ ก.พ. & คุรุสภา</div>
+            <div class="section-badge">บริการผู้เข้าสอบ ก.พ. & คุรุสภา</div>
             <h2 class="section-title">ตรวจสอบข้อมูลผังที่นั่งสอบและห้องสอบรายบุคคล (CBT Exam Seat Finder)</h2>
             <p class="section-subtitle">ค้นหาด้วย <strong>ชื่อ-สกุล</strong>, <strong>เลขประจำตัวผู้เข้าสอบ</strong>, <strong>เลขประจำตัวประชาชน (13 หลัก)</strong>, หรือ <strong>เลขที่นั่งสอบ</strong></p>
 
             <!-- Search input bar -->
             <div class="examinee-search-bar">
               <div class="input-with-icon">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon">${icon('search', 16)}</span>
                 <input type="text" class="examinee-input" id="input-examinee-search" placeholder="พิมพ์เลขประจำตัวผู้เข้าสอบ, เลขบัตรประชาชน, ชื่อ-สกุล หรือเลขที่นั่งสอบ..." autocomplete="off">
-                <button type="button" class="clear-search-btn" id="btn-clear-examinee-search" style="display: none;" title="ล้างคำค้นหา">✕</button>
+                <button type="button" class="clear-search-btn" id="btn-clear-examinee-search" style="display: none;" title="ล้างคำค้นหา" aria-label="ล้างการค้นหา">${icon('close', 14)}</button>
               </div>
               <button type="button" class="btn btn-primary btn-search-go" id="btn-submit-examinee-search">
-                🔍 ค้นหาข้อมูล
+                ค้นหาข้อมูล
               </button>
             </div>
 
             <!-- Quick Demo Chips -->
             <div class="quick-demo-chips">
-              <span class="chip-label">⚡ ตัวอย่างค้นหาด่วน (คลิกเลือกรายชื่อเพื่อทดสอบค้นหาทันที):</span>
+              <span class="chip-label">ตัวอย่างค้นหาด่วน (คลิกเลือกรายชื่อเพื่อทดสอบค้นหาทันที):</span>
               <div class="chip-list">
                 ${demoExaminees.map(ex => `
                   <button type="button" class="demo-chip" data-search-id="${ex.id || ex.firstName}">
-                    👤 ${ex.title || ''}${ex.firstName} ${ex.lastName} (${ex.id}) • ที่นั่ง #${ex.seatNumber || '-'}
+                    ${ex.title || ''}${ex.firstName} ${ex.lastName} (${ex.id}) • ที่นั่ง #${ex.seatNumber || '-'}
                   </button>
                 `).join('')}
               </div>
@@ -404,7 +406,7 @@ export function renderVisitorPortal(appState) {
       <section class="visitor-rooms-section" id="visitor-rooms">
         <div class="visitor-container">
           <div class="section-header-centered">
-            <div class="section-badge">🏢 ข้อมูลอาคารสอบ</div>
+            <div class="section-badge">ข้อมูลอาคารสอบ</div>
             <h2 class="section-title">ทำเนียบห้องปฏิบัติการคอมพิวเตอร์ อาคาร 17 (CBT Center)</h2>
             <p class="section-subtitle">ศูนย์สอบคอมพิวเตอร์มาตรฐาน 10 ห้องสอบ รวม 520 ที่นั่ง พร้อมระบบปรับอากาศและบันทึกภาพ CCTV ทุกห้อง</p>
           </div>
@@ -440,16 +442,16 @@ export function renderVisitorPortal(appState) {
                   </p>
 
                   <div class="room-amenities">
-                    <span class="amenity-item" title="เครื่องปรับอากาศ">❄️ แอร์ ${room.airConditioners || 4} ตัว</span>
-                    <span class="amenity-item" title="กล้องวงจรปิด CCTV">📹 CCTV ${room.cctvCount || 2} ตัว</span>
+                    <span class="amenity-item" title="เครื่องปรับอากาศ">แอร์ ${room.airConditioners || 4} ตัว</span>
+                    <span class="amenity-item" title="กล้องวงจรปิด CCTV">CCTV ${room.cctvCount || 2} ตัว</span>
                     ${room.accessibleForDisabled ? `
-                      <span class="amenity-item tag-access" title="รองรับผู้พิการ">♿ มีทางลาด</span>
+                      <span class="amenity-item tag-access" title="รองรับผู้พิการ">มีทางลาด</span>
                     ` : ''}
                   </div>
 
                   <div class="room-card-actions">
                     <button class="btn btn-secondary btn-sm btn-view-room-plan" data-room-id="${room.id}" style="width: 100%; justify-content: center; font-weight: 600;">
-                      🗺️ เปิดดูผังที่นั่ง & ตำแหน่งเครื่อง
+                      เปิดดูผังที่นั่ง & ตำแหน่งเครื่อง
                     </button>
                   </div>
                 </div>
@@ -463,7 +465,7 @@ export function renderVisitorPortal(appState) {
       <section class="visitor-rules-section" id="visitor-rules">
         <div class="visitor-container">
           <div class="section-header-centered">
-            <div class="section-badge">📜 ข้อบังคับศูนย์สอบ</div>
+            <div class="section-badge">ข้อบังคับศูนย์สอบ</div>
             <h2 class="section-title">ระเบียบและแนวทางปฏิบัติสำหรับผู้เข้าสอบ CBT</h2>
             <p class="section-subtitle">เพื่อความโปร่งใส ยุติธรรม และความปลอดภัย ขอความร่วมมือผู้เข้าสอบปฏิบัติตามระเบียบอย่างเคร่งครัด</p>
           </div>
@@ -471,7 +473,7 @@ export function renderVisitorPortal(appState) {
           <div class="rules-card-grid">
             <!-- Card 1 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(37,99,235,0.1); color: #2563EB;">🪪</div>
+              <div class="rule-icon-box" style="background: rgba(37,99,235,0.1); color: #2563EB;">${icon('id-card', 24)}</div>
               <h3 class="rule-title">1. หลักฐานแสดงตนเข้าห้องสอบ</h3>
               <p class="rule-desc">
                 ต้องนำ<strong>บัตรประจำตัวประชาชนฉบับจริง</strong> หรือ<strong>บัตรประจำตัวเจ้าหน้าที่ของรัฐ/ใบอนุญาตขับรถที่มีรูปถ่าย</strong> (ที่ยังไม่หมดอายุ) มาแสดงต่อกรรมการคุมสอบหน้าห้องสอบ หากไม่มีหลักฐานจะไม่ได้รับอนุญาตให้เข้าสอบ
@@ -480,7 +482,7 @@ export function renderVisitorPortal(appState) {
 
             <!-- Card 2 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(220,38,38,0.1); color: #DC2626;">⏰</div>
+              <div class="rule-icon-box" style="background: rgba(220,38,38,0.1); color: #DC2626;">${icon('clock', 24)}</div>
               <h3 class="rule-title">2. กำหนดเวลาเข้าห้องสอบ</h3>
               <p class="rule-desc">
                 ผู้เข้าสอบต้องมาถึงหน้าห้องสอบก่อนเวลาสอบ<strong>อย่างน้อย 15 นาที</strong> เพื่อฟังคำชี้แจง และไม่อนุญาตให้เข้าห้องสอบหลังจากเริ่มสอบไปแล้วเกิน <strong>15 นาที</strong> โดยเด็ดขาด
@@ -489,7 +491,7 @@ export function renderVisitorPortal(appState) {
 
             <!-- Card 3 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(217,119,6,0.1); color: #D97706;">📵</div>
+              <div class="rule-icon-box" style="background: rgba(217,119,6,0.1); color: #D97706;">${icon('ban', 24)}</div>
               <h3 class="rule-title">3. สิ่งของต้องห้ามนำเข้าห้องสอบ</h3>
               <p class="rule-desc">
                 ห้ามนำ<strong>โทรศัพท์มือถือ สมาร์ตวอทช์ เครื่องคำนวณ หูฟัง เอกสาร หรือสัมภาระทุกชนิด</strong>เข้าห้องสอบ ต้องปิดเครื่องและฝากไว้ในจุดที่ศูนย์สอบจัดไว้หน้าห้องสอบ
@@ -498,7 +500,7 @@ export function renderVisitorPortal(appState) {
 
             <!-- Card 4 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(16,185,129,0.1); color: #10B981;">💻</div>
+              <div class="rule-icon-box" style="background: rgba(16,185,129,0.1); color: #10B981;">${icon('monitor', 24)}</div>
               <h3 class="rule-title">4. การใช้งานเครื่องคอมพิวเตอร์ CBT</h3>
               <p class="rule-desc">
                 นั่งสอบตรงตาม<strong>หมายเลขเครื่อง (CBT Number)</strong> ที่กำหนด ห้ามสลับเครื่อง ห้ามเปิดเว็บเบราว์เซอร์อื่น หรือโปรแกรมภายนอก หากเครื่องมีปัญหาให้ยกมือแจ้งกรรมการคุมสอบทันที
@@ -512,7 +514,7 @@ export function renderVisitorPortal(appState) {
       <section class="visitor-schedule-section" id="visitor-schedule">
         <div class="visitor-container">
           <div class="section-header-centered">
-            <div class="section-badge">📅 กำหนดการจัดสอบ</div>
+            <div class="section-badge">กำหนดการจัดสอบ</div>
             <h2 class="section-title">ตารางรอบการทดสอบ ณ อาคาร 17 ศูนย์สอบ CBT</h2>
             <p class="section-subtitle">ข้อมูลรอบการจัดสอบ ห้องสอบ และจำนวนผู้เข้าสอบที่ลงทะเบียนในระบบ</p>
           </div>
@@ -534,9 +536,9 @@ export function renderVisitorPortal(appState) {
                 ${sessions.map((sess, idx) => {
                   const sAllocs = allocations.filter(a => a.sessionId === sess.id);
                   const roomCodes = sAllocs.map(a => {
-                    const r = activeRooms.find(rm => rm.id === a.roomId);
-                    return r ? r.code : a.roomId;
-                  }).join(', ');
+                    const r = activeRooms.find(rm => rm.id === a.roomId || rm.roomCode === a.roomId || rm.code === a.roomId);
+                    return r ? (r.roomCode || r.code || r.name || a.roomId) : a.roomId;
+                  }).filter(Boolean).join(', ');
                   return `
                     <tr>
                       <td><span class="badge badge-normal">รอบที่ ${idx + 1}</span></td>
@@ -576,10 +578,10 @@ export function renderVisitorPortal(appState) {
             <div class="footer-col">
               <h4 class="footer-heading">สถานที่ตั้ง & ติดต่อ</h4>
               <p class="footer-text">
-                📍 เลขที่ 439 ถนนจิระ ตำบลในเมือง อำเภอเมืองบุรีรัมย์ จังหวัดบุรีรัมย์ 31000<br>
-                📞 โทรศัพท์: 0-4461-1221 ต่อ 1700 (งานศูนย์สอบ CBT)<br>
-                ✉️ อีเมล: cbt-center@bru.ac.th<br>
-                🌐 เว็บไซต์: www.bru.ac.th
+                เลขที่ 439 ถนนจิระ ตำบลในเมือง อำเภอเมืองบุรีรัมย์ จังหวัดบุรีรัมย์ 31000<br>
+                โทรศัพท์: 0-4461-1221 ต่อ 1700 (งานศูนย์สอบ CBT)<br>
+                อีเมล: cbt-center@bru.ac.th<br>
+                เว็บไซต์: www.bru.ac.th
               </p>
             </div>
 
@@ -588,8 +590,8 @@ export function renderVisitorPortal(appState) {
               <p class="footer-text">
                 สำหรับอาจารย์ผู้คุมสอบและคณะกรรมการคุมสอบ กรุณาเข้าสู่ระบบเพื่อตรวจสอบคำสั่งและจัดตารางปฏิบัติหน้าที่
               </p>
-              <button class="btn btn-accent btn-sm" id="btn-footer-staff-login" style="margin-top: 8px; font-weight: 700;">
-                🛡️ เข้าสู่ระบบจัดตารางสอบ (Staff / Admin)
+              <button class="btn btn-secondary btn-sm" id="btn-footer-staff-login" style="margin-top: 8px; font-weight: 700;">
+                เข้าสู่ระบบจัดตารางสอบ (Staff / Admin)
               </button>
             </div>
           </div>
@@ -611,13 +613,13 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
   if (!examinee && !isNotFound) {
     return `
       <div class="pass-prompt-card" style="text-align: center; padding: 48px 24px; background: #FFFFFF; border-radius: 12px; border: 2px dashed #CBD5E1; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
-        <div style="font-size: 48px; margin-bottom: 12px;">🪪</div>
+        <div style="font-size: 48px; margin-bottom: 12px;">${icon('id-card', 24)}</div>
         <h3 style="font-size: 17px; font-weight: 700; color: #1E293B; margin-bottom: 8px;">ค้นหาผังที่นั่งสอบและข้อมูลผู้เข้าสอบรายบุคคล</h3>
         <p style="font-size: 14px; color: #64748B; max-width: 520px; margin: 0 auto 16px; line-height: 1.6;">
           กรุณากรอก<strong>รหัสประจำตัวผู้เข้าสอบ</strong>, <strong>เลขบัตรประชาชน</strong> หรือ<strong>ชื่อ-นามสกุล</strong> ในช่องค้นหาด้านบน หรือคลิกเลือกรายชื่อตัวอย่างเพื่อเปิดแสดงบัตรและตำแหน่งที่นั่งสอบ
         </p>
         <div style="display: inline-flex; align-items: center; gap: 8px; background: #F1F5F9; padding: 8px 16px; border-radius: 20px; font-size: 12px; color: #475569; font-weight: 600;">
-          <span>💡 แตะปุ่มรายชื่อตัวอย่างด้านบนเพื่อดูตัวอย่างทันที</span>
+          <span>แตะปุ่มรายชื่อตัวอย่างด้านบนเพื่อดูตัวอย่างทันที</span>
         </div>
       </div>
     `;
@@ -626,11 +628,11 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
   if (!examinee && isNotFound) {
     return `
       <div class="no-result-box" style="text-align: center; padding: 40px 20px; background: #FFFBEB; border-radius: 12px; border: 1.5px dashed #F59E0B;">
-        <div style="font-size: 40px; margin-bottom: 10px;">🔍</div>
+        <div style="display: flex; justify-content: center; margin-bottom: 10px; color: var(--text-muted);">${icon('search', 36)}</div>
         <h3 style="font-size: 16px; font-weight: 700; color: #92400E; margin-bottom: 6px;">ไม่พบข้อมูลผู้เข้าสอบตามคำค้นหา</h3>
         <p style="font-size: 13px; color: #B45309; margin-bottom: 16px;">กรุณาตรวจสอบชื่อ-นามสกุล, รหัสประจำตัว, เลขบัตรประชาชน หรือเลขที่นั่งสอบอีกครั้ง หรือคลิกเลือกตัวอย่างรายชื่อด้านบน</p>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-no-result" style="font-size: 12px; font-weight: 600;">
-          ✕ ปิดข้อความ
+          ปิดข้อความ
         </button>
       </div>
     `;
@@ -686,38 +688,6 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
           <h3 class="pass-university">มหาวิทยาลัยราชภัฏบุรีรัมย์ • ระบบจัดห้องคุมสอบ กพ. และคุรุสภา</h3>
           <div class="pass-subject">${subjectName} (${subjectCode})</div>
         </div>
-        <div class="pass-header-right">
-          <div class="pass-qr-stub">
-            <div class="qr-mock">
-              <svg width="50" height="50" viewBox="0 0 100 100" fill="none">
-                <rect width="100" height="100" fill="#FFFFFF"/>
-                <!-- Mock QR Code Corners -->
-                <rect x="10" y="10" width="26" height="26" fill="#000000"/>
-                <rect x="14" y="14" width="18" height="18" fill="#FFFFFF"/>
-                <rect x="18" y="18" width="10" height="10" fill="#000000"/>
-
-                <rect x="64" y="10" width="26" height="26" fill="#000000"/>
-                <rect x="68" y="14" width="18" height="18" fill="#FFFFFF"/>
-                <rect x="72" y="18" width="10" height="10" fill="#000000"/>
-
-                <rect x="10" y="64" width="26" height="26" fill="#000000"/>
-                <rect x="14" y="68" width="18" height="18" fill="#FFFFFF"/>
-                <rect x="18" y="72" width="10" height="10" fill="#000000"/>
-
-                <!-- Dots -->
-                <rect x="42" y="15" width="6" height="12" fill="#000000"/>
-                <rect x="52" y="25" width="6" height="6" fill="#000000"/>
-                <rect x="42" y="42" width="16" height="16" fill="#000000"/>
-                <rect x="64" y="45" width="12" height="6" fill="#000000"/>
-                <rect x="42" y="65" width="6" height="15" fill="#000000"/>
-                <rect x="55" y="75" width="15" height="6" fill="#000000"/>
-                <rect x="75" y="65" width="15" height="15" fill="#000000"/>
-              </svg>
-            </div>
-            <span class="qr-label">สแกนตรวจสอบสิทธิ์</span>
-          </div>
-          <button type="button" class="btn-close-pass" id="btn-close-exam-pass" title="ปิดบัตรประจำตัวสอบ">✕ ปิดบัตร</button>
-        </div>
       </div>
 
       <!-- Main Pass Info Body -->
@@ -761,7 +731,7 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
           ${examinee.specialNeeds ? `
             <div class="info-row">
               <span class="lbl">ความต้องการพิเศษ:</span>
-              <span class="val" style="color: #B45309; font-weight: 700;">♿ ${examinee.specialNeeds}</span>
+              <span class="val" style="color: #B45309; font-weight: 700;">${examinee.specialNeeds}</span>
             </div>
           ` : ''}
           <div class="info-row">
@@ -776,7 +746,7 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
 
         <!-- Seat & Room Spotlight Badge (เน้นชัดเจนตามความต้องการผู้เข้าสอบ) -->
         <div class="pass-seat-spotlight">
-          <div class="spotlight-header">📍 ตำแหน่งที่นั่งสอบของท่าน</div>
+          <div class="spotlight-header">ตำแหน่งที่นั่งสอบของท่าน</div>
           
           <div class="spotlight-room">
             <span class="label-tiny">ห้องสอบ</span>
@@ -799,10 +769,10 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
       <!-- Action Footer -->
       <div class="pass-actions">
         <button class="btn btn-primary btn-sm btn-view-examinee-blueprint" data-room-code="${rCode}" data-seat-number="${examinee.seatNumber || ''}">
-          🗺️ เปิดดูผังที่นั่งห้อง ${rCode} (แสดงตำแหน่งเครื่อง ${seatDisplay})
+          เปิดดูผังที่นั่งห้อง ${rCode} (ตำแหน่งเครื่อง ${seatDisplay})
         </button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-exam-pass-action">
-          ✕ ปิดการแสดงบัตร
+          ปิดการแสดงบัตร
         </button>
       </div>
     </div>

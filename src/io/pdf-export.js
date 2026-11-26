@@ -8,6 +8,7 @@
 import { formatThaiDate, formatThaiTimeRange, formatThaiTime } from '../utils/thai-date.js';
 import { getSessionDutyTime } from '../data/models.js';
 import { BRU_LOGO_DATA_URI, THAI_GARUDA_LOGO_DATA_URI } from '../data/branding.js';
+import { icon } from '../ui/icons.js';
 
 /**
  * เปิดหน้าต่างใบลงนามผู้คุมสอบพร้อมพิมพ์ (Printable Sign-off Sheets)
@@ -617,7 +618,7 @@ export function renderSeatingPlanInnerDiagram(room) {
     const isAcc = accessibleSet.has(s);
     const assignedSeat = isDisabled ? '—' : (deskToExamineeMap.get(s) || s);
     let cls = compact ? 'seat-cell seat-cell-compact' : 'seat-cell';
-    let title = isDisabled ? `โต๊ะตัวที่ ${s} (🚫 ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${s}) • คลิกเพื่อดูรายละเอียดผู้เข้าสอบ`;
+    let title = isDisabled ? `โต๊ะตัวที่ ${s} (ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${s}) • คลิกเพื่อดูรายละเอียดผู้เข้าสอบ`;
     let extraStyle = 'position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; font-size: 12px; font-weight: 700; border-radius: 4px; box-sizing: border-box; cursor: pointer; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease;';
 
     if (isDisabled) {
@@ -625,13 +626,13 @@ export function renderSeatingPlanInnerDiagram(room) {
       extraStyle += ' background: #FEE2E2 !important; border-color: #EF4444 !important; color: #DC2626 !important; font-weight: 800;';
     } else if (isAcc) {
       cls += ' seat-cell-accessible';
-      title += ' (♿ ที่นั่งสำหรับคนพิการ)';
+      title += ' (ที่นั่งสำหรับคนพิการ)';
       extraStyle += ' background: #EFF6FF !important; border-color: #3B82F6 !important; color: #1E40AF !important; font-weight: 800;';
     }
 
     const badge = isDisabled
-      ? `<span style="position: absolute; top: -5px; right: -5px; background: #EF4444; color: white; border-radius: 50%; width: 11px; height: 11px; font-size: 7.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; line-height: 1;">✕</span>`
-      : (isAcc ? `<span style="position: absolute; top: -6px; right: -5px; font-size: 9px; line-height: 1;">♿</span>` : '');
+      ? `<span style="position: absolute; top: -5px; right: -5px; background: #EF4444; color: white; border-radius: 50%; width: 11px; height: 11px; font-size: 7.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; line-height: 1;">${icon('close', 8)}</span>`
+      : (isAcc ? `<span style="position: absolute; top: -6px; right: -5px; font-size: 9px; line-height: 1; color: #2563EB;">${icon('accessible', 10)}</span>` : '');
 
     const rCode = room.roomCode || room.code || room.id;
     return `<div class="${cls}" data-seat="${assignedSeat}" data-desk="${s}" data-room="${rCode}" title="${title}" style="${extraStyle}">${assignedSeat}${badge}</div>`;
@@ -663,7 +664,7 @@ export function renderSeatingPlanInnerDiagram(room) {
       <div style="display: flex; flex-direction: column; gap: 9px; align-items: center; width: 100%; margin-top: 14px;">
         ${room.rows.map(r => `
           <div style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;">
-            <div style="font-size: 11px; color: #64748b; width: 55px; text-align: right; font-weight: 600;">แถวที่ ${r.rowNum} ➜</div>
+            <div style="font-size: 11px; color: #64748b; width: 55px; text-align: right; font-weight: 600;">แถวที่ ${r.rowNum} →</div>
             ${r.left ? `
               <div style="display: flex; gap: 4px;">
                 ${r.left.map(s => renderCell(s)).join('')}
@@ -676,7 +677,7 @@ export function renderSeatingPlanInnerDiagram(room) {
                 <div class="seat-cell">000</div>
               </div>
             `}
-            <div style="font-size: 12px; color: #94a3b8; padding: 0 4px;">➜</div>
+            <div style="font-size: 12px; color: #94a3b8; padding: 0 4px;">→</div>
             ${r.right ? `
               <div style="display: flex; gap: 4px;">
                 ${r.right.map(s => renderCell(s)).join('')}
@@ -703,7 +704,7 @@ export function renderSeatingPlanInnerDiagram(room) {
             <div style="display: flex; gap: 6px;">
               ${block.columns.map((col, cIdx) => `
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                  <span style="font-size: 10px; color: #94A3B8; line-height: 1;">⬇️</span>
+                  <span style="display:inline-flex; align-items:center; color: #94A3B8; line-height: 1;">${icon('chevron-down', 11)}</span>
                   ${col.map(s => renderCell(s)).join('')}
                 </div>
               `).join('')}
@@ -731,19 +732,19 @@ export function renderSeatingPlanInnerDiagram(room) {
       <div class="room-wall-front" style="display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 42px; padding: 6px 16px; border-bottom: 2px solid var(--border-subtle, #E2E8F0); background: var(--bg-surface-elevated, #F8FAFC); gap: 12px; box-sizing: border-box;">
         <!-- ประตูซ้าย -->
         <div style="flex: 1 1 0%; display: flex; justify-content: flex-start; align-items: center; min-width: 0;">
-          ${(isFrontBoth || isLeftSide) ? `<div class="door-badge door-left" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">🚪 ประตูทางเข้า/ออก (${isLeftSide ? 'ฝั่งซ้าย' : 'ซ้าย'})</div>` : '<div style="visibility: hidden;">🚪</div>'}
+          ${(isFrontBoth || isLeftSide) ? `<div class="door-badge door-left" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตูทางเข้า/ออก (${isLeftSide ? 'ฝั่งซ้าย' : 'ซ้าย'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
         </div>
 
         <!-- จอโปรเจคเตอร์ตรงกลาง -->
         <div style="flex: 2 1 auto; display: flex; justify-content: center; align-items: center; min-width: 0;">
           <div class="projector-screen-badge" style="white-space: nowrap; font-size: 12.5px; font-weight: 800; background: #EDE9FE; border: 1.5px solid #7C3AED; color: #5B21B6; padding: 5px 18px; border-radius: 6px; box-shadow: 0 1px 3px rgba(124,58,237,0.18);">
-            📽️ จอโปรเจคเตอร์ & บอร์ดหน้าห้องสอบ
+            จอโปรเจคเตอร์ & บอร์ดหน้าห้องสอบ
           </div>
         </div>
 
         <!-- ประตูขวา -->
         <div style="flex: 1 1 0%; display: flex; justify-content: flex-end; align-items: center; min-width: 0;">
-          ${(isFrontBoth || isRightSide) ? `<div class="door-badge door-right" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">🚪 ประตูทางเข้า/ออก (${isRightSide ? 'ฝั่งขวา' : 'ขวา'})</div>` : '<div style="visibility: hidden;">🚪</div>'}
+          ${(isFrontBoth || isRightSide) ? `<div class="door-badge door-right" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตูทางเข้า/ออก (${isRightSide ? 'ฝั่งขวา' : 'ขวา'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
         </div>
       </div>
 
@@ -759,12 +760,12 @@ export function renderSeatingPlanInnerDiagram(room) {
             </span>
             ${disabledSet.size > 0 ? `
               <span style="display: flex; align-items: center; gap: 5px;">
-                <span style="width: 14px; height: 12px; border: 1.5px solid #EF4444; border-radius: 2px; display: inline-block; background: #FEE2E2;"></span> 🚫 ปิดที่นั่ง (${disabledSet.size} ที่)
+                <span style="width: 14px; height: 12px; border: 1.5px solid #EF4444; border-radius: 2px; display: inline-block; background: #FEE2E2;"></span> ปิดที่นั่ง (${disabledSet.size} ที่)
               </span>
             ` : ''}
             ${accessibleSet.size > 0 ? `
               <span style="display: flex; align-items: center; gap: 5px;">
-                <span style="width: 14px; height: 12px; border: 1.5px solid #3B82F6; border-radius: 2px; display: inline-block; background: #EFF6FF;"></span> ♿ คนพิการ (${accessibleSet.size} ที่)
+                <span style="width: 14px; height: 12px; border: 1.5px solid #3B82F6; border-radius: 2px; display: inline-block; background: #EFF6FF;"></span> คนพิการ (${accessibleSet.size} ที่)
               </span>
             ` : ''}
           </div>

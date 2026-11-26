@@ -13,6 +13,7 @@ import { BUILDING_17_DIRECTORY } from '../data/seed.js';
 import { FLOOR1_BLUEPRINT_BASE64, FLOOR2_BLUEPRINT_BASE64, BUILDING_FLOOR1_RAW_SVG, BUILDING_FLOOR2_RAW_SVG } from '../data/blueprint-base64.js';
 import { formatThaiDate, formatThaiTimeRange } from '../utils/thai-date.js';
 import { renderSeatingPlanInnerDiagram } from '../io/pdf-export.js';
+import { icon } from './icons.js';
 
 // =============================================================================
 // พิกัดรูปทรงห้องจริง (SVG Polygons) — อิงตามพิกัดภาพพิมพ์เขียวอาคาร 17
@@ -97,7 +98,7 @@ function renderSvgRoomPolygons(roomList, appState) {
     let category = 'other';
     if (isExam) {
       category = 'exam';
-      title = `ห้อง ${r.code} : ${roomName}\n🏫 ห้องสอบที่ ${examRoom.roomNumber} (CBT ${examRoom.capacity} ที่นั่ง)\nเลขที่นั่ง ${examRoom.seatStart}-${examRoom.seatEnd}\n👉 คลิกเพื่อดูผังที่นั่ง & รายละเอียด`;
+      title = `ห้อง ${r.code} : ${roomName}\nห้องสอบที่ ${examRoom.roomNumber} (CBT ${examRoom.capacity} ที่นั่ง)\nเลขที่นั่ง ${examRoom.seatStart}-${examRoom.seatEnd}\nคลิกเพื่อดูผังที่นั่ง & รายละเอียด`;
     } else if (dirItem && (dirItem.type === 'hall' || dirItem.type === 'auditorium' || dirItem.type === 'meeting')) {
       category = 'hall';
       title = `ห้อง ${r.code} : ${roomName}\n${dirItem.desc || 'ห้องประชุม/บรรยาย'}`;
@@ -154,10 +155,10 @@ export function renderFloorplanSvgWithAppState(rawSvg, floorNum, appState) {
     const desc = dirItem ? (dirItem.desc || '') : '';
 
     if (examRoom) {
-      const examTitle = `ห้องสอบที่ ${examRoom.roomNumber} : ${examRoom.name} (${examRoom.roomCode || examRoom.id})\nศูนย์สอบ CBT อาคาร 17 • ความจุ ${examRoom.capacity} ที่นั่ง [เลขที่ ${examRoom.seatStart || 1} - ${examRoom.seatEnd || examRoom.capacity}]\n👉 คลิกเพื่อเปิดดูผังที่นั่งสอบจริง`;
+      const examTitle = `ห้องสอบที่ ${examRoom.roomNumber} : ${examRoom.name} (${examRoom.roomCode || examRoom.id})\nศูนย์สอบ CBT อาคาร 17 • ความจุ ${examRoom.capacity} ที่นั่ง [เลขที่ ${examRoom.seatStart || 1} - ${examRoom.seatEnd || examRoom.capacity}]\nคลิกเพื่อเปิดดูผังที่นั่งสอบจริง`;
       return `<polygon id="${rId}" data-room="${code}" points="${points}" class="room is-exam-room floor-${floorNum}" fill="#F3E8FF" stroke="#7C3AED" stroke-width="2" data-action="view-room-detail" data-id="${examRoom.id}" role="button" tabindex="0" style="cursor: pointer; transition: all 0.15s ease;"><title>${examTitle}</title></polygon>`;
     } else {
-      const nonExamTitle = `ห้อง ${code} : ${roomName}\n(ไม่ได้ใช้เป็นห้องสอบ CBT)\n👉 คลิกเพื่อดูชื่อห้อง`;
+      const nonExamTitle = `ห้อง ${code} : ${roomName}\n(ไม่ได้ใช้เป็นห้องสอบ CBT)\nคลิกเพื่อดูชื่อห้อง`;
       return `<polygon id="${rId}" data-room="${code}" points="${points}" class="room is-non-exam-room floor-${floorNum}" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" data-action="view-non-exam-room" data-room-code="${code}" data-room-name="${roomName}" data-floor="${floorNum}" data-desc="${desc}" role="button" tabindex="0" style="cursor: pointer; transition: all 0.15s ease;"><title>${nonExamTitle}</title></polygon>`;
     }
   });
@@ -227,13 +228,13 @@ export function renderNonExamRoomModal(modalData) {
       <div class="modal" onclick="event.stopPropagation()" style="max-width: 440px; width: 90%; background: var(--bg-surface, #FFFFFF); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); border: 1px solid var(--border-subtle, #E2E8F0); animation: modalFadeIn 0.2s ease-out;">
         <div style="padding: 16px 20px; background: var(--bg-surface-elevated, #F8FAFC); border-bottom: 1px solid var(--border-subtle, #E2E8F0); display: flex; justify-content: space-between; align-items: center;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 20px;">🏢</span>
+            
             <strong style="font-size: 15px; color: var(--text-main, #0F172A);">ข้อมูลห้องประจำอาคาร 17</strong>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal" data-action="close-modal" style="padding: 3px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" data-action="close-modal" style="padding: 3px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
         <div style="padding: 24px 22px; text-align: center;">
-          <div style="display: inline-block; padding: 3px 10px; background: var(--brand-purple-light, #EDE9FE); color: var(--brand-purple, #3B1F54); font-size: 12px; font-weight: 700; border-radius: 20px; margin-bottom: 8px;">
+          <div style="display: inline-block; padding: 3px 10px; background: var(--brand-purple-light, #EDE9FE); color: var(--brand-purple, #3B1F54); font-size: 12px; font-weight: 700; border-radius: 4px; margin-bottom: 8px;">
             ชั้น ${floor || 1} • รหัสห้อง ${roomCode}
           </div>
           <h2 style="font-size: 22px; font-weight: 800; color: var(--brand-purple, #3B1F54); margin: 6px 0 12px 0; line-height: 1.3;">
@@ -241,7 +242,7 @@ export function renderNonExamRoomModal(modalData) {
           </h2>
           <div style="margin-bottom: 14px;">
             <span style="display: inline-block; padding: 4px 12px; background: #F1F5F9; color: #475569; font-size: 12.5px; font-weight: 600; border-radius: 6px; border: 1px solid #E2E8F0;">
-              ℹ️ ไม่ได้ใช้เป็นห้องสอบ CBT (ห้องทั่วไป)
+              ไม่ได้ใช้เป็นห้องสอบ CBT (ห้องทั่วไป)
             </span>
           </div>
           ${desc ? `<p style="font-size: 13.5px; color: var(--text-muted, #64748B); line-height: 1.5; margin: 0 0 8px 0;">${desc}</p>` : ''}
@@ -272,7 +273,7 @@ export function renderBuildingDirectoryTable(appState) {
 
   return `
     <div style="background: var(--bg-surface); padding: 16px; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 16px;">
-      <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">📑 สารบบอาคาร 17 ครบทุกห้อง (Building 17 Directory)</div>
+      <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">สารบบอาคาร 17 ครบทุกห้อง (Building 17 Directory)</div>
       <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 16px 0;">
         ถอดแบบตามป้ายบอกทางจริงของอาคาร 17 ครอบคลุมทั้งห้องสอบ CBT, ห้องประชุม, ห้องจัดกิจกรรม, และสิ่งอำนวยความสะดวก
       </p>
@@ -300,7 +301,7 @@ export function renderBuildingDirectoryTable(appState) {
                 <td>
                   ${examRoom ? `
                     <span class="badge badge-primary" style="font-weight: 700;">
-                      🏫 ห้องสอบที่ ${examRoom.roomNumber || examRoom.id.replace('R','')}
+                      ห้องสอบที่ ${examRoom.roomNumber || examRoom.id.replace('R','')}
                     </span>
                   ` : `
                     <span style="font-size: 12px; color: var(--text-muted);">${item.desc || 'พื้นที่สนับสนุน'}</span>
@@ -312,12 +313,12 @@ export function renderBuildingDirectoryTable(appState) {
                   ` : '-'}
                 </td>
                 <td>
-                  <span class="badge badge-normal">${item.type === 'computer' ? '💻 คอมพิวเตอร์' : item.type === 'auditorium' ? '🎭 สโลปบรรยาย' : item.type === 'facility' ? '♿ อำนวยความสะดวก' : '🏢 ห้องทั่วไป'}</span>
+                  <span class="badge badge-normal">${item.type === 'computer' ? 'คอมพิวเตอร์' : item.type === 'auditorium' ? 'สโลปบรรยาย' : item.type === 'facility' ? 'อำนวยความสะดวก' : 'ห้องทั่วไป'}</span>
                 </td>
                 <td style="text-align: center;">
                   ${examRoom ? `
-                    <button class="btn btn-accent btn-sm" data-action="view-room-detail" data-id="${examRoom.id}" style="padding: 3px 8px; font-size: 12px;">
-                      🏢 ดูข้อมูลห้อง
+                    <button class="btn btn-secondary btn-sm" data-action="view-room-detail" data-id="${examRoom.id}" style="padding: 3px 8px; font-size: 12px;">
+                      ดูข้อมูลห้อง
                     </button>
                   ` : `
                     <span style="font-size: 11px; color: #94a3b8;">-</span>
@@ -360,7 +361,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
       <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
         <div id="room-modal-seat-detail-box" style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; transition: all 0.2s ease;">
           <div style="font-size: 12.5px; color: #475569; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 18px;">💡</span>
+            
             <span>คลิกที่นั่งสอบในผังเพื่อดูรายละเอียดชื่อผู้เข้าสอบ หรือสถานะของที่นั่ง</span>
           </div>
           <div style="font-size: 11.5px; color: #64748B;">
@@ -376,7 +377,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
         <!-- คำอธิบายและกายภาพห้อง -->
         <div style="background: var(--bg-surface); padding: 16px; border-radius: 8px; border: 1px solid var(--border-subtle);">
           <div style="font-weight: 700; font-size: 14px; color: var(--text-main); margin-bottom: 6px;">
-            📝 ข้อมูลทั่วไปของห้องสอบ
+            ข้อมูลทั่วไปของห้องสอบ
           </div>
           <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin: 0;">
             ${room.description || `${room.name} เป็นห้องสอบมาตรฐานสำหรับรองรับการทดสอบวัดความรู้ความสามารถทั่วไป (ภาค ก) ด้วยระบบอิเล็กทรอนิกส์ (CBT) ของสำนักงาน ก.พ. ตั้งอยู่ ณ ${room.building} ชั้น ${room.floor}`}
@@ -387,7 +388,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              ❄️ ระบบปรับอากาศ
+              ระบบปรับอากาศ
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.airConditioners || 4} เครื่อง แบบกระจายลมรอบทิศทาง
@@ -396,7 +397,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
 
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              📹 กล้องวงจรปิด (CCTV)
+              กล้องวงจรปิด (CCTV)
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.cctvCount || 2} ตัว บันทึกภาพตลอดระยะเวลาการสอบ
@@ -405,7 +406,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
 
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              🚪 ประตูทางเข้า/ออก
+              ประตูทางเข้า/ออก
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.doors || 'ประตูมาตรฐาน 2 บาน'}
@@ -414,7 +415,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
 
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              ♿ การเข้าถึงสำหรับผู้พิการ
+              การเข้าถึงสำหรับผู้พิการ
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.accessibilityNote || (room.accessibleForDisabled ? 'มีทางลาดและลิฟต์ รองรับวีลแชร์' : 'มีลิฟต์โดยสาร')}
@@ -424,7 +425,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
 
         <!-- สถานที่ใกล้เคียง -->
         <div style="background: var(--bg-surface); padding: 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-          <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">📍 สถานที่ใกล้เคียง</div>
+          <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">สถานที่ใกล้เคียง</div>
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             ${(room.nearby || ['โถงกลาง', 'ลิฟต์โดยสาร', 'ห้องน้ำ']).map(n => `<span class="badge badge-normal">${n}</span>`).join('')}
           </div>
@@ -432,7 +433,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
 
         <!-- คำแนะนำสำหรับผู้คุมสอบ -->
         <div style="background: #eff6ff; padding: 14px; border-radius: 8px; border: 1px solid #bfdbfe;">
-          <div style="font-weight: 700; font-size: 13px; color: #1e40af; margin-bottom: 6px;">📋 คำแนะนำสำหรับผู้คุมสอบประจำห้องนี้</div>
+          <div style="font-weight: 700; font-size: 13px; color: #1e40af; margin-bottom: 6px;">คำแนะนำสำหรับผู้คุมสอบประจำห้องนี้</div>
           <ul style="font-size: 12px; color: #334155; line-height: 1.7; margin: 0; padding-left: 20px;">
             <li>เข้าประจำห้องสอบก่อนเวลาสอบอย่างน้อย 30 นาที เพื่อเปิดเครื่องและตรวจสอบระบบโปรเจคเตอร์</li>
             <li>ตรวจป้ายชื่อและเลขที่นั่งสอบให้ตรงกับใบรายชื่อผู้เข้าสอบ (${room.seatStart || 1} ถึง ${room.seatEnd || room.capacity})</li>
@@ -446,13 +447,13 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
       <div style="display: flex; flex-direction: column; gap: 14px;">
         <div style="background: var(--bg-surface); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <div>
-            <strong style="color: var(--primary-700); font-size: 14px;">📅 ตารางการใช้งานห้องสอบ & ผู้คุมสอบที่ได้รับมอบหมาย</strong>
+            <strong style="color: var(--primary-700); font-size: 14px;">ตารางการใช้งานห้องสอบ & ผู้คุมสอบที่ได้รับมอบหมาย</strong>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
               แสดงรอบการสอบทั้งหมดที่จัดขึ้นในห้อง ${room.roomCode || room.id} (${roomAllocs.length} รอบ)
             </div>
           </div>
           <button class="btn btn-primary btn-sm" id="btn-modal-goto-scheduler">
-            📅 ไปที่หน้าจัดตารางผู้คุม
+            ไปยังหน้าจัดตารางผู้คุม
           </button>
         </div>
 
@@ -488,7 +489,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
                         ${sess.name}
                       </div>
                       <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-                        📅 ${formatThaiDate(sess.date)} • ⏰ เวลาสอบ: ${formatThaiTimeRange(sess.startTime, sess.endTime)}
+                        ${formatThaiDate(sess.date)} • เวลาสอบ: ${formatThaiTimeRange(sess.startTime, sess.endTime)}
                       </div>
                     </div>
                     <div style="text-align: right;">
@@ -500,7 +501,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
                     <!-- หัวหน้าห้องสอบ -->
                     <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; border-left: 3px solid var(--primary-500);">
                       <div style="font-size: 11px; font-weight: 700; color: var(--primary-700); margin-bottom: 4px;">
-                        👔 หัวหน้าห้องสอบ (Chief Proctor)
+                        หัวหน้าห้องสอบ (Chief Proctor)
                       </div>
                       ${chiefP ? `
                         <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">
@@ -510,11 +511,11 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
                           ${chiefP.department}
                         </div>
                         <div style="font-size: 11px; color: var(--primary-600); margin-top: 4px;">
-                          📞 ${maskPDPA ? '08•-•••-••••' : chiefP.phone}
+                          โทร: ${maskPDPA ? '08•-•••-••••' : chiefP.phone}
                         </div>
                       ` : `
                         <div style="font-size: 12px; color: var(--danger-500); font-weight: 600;">
-                          ⚠️ ยังไม่ได้จัดหัวหน้าห้องสอบ
+                          ยังไม่ได้จัดหัวหน้าห้องสอบ
                         </div>
                       `}
                     </div>
@@ -526,7 +527,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
                       return `
                         <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; border-left: 3px solid #3b82f6;">
                           <div style="font-size: 11px; font-weight: 700; color: #2563eb; margin-bottom: 4px;">
-                            👤 กรรมการคุมสอบ (Proctor)
+                            กรรมการคุมสอบ (Proctor)
                           </div>
                           <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">
                             ${pp.academicTitle ? pp.academicTitle + " " : ""}${pp.firstName} ${pp.lastName}
@@ -535,17 +536,17 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
                             ${pp.department}
                           </div>
                           <div style="font-size: 11px; color: #2563eb; margin-top: 4px;">
-                            📞 ${maskPDPA ? '08•-•••-••••' : pp.phone}
+                            โทร: ${maskPDPA ? '08•-•••-••••' : pp.phone}
                           </div>
                         </div>
                       `;
                     }).join('') : `
                       <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; border-left: 3px solid #3b82f6;">
                         <div style="font-size: 11px; font-weight: 700; color: #2563eb; margin-bottom: 4px;">
-                          👤 กรรมการคุมสอบ (Proctor)
+                          กรรมการคุมสอบ (Proctor)
                         </div>
                         <div style="font-size: 12px; color: var(--danger-500); font-weight: 600;">
-                          ⚠️ ยังไม่ได้จัดกรรมการคุมสอบ
+                          ยังไม่ได้จัดกรรมการคุมสอบ
                         </div>
                       </div>
                     `}
@@ -573,10 +574,10 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
               <span class="badge badge-normal" style="color: #16a34a; font-weight: 700;">พร้อมใช้งาน</span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-              📍 ${room.building} (ชั้น ${room.floor}) • ${room.wing || 'อาคาร 17'}
+              ${room.building} (ชั้น ${room.floor}) • ${room.wing || 'อาคาร 17'}
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <!-- Specs Bar & Subnav Tabs (ปรับลดขนาดเพื่อให้ผังห้องเด่นชัด เต็มตา ไม่ต้องเลื่อนดู) -->
@@ -585,39 +586,39 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
             <!-- แถบสเปกแบบ Slim ประหยัดพื้นที่ในหน้าผังที่นั่ง -->
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; padding: 5px 12px; background: var(--bg-surface-elevated, #F8FAFC); border-radius: 6px; border: 1px solid var(--border-subtle);">
               <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569; flex-wrap: wrap;">
-                <span>👥 ความจุ: <strong style="color: var(--primary-700);">${(room.capacity || 0) - (room.disabledSeats || []).length} / ${room.capacity} ที่</strong></span>
+                <span>ความจุ: <strong style="color: var(--primary-700);">${(room.capacity || 0) - (room.disabledSeats || []).length} / ${room.capacity} ที่</strong></span>
                 <span style="color: #CBD5E1;">•</span>
-                <span>🔢 ช่วงเลขที่นั่ง: <strong style="color: var(--text-main);">${room.seatStart || 1} - ${room.seatEnd || room.capacity}</strong></span>
+                <span>ช่วงเลขที่นั่ง: <strong style="color: var(--text-main);">${room.seatStart || 1} - ${room.seatEnd || room.capacity}</strong></span>
                 <span style="color: #CBD5E1;">•</span>
-                <span>💻 ${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'บรรยาย'}</span>
+                <span>${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'บรรยาย'}</span>
                 <span style="color: #CBD5E1;">•</span>
-                <span>🚪 ${room.doors || '2 บาน'}</span>
+                <span>ประตู: ${room.doors || '2 บาน'}</span>
               </div>
               <div style="display: flex; gap: 4px; align-items: center;">
-                ${(room.disabledSeats || []).length > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">🚫 ปิด ${room.disabledSeats.length} ที่</span>` : ''}
-                ${(room.accessibleSeats || []).length > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">♿ คนพิการ ${room.accessibleSeats.length} ที่</span>` : ''}
+                ${(room.disabledSeats || []).length > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">ปิด ${room.disabledSeats.length} ที่</span>` : ''}
+                ${(room.accessibleSeats || []).length > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">คนพิการ ${room.accessibleSeats.length} ที่</span>` : ''}
               </div>
             </div>
           ` : `
             <div class="room-metrics-grid" style="margin-bottom: 12px;">
               <div class="room-metric-box">
-                <span class="label">👥 ความจุที่นั่งสอบ</span>
+                <span class="label">ความจุที่นั่งสอบ</span>
                 <span class="value" style="color: var(--primary-700);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #15803D;">${(room.capacity || 0) - room.disabledSeats.length}</span> / ${room.capacity} ที่` : `${room.capacity} ที่นั่ง`}</span>
-                <span style="font-size: 11px; color: var(--text-muted);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #DC2626; font-weight: 700;">(🚫 ปิด ${room.disabledSeats.length} ที่) • </span>` : ''}${room.seatStart && room.seatEnd ? `เลขที่ ${room.seatStart} - ${room.seatEnd}` : ''}</span>
+                <span style="font-size: 11px; color: var(--text-muted);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #DC2626; font-weight: 700;">(ปิด ${room.disabledSeats.length} ที่) • </span>` : ''}${room.seatStart && room.seatEnd ? `เลขที่ ${room.seatStart} - ${room.seatEnd}` : ''}</span>
               </div>
               <div class="room-metric-box">
-                <span class="label">💻 ประเภทการสอบ</span>
+                <span class="label">ประเภทการสอบ</span>
                 <span class="value" style="font-size: 13px;">${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'ห้องบรรยายสโลป'}</span>
                 <span style="font-size: 11px; color: var(--text-muted);">${room.layoutType === 'trapezoid-rows' ? 'สโลปใหญ่ 6 แถว' : 'ผังจัดโต๊ะมาตรฐาน'}</span>
               </div>
               <div class="room-metric-box">
-                <span class="label">🚪 ประตู & ทางเข้า</span>
+                <span class="label">ประตู & ทางเข้า</span>
                 <span class="value" style="font-size: 13px;">${room.doors || (room.doorPosition === 'front-both' ? 'หน้าห้อง 2 บาน' : 'ข้างห้อง 2 บาน')}</span>
                 <span style="font-size: 11px; color: var(--text-muted);">${room.doorPosition === 'right-side-two' ? 'ฝั่งขวา' : room.doorPosition === 'left-side-two' ? 'ฝั่งซ้าย' : 'ซ้าย-ขวา'}</span>
               </div>
               <div class="room-metric-box">
-                <span class="label">♿ ความสะดวก & เข้าถึง</span>
-                <span class="value" style="font-size: 13px;">${room.accessibleForDisabled ? '♿ รองรับผู้พิการ' : 'มีลิฟต์โดยสาร'}</span>
+                <span class="label">ความสะดวก & การเข้าถึง</span>
+                <span class="value" style="font-size: 13px;">${room.accessibleForDisabled ? 'รองรับผู้พิการ' : 'มีลิฟต์โดยสาร'}</span>
                 <span style="font-size: 11px; color: var(--text-muted);">${room.floor === 1 ? 'ใกล้ห้องน้ำ 17112' : 'ใกล้ห้องน้ำ 17214'}</span>
               </div>
             </div>
@@ -626,13 +627,13 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
           <!-- Subnav Tabs (กะทัดรัด สบายตา) -->
           <div class="room-detail-subnav" style="margin-bottom: 8px; padding-bottom: 6px;">
             <button class="room-detail-subnav-btn ${subTab === 'seating' ? 'active' : ''}" data-room-detail-tab="seating" style="padding: 5px 12px; font-size: 12px;">
-              🗺️ แผนผังที่นั่งสอบจริง (Seating Plan)
+              แผนผังที่นั่งสอบจริง (Seating Plan)
             </button>
             <button class="room-detail-subnav-btn ${subTab === 'specs' ? 'active' : ''}" data-room-detail-tab="specs" style="padding: 5px 12px; font-size: 12px;">
-              🏢 ข้อมูลห้อง & อุปกรณ์ (Facilities & Specs)
+              ข้อมูลห้อง & อุปกรณ์ (Facilities & Specs)
             </button>
             <button class="room-detail-subnav-btn ${subTab === 'proctors' ? 'active' : ''}" data-room-detail-tab="proctors" style="padding: 5px 12px; font-size: 12px;">
-              📅 รอบการสอบ & ผู้คุมสอบ (${roomAllocs.length} รอบ)
+              รอบการสอบ & ผู้คุมสอบ (${roomAllocs.length} รอบ)
             </button>
           </div>
         </div>
@@ -646,19 +647,19 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0; background: var(--bg-surface); padding: 12px 16px; border-top: 1px solid var(--border-subtle); z-index: 10;">
           ${!isVisitor ? `
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-accent btn-sm" data-action="print-room-sign" data-id="${room.id}" style="font-weight: 700;">
-              🖨️ พิมพ์ชุดป้ายหน้าห้อง & ผังที่นั่ง (PDF 4 แผ่น)
+            <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${room.id}" style="font-weight: 700;">
+              ${icon('print', 14)} พิมพ์ชุดป้ายหน้าห้อง & ผังที่นั่ง (PDF 4 แผ่น)
             </button>
             <button class="btn btn-primary btn-sm" data-action="print-room-seat-slips" data-id="${room.id}" style="background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important;">
-              🖨️ พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้ (8 ที่นั่ง/A4)
+              ${icon('print', 14)} พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้ (8 ที่นั่ง/A4)
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-print-room-signoff" data-id="${room.id}">
-              📋 ใบเซ็นชื่อผู้คุมห้องนี้
+              ใบเซ็นชื่อผู้คุมห้องนี้
             </button>
           </div>
           ` : `
           <div style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
-            <span>📍 อาคาร 17 ศูนย์ทดสอบคอมพิวเตอร์ CBT • มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
+            <span>อาคาร 17 ศูนย์ทดสอบคอมพิวเตอร์ CBT • มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
           </div>
           `}
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>

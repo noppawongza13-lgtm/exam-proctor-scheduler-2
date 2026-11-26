@@ -3873,6 +3873,108 @@ function calculateMinimumProctors({
 }
 
 
+// === Module: src/ui/icons.js ===
+/**
+ * Central Inline SVG Icon System
+ * Unified stroke 1.5px, currentColor, customizable size (default 16px for buttons, 18px for menus)
+ * No external dependencies.
+ */
+
+const ICONS = {
+  // Navigation & Actions
+  'close': '<path d="M18 6L6 18M6 6l12 12"/>',
+  'x': '<path d="M18 6L6 18M6 6l12 12"/>',
+  'plus': '<path d="M12 5v14M5 12h14"/>',
+  'check': '<path d="M20 6L9 17l-5-5"/>',
+  'check-circle': '<circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>',
+  'alert-triangle': '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+  'alert-circle': '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  'ban': '<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/>',
+
+  // Primary Action Icons
+  'print': '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  'trash': '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+  'edit': '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  'export': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  'import': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  'search': '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  'refresh': '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  'copy': '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  'eye': '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  'save': '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+
+  // Administrative & University Domain
+  'user': '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'users': '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  'calendar': '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  'building': '<rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  'room': '<path d="M3 21h18M4 21V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v17M14 11h2"/>',
+  'map': '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+  'layout': '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+  'grid': '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  'table': '<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  'clipboard': '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
+  'id-card': '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/>',
+  'settings': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  'sliders': '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  'lock': '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  'unlock': '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  'shield': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  'history': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><path d="M1 12a11 11 0 0 1 3.2-7.8"/>',
+  'filter': '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+  'bell': '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  'monitor': '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+  'phone': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  'mail': '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  'play': '<polygon points="5 3 19 12 5 21 5 3"/>',
+  'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  'chevron-down': '<polyline points="6 9 12 15 18 9"/>',
+  'chevron-up': '<polyline points="18 15 12 9 6 15"/>',
+  'chevron-right': '<polyline points="9 18 15 12 9 6"/>',
+  'chevron-left': '<polyline points="15 18 9 12 15 6"/>',
+  'star': '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  'accessible': '<circle cx="12" cy="4" r="2"/><path d="M9 20l3-6 4 1v5"/><path d="M6 12h8l3-4"/>'
+};
+
+/**
+ * Generate an inline SVG icon string
+ * @param {string} name - Name of the icon
+ * @param {number|object} [options=16] - Size in pixels (e.g. 16, 18) or options object { size, className, strokeWidth }
+ * @param {string} [extraClass=''] - Additional CSS class name
+ * @returns {string} - Complete SVG markup
+ */
+function icon(name, options = 16, extraClass = '') {
+  let size = 16;
+  let className = '';
+  let strokeWidth = 1.5;
+
+  if (typeof options === 'number') {
+    size = options;
+    className = extraClass;
+  } else if (typeof options === 'object' && options !== null) {
+    size = options.size || 16;
+    className = options.className || extraClass || '';
+    strokeWidth = options.strokeWidth || 1.5;
+  }
+
+  const inner = ICONS[name] || ICONS['help-circle'];
+  const fullClass = `ui-icon ui-icon-${name} ${className}`.trim();
+
+  return `<svg class="${fullClass}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+
+// Make globally accessible for bundling and runtime
+if (typeof window !== 'undefined') {
+  window.icon = icon;
+}
+
+
 // === Module: src/io/excel-export.js ===
 /**
  * โมดูลส่งออก Excel (.xlsx) หลายชีต (Multi-sheet Excel Exporter)
@@ -4099,6 +4201,7 @@ function downloadFile(content, filename, contentType) {
  * "ส่งออก PDF สำหรับพิมพ์ ใช้ฟอนต์ไทย Sarabun ให้แสดงถูกต้อง
  *  มีใบลงนามผู้คุมสอบ (รายห้อง/รายรอบ) พร้อมช่องลายมือชื่อและเวลามา-กลับ"
  */
+
 
 
 
@@ -4712,7 +4815,7 @@ function renderSeatingPlanInnerDiagram(room) {
     const isAcc = accessibleSet.has(s);
     const assignedSeat = isDisabled ? '—' : (deskToExamineeMap.get(s) || s);
     let cls = compact ? 'seat-cell seat-cell-compact' : 'seat-cell';
-    let title = isDisabled ? `โต๊ะตัวที่ ${s} (🚫 ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${s}) • คลิกเพื่อดูรายละเอียดผู้เข้าสอบ`;
+    let title = isDisabled ? `โต๊ะตัวที่ ${s} (ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${s}) • คลิกเพื่อดูรายละเอียดผู้เข้าสอบ`;
     let extraStyle = 'position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; font-size: 12px; font-weight: 700; border-radius: 4px; box-sizing: border-box; cursor: pointer; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease;';
 
     if (isDisabled) {
@@ -4720,13 +4823,13 @@ function renderSeatingPlanInnerDiagram(room) {
       extraStyle += ' background: #FEE2E2 !important; border-color: #EF4444 !important; color: #DC2626 !important; font-weight: 800;';
     } else if (isAcc) {
       cls += ' seat-cell-accessible';
-      title += ' (♿ ที่นั่งสำหรับคนพิการ)';
+      title += ' (ที่นั่งสำหรับคนพิการ)';
       extraStyle += ' background: #EFF6FF !important; border-color: #3B82F6 !important; color: #1E40AF !important; font-weight: 800;';
     }
 
     const badge = isDisabled
-      ? `<span style="position: absolute; top: -5px; right: -5px; background: #EF4444; color: white; border-radius: 50%; width: 11px; height: 11px; font-size: 7.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; line-height: 1;">✕</span>`
-      : (isAcc ? `<span style="position: absolute; top: -6px; right: -5px; font-size: 9px; line-height: 1;">♿</span>` : '');
+      ? `<span style="position: absolute; top: -5px; right: -5px; background: #EF4444; color: white; border-radius: 50%; width: 11px; height: 11px; font-size: 7.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; line-height: 1;">${icon('close', 8)}</span>`
+      : (isAcc ? `<span style="position: absolute; top: -6px; right: -5px; font-size: 9px; line-height: 1; color: #2563EB;">${icon('accessible', 10)}</span>` : '');
 
     const rCode = room.roomCode || room.code || room.id;
     return `<div class="${cls}" data-seat="${assignedSeat}" data-desk="${s}" data-room="${rCode}" title="${title}" style="${extraStyle}">${assignedSeat}${badge}</div>`;
@@ -4758,7 +4861,7 @@ function renderSeatingPlanInnerDiagram(room) {
       <div style="display: flex; flex-direction: column; gap: 9px; align-items: center; width: 100%; margin-top: 14px;">
         ${room.rows.map(r => `
           <div style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;">
-            <div style="font-size: 11px; color: #64748b; width: 55px; text-align: right; font-weight: 600;">แถวที่ ${r.rowNum} ➜</div>
+            <div style="font-size: 11px; color: #64748b; width: 55px; text-align: right; font-weight: 600;">แถวที่ ${r.rowNum} →</div>
             ${r.left ? `
               <div style="display: flex; gap: 4px;">
                 ${r.left.map(s => renderCell(s)).join('')}
@@ -4771,7 +4874,7 @@ function renderSeatingPlanInnerDiagram(room) {
                 <div class="seat-cell">000</div>
               </div>
             `}
-            <div style="font-size: 12px; color: #94a3b8; padding: 0 4px;">➜</div>
+            <div style="font-size: 12px; color: #94a3b8; padding: 0 4px;">→</div>
             ${r.right ? `
               <div style="display: flex; gap: 4px;">
                 ${r.right.map(s => renderCell(s)).join('')}
@@ -4798,7 +4901,7 @@ function renderSeatingPlanInnerDiagram(room) {
             <div style="display: flex; gap: 6px;">
               ${block.columns.map((col, cIdx) => `
                 <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                  <span style="font-size: 10px; color: #94A3B8; line-height: 1;">⬇️</span>
+                  <span style="display:inline-flex; align-items:center; color: #94A3B8; line-height: 1;">${icon('chevron-down', 11)}</span>
                   ${col.map(s => renderCell(s)).join('')}
                 </div>
               `).join('')}
@@ -4826,19 +4929,19 @@ function renderSeatingPlanInnerDiagram(room) {
       <div class="room-wall-front" style="display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 42px; padding: 6px 16px; border-bottom: 2px solid var(--border-subtle, #E2E8F0); background: var(--bg-surface-elevated, #F8FAFC); gap: 12px; box-sizing: border-box;">
         <!-- ประตูซ้าย -->
         <div style="flex: 1 1 0%; display: flex; justify-content: flex-start; align-items: center; min-width: 0;">
-          ${(isFrontBoth || isLeftSide) ? `<div class="door-badge door-left" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">🚪 ประตูทางเข้า/ออก (${isLeftSide ? 'ฝั่งซ้าย' : 'ซ้าย'})</div>` : '<div style="visibility: hidden;">🚪</div>'}
+          ${(isFrontBoth || isLeftSide) ? `<div class="door-badge door-left" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตูทางเข้า/ออก (${isLeftSide ? 'ฝั่งซ้าย' : 'ซ้าย'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
         </div>
 
         <!-- จอโปรเจคเตอร์ตรงกลาง -->
         <div style="flex: 2 1 auto; display: flex; justify-content: center; align-items: center; min-width: 0;">
           <div class="projector-screen-badge" style="white-space: nowrap; font-size: 12.5px; font-weight: 800; background: #EDE9FE; border: 1.5px solid #7C3AED; color: #5B21B6; padding: 5px 18px; border-radius: 6px; box-shadow: 0 1px 3px rgba(124,58,237,0.18);">
-            📽️ จอโปรเจคเตอร์ & บอร์ดหน้าห้องสอบ
+            จอโปรเจคเตอร์ & บอร์ดหน้าห้องสอบ
           </div>
         </div>
 
         <!-- ประตูขวา -->
         <div style="flex: 1 1 0%; display: flex; justify-content: flex-end; align-items: center; min-width: 0;">
-          ${(isFrontBoth || isRightSide) ? `<div class="door-badge door-right" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">🚪 ประตูทางเข้า/ออก (${isRightSide ? 'ฝั่งขวา' : 'ขวา'})</div>` : '<div style="visibility: hidden;">🚪</div>'}
+          ${(isFrontBoth || isRightSide) ? `<div class="door-badge door-right" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตูทางเข้า/ออก (${isRightSide ? 'ฝั่งขวา' : 'ขวา'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
         </div>
       </div>
 
@@ -4854,12 +4957,12 @@ function renderSeatingPlanInnerDiagram(room) {
             </span>
             ${disabledSet.size > 0 ? `
               <span style="display: flex; align-items: center; gap: 5px;">
-                <span style="width: 14px; height: 12px; border: 1.5px solid #EF4444; border-radius: 2px; display: inline-block; background: #FEE2E2;"></span> 🚫 ปิดที่นั่ง (${disabledSet.size} ที่)
+                <span style="width: 14px; height: 12px; border: 1.5px solid #EF4444; border-radius: 2px; display: inline-block; background: #FEE2E2;"></span> ปิดที่นั่ง (${disabledSet.size} ที่)
               </span>
             ` : ''}
             ${accessibleSet.size > 0 ? `
               <span style="display: flex; align-items: center; gap: 5px;">
-                <span style="width: 14px; height: 12px; border: 1.5px solid #3B82F6; border-radius: 2px; display: inline-block; background: #EFF6FF;"></span> ♿ คนพิการ (${accessibleSet.size} ที่)
+                <span style="width: 14px; height: 12px; border: 1.5px solid #3B82F6; border-radius: 2px; display: inline-block; background: #EFF6FF;"></span> คนพิการ (${accessibleSet.size} ที่)
               </span>
             ` : ''}
           </div>
@@ -9509,6 +9612,7 @@ class ProctorAIAgent {
 
 
 
+
 // =============================================================================
 // พิกัดรูปทรงห้องจริง (SVG Polygons) — อิงตามพิกัดภาพพิมพ์เขียวอาคาร 17
 // Floor 2 ขนาดภาพ: 605 x 392 px (viewBox="0 0 605 392")
@@ -9592,7 +9696,7 @@ function renderSvgRoomPolygons(roomList, appState) {
     let category = 'other';
     if (isExam) {
       category = 'exam';
-      title = `ห้อง ${r.code} : ${roomName}\n🏫 ห้องสอบที่ ${examRoom.roomNumber} (CBT ${examRoom.capacity} ที่นั่ง)\nเลขที่นั่ง ${examRoom.seatStart}-${examRoom.seatEnd}\n👉 คลิกเพื่อดูผังที่นั่ง & รายละเอียด`;
+      title = `ห้อง ${r.code} : ${roomName}\nห้องสอบที่ ${examRoom.roomNumber} (CBT ${examRoom.capacity} ที่นั่ง)\nเลขที่นั่ง ${examRoom.seatStart}-${examRoom.seatEnd}\nคลิกเพื่อดูผังที่นั่ง & รายละเอียด`;
     } else if (dirItem && (dirItem.type === 'hall' || dirItem.type === 'auditorium' || dirItem.type === 'meeting')) {
       category = 'hall';
       title = `ห้อง ${r.code} : ${roomName}\n${dirItem.desc || 'ห้องประชุม/บรรยาย'}`;
@@ -9649,10 +9753,10 @@ function renderFloorplanSvgWithAppState(rawSvg, floorNum, appState) {
     const desc = dirItem ? (dirItem.desc || '') : '';
 
     if (examRoom) {
-      const examTitle = `ห้องสอบที่ ${examRoom.roomNumber} : ${examRoom.name} (${examRoom.roomCode || examRoom.id})\nศูนย์สอบ CBT อาคาร 17 • ความจุ ${examRoom.capacity} ที่นั่ง [เลขที่ ${examRoom.seatStart || 1} - ${examRoom.seatEnd || examRoom.capacity}]\n👉 คลิกเพื่อเปิดดูผังที่นั่งสอบจริง`;
+      const examTitle = `ห้องสอบที่ ${examRoom.roomNumber} : ${examRoom.name} (${examRoom.roomCode || examRoom.id})\nศูนย์สอบ CBT อาคาร 17 • ความจุ ${examRoom.capacity} ที่นั่ง [เลขที่ ${examRoom.seatStart || 1} - ${examRoom.seatEnd || examRoom.capacity}]\nคลิกเพื่อเปิดดูผังที่นั่งสอบจริง`;
       return `<polygon id="${rId}" data-room="${code}" points="${points}" class="room is-exam-room floor-${floorNum}" fill="#F3E8FF" stroke="#7C3AED" stroke-width="2" data-action="view-room-detail" data-id="${examRoom.id}" role="button" tabindex="0" style="cursor: pointer; transition: all 0.15s ease;"><title>${examTitle}</title></polygon>`;
     } else {
-      const nonExamTitle = `ห้อง ${code} : ${roomName}\n(ไม่ได้ใช้เป็นห้องสอบ CBT)\n👉 คลิกเพื่อดูชื่อห้อง`;
+      const nonExamTitle = `ห้อง ${code} : ${roomName}\n(ไม่ได้ใช้เป็นห้องสอบ CBT)\nคลิกเพื่อดูชื่อห้อง`;
       return `<polygon id="${rId}" data-room="${code}" points="${points}" class="room is-non-exam-room floor-${floorNum}" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" data-action="view-non-exam-room" data-room-code="${code}" data-room-name="${roomName}" data-floor="${floorNum}" data-desc="${desc}" role="button" tabindex="0" style="cursor: pointer; transition: all 0.15s ease;"><title>${nonExamTitle}</title></polygon>`;
     }
   });
@@ -9722,13 +9826,13 @@ function renderNonExamRoomModal(modalData) {
       <div class="modal" onclick="event.stopPropagation()" style="max-width: 440px; width: 90%; background: var(--bg-surface, #FFFFFF); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); border: 1px solid var(--border-subtle, #E2E8F0); animation: modalFadeIn 0.2s ease-out;">
         <div style="padding: 16px 20px; background: var(--bg-surface-elevated, #F8FAFC); border-bottom: 1px solid var(--border-subtle, #E2E8F0); display: flex; justify-content: space-between; align-items: center;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 20px;">🏢</span>
+            
             <strong style="font-size: 15px; color: var(--text-main, #0F172A);">ข้อมูลห้องประจำอาคาร 17</strong>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal" data-action="close-modal" style="padding: 3px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" data-action="close-modal" style="padding: 3px 8px; border-radius: 6px; font-weight: 700; cursor: pointer;" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
         <div style="padding: 24px 22px; text-align: center;">
-          <div style="display: inline-block; padding: 3px 10px; background: var(--brand-purple-light, #EDE9FE); color: var(--brand-purple, #3B1F54); font-size: 12px; font-weight: 700; border-radius: 20px; margin-bottom: 8px;">
+          <div style="display: inline-block; padding: 3px 10px; background: var(--brand-purple-light, #EDE9FE); color: var(--brand-purple, #3B1F54); font-size: 12px; font-weight: 700; border-radius: 4px; margin-bottom: 8px;">
             ชั้น ${floor || 1} • รหัสห้อง ${roomCode}
           </div>
           <h2 style="font-size: 22px; font-weight: 800; color: var(--brand-purple, #3B1F54); margin: 6px 0 12px 0; line-height: 1.3;">
@@ -9736,7 +9840,7 @@ function renderNonExamRoomModal(modalData) {
           </h2>
           <div style="margin-bottom: 14px;">
             <span style="display: inline-block; padding: 4px 12px; background: #F1F5F9; color: #475569; font-size: 12.5px; font-weight: 600; border-radius: 6px; border: 1px solid #E2E8F0;">
-              ℹ️ ไม่ได้ใช้เป็นห้องสอบ CBT (ห้องทั่วไป)
+              ไม่ได้ใช้เป็นห้องสอบ CBT (ห้องทั่วไป)
             </span>
           </div>
           ${desc ? `<p style="font-size: 13.5px; color: var(--text-muted, #64748B); line-height: 1.5; margin: 0 0 8px 0;">${desc}</p>` : ''}
@@ -9767,7 +9871,7 @@ function renderBuildingDirectoryTable(appState) {
 
   return `
     <div style="background: var(--bg-surface); padding: 16px; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 16px;">
-      <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">📑 สารบบอาคาร 17 ครบทุกห้อง (Building 17 Directory)</div>
+      <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">สารบบอาคาร 17 ครบทุกห้อง (Building 17 Directory)</div>
       <p style="font-size: 13px; color: var(--text-muted); margin: 0 0 16px 0;">
         ถอดแบบตามป้ายบอกทางจริงของอาคาร 17 ครอบคลุมทั้งห้องสอบ CBT, ห้องประชุม, ห้องจัดกิจกรรม, และสิ่งอำนวยความสะดวก
       </p>
@@ -9795,7 +9899,7 @@ function renderBuildingDirectoryTable(appState) {
                 <td>
                   ${examRoom ? `
                     <span class="badge badge-primary" style="font-weight: 700;">
-                      🏫 ห้องสอบที่ ${examRoom.roomNumber || examRoom.id.replace('R','')}
+                      ห้องสอบที่ ${examRoom.roomNumber || examRoom.id.replace('R','')}
                     </span>
                   ` : `
                     <span style="font-size: 12px; color: var(--text-muted);">${item.desc || 'พื้นที่สนับสนุน'}</span>
@@ -9807,12 +9911,12 @@ function renderBuildingDirectoryTable(appState) {
                   ` : '-'}
                 </td>
                 <td>
-                  <span class="badge badge-normal">${item.type === 'computer' ? '💻 คอมพิวเตอร์' : item.type === 'auditorium' ? '🎭 สโลปบรรยาย' : item.type === 'facility' ? '♿ อำนวยความสะดวก' : '🏢 ห้องทั่วไป'}</span>
+                  <span class="badge badge-normal">${item.type === 'computer' ? 'คอมพิวเตอร์' : item.type === 'auditorium' ? 'สโลปบรรยาย' : item.type === 'facility' ? 'อำนวยความสะดวก' : 'ห้องทั่วไป'}</span>
                 </td>
                 <td style="text-align: center;">
                   ${examRoom ? `
-                    <button class="btn btn-accent btn-sm" data-action="view-room-detail" data-id="${examRoom.id}" style="padding: 3px 8px; font-size: 12px;">
-                      🏢 ดูข้อมูลห้อง
+                    <button class="btn btn-secondary btn-sm" data-action="view-room-detail" data-id="${examRoom.id}" style="padding: 3px 8px; font-size: 12px;">
+                      ดูข้อมูลห้อง
                     </button>
                   ` : `
                     <span style="font-size: 11px; color: #94a3b8;">-</span>
@@ -9855,7 +9959,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
       <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
         <div id="room-modal-seat-detail-box" style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; transition: all 0.2s ease;">
           <div style="font-size: 12.5px; color: #475569; display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 18px;">💡</span>
+            
             <span>คลิกที่นั่งสอบในผังเพื่อดูรายละเอียดชื่อผู้เข้าสอบ หรือสถานะของที่นั่ง</span>
           </div>
           <div style="font-size: 11.5px; color: #64748B;">
@@ -9871,7 +9975,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
         <!-- คำอธิบายและกายภาพห้อง -->
         <div style="background: var(--bg-surface); padding: 16px; border-radius: 8px; border: 1px solid var(--border-subtle);">
           <div style="font-weight: 700; font-size: 14px; color: var(--text-main); margin-bottom: 6px;">
-            📝 ข้อมูลทั่วไปของห้องสอบ
+            ข้อมูลทั่วไปของห้องสอบ
           </div>
           <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin: 0;">
             ${room.description || `${room.name} เป็นห้องสอบมาตรฐานสำหรับรองรับการทดสอบวัดความรู้ความสามารถทั่วไป (ภาค ก) ด้วยระบบอิเล็กทรอนิกส์ (CBT) ของสำนักงาน ก.พ. ตั้งอยู่ ณ ${room.building} ชั้น ${room.floor}`}
@@ -9882,7 +9986,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              ❄️ ระบบปรับอากาศ
+              ระบบปรับอากาศ
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.airConditioners || 4} เครื่อง แบบกระจายลมรอบทิศทาง
@@ -9891,7 +9995,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
 
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              📹 กล้องวงจรปิด (CCTV)
+              กล้องวงจรปิด (CCTV)
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.cctvCount || 2} ตัว บันทึกภาพตลอดระยะเวลาการสอบ
@@ -9900,7 +10004,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
 
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              🚪 ประตูทางเข้า/ออก
+              ประตูทางเข้า/ออก
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.doors || 'ประตูมาตรฐาน 2 บาน'}
@@ -9909,7 +10013,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
 
           <div style="background: var(--bg-surface-elevated); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
             <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-              ♿ การเข้าถึงสำหรับผู้พิการ
+              การเข้าถึงสำหรับผู้พิการ
             </div>
             <div style="font-size: 13px; color: var(--text-muted);">
               ${room.accessibilityNote || (room.accessibleForDisabled ? 'มีทางลาดและลิฟต์ รองรับวีลแชร์' : 'มีลิฟต์โดยสาร')}
@@ -9919,7 +10023,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
 
         <!-- สถานที่ใกล้เคียง -->
         <div style="background: var(--bg-surface); padding: 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-          <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">📍 สถานที่ใกล้เคียง</div>
+          <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px;">สถานที่ใกล้เคียง</div>
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             ${(room.nearby || ['โถงกลาง', 'ลิฟต์โดยสาร', 'ห้องน้ำ']).map(n => `<span class="badge badge-normal">${n}</span>`).join('')}
           </div>
@@ -9927,7 +10031,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
 
         <!-- คำแนะนำสำหรับผู้คุมสอบ -->
         <div style="background: #eff6ff; padding: 14px; border-radius: 8px; border: 1px solid #bfdbfe;">
-          <div style="font-weight: 700; font-size: 13px; color: #1e40af; margin-bottom: 6px;">📋 คำแนะนำสำหรับผู้คุมสอบประจำห้องนี้</div>
+          <div style="font-weight: 700; font-size: 13px; color: #1e40af; margin-bottom: 6px;">คำแนะนำสำหรับผู้คุมสอบประจำห้องนี้</div>
           <ul style="font-size: 12px; color: #334155; line-height: 1.7; margin: 0; padding-left: 20px;">
             <li>เข้าประจำห้องสอบก่อนเวลาสอบอย่างน้อย 30 นาที เพื่อเปิดเครื่องและตรวจสอบระบบโปรเจคเตอร์</li>
             <li>ตรวจป้ายชื่อและเลขที่นั่งสอบให้ตรงกับใบรายชื่อผู้เข้าสอบ (${room.seatStart || 1} ถึง ${room.seatEnd || room.capacity})</li>
@@ -9941,13 +10045,13 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
       <div style="display: flex; flex-direction: column; gap: 14px;">
         <div style="background: var(--bg-surface); padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <div>
-            <strong style="color: var(--primary-700); font-size: 14px;">📅 ตารางการใช้งานห้องสอบ & ผู้คุมสอบที่ได้รับมอบหมาย</strong>
+            <strong style="color: var(--primary-700); font-size: 14px;">ตารางการใช้งานห้องสอบ & ผู้คุมสอบที่ได้รับมอบหมาย</strong>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
               แสดงรอบการสอบทั้งหมดที่จัดขึ้นในห้อง ${room.roomCode || room.id} (${roomAllocs.length} รอบ)
             </div>
           </div>
           <button class="btn btn-primary btn-sm" id="btn-modal-goto-scheduler">
-            📅 ไปที่หน้าจัดตารางผู้คุม
+            ไปยังหน้าจัดตารางผู้คุม
           </button>
         </div>
 
@@ -9983,7 +10087,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
                         ${sess.name}
                       </div>
                       <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-                        📅 ${formatThaiDate(sess.date)} • ⏰ เวลาสอบ: ${formatThaiTimeRange(sess.startTime, sess.endTime)}
+                        ${formatThaiDate(sess.date)} • เวลาสอบ: ${formatThaiTimeRange(sess.startTime, sess.endTime)}
                       </div>
                     </div>
                     <div style="text-align: right;">
@@ -9995,7 +10099,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
                     <!-- หัวหน้าห้องสอบ -->
                     <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; border-left: 3px solid var(--primary-500);">
                       <div style="font-size: 11px; font-weight: 700; color: var(--primary-700); margin-bottom: 4px;">
-                        👔 หัวหน้าห้องสอบ (Chief Proctor)
+                        หัวหน้าห้องสอบ (Chief Proctor)
                       </div>
                       ${chiefP ? `
                         <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">
@@ -10005,11 +10109,11 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
                           ${chiefP.department}
                         </div>
                         <div style="font-size: 11px; color: var(--primary-600); margin-top: 4px;">
-                          📞 ${maskPDPA ? '08•-•••-••••' : chiefP.phone}
+                          โทร: ${maskPDPA ? '08•-•••-••••' : chiefP.phone}
                         </div>
                       ` : `
                         <div style="font-size: 12px; color: var(--danger-500); font-weight: 600;">
-                          ⚠️ ยังไม่ได้จัดหัวหน้าห้องสอบ
+                          ยังไม่ได้จัดหัวหน้าห้องสอบ
                         </div>
                       `}
                     </div>
@@ -10021,7 +10125,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
                       return `
                         <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; border-left: 3px solid #3b82f6;">
                           <div style="font-size: 11px; font-weight: 700; color: #2563eb; margin-bottom: 4px;">
-                            👤 กรรมการคุมสอบ (Proctor)
+                            กรรมการคุมสอบ (Proctor)
                           </div>
                           <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">
                             ${pp.academicTitle ? pp.academicTitle + " " : ""}${pp.firstName} ${pp.lastName}
@@ -10030,17 +10134,17 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
                             ${pp.department}
                           </div>
                           <div style="font-size: 11px; color: #2563eb; margin-top: 4px;">
-                            📞 ${maskPDPA ? '08•-•••-••••' : pp.phone}
+                            โทร: ${maskPDPA ? '08•-•••-••••' : pp.phone}
                           </div>
                         </div>
                       `;
                     }).join('') : `
                       <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; border-left: 3px solid #3b82f6;">
                         <div style="font-size: 11px; font-weight: 700; color: #2563eb; margin-bottom: 4px;">
-                          👤 กรรมการคุมสอบ (Proctor)
+                          กรรมการคุมสอบ (Proctor)
                         </div>
                         <div style="font-size: 12px; color: var(--danger-500); font-weight: 600;">
-                          ⚠️ ยังไม่ได้จัดกรรมการคุมสอบ
+                          ยังไม่ได้จัดกรรมการคุมสอบ
                         </div>
                       </div>
                     `}
@@ -10068,10 +10172,10 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
               <span class="badge badge-normal" style="color: #16a34a; font-weight: 700;">พร้อมใช้งาน</span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-              📍 ${room.building} (ชั้น ${room.floor}) • ${room.wing || 'อาคาร 17'}
+              ${room.building} (ชั้น ${room.floor}) • ${room.wing || 'อาคาร 17'}
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <!-- Specs Bar & Subnav Tabs (ปรับลดขนาดเพื่อให้ผังห้องเด่นชัด เต็มตา ไม่ต้องเลื่อนดู) -->
@@ -10080,39 +10184,39 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
             <!-- แถบสเปกแบบ Slim ประหยัดพื้นที่ในหน้าผังที่นั่ง -->
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; padding: 5px 12px; background: var(--bg-surface-elevated, #F8FAFC); border-radius: 6px; border: 1px solid var(--border-subtle);">
               <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569; flex-wrap: wrap;">
-                <span>👥 ความจุ: <strong style="color: var(--primary-700);">${(room.capacity || 0) - (room.disabledSeats || []).length} / ${room.capacity} ที่</strong></span>
+                <span>ความจุ: <strong style="color: var(--primary-700);">${(room.capacity || 0) - (room.disabledSeats || []).length} / ${room.capacity} ที่</strong></span>
                 <span style="color: #CBD5E1;">•</span>
-                <span>🔢 ช่วงเลขที่นั่ง: <strong style="color: var(--text-main);">${room.seatStart || 1} - ${room.seatEnd || room.capacity}</strong></span>
+                <span>ช่วงเลขที่นั่ง: <strong style="color: var(--text-main);">${room.seatStart || 1} - ${room.seatEnd || room.capacity}</strong></span>
                 <span style="color: #CBD5E1;">•</span>
-                <span>💻 ${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'บรรยาย'}</span>
+                <span>${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'บรรยาย'}</span>
                 <span style="color: #CBD5E1;">•</span>
-                <span>🚪 ${room.doors || '2 บาน'}</span>
+                <span>ประตู: ${room.doors || '2 บาน'}</span>
               </div>
               <div style="display: flex; gap: 4px; align-items: center;">
-                ${(room.disabledSeats || []).length > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">🚫 ปิด ${room.disabledSeats.length} ที่</span>` : ''}
-                ${(room.accessibleSeats || []).length > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">♿ คนพิการ ${room.accessibleSeats.length} ที่</span>` : ''}
+                ${(room.disabledSeats || []).length > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">ปิด ${room.disabledSeats.length} ที่</span>` : ''}
+                ${(room.accessibleSeats || []).length > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">คนพิการ ${room.accessibleSeats.length} ที่</span>` : ''}
               </div>
             </div>
           ` : `
             <div class="room-metrics-grid" style="margin-bottom: 12px;">
               <div class="room-metric-box">
-                <span class="label">👥 ความจุที่นั่งสอบ</span>
+                <span class="label">ความจุที่นั่งสอบ</span>
                 <span class="value" style="color: var(--primary-700);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #15803D;">${(room.capacity || 0) - room.disabledSeats.length}</span> / ${room.capacity} ที่` : `${room.capacity} ที่นั่ง`}</span>
-                <span style="font-size: 11px; color: var(--text-muted);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #DC2626; font-weight: 700;">(🚫 ปิด ${room.disabledSeats.length} ที่) • </span>` : ''}${room.seatStart && room.seatEnd ? `เลขที่ ${room.seatStart} - ${room.seatEnd}` : ''}</span>
+                <span style="font-size: 11px; color: var(--text-muted);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #DC2626; font-weight: 700;">(ปิด ${room.disabledSeats.length} ที่) • </span>` : ''}${room.seatStart && room.seatEnd ? `เลขที่ ${room.seatStart} - ${room.seatEnd}` : ''}</span>
               </div>
               <div class="room-metric-box">
-                <span class="label">💻 ประเภทการสอบ</span>
+                <span class="label">ประเภทการสอบ</span>
                 <span class="value" style="font-size: 13px;">${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'ห้องบรรยายสโลป'}</span>
                 <span style="font-size: 11px; color: var(--text-muted);">${room.layoutType === 'trapezoid-rows' ? 'สโลปใหญ่ 6 แถว' : 'ผังจัดโต๊ะมาตรฐาน'}</span>
               </div>
               <div class="room-metric-box">
-                <span class="label">🚪 ประตู & ทางเข้า</span>
+                <span class="label">ประตู & ทางเข้า</span>
                 <span class="value" style="font-size: 13px;">${room.doors || (room.doorPosition === 'front-both' ? 'หน้าห้อง 2 บาน' : 'ข้างห้อง 2 บาน')}</span>
                 <span style="font-size: 11px; color: var(--text-muted);">${room.doorPosition === 'right-side-two' ? 'ฝั่งขวา' : room.doorPosition === 'left-side-two' ? 'ฝั่งซ้าย' : 'ซ้าย-ขวา'}</span>
               </div>
               <div class="room-metric-box">
-                <span class="label">♿ ความสะดวก & เข้าถึง</span>
-                <span class="value" style="font-size: 13px;">${room.accessibleForDisabled ? '♿ รองรับผู้พิการ' : 'มีลิฟต์โดยสาร'}</span>
+                <span class="label">ความสะดวก & การเข้าถึง</span>
+                <span class="value" style="font-size: 13px;">${room.accessibleForDisabled ? 'รองรับผู้พิการ' : 'มีลิฟต์โดยสาร'}</span>
                 <span style="font-size: 11px; color: var(--text-muted);">${room.floor === 1 ? 'ใกล้ห้องน้ำ 17112' : 'ใกล้ห้องน้ำ 17214'}</span>
               </div>
             </div>
@@ -10121,13 +10225,13 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
           <!-- Subnav Tabs (กะทัดรัด สบายตา) -->
           <div class="room-detail-subnav" style="margin-bottom: 8px; padding-bottom: 6px;">
             <button class="room-detail-subnav-btn ${subTab === 'seating' ? 'active' : ''}" data-room-detail-tab="seating" style="padding: 5px 12px; font-size: 12px;">
-              🗺️ แผนผังที่นั่งสอบจริง (Seating Plan)
+              แผนผังที่นั่งสอบจริง (Seating Plan)
             </button>
             <button class="room-detail-subnav-btn ${subTab === 'specs' ? 'active' : ''}" data-room-detail-tab="specs" style="padding: 5px 12px; font-size: 12px;">
-              🏢 ข้อมูลห้อง & อุปกรณ์ (Facilities & Specs)
+              ข้อมูลห้อง & อุปกรณ์ (Facilities & Specs)
             </button>
             <button class="room-detail-subnav-btn ${subTab === 'proctors' ? 'active' : ''}" data-room-detail-tab="proctors" style="padding: 5px 12px; font-size: 12px;">
-              📅 รอบการสอบ & ผู้คุมสอบ (${roomAllocs.length} รอบ)
+              รอบการสอบ & ผู้คุมสอบ (${roomAllocs.length} รอบ)
             </button>
           </div>
         </div>
@@ -10141,19 +10245,19 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0; background: var(--bg-surface); padding: 12px 16px; border-top: 1px solid var(--border-subtle); z-index: 10;">
           ${!isVisitor ? `
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-accent btn-sm" data-action="print-room-sign" data-id="${room.id}" style="font-weight: 700;">
-              🖨️ พิมพ์ชุดป้ายหน้าห้อง & ผังที่นั่ง (PDF 4 แผ่น)
+            <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${room.id}" style="font-weight: 700;">
+              ${icon('print', 14)} พิมพ์ชุดป้ายหน้าห้อง & ผังที่นั่ง (PDF 4 แผ่น)
             </button>
             <button class="btn btn-primary btn-sm" data-action="print-room-seat-slips" data-id="${room.id}" style="background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important;">
-              🖨️ พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้ (8 ที่นั่ง/A4)
+              ${icon('print', 14)} พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้ (8 ที่นั่ง/A4)
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-print-room-signoff" data-id="${room.id}">
-              📋 ใบเซ็นชื่อผู้คุมห้องนี้
+              ใบเซ็นชื่อผู้คุมห้องนี้
             </button>
           </div>
           ` : `
           <div style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
-            <span>📍 อาคาร 17 ศูนย์ทดสอบคอมพิวเตอร์ CBT • มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
+            <span>อาคาร 17 ศูนย์ทดสอบคอมพิวเตอร์ CBT • มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
           </div>
           `}
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>
@@ -10175,6 +10279,7 @@ function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = 
 
 
 
+
 /**
  * 1. Modal: สรุปห้องปฏิบัติการคอมพิวเตอร์ CBT อาคาร 17
  * @param {import('../store/state.js').AppState} appState 
@@ -10192,36 +10297,36 @@ function renderKpiRoomsModal(appState) {
         <div class="modal-header">
           <div>
             <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
-              <span>💻 ห้องปฏิบัติการคอมพิวเตอร์ (CBT) อาคาร 17</span>
+              <span>ห้องปฏิบัติการคอมพิวเตอร์ (CBT) อาคาร 17</span>
               <span class="badge badge-primary">${rooms.length} ห้อง</span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
               รองรับผู้เข้าสอบพร้อมกันรวม ${totalCapacity} เครื่องคอมพิวเตอร์ • ครบครันด้วยระบบสำรองไฟ กล้อง CCTV และระบบปรับอากาศ
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <div class="modal-body" style="padding: 16px; max-height: 65vh; overflow-y: auto;">
           <!-- 4 Stats Cards in Modal -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">🏢 ชั้น 1 (4 ห้องสอบ)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ชั้น 1 (4 ห้องสอบ)</div>
               <div style="font-size: 20px; font-weight: 700; color: var(--primary-600);">${floor1Rooms.reduce((s, r) => s + r.capacity, 0)} ที่นั่ง</div>
               <div style="font-size: 11px; color: var(--text-muted);">ห้อง 17108, 17109, 17110, 17111</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">🏢 ชั้น 2 (6 ห้องสอบ)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ชั้น 2 (6 ห้องสอบ)</div>
               <div style="font-size: 20px; font-weight: 700; color: var(--primary-600);">${floor2Rooms.reduce((s, r) => s + r.capacity, 0)} ที่นั่ง</div>
               <div style="font-size: 11px; color: var(--text-muted);">ห้อง 17201, 17205, 17206, 17211, 17212, 17213</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">👥 เกณฑ์ผู้คุมสอบ (ELMS H5)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">เกณฑ์ผู้คุมสอบ (ELMS H5)</div>
               <div style="font-size: 20px; font-weight: 700; color: #16a34a;">21 คน / รอบ</div>
               <div style="font-size: 11px; color: var(--text-muted);">ห้อง 17201 (80 ที่นั่ง) 3 คน, อีก 9 ห้อง 2 คน</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">♿ สิ่งอำนวยความสะดวก</div>
+              <div style="font-size: 11px; color: var(--text-muted);">สิ่งอำนวยความสะดวก</div>
               <div style="font-size: 20px; font-weight: 700; color: #0284c7;">100% ครบ</div>
               <div style="font-size: 11px; color: var(--text-muted);">มีลิฟต์ ทางลาด และห้องน้ำคนพิการ</div>
             </div>
@@ -10232,8 +10337,8 @@ function renderKpiRoomsModal(appState) {
             ${rooms.map(r => `
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); transition: all 0.2s; flex-wrap: wrap; gap: 10px;">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                  <div style="width: 44px; height: 44px; border-radius: 8px; background: rgba(124, 58, 237, 0.08); display: flex; align-items: center; justify-content: center; font-size: 20px;">
-                    💻
+                  <div style="width: 40px; height: 40px; border-radius: 6px; background: var(--bg-surface-elevated); display: flex; align-items: center; justify-content: center; color: var(--primary-600);">
+                    ${icon('monitor', 20)}
                   </div>
                   <div>
                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -10242,17 +10347,17 @@ function renderKpiRoomsModal(appState) {
                       <span class="badge badge-primary" style="font-size: 10px;">ห้องสอบที่ ${r.roomNumber || r.id.replace('R','')}</span>
                     </div>
                     <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
-                      📍 ชั้น ${r.floor} (${r.wing || 'อาคาร 17'}) • ความจุ ${r.capacity} เครื่อง • ${r.seatStart && r.seatEnd ? `เลขที่นั่งสอบ [${r.seatStart} - ${r.seatEnd}]` : ''}
+                      ชั้น ${r.floor} (${r.wing || 'อาคาร 17'}) • ความจุ ${r.capacity} เครื่อง • ${r.seatStart && r.seatEnd ? `เลขที่นั่งสอบ [${r.seatStart} - ${r.seatEnd}]` : ''}
                     </div>
                   </div>
                 </div>
 
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <button class="btn btn-accent btn-sm" data-action="view-room-detail" data-id="${r.id}" style="padding: 5px 12px; font-size: 12px; font-weight: 700;">
-                    🏢 ดูผัง & ข้อมูลห้อง
+                    ดูผัง & ข้อมูลห้อง
                   </button>
                   <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${r.id}" style="padding: 5px 10px; font-size: 12px;">
-                    🪧 ป้ายห้อง
+                    ${icon('print', 14)} ป้ายห้อง
                   </button>
                 </div>
               </div>
@@ -10262,7 +10367,7 @@ function renderKpiRoomsModal(appState) {
 
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
           <button class="btn btn-primary btn-sm" data-action="nav-master-rooms" style="font-weight: 600;">
-            🗂️ ไปยังหน้าจัดการห้องสอบ & ผังอาคาร 17
+            จัดการห้องสอบ & ผังอาคาร 17
           </button>
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>
         </div>
@@ -10289,43 +10394,41 @@ function renderKpiProctorsModal(appState) {
         <div class="modal-header">
           <div>
             <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
-              <span>👥 ผู้คุมสอบในระบบ (Proctor Roster)</span>
+              <span>ผู้คุมสอบในระบบ (Proctor Roster)</span>
               <span class="badge badge-primary">${proctors.length} คน</span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
               อาจารย์ ${facultyCount} คน • เจ้าหน้าที่ ${staffCount} คน • สิทธิ์หัวหน้าห้อง ${chiefCount} คน • ผู้ช่วย ${assistantCount} คน
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <div class="modal-body" style="padding: 16px; max-height: 65vh; overflow-y: auto;">
           <!-- 4 Stats Cards in Modal -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">👨‍🏫 ฝ่ายอาจารย์ (Faculty)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ฝ่ายอาจารย์ (Faculty)</div>
               <div style="font-size: 20px; font-weight: 700; color: #7c3aed;">${facultyCount} คน</div>
               <div style="font-size: 11px; color: var(--text-muted);">อาจารย์ผู้ทรงคุณวุฒิ</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">👤 ฝ่ายเจ้าหน้าที่ (Staff)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ฝ่ายเจ้าหน้าที่ (Staff)</div>
               <div style="font-size: 20px; font-weight: 700; color: #2563eb;">${staffCount} คน</div>
               <div style="font-size: 11px; color: var(--text-muted);">เจ้าหน้าที่สนับสนุนวิชาการ</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">⭐ หัวหน้าห้อง (Chief)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">หัวหน้าห้อง (Chief)</div>
               <div style="font-size: 20px; font-weight: 700; color: #d97706;">${chiefCount} คน</div>
               <div style="font-size: 11px; color: var(--text-muted);">รับผิดชอบคุมภาพรวมห้อง</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">🛡️ ผู้ช่วย (Assistant)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ผู้ช่วย (Assistant)</div>
               <div style="font-size: 20px; font-weight: 700; color: #16a34a;">${assistantCount} คน</div>
               <div style="font-size: 11px; color: var(--text-muted);">ผู้ช่วยตรวจเอกสารและดูแล</div>
             </div>
           </div>
 
-          <!-- Table of proctors -->
-          <div class="table-wrapper">
           <!-- Table of proctors -->
           <div class="table-wrapper">
             <table class="data-table">
@@ -10354,22 +10457,22 @@ function renderKpiProctorsModal(appState) {
                       </td>
                       <td>
                         <span class="role-tag ${p.proctorType === 'faculty' ? 'teacher' : 'proctor'}">
-                          ${p.proctorType === 'faculty' ? '👨‍🏫 สายวิชาการ' : '👤 สายสนับสนุน'}
+                          ${p.proctorType === 'faculty' ? 'สายวิชาการ' : 'สายสนับสนุน'}
                         </span>
                       </td>
                       <td>
                         <span class="badge" style="background: rgba(124,58,237,0.1); color: ${rankBadgeColor}; font-weight: 700; font-size: 11px;">
-                          ⭐ Rank ${p.seniorityRank || 3}
+                          Rank ${p.seniorityRank || 3}
                         </span>
                       </td>
                       <td>
                         <span class="badge" style="font-size: 10px; ${p.pool === 'core' ? 'background: rgba(22,163,74,0.1); color: #16a34a;' : 'background: rgba(217,119,6,0.1); color: #d97706;'}">
-                          ${p.pool === 'core' ? '🟢 กลุ่มหลัก (Core)' : '🟡 สำรอง (Reserve)'}
+                          ${p.pool === 'core' ? 'กลุ่มหลัก (Core)' : 'สำรอง (Reserve)'}
                         </span>
                       </td>
                       <td>
                         <span class="badge ${p.level === 'chief' ? 'badge-warning' : 'badge-normal'}">
-                          ${p.level === 'chief' ? '⭐ หัวหน้าห้อง' : 'ผู้ช่วย'}
+                          ${p.level === 'chief' ? 'หัวหน้าห้อง' : 'ผู้ช่วย'}
                         </span>
                       </td>
                       <td style="text-align: center;">
@@ -10379,7 +10482,7 @@ function renderKpiProctorsModal(appState) {
                       </td>
                       <td>
                         <span style="font-size: 11px; color: var(--text-muted);">
-                          ${p.sessionPattern === 'FULL_DAY_PAIRED' ? '☀️ เช้า+บ่าย (ห้องเดิม)' : (p.sessionPattern === 'SINGLE_PER_DAY' ? '1️⃣ วันละ 1 รอบ' : '🔄 ยืดหยุ่น')}
+                          ${p.sessionPattern === 'FULL_DAY_PAIRED' ? 'เช้า+บ่าย (ห้องเดิม)' : (p.sessionPattern === 'SINGLE_PER_DAY' ? 'วันละ 1 รอบ' : 'ยืดหยุ่น')}
                         </span>
                       </td>
                     </tr>
@@ -10392,7 +10495,7 @@ function renderKpiProctorsModal(appState) {
 
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
           <button class="btn btn-primary btn-sm" data-action="nav-master-proctors" style="font-weight: 600;">
-            🗂️ ไปยังหน้าจัดการข้อมูลผู้คุมสอบ (Master Data)
+            จัดการข้อมูลผู้คุมสอบ (Master Data)
           </button>
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>
         </div>
@@ -10424,7 +10527,6 @@ function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlots, isC
     return sum + need;
   }, 0);
   const assistantAssigned = appState.assignments.filter(a => a.role === 'proctor' || a.role === 'assistant').length;
-
   const reserveSlots = sessions.length * appState.settings.hardConstraints.h8_reserve_proctors_per_session;
   const reserveAssigned = appState.assignments.filter(a => a.role === 'reserve').length;
 
@@ -10447,27 +10549,27 @@ function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlots, isC
         <div class="modal-header">
           <div>
             <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
-              <span>🎯 สถานะความคืบหน้าการจัดตาราง (Schedule Progress)</span>
+              <span>สถานะความคืบหน้าการจัดตาราง (Schedule Progress)</span>
               <span class="badge ${isComplete ? 'badge-normal' : 'badge-warning'}" style="${isComplete ? 'background: #dcfce7; color: #15803d;' : ''}">
-                ${isComplete ? '✅ จัดครบ 100%' : '⏳ ยังจัดไม่ครบ'}
+                ${isComplete ? `${icon('check', 12)} จัดครบ 100%` : 'ยังจัดไม่ครบ'}
               </span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
               จัดแล้ว ${assignedSlots} จากทั้งหมด ${totalSlots} ตำแหน่ง (${percentAssigned}%) • Jain's Index: <strong>${jIndex}</strong> (เกณฑ์ ≥ 0.85) • อาจารย์คุมหลัก: <strong>${facultyChiefPct}%</strong>
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <div class="modal-body" style="padding: 16px; max-height: 65vh; overflow-y: auto;">
           <!-- Big Progress Bar -->
-          <div style="background: var(--bg-surface-elevated); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle); margin-bottom: 18px;">
+          <div style="background: var(--bg-surface-elevated); padding: 18px; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 18px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <span style="font-size: 14px; font-weight: 700;">ความคืบหน้ารวม</span>
               <span style="font-size: 20px; font-weight: 800; color: ${isComplete ? '#16a34a' : 'var(--primary-600)'};">${percentAssigned}%</span>
             </div>
-            <div style="width: 100%; height: 14px; background: #e2e8f0; border-radius: 9999px; overflow: hidden; position: relative;">
-              <div style="width: ${percentAssigned}%; height: 100%; background: linear-gradient(90deg, var(--primary-500), var(--accent-500)); border-radius: 9999px; transition: width 0.3s;"></div>
+            <div style="width: 100%; height: 10px; background: #e2e8f0; border-radius: 4px; overflow: hidden; position: relative;">
+              <div style="width: ${percentAssigned}%; height: 100%; background: var(--primary-600); border-radius: 4px; transition: width 0.3s;"></div>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 8px;">
               <span>จัดสำเร็จแล้ว ${assignedSlots} ตำแหน่ง</span>
@@ -10478,7 +10580,7 @@ function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlots, isC
           <!-- 4 Role & Quality Metric Boxes -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px;">
             <div style="border: 1px solid var(--border-subtle); padding: 12px; border-radius: 8px; background: var(--bg-surface);">
-              <div style="font-size: 12px; color: var(--text-muted);">⭐ หัวหน้าห้องสอบ (Chief)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">หัวหน้าห้องสอบ (Chief)</div>
               <div style="font-size: 22px; font-weight: 700; color: #d97706; margin-top: 4px;">
                 ${chiefAssigned} / ${chiefSlots}
               </div>
@@ -10488,38 +10590,38 @@ function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlots, isC
             </div>
 
             <div style="border: 1px solid var(--border-subtle); padding: 12px; border-radius: 8px; background: var(--bg-surface);">
-              <div style="font-size: 12px; color: var(--text-muted);">👤 กรรมการร่วมคุมสอบ (Co-Proctors)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">กรรมการร่วมคุมสอบ (Co-Proctors)</div>
               <div style="font-size: 22px; font-weight: 700; color: #2563eb; margin-top: 4px;">
                 ${assistantAssigned} / ${assistantSlots}
               </div>
               <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                ${assistantAssigned >= assistantSlots ? '✅ ครบทุกห้อง' : `⚠️ ขาดอีก ${assistantSlots - assistantAssigned} คน`}
+                ${assistantAssigned >= assistantSlots ? 'ครบทุกห้อง' : `ขาดอีก ${assistantSlots - assistantAssigned} คน`}
               </div>
             </div>
 
             <div style="border: 1px solid var(--border-subtle); padding: 12px; border-radius: 8px; background: var(--bg-surface);">
-              <div style="font-size: 12px; color: var(--text-muted);">🛡️ ผู้คุมสำรองประจำรอบ (Reserve)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">ผู้คุมสำรองประจำรอบ (Reserve)</div>
               <div style="font-size: 22px; font-weight: 700; color: #16a34a; margin-top: 4px;">
                 ${reserveAssigned} / ${reserveSlots}
               </div>
               <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                ${reserveAssigned >= reserveSlots ? '✅ ครบทุกรอบ' : `⚠️ ขาดอีก ${reserveSlots - reserveAssigned} คน`}
+                ${reserveAssigned >= reserveSlots ? 'ครบทุกรอบ' : `ขาดอีก ${reserveSlots - reserveAssigned} คน`}
               </div>
             </div>
 
             <div style="border: 1px solid var(--border-subtle); padding: 12px; border-radius: 8px; background: var(--bg-surface);">
-              <div style="font-size: 12px; color: var(--text-muted);">⚖️ ความเป็นธรรม (Jain's Index)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">ความเป็นธรรม (Jain's Index)</div>
               <div style="font-size: 22px; font-weight: 700; color: ${Number(jIndex) >= 0.85 ? '#16a34a' : '#d97706'}; margin-top: 4px;">
                 ${jIndex}
               </div>
               <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                ${Number(jIndex) >= 0.85 ? '✅ ผ่านเกณฑ์มาตรฐาน (≥ 0.85)' : '⚠️ ควรเกลี่ยภาระงานเพิ่ม'}
+                ${Number(jIndex) >= 0.85 ? 'ผ่านเกณฑ์มาตรฐาน (≥ 0.85)' : 'ควรเกลี่ยภาระงานเพิ่ม'}
               </div>
             </div>
           </div>
 
           <!-- Per-Session Breakdown Table -->
-          <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px;">📅 ความคืบหน้าแยกตามรอบสอบ (${sessions.length} รอบ)</div>
+          <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px;">ความคืบหน้าแยกตามรอบสอบ (${sessions.length} รอบ)</div>
           <div class="table-wrapper">
             <table class="data-table">
               <thead>
@@ -10551,7 +10653,7 @@ function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlots, isC
                       </td>
                       <td>
                         <span class="badge ${sDone ? 'badge-normal' : 'badge-warning'}" style="${sDone ? 'background: #dcfce7; color: #15803d;' : ''}">
-                          ${sDone ? '✅ ครบแล้ว' : `ขาด ${sNeeded - sAssigns.length} คน`}
+                          ${sDone ? `${icon('check', 12)} ครบแล้ว` : `ขาด ${sNeeded - sAssigns.length} คน`}
                         </span>
                       </td>
                     </tr>
@@ -10565,10 +10667,10 @@ function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlots, isC
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <div style="display: flex; gap: 8px;">
             <button class="btn btn-primary btn-sm" id="btn-run-solver-from-modal" style="font-weight: 700;">
-              🚀 เริ่มจัดตารางอัตโนมัติทันที
+              เริ่มจัดตารางอัตโนมัติ
             </button>
             <button class="btn btn-secondary btn-sm" data-action="nav-scheduler">
-              📅 ไปที่หน้าตารางผู้คุมสอบ
+              ไปยังหน้าตารางผู้คุมสอบ
             </button>
           </div>
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>
@@ -10595,35 +10697,35 @@ function renderKpiRulesAuditModal(appState, valResult) {
         <div class="modal-header">
           <div>
             <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
-              <span>⚠️ การตรวจสอบกฎเกณฑ์ (Rules Validation Audit)</span>
+              <span>การตรวจสอบกฎเกณฑ์ (Rules Validation Audit)</span>
               <span class="badge ${errors.length > 0 ? 'badge-danger' : 'badge-normal'}" style="${errors.length === 0 ? 'background: #dcfce7; color: #15803d;' : ''}">
-                ${errors.length > 0 ? `${errors.length} ข้อผิดพลาด` : '✅ ผ่านเกณฑ์สมบูรณ์'}
+                ${errors.length > 0 ? `${errors.length} ข้อผิดพลาด` : `${icon('check', 12)} ผ่านเกณฑ์สมบูรณ์`}
               </span>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
               ตรวจสอบกฎบังคับ H1-H8 (Hard Constraints) และเกณฑ์ความพึงพอใจ S1-S7 (Soft Constraints)
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <div class="modal-body" style="padding: 16px; max-height: 65vh; overflow-y: auto;">
           <!-- 3 Status summary cards -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
             <div style="background: ${errors.length > 0 ? '#fef2f2' : '#f0fdf4'}; border: 1px solid ${errors.length > 0 ? '#fca5a5' : '#86efac'}; padding: 12px; border-radius: 8px;">
-              <div style="font-size: 11px; color: var(--text-muted);">🚨 กฎบังคับ (Hard H1-H8)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">กฎบังคับ (Hard H1-H8)</div>
               <div style="font-size: 22px; font-weight: 800; color: ${errors.length > 0 ? 'var(--danger-500)' : '#16a34a'};">${errors.length} ข้อผิดพลาด</div>
               <div style="font-size: 11px; color: var(--text-muted);">${errors.length === 0 ? 'ไม่มีการละเมิดกฎบังคับ' : 'ต้องแก้ไขให้เป็น 0 จึงจะเผยแพร่ได้'}</div>
             </div>
 
             <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 12px; border-radius: 8px;">
-              <div style="font-size: 11px; color: var(--text-muted);">⚠️ คำเตือน (Soft S1-S7)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ข้อแนะนำ (Soft S1-S7)</div>
               <div style="font-size: 22px; font-weight: 800; color: #d97706;">${warnings.length} รายการ</div>
               <div style="font-size: 11px; color: var(--text-muted);">แนะนำปรับเพื่อความพึงพอใจสูงสุด</div>
             </div>
 
             <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); padding: 12px; border-radius: 8px;">
-              <div style="font-size: 11px; color: var(--text-muted);">📋 สถานะความพร้อมเผยแพร่</div>
+              <div style="font-size: 11px; color: var(--text-muted);">สถานะความพร้อมเผยแพร่</div>
               <div style="font-size: 20px; font-weight: 700; color: ${valResult.isValid ? '#16a34a' : '#dc2626'};">
                 ${valResult.isValid ? 'พร้อมเผยแพร่' : 'ยังไม่พร้อม'}
               </div>
@@ -10634,8 +10736,10 @@ function renderKpiRulesAuditModal(appState, valResult) {
           <!-- Violation list -->
           ${violations.length === 0 ? `
             <div style="padding: 32px; text-align: center; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0;">
-              <div style="font-size: 36px; margin-bottom: 8px;">🎉</div>
-              <h3 style="color: #166534; font-size: 16px; margin-bottom: 4px;">ยอดเยี่ยม! ตารางสอบผ่านเกณฑ์สมบูรณ์ 100%</h3>
+              <div style="display: flex; justify-content: center; margin-bottom: 8px; color: #16a34a;">
+                ${icon('check-circle', 36)}
+              </div>
+              <h3 style="color: #166534; font-size: 16px; margin-bottom: 4px;">ตารางสอบผ่านเกณฑ์สมบูรณ์ 100%</h3>
               <p style="color: #15803d; font-size: 13px; margin: 0;">
                 ไม่พบข้อผิดพลาดตามกฎเกณฑ์ H1-H8 สามารถพิมพ์เอกสารหรือเผยแพร่ตารางได้ทันที
               </p>
@@ -10644,7 +10748,9 @@ function renderKpiRulesAuditModal(appState, valResult) {
             <div style="display: flex; flex-direction: column; gap: 8px;">
               ${violations.map(v => `
                 <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid ${v.severity === 'error' ? 'var(--danger-200)' : 'var(--warning-200)'}; background: ${v.severity === 'error' ? 'var(--danger-50)' : 'var(--warning-50)'};">
-                  <span style="font-size: 18px; margin-top: -2px;">${v.severity === 'error' ? '🚨' : '⚠️'}</span>
+                  <span style="display: inline-flex; margin-top: 2px; color: ${v.severity === 'error' ? 'var(--danger-500)' : 'var(--warning-500)'};">
+                    ${v.severity === 'error' ? icon('alert-circle', 18) : icon('alert-triangle', 18)}
+                  </span>
                   <div style="flex: 1;">
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                       <span class="badge ${v.severity === 'error' ? 'badge-danger' : 'badge-warning'}" style="font-size: 10px; font-weight: 700;">
@@ -10663,10 +10769,10 @@ function renderKpiRulesAuditModal(appState, valResult) {
         <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <div style="display: flex; gap: 8px;">
             <button class="btn btn-primary btn-sm" id="btn-run-solver-from-modal" style="font-weight: 700;">
-              🚀 แก้ไขอัตโนมัติด้วยคลิกเดียว (Auto-Solve)
+              แก้ไขอัตโนมัติตามกฎ (Auto-Solve)
             </button>
             <button class="btn btn-secondary btn-sm" data-action="nav-settings">
-              ⚙️ ตั้งค่ากฎ & โควต้า
+              ตั้งค่ากฎ & โควต้า
             </button>
           </div>
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>
@@ -10690,6 +10796,7 @@ function renderKpiRulesAuditModal(appState, valResult) {
  * 6. ระเบียบข้อปฏิบัติการเข้าสอบมาตรฐาน CBT
  * 7. ตารางกำหนดการสอบสาธารณะ
  */
+
 
 
 
@@ -10890,6 +10997,14 @@ function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
               </a>
             </div>
 
+            ${!onVisitorMode ? `
+              <!-- ปุ่มสลับกลับไปหน้าหลักผู้เข้าชม (แสดงเฉพาะโหมด Admin / Staff) -->
+              <button class="btn btn-secondary btn-sm btn-switch-to-visitor" id="btn-back-to-visitor" title="กลับสู่หน้าหลักสำหรับผู้เข้าชมและผู้เข้าสอบ" style="margin-left: 12px; font-size: 12px; padding: 5px 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; background: #FFFFFF; border: 1px solid var(--border-subtle); cursor: pointer;">
+                ${icon('external-link', 14)}
+                <span>หน้าหลักผู้เข้าชม</span>
+              </button>
+            ` : ''}
+
             <!-- ตราประจำมหาวิทยาลัยมุมขวาบน (Official BRU Crest) -->
             <div class="uni-top-right-crest" title="ตราประจำมหาวิทยาลัยราชภัฏบุรีรัมย์">
               ${getUniversityEmblem(46, 'uni-seal-img-right')}
@@ -10898,54 +11013,47 @@ function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
         </div>
       </div>
 
-      <!-- 2. Main University Navigation Bar (แถบสีม่วงราชภัฏบุรีรัมย์ #3B1F54 พร้อมปุ่มสีเหลืองทอง) -->
-      <div class="uni-primary-navbar ${!onVisitorMode ? 'staff-mode-mobile-hide' : ''}">
-        <div class="uni-navbar-inner">
-          <ul class="uni-nav-links">
-            <li class="uni-nav-item">
-              <a href="#visitor-news" class="uni-nav-link active" data-scroll="visitor-news">หน้าแรกศูนย์สอบ CBT</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-search" class="uni-nav-link" data-scroll="visitor-search">🔍 ค้นหาที่นั่งสอบ</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-rooms" class="uni-nav-link" data-scroll="visitor-rooms">🏢 อาคาร 17 & ห้องสอบ (10 ห้อง)</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-rules" class="uni-nav-link" data-scroll="visitor-rules">📜 ระเบียบการเข้าสอบ</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-schedule" class="uni-nav-link" data-scroll="visitor-schedule">📅 ตารางสอบ</a>
-            </li>
-            <li class="uni-nav-divider">|</li>
-            <li class="uni-nav-item">
-              <a href="#visitor-contact" class="uni-nav-link" data-scroll="visitor-contact">ติดต่อศูนย์สอบ</a>
-            </li>
-          </ul>
+      ${onVisitorMode ? `
+        <!-- 2. Main University Navigation Bar (แถบสีม่วงราชภัฏบุรีรัมย์ #3B1F54 พร้อมปุ่มสีเหลืองทอง - แสดงเฉพาะหน้าผู้ชม) -->
+        <div class="uni-primary-navbar">
+          <div class="uni-navbar-inner">
+            <ul class="uni-nav-links">
+              <li class="uni-nav-item">
+                <a href="#visitor-news" class="uni-nav-link active" data-scroll="visitor-news">หน้าแรกศูนย์สอบ CBT</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-search" class="uni-nav-link" data-scroll="visitor-search">ค้นหาที่นั่งสอบ</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-rooms" class="uni-nav-link" data-scroll="visitor-rooms">อาคาร 17 & ห้องสอบ (10 ห้อง)</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-rules" class="uni-nav-link" data-scroll="visitor-rules">ระเบียบการเข้าสอบ</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-schedule" class="uni-nav-link" data-scroll="visitor-schedule">ตารางสอบ</a>
+              </li>
+              <li class="uni-nav-divider">|</li>
+              <li class="uni-nav-item">
+                <a href="#visitor-contact" class="uni-nav-link" data-scroll="visitor-contact">ติดต่อศูนย์สอบ</a>
+              </li>
+            </ul>
 
-          <!-- Action Switcher CTA Button (ปุ่มสีเหลืองทองแบบแคปซูล ตามภาพต้นแบบเว็บมหาลัย) -->
-          <div class="uni-navbar-right">
-            ${currentTab === 'visitor' ? `
+            <!-- Action Switcher CTA Button (ปุ่มสีเหลืองทองแบบแคปซูล ตามภาพต้นแบบเว็บมหาลัย) -->
+            <div class="uni-navbar-right">
               <button class="uni-cta-pill" id="btn-enter-staff-system" title="เข้าสู่ระบบจัดการและจัดตารางคุมสอบสำหรับเจ้าหน้าที่ / อาจารย์">
-                <span class="icon">🛡️</span>
+                <span class="icon">${icon('shield', 16)}</span>
                 <span>เข้าสู่ระบบจัดตาราง (Staff)</span>
-                <span class="arrow">➔</span>
+                <span class="arrow">${icon('chevron-right', 14)}</span>
               </button>
-            ` : `
-              <button class="uni-cta-pill btn-switch-to-visitor" id="btn-back-to-visitor" title="กลับสู่หน้าหลักสำหรับผู้เข้าชมและผู้เข้าสอบ">
-                <span class="icon">🌐</span>
-                <span>หน้าหลักผู้เข้าชม / ผู้เข้าสอบ</span>
-                <span class="arrow">➔</span>
-              </button>
-            `}
-
+            </div>
           </div>
         </div>
-      </div>
+      ` : ''}
     </header>
   `;
 }
@@ -10997,7 +11105,7 @@ function renderVisitorPortal(appState) {
                 <button class="share-icon" title="แชร์ลง Facebook">f</button>
                 <button class="share-icon" title="แชร์ลง Twitter">t</button>
                 <button class="share-icon" title="แชร์ลง Google+">G+</button>
-                <button class="share-icon" id="btn-copy-portal-link" title="คัดลอกลิงก์ประกาศ">🔗</button>
+                <button class="share-icon" id="btn-copy-portal-link" title="คัดลอกลิงก์ประกาศ" aria-label="คัดลอกลิงก์">${icon('copy', 16)}</button>
               </div>
             </div>
 
@@ -11029,10 +11137,10 @@ function renderVisitorPortal(appState) {
 
               <!-- Action Prompt inside Banner (ตามภาพต้นแบบศูนย์สอบ) -->
               <div class="banner-action-card">
-                <div class="card-title">🔍 ตรวจสอบสิทธิ์และที่นั่งสอบ</div>
+                <div class="card-title">ตรวจสอบสิทธิ์และที่นั่งสอบ</div>
                 <p class="card-desc">กรอกเลขประจำตัวสอบ หรือเลือกรายชื่อตัวอย่างเพื่อดูผังที่นั่งจริงในอาคาร 17</p>
-                <a href="#visitor-search" class="btn btn-accent btn-block" style="text-align: center; font-weight: 700; padding: 10px 16px; border-radius: 9999px; text-decoration: none; display: block;">
-                  ไปที่ระบบค้นหาที่นั่งสอบ ⬇
+                <a href="#visitor-search" class="btn btn-accent btn-block" style="text-align: center; font-weight: 700; padding: 10px 16px; border-radius: 6px; text-decoration: none; display: block;">
+                  ไปที่ระบบค้นหาที่นั่งสอบ
                 </a>
               </div>
             </div>
@@ -11044,29 +11152,29 @@ function renderVisitorPortal(appState) {
       <section class="visitor-search-section" id="visitor-search">
         <div class="visitor-container">
           <div class="search-box-wrapper">
-            <div class="section-badge">🔍 บริการผู้เข้าสอบ ก.พ. & คุรุสภา</div>
+            <div class="section-badge">บริการผู้เข้าสอบ ก.พ. & คุรุสภา</div>
             <h2 class="section-title">ตรวจสอบข้อมูลผังที่นั่งสอบและห้องสอบรายบุคคล (CBT Exam Seat Finder)</h2>
             <p class="section-subtitle">ค้นหาด้วย <strong>ชื่อ-สกุล</strong>, <strong>เลขประจำตัวผู้เข้าสอบ</strong>, <strong>เลขประจำตัวประชาชน (13 หลัก)</strong>, หรือ <strong>เลขที่นั่งสอบ</strong></p>
 
             <!-- Search input bar -->
             <div class="examinee-search-bar">
               <div class="input-with-icon">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon">${icon('search', 16)}</span>
                 <input type="text" class="examinee-input" id="input-examinee-search" placeholder="พิมพ์เลขประจำตัวผู้เข้าสอบ, เลขบัตรประชาชน, ชื่อ-สกุล หรือเลขที่นั่งสอบ..." autocomplete="off">
-                <button type="button" class="clear-search-btn" id="btn-clear-examinee-search" style="display: none;" title="ล้างคำค้นหา">✕</button>
+                <button type="button" class="clear-search-btn" id="btn-clear-examinee-search" style="display: none;" title="ล้างคำค้นหา" aria-label="ล้างการค้นหา">${icon('close', 14)}</button>
               </div>
               <button type="button" class="btn btn-primary btn-search-go" id="btn-submit-examinee-search">
-                🔍 ค้นหาข้อมูล
+                ค้นหาข้อมูล
               </button>
             </div>
 
             <!-- Quick Demo Chips -->
             <div class="quick-demo-chips">
-              <span class="chip-label">⚡ ตัวอย่างค้นหาด่วน (คลิกเลือกรายชื่อเพื่อทดสอบค้นหาทันที):</span>
+              <span class="chip-label">ตัวอย่างค้นหาด่วน (คลิกเลือกรายชื่อเพื่อทดสอบค้นหาทันที):</span>
               <div class="chip-list">
                 ${demoExaminees.map(ex => `
                   <button type="button" class="demo-chip" data-search-id="${ex.id || ex.firstName}">
-                    👤 ${ex.title || ''}${ex.firstName} ${ex.lastName} (${ex.id}) • ที่นั่ง #${ex.seatNumber || '-'}
+                    ${ex.title || ''}${ex.firstName} ${ex.lastName} (${ex.id}) • ที่นั่ง #${ex.seatNumber || '-'}
                   </button>
                 `).join('')}
               </div>
@@ -11084,7 +11192,7 @@ function renderVisitorPortal(appState) {
       <section class="visitor-rooms-section" id="visitor-rooms">
         <div class="visitor-container">
           <div class="section-header-centered">
-            <div class="section-badge">🏢 ข้อมูลอาคารสอบ</div>
+            <div class="section-badge">ข้อมูลอาคารสอบ</div>
             <h2 class="section-title">ทำเนียบห้องปฏิบัติการคอมพิวเตอร์ อาคาร 17 (CBT Center)</h2>
             <p class="section-subtitle">ศูนย์สอบคอมพิวเตอร์มาตรฐาน 10 ห้องสอบ รวม 520 ที่นั่ง พร้อมระบบปรับอากาศและบันทึกภาพ CCTV ทุกห้อง</p>
           </div>
@@ -11120,16 +11228,16 @@ function renderVisitorPortal(appState) {
                   </p>
 
                   <div class="room-amenities">
-                    <span class="amenity-item" title="เครื่องปรับอากาศ">❄️ แอร์ ${room.airConditioners || 4} ตัว</span>
-                    <span class="amenity-item" title="กล้องวงจรปิด CCTV">📹 CCTV ${room.cctvCount || 2} ตัว</span>
+                    <span class="amenity-item" title="เครื่องปรับอากาศ">แอร์ ${room.airConditioners || 4} ตัว</span>
+                    <span class="amenity-item" title="กล้องวงจรปิด CCTV">CCTV ${room.cctvCount || 2} ตัว</span>
                     ${room.accessibleForDisabled ? `
-                      <span class="amenity-item tag-access" title="รองรับผู้พิการ">♿ มีทางลาด</span>
+                      <span class="amenity-item tag-access" title="รองรับผู้พิการ">มีทางลาด</span>
                     ` : ''}
                   </div>
 
                   <div class="room-card-actions">
                     <button class="btn btn-secondary btn-sm btn-view-room-plan" data-room-id="${room.id}" style="width: 100%; justify-content: center; font-weight: 600;">
-                      🗺️ เปิดดูผังที่นั่ง & ตำแหน่งเครื่อง
+                      เปิดดูผังที่นั่ง & ตำแหน่งเครื่อง
                     </button>
                   </div>
                 </div>
@@ -11143,7 +11251,7 @@ function renderVisitorPortal(appState) {
       <section class="visitor-rules-section" id="visitor-rules">
         <div class="visitor-container">
           <div class="section-header-centered">
-            <div class="section-badge">📜 ข้อบังคับศูนย์สอบ</div>
+            <div class="section-badge">ข้อบังคับศูนย์สอบ</div>
             <h2 class="section-title">ระเบียบและแนวทางปฏิบัติสำหรับผู้เข้าสอบ CBT</h2>
             <p class="section-subtitle">เพื่อความโปร่งใส ยุติธรรม และความปลอดภัย ขอความร่วมมือผู้เข้าสอบปฏิบัติตามระเบียบอย่างเคร่งครัด</p>
           </div>
@@ -11151,7 +11259,7 @@ function renderVisitorPortal(appState) {
           <div class="rules-card-grid">
             <!-- Card 1 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(37,99,235,0.1); color: #2563EB;">🪪</div>
+              <div class="rule-icon-box" style="background: rgba(37,99,235,0.1); color: #2563EB;">${icon('id-card', 24)}</div>
               <h3 class="rule-title">1. หลักฐานแสดงตนเข้าห้องสอบ</h3>
               <p class="rule-desc">
                 ต้องนำ<strong>บัตรประจำตัวประชาชนฉบับจริง</strong> หรือ<strong>บัตรประจำตัวเจ้าหน้าที่ของรัฐ/ใบอนุญาตขับรถที่มีรูปถ่าย</strong> (ที่ยังไม่หมดอายุ) มาแสดงต่อกรรมการคุมสอบหน้าห้องสอบ หากไม่มีหลักฐานจะไม่ได้รับอนุญาตให้เข้าสอบ
@@ -11160,7 +11268,7 @@ function renderVisitorPortal(appState) {
 
             <!-- Card 2 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(220,38,38,0.1); color: #DC2626;">⏰</div>
+              <div class="rule-icon-box" style="background: rgba(220,38,38,0.1); color: #DC2626;">${icon('clock', 24)}</div>
               <h3 class="rule-title">2. กำหนดเวลาเข้าห้องสอบ</h3>
               <p class="rule-desc">
                 ผู้เข้าสอบต้องมาถึงหน้าห้องสอบก่อนเวลาสอบ<strong>อย่างน้อย 15 นาที</strong> เพื่อฟังคำชี้แจง และไม่อนุญาตให้เข้าห้องสอบหลังจากเริ่มสอบไปแล้วเกิน <strong>15 นาที</strong> โดยเด็ดขาด
@@ -11169,7 +11277,7 @@ function renderVisitorPortal(appState) {
 
             <!-- Card 3 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(217,119,6,0.1); color: #D97706;">📵</div>
+              <div class="rule-icon-box" style="background: rgba(217,119,6,0.1); color: #D97706;">${icon('ban', 24)}</div>
               <h3 class="rule-title">3. สิ่งของต้องห้ามนำเข้าห้องสอบ</h3>
               <p class="rule-desc">
                 ห้ามนำ<strong>โทรศัพท์มือถือ สมาร์ตวอทช์ เครื่องคำนวณ หูฟัง เอกสาร หรือสัมภาระทุกชนิด</strong>เข้าห้องสอบ ต้องปิดเครื่องและฝากไว้ในจุดที่ศูนย์สอบจัดไว้หน้าห้องสอบ
@@ -11178,7 +11286,7 @@ function renderVisitorPortal(appState) {
 
             <!-- Card 4 -->
             <div class="rule-box">
-              <div class="rule-icon-box" style="background: rgba(16,185,129,0.1); color: #10B981;">💻</div>
+              <div class="rule-icon-box" style="background: rgba(16,185,129,0.1); color: #10B981;">${icon('monitor', 24)}</div>
               <h3 class="rule-title">4. การใช้งานเครื่องคอมพิวเตอร์ CBT</h3>
               <p class="rule-desc">
                 นั่งสอบตรงตาม<strong>หมายเลขเครื่อง (CBT Number)</strong> ที่กำหนด ห้ามสลับเครื่อง ห้ามเปิดเว็บเบราว์เซอร์อื่น หรือโปรแกรมภายนอก หากเครื่องมีปัญหาให้ยกมือแจ้งกรรมการคุมสอบทันที
@@ -11192,7 +11300,7 @@ function renderVisitorPortal(appState) {
       <section class="visitor-schedule-section" id="visitor-schedule">
         <div class="visitor-container">
           <div class="section-header-centered">
-            <div class="section-badge">📅 กำหนดการจัดสอบ</div>
+            <div class="section-badge">กำหนดการจัดสอบ</div>
             <h2 class="section-title">ตารางรอบการทดสอบ ณ อาคาร 17 ศูนย์สอบ CBT</h2>
             <p class="section-subtitle">ข้อมูลรอบการจัดสอบ ห้องสอบ และจำนวนผู้เข้าสอบที่ลงทะเบียนในระบบ</p>
           </div>
@@ -11214,9 +11322,9 @@ function renderVisitorPortal(appState) {
                 ${sessions.map((sess, idx) => {
                   const sAllocs = allocations.filter(a => a.sessionId === sess.id);
                   const roomCodes = sAllocs.map(a => {
-                    const r = activeRooms.find(rm => rm.id === a.roomId);
-                    return r ? r.code : a.roomId;
-                  }).join(', ');
+                    const r = activeRooms.find(rm => rm.id === a.roomId || rm.roomCode === a.roomId || rm.code === a.roomId);
+                    return r ? (r.roomCode || r.code || r.name || a.roomId) : a.roomId;
+                  }).filter(Boolean).join(', ');
                   return `
                     <tr>
                       <td><span class="badge badge-normal">รอบที่ ${idx + 1}</span></td>
@@ -11256,10 +11364,10 @@ function renderVisitorPortal(appState) {
             <div class="footer-col">
               <h4 class="footer-heading">สถานที่ตั้ง & ติดต่อ</h4>
               <p class="footer-text">
-                📍 เลขที่ 439 ถนนจิระ ตำบลในเมือง อำเภอเมืองบุรีรัมย์ จังหวัดบุรีรัมย์ 31000<br>
-                📞 โทรศัพท์: 0-4461-1221 ต่อ 1700 (งานศูนย์สอบ CBT)<br>
-                ✉️ อีเมล: cbt-center@bru.ac.th<br>
-                🌐 เว็บไซต์: www.bru.ac.th
+                เลขที่ 439 ถนนจิระ ตำบลในเมือง อำเภอเมืองบุรีรัมย์ จังหวัดบุรีรัมย์ 31000<br>
+                โทรศัพท์: 0-4461-1221 ต่อ 1700 (งานศูนย์สอบ CBT)<br>
+                อีเมล: cbt-center@bru.ac.th<br>
+                เว็บไซต์: www.bru.ac.th
               </p>
             </div>
 
@@ -11268,8 +11376,8 @@ function renderVisitorPortal(appState) {
               <p class="footer-text">
                 สำหรับอาจารย์ผู้คุมสอบและคณะกรรมการคุมสอบ กรุณาเข้าสู่ระบบเพื่อตรวจสอบคำสั่งและจัดตารางปฏิบัติหน้าที่
               </p>
-              <button class="btn btn-accent btn-sm" id="btn-footer-staff-login" style="margin-top: 8px; font-weight: 700;">
-                🛡️ เข้าสู่ระบบจัดตารางสอบ (Staff / Admin)
+              <button class="btn btn-secondary btn-sm" id="btn-footer-staff-login" style="margin-top: 8px; font-weight: 700;">
+                เข้าสู่ระบบจัดตารางสอบ (Staff / Admin)
               </button>
             </div>
           </div>
@@ -11291,13 +11399,13 @@ function renderExamineePassCard(examinee, appState, isNotFound = false) {
   if (!examinee && !isNotFound) {
     return `
       <div class="pass-prompt-card" style="text-align: center; padding: 48px 24px; background: #FFFFFF; border-radius: 12px; border: 2px dashed #CBD5E1; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
-        <div style="font-size: 48px; margin-bottom: 12px;">🪪</div>
+        <div style="font-size: 48px; margin-bottom: 12px;">${icon('id-card', 24)}</div>
         <h3 style="font-size: 17px; font-weight: 700; color: #1E293B; margin-bottom: 8px;">ค้นหาผังที่นั่งสอบและข้อมูลผู้เข้าสอบรายบุคคล</h3>
         <p style="font-size: 14px; color: #64748B; max-width: 520px; margin: 0 auto 16px; line-height: 1.6;">
           กรุณากรอก<strong>รหัสประจำตัวผู้เข้าสอบ</strong>, <strong>เลขบัตรประชาชน</strong> หรือ<strong>ชื่อ-นามสกุล</strong> ในช่องค้นหาด้านบน หรือคลิกเลือกรายชื่อตัวอย่างเพื่อเปิดแสดงบัตรและตำแหน่งที่นั่งสอบ
         </p>
         <div style="display: inline-flex; align-items: center; gap: 8px; background: #F1F5F9; padding: 8px 16px; border-radius: 20px; font-size: 12px; color: #475569; font-weight: 600;">
-          <span>💡 แตะปุ่มรายชื่อตัวอย่างด้านบนเพื่อดูตัวอย่างทันที</span>
+          <span>แตะปุ่มรายชื่อตัวอย่างด้านบนเพื่อดูตัวอย่างทันที</span>
         </div>
       </div>
     `;
@@ -11306,11 +11414,11 @@ function renderExamineePassCard(examinee, appState, isNotFound = false) {
   if (!examinee && isNotFound) {
     return `
       <div class="no-result-box" style="text-align: center; padding: 40px 20px; background: #FFFBEB; border-radius: 12px; border: 1.5px dashed #F59E0B;">
-        <div style="font-size: 40px; margin-bottom: 10px;">🔍</div>
+        <div style="display: flex; justify-content: center; margin-bottom: 10px; color: var(--text-muted);">${icon('search', 36)}</div>
         <h3 style="font-size: 16px; font-weight: 700; color: #92400E; margin-bottom: 6px;">ไม่พบข้อมูลผู้เข้าสอบตามคำค้นหา</h3>
         <p style="font-size: 13px; color: #B45309; margin-bottom: 16px;">กรุณาตรวจสอบชื่อ-นามสกุล, รหัสประจำตัว, เลขบัตรประชาชน หรือเลขที่นั่งสอบอีกครั้ง หรือคลิกเลือกตัวอย่างรายชื่อด้านบน</p>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-no-result" style="font-size: 12px; font-weight: 600;">
-          ✕ ปิดข้อความ
+          ปิดข้อความ
         </button>
       </div>
     `;
@@ -11366,38 +11474,6 @@ function renderExamineePassCard(examinee, appState, isNotFound = false) {
           <h3 class="pass-university">มหาวิทยาลัยราชภัฏบุรีรัมย์ • ระบบจัดห้องคุมสอบ กพ. และคุรุสภา</h3>
           <div class="pass-subject">${subjectName} (${subjectCode})</div>
         </div>
-        <div class="pass-header-right">
-          <div class="pass-qr-stub">
-            <div class="qr-mock">
-              <svg width="50" height="50" viewBox="0 0 100 100" fill="none">
-                <rect width="100" height="100" fill="#FFFFFF"/>
-                <!-- Mock QR Code Corners -->
-                <rect x="10" y="10" width="26" height="26" fill="#000000"/>
-                <rect x="14" y="14" width="18" height="18" fill="#FFFFFF"/>
-                <rect x="18" y="18" width="10" height="10" fill="#000000"/>
-
-                <rect x="64" y="10" width="26" height="26" fill="#000000"/>
-                <rect x="68" y="14" width="18" height="18" fill="#FFFFFF"/>
-                <rect x="72" y="18" width="10" height="10" fill="#000000"/>
-
-                <rect x="10" y="64" width="26" height="26" fill="#000000"/>
-                <rect x="14" y="68" width="18" height="18" fill="#FFFFFF"/>
-                <rect x="18" y="72" width="10" height="10" fill="#000000"/>
-
-                <!-- Dots -->
-                <rect x="42" y="15" width="6" height="12" fill="#000000"/>
-                <rect x="52" y="25" width="6" height="6" fill="#000000"/>
-                <rect x="42" y="42" width="16" height="16" fill="#000000"/>
-                <rect x="64" y="45" width="12" height="6" fill="#000000"/>
-                <rect x="42" y="65" width="6" height="15" fill="#000000"/>
-                <rect x="55" y="75" width="15" height="6" fill="#000000"/>
-                <rect x="75" y="65" width="15" height="15" fill="#000000"/>
-              </svg>
-            </div>
-            <span class="qr-label">สแกนตรวจสอบสิทธิ์</span>
-          </div>
-          <button type="button" class="btn-close-pass" id="btn-close-exam-pass" title="ปิดบัตรประจำตัวสอบ">✕ ปิดบัตร</button>
-        </div>
       </div>
 
       <!-- Main Pass Info Body -->
@@ -11441,7 +11517,7 @@ function renderExamineePassCard(examinee, appState, isNotFound = false) {
           ${examinee.specialNeeds ? `
             <div class="info-row">
               <span class="lbl">ความต้องการพิเศษ:</span>
-              <span class="val" style="color: #B45309; font-weight: 700;">♿ ${examinee.specialNeeds}</span>
+              <span class="val" style="color: #B45309; font-weight: 700;">${examinee.specialNeeds}</span>
             </div>
           ` : ''}
           <div class="info-row">
@@ -11456,7 +11532,7 @@ function renderExamineePassCard(examinee, appState, isNotFound = false) {
 
         <!-- Seat & Room Spotlight Badge (เน้นชัดเจนตามความต้องการผู้เข้าสอบ) -->
         <div class="pass-seat-spotlight">
-          <div class="spotlight-header">📍 ตำแหน่งที่นั่งสอบของท่าน</div>
+          <div class="spotlight-header">ตำแหน่งที่นั่งสอบของท่าน</div>
           
           <div class="spotlight-room">
             <span class="label-tiny">ห้องสอบ</span>
@@ -11479,10 +11555,10 @@ function renderExamineePassCard(examinee, appState, isNotFound = false) {
       <!-- Action Footer -->
       <div class="pass-actions">
         <button class="btn btn-primary btn-sm btn-view-examinee-blueprint" data-room-code="${rCode}" data-seat-number="${examinee.seatNumber || ''}">
-          🗺️ เปิดดูผังที่นั่งห้อง ${rCode} (แสดงตำแหน่งเครื่อง ${seatDisplay})
+          เปิดดูผังที่นั่งห้อง ${rCode} (ตำแหน่งเครื่อง ${seatDisplay})
         </button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-exam-pass-action">
-          ✕ ปิดการแสดงบัตร
+          ปิดการแสดงบัตร
         </button>
       </div>
     </div>
@@ -11491,6 +11567,7 @@ function renderExamineePassCard(examinee, appState, isNotFound = false) {
 
 
 // === Module: src/features/examinees.js ===
+
 /**
  * ระบบจัดการข้อมูลผู้เข้าสอบ (Examinee Management System)
  * ศูนย์สอบคอมพิวเตอร์ (CBT) อาคาร 17 มหาวิทยาลัยราชภัฏบุรีรัมย์
@@ -11822,7 +11899,7 @@ function openPrintableExamineeAttendanceSheet({ appState, session, room = null, 
                 <td>${ex.title || ''}${ex.firstName} ${ex.lastName}</td>
                 <td style="font-size: 8.5pt;">${ex.faculty || ''}<br><span style="color:#555;">${ex.major || ''}</span></td>
                 <td style="text-align: center;"><div class="examinee-print-signature-line"></div></td>
-                <td style="font-size: 8pt; color: #555;">${ex.specialNeeds ? `⚠️ ${ex.specialNeeds}` : (ex.notes || '')}</td>
+                <td style="font-size: 8pt; color: #555;">${ex.specialNeeds ? ex.specialNeeds : (ex.notes || '')}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -11909,23 +11986,23 @@ function renderCSVPreviewModal(parsedRows, appState, appView) {
     <div class="csv-preview-modal">
       <div class="csv-preview-header">
         <div style="font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-          <span>📋 ตรวจทานข้อมูลก่อนนำเข้า CSV</span>
+          <span>ตรวจทานข้อมูลก่อนนำเข้า CSV</span>
           <span style="font-size: 13px; font-weight: normal; opacity: 0.9;">(${parsedRows.length} รายการ)</span>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-csv-preview" style="color: #fff; border-color: rgba(255,255,255,0.3); background: transparent;">✕</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-csv-preview" style="color: #fff; border-color: rgba(255,255,255,0.3); background: transparent;" aria-label="ปิด">${icon('close', 14)}</button>
       </div>
 
       <div class="csv-preview-body">
         <div class="csv-stat-banner">
-          <div>✅ พร้อมนำเข้า: <strong>${validCount}</strong> รายการ</div>
-          ${duplicateCount > 0 ? `<div>⚠️ รหัสซ้ำในระบบ: <strong style="color: #d97706;">${duplicateCount}</strong> รายการ</div>` : ''}
+          <div>พร้อมนำเข้า: <strong>${validCount}</strong> รายการ</div>
+          ${duplicateCount > 0 ? `<div>รหัสซ้ำในระบบ: <strong style="color: #d97706;">${duplicateCount}</strong> รายการ</div>` : ''}
           ${warningCount > 0 ? `<div>ℹ️ มีข้อสังเกต: <strong>${warningCount}</strong> รายการ</div>` : ''}
-          ${(parsedRows.length - validCount) > 0 ? `<div>❌ ข้อมูลไม่สมบูรณ์: <strong style="color: #dc2626;">${parsedRows.length - validCount}</strong> รายการ</div>` : ''}
+          ${(parsedRows.length - validCount) > 0 ? `<div>ข้อมูลไม่สมบูรณ์: <strong style="color: #dc2626;">${parsedRows.length - validCount}</strong> รายการ</div>` : ''}
         </div>
 
         ${duplicateCount > 0 ? `
           <div class="csv-conflict-box">
-            <div style="font-weight: 700; margin-bottom: 6px;">⚙️ การจัดการข้อมูลที่รหัสประจำตัวซ้ำ (${duplicateCount} รายการ):</div>
+            <div style="font-weight: 700; margin-bottom: 6px;">การจัดการข้อมูลที่รหัสประจำตัวซ้ำ (${duplicateCount} รายการ):</div>
             <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; cursor: pointer;">
               <input type="radio" name="conflict-strategy" value="skip" checked>
               <span><strong>ข้ามรายการที่ซ้ำ (Skip Duplicates)</strong> - คงข้อมูลเดิมไว้ ไม่เขียนทับ</span>
@@ -11957,11 +12034,11 @@ function renderCSVPreviewModal(parsedRows, appState, appView) {
                   <td style="text-align: center;">${ar.index}</td>
                   <td>
                     ${!ar.isValid ? `
-                      <span class="badge" style="background:#fee2e2; color:#991b1b; font-size:10px;">❌ ${ar.errors.join(', ')}</span>
+                      <span class="badge" style="background:#fee2e2; color:#991b1b; font-size:10px;">${ar.errors.join(', ')}</span>
                     ` : (ar.isDuplicate ? `
-                      <span class="badge" style="background:#fef3c7; color:#92400e; font-size:10px;">⚠️ รหัสซ้ำ</span>
+                      <span class="badge" style="background:#fef3c7; color:#92400e; font-size:10px;">รหัสซ้ำ</span>
                     ` : `
-                      <span class="badge" style="background:#dcfce7; color:#166534; font-size:10px;">✅ สมบูรณ์</span>
+                      <span class="badge" style="background:#dcfce7; color:#166534; font-size:10px;">สมบูรณ์</span>
                     `)}
                     ${ar.warnings.length > 0 ? `<div style="font-size: 10px; color: #b45309; margin-top: 2px;">${ar.warnings.join(', ')}</div>` : ''}
                   </td>
@@ -11988,7 +12065,7 @@ function renderCSVPreviewModal(parsedRows, appState, appView) {
       <div class="csv-preview-footer">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-csv-import">ยกเลิก</button>
         <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-csv-import" style="font-weight: 700;">
-          📥 ยืนยันนำเข้าข้อมูล (${validCount} รายการ)
+          ยืนยันนำเข้าข้อมูล (${validCount} รายการ)
         </button>
       </div>
     </div>
@@ -12126,7 +12203,7 @@ function renderExamineesSubTab(appState, appView) {
     <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 20px;">
       <!-- Header Title (ตามภาพต้นแบบจัดการกลุ่มบุคลากร) -->
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 2px;">
-        <span style="font-size: 24px; color: var(--primary-700);">🎓</span>
+        
         <div>
           <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: var(--text-main);">
             ข้อมูลผู้เข้าสอบ (CBT Center อาคาร 17)
@@ -12190,34 +12267,34 @@ function renderExamineesSubTab(appState, appView) {
         <div style="display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 290px;">
           <div style="display: flex; gap: 8px; align-items: center;">
             <button class="btn btn-primary btn-sm" id="btn-add-examinee-direct" style="flex: 1; font-weight: 700; box-shadow: 0 2px 8px rgba(59,31,84,0.2);">
-              ➕ เพิ่มผู้เข้าสอบ
+              เพิ่มผู้เข้าสอบ
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-toggle-examinee-mock-tools" style="flex: 1; font-weight: 600;" title="เปิด/ปิด เครื่องมือสร้างข้อมูลจำลองผู้เข้าสอบ">
-              ✨ จำลองข้อมูล (Mock)
+              จำลองข้อมูล (Mock)
             </button>
           </div>
           <div style="display: flex; gap: 8px; align-items: center;">
             <button class="btn btn-secondary btn-sm" id="btn-clear-all-examinees-main" style="flex: 1; font-size: 12px; color: #b91c1c; font-weight: 700;" title="ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ (ล้างข้อมูลทดลอง)">
-              🗑️ ล้างผู้เข้าสอบทั้งหมด
+              ล้างผู้เข้าสอบทั้งหมด
             </button>
             ${mockCount > 0 ? `
               <button class="btn btn-secondary btn-sm" id="btn-clear-mock-examinees-direct" style="flex: 1; font-size: 12px; color: #b45309;" title="ลบเฉพาะข้อมูลจำลอง (Mock)">
-                🧹 ล้างเฉพาะ Mock
+                ล้างเฉพาะ Mock
               </button>
             ` : ''}
             <button class="btn btn-secondary btn-sm" id="btn-auto-allocate-seats-direct" style="font-size: 12px;" title="จัดที่นั่งอัตโนมัติ (1 - 520)">
-              🪑 จัดที่นั่ง
+              จัดที่นั่ง
             </button>
           </div>
         </div>
       </div>
 
       <!-- 2. เมนูกดดูแบบแยกห้อง (10 ห้อง CBT อาคาร 17) - จัดเป็นแถวแยกชั้น ชั้น 2 อยู่ข้างล่างชั้น 1 ตรงกันเป็นระเบียบ -->
-      <div class="card" style="box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+      <div class="card" >
         <div class="card-body" style="padding: 14px 18px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
             <div style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--brand-purple);">
-              <span>🏢</span>
+              
               <span>เมนูกดดูแบบแยกห้อง (10 ห้องสอบมาตรฐาน CBT อาคาร 17):</span>
             </div>
             <span style="font-size: 11.5px; color: var(--text-muted);">
@@ -12238,7 +12315,7 @@ function renderExamineesSubTab(appState, appView) {
                 </button>
                 ${unassignedCount > 0 ? `
                   <button type="button" class="examinee-room-chip ${roomFilter === 'unassigned' ? 'active' : ''}" data-examinee-room="unassigned" style="color: #b91c1c; border-color: rgba(220,38,38,0.3); background: #fef2f2; cursor: pointer;">
-                    <span>⚠️ ยังไม่มีห้อง</span>
+                    <span>ยังไม่มีห้อง</span>
                     <span class="chip-count" style="background: #dc2626; color: #fff;">${unassignedCount}</span>
                   </button>
                 ` : ''}
@@ -12306,10 +12383,10 @@ function renderExamineesSubTab(appState, appView) {
 
       <!-- 2.1 แถบข้อมูลสรุปห้องที่กำลังเลือก (Active Room Banner) -->
       ${selectedRoom ? `
-        <div style="background: linear-gradient(135deg, rgba(59,31,84,0.06), rgba(229,168,35,0.08)); border: 1.5px solid rgba(124,58,237,0.3); border-radius: 10px; padding: 12px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border: 1.5px solid rgba(124,58,237,0.3); border-radius: 10px; padding: 12px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 14px;">
-            <div style="width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #3B1F54, #581C87); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 6px rgba(59,31,84,0.25);">
-              🏢
+            <div style="width: 40px; height: 40px; border-radius: 6px; background: var(--primary-600); color: #fff; display: flex; align-items: center; justify-content: center;">
+              ${icon('room', 20)}
             </div>
             <div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -12326,27 +12403,27 @@ function renderExamineesSubTab(appState, appView) {
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="btn btn-primary btn-sm" id="btn-print-this-room" data-room="${selectedRoom.code}" style="font-size: 12px; font-weight: 700; box-shadow: 0 2px 6px rgba(59,31,84,0.2);">
-              🖨️ พิมพ์ใบเซ็นชื่อห้อง ${selectedRoom.code} (A4)
+              ${icon('print', 14)} พิมพ์ใบเซ็นชื่อห้อง ${selectedRoom.code} (A4)
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-quick-goto-room-grid" data-room="${selectedRoom.code}" style="font-size: 12px;">
-              🪧 ดูผังที่นั่งห้อง ${selectedRoom.code}
+              ดูผังที่นั่งห้อง ${selectedRoom.code}
             </button>
           </div>
         </div>
       ` : ''}
 
-      <!-- 3. เครื่องมือสร้างข้อมูลจำลอง (แสดงเมื่อกดปุ่ม ✨ จำลองข้อมูล (Mock)) -->
+      <!-- 3. เครื่องมือสร้างข้อมูลจำลอง (แสดงเมื่อกดปุ่ม จำลองข้อมูล (Mock)) -->
       ${appView.isExamineeTestToolsOpen ? `
         <div class="card" style="margin-bottom: 14px; border: 1.5px dashed rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.03);">
           <div class="card-body" style="padding: 12px 18px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span class="badge badge-warning" style="font-size: 10px; padding: 2px 6px;">ทดสอบระบบ</span>
-                <span style="font-weight: 700; color: var(--brand-purple); font-size: 13px;">🧪 เครื่องมือสร้างข้อมูลจำลองผู้เข้าสอบ (Mock Examinee Generator)</span>
+                <span style="font-weight: 700; color: var(--brand-purple); font-size: 13px;">เครื่องมือสร้างข้อมูลจำลองผู้เข้าสอบ (Mock Examinee Generator)</span>
                 <span style="font-size: 11.5px; color: var(--text-muted);">สุ่มรายชื่อผู้เข้าสอบ 1-520 คน กระจายลง 10 ห้อง CBT</span>
               </div>
               <button class="btn btn-ghost btn-sm" id="btn-close-examinee-mock-tools" type="button" style="padding: 2px 8px; font-size: 12px; color: var(--text-muted); cursor: pointer;">
-                ✕ ปิด
+                ปิด
               </button>
             </div>
             <div style="font-size: 12.5px; color: var(--text-main); margin-bottom: 10px;">
@@ -12354,13 +12431,13 @@ function renderExamineesSubTab(appState, appView) {
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
               <button class="btn btn-secondary btn-sm" id="btn-mock-gen-20" type="button" style="background: var(--bg-surface); font-size: 12px;">
-                ➕ 20 คน (ห้อง 17108)
+                20 คน (ห้อง 17108)
               </button>
               <button class="btn btn-secondary btn-sm" id="btn-mock-gen-100" type="button" style="background: var(--bg-surface); font-size: 12px;">
-                ➕ 100 คน (ชั้น 1 ห้อง 17108-17110)
+                100 คน (ชั้น 1 ห้อง 17108-17110)
               </button>
               <button class="btn btn-secondary btn-sm" id="btn-mock-gen-520" type="button" style="background: var(--bg-surface); font-weight: 700; border-color: var(--brand-gold); color: #b45309; font-size: 12px;">
-                🌟 520 คน (เต็มทุกห้อง CBT อาคาร 17)
+                520 คน (เต็มทุกห้อง CBT อาคาร 17)
               </button>
               <div style="display: inline-flex; align-items: center; gap: 6px; margin-left: 6px;">
                 <span style="font-size: 12px; color: var(--text-muted);">กำหนดเอง:</span>
@@ -12369,7 +12446,7 @@ function renderExamineesSubTab(appState, appView) {
               </div>
               ${mockCount > 0 ? `
                 <button class="btn btn-ghost-danger btn-sm" id="btn-clear-mock-examinees-direct" type="button" style="margin-left: auto; font-size: 12px;" title="ลบเฉพาะรายการที่มีสัญลักษณ์ Mock">
-                  🧹 ลบเฉพาะข้อมูลจำลอง (${mockCount} คน)
+                  ลบเฉพาะข้อมูลจำลอง (${mockCount} คน)
                 </button>
               ` : ''}
             </div>
@@ -12381,7 +12458,7 @@ function renderExamineesSubTab(appState, appView) {
       <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 8px;">
           <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--brand-purple); display: flex; align-items: center; gap: 6px;">
-            <span>📋</span>
+            
             <span>รายชื่อผู้เข้าสอบ</span>
           </h3>
           <span class="badge" style="background: rgba(59,31,84,0.08); color: var(--brand-purple); font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px;">
@@ -12393,12 +12470,12 @@ function renderExamineesSubTab(appState, appView) {
           <!-- Dropdown จัดการไฟล์ CSV -->
           <div class="custom-dropdown" id="dropdown-examinees-actions">
             <button class="btn btn-secondary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="จัดการไฟล์ CSV (นำเข้า/ส่งออก/แม่แบบ)" style="white-space: nowrap; font-size: 12.5px;">
-              <span>📁 จัดการข้อมูล CSV</span>
-              <span style="font-size: 10px; margin-left: 2px;">▾</span>
+              <span>จัดการข้อมูล CSV</span>
+              <span style="display:inline-flex; align-items:center; margin-left: 2px;">${icon('chevron-down', 10)}</span>
             </button>
             <div class="custom-dropdown-menu custom-dropdown-menu-right" role="menu">
               <button class="custom-dropdown-item" id="btn-download-examinee-template" type="button" role="menuitem">
-                <span class="dropdown-item-icon">📥</span>
+                <span class="dropdown-item-icon">${icon('upload', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">ดาวน์โหลดแม่แบบ CSV</div>
                   <div class="dropdown-item-desc">ไฟล์ .csv ตัวอย่างพร้อมคอลัมน์มาตรฐาน</div>
@@ -12406,7 +12483,7 @@ function renderExamineesSubTab(appState, appView) {
               </button>
 
               <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
-                <span class="dropdown-item-icon">📤</span>
+                <span class="dropdown-item-icon">${icon('download', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
                   <div class="dropdown-item-desc">รองรับ UTF-8 with BOM และ Windows-874</div>
@@ -12417,7 +12494,7 @@ function renderExamineesSubTab(appState, appView) {
               <div class="custom-dropdown-divider"></div>
 
               <button class="custom-dropdown-item" id="btn-export-examinees-csv" type="button" role="menuitem">
-                <span class="dropdown-item-icon">💾</span>
+                <span class="dropdown-item-icon">${icon('download', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">ส่งออกข้อมูลเป็น CSV</div>
                   <div class="dropdown-item-desc">ดาวน์โหลดรายชื่อผู้เข้าสอบที่แสดงอยู่</div>
@@ -12427,7 +12504,7 @@ function renderExamineesSubTab(appState, appView) {
               <div class="custom-dropdown-divider"></div>
 
               <button class="custom-dropdown-item" id="btn-print-examinees-sheet" type="button" role="menuitem">
-                <span class="dropdown-item-icon">🖨️</span>
+                <span class="dropdown-item-icon">${icon('print', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">พิมพ์ใบเซ็นชื่อเข้าสอบ (A4)</div>
                   <div class="dropdown-item-desc">จัดรูปแบบแยกห้องและมีช่องเซ็นชื่อ</div>
@@ -12435,7 +12512,7 @@ function renderExamineesSubTab(appState, appView) {
               </button>
 
               <button class="custom-dropdown-item" id="btn-auto-allocate-seats-menu" type="button" role="menuitem">
-                <span class="dropdown-item-icon">🪑</span>
+                <span class="dropdown-item-icon">${icon('room', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">จัดที่นั่งอัตโนมัติ (1 - 520)</div>
                   <div class="dropdown-item-desc">จัดเรียงที่นั่งให้คนที่ยังไม่มีที่นั่ง</div>
@@ -12445,7 +12522,7 @@ function renderExamineesSubTab(appState, appView) {
               <div class="custom-dropdown-divider"></div>
 
               <button class="custom-dropdown-item" id="btn-clear-all-examinees-menu" type="button" role="menuitem" style="color: #dc2626;">
-                <span class="dropdown-item-icon">🗑️</span>
+                <span class="dropdown-item-icon">${icon('trash', 14)}</span>
                 <div>
                   <div class="dropdown-item-title" style="color: #dc2626; font-weight: 700;">ล้างผู้เข้าสอบทั้งหมด</div>
                   <div class="dropdown-item-desc">ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ (ล้างข้อมูลทดลอง)</div>
@@ -12454,7 +12531,7 @@ function renderExamineesSubTab(appState, appView) {
 
               ${sessionFilter !== 'all' ? `
                 <button class="custom-dropdown-item" id="btn-clear-session-examinees-menu" type="button" role="menuitem" style="color: #dc2626;">
-                  <span class="dropdown-item-icon">🗑️</span>
+                  <span class="dropdown-item-icon">${icon('trash', 14)}</span>
                   <div>
                     <div class="dropdown-item-title" style="color: #dc2626;">ล้างผู้เข้าสอบรอบนี้ทั้งหมด</div>
                     <div class="dropdown-item-desc">ลบข้อมูลผู้เข้าสอบในรอบ ${sessionFilter}</div>
@@ -12466,7 +12543,7 @@ function renderExamineesSubTab(appState, appView) {
 
           <!-- ปุ่มพิมพ์ใบเซ็นชื่อ (A4) -->
           <button class="btn btn-secondary btn-sm" id="btn-quick-print-examinees" type="button" style="font-size: 12.5px; font-weight: 600;" title="พิมพ์ใบเซ็นชื่อเข้าสอบ (A4)">
-            🖨️ พิมพ์ใบเซ็นชื่อ (A4)
+            ${icon('print', 14)} พิมพ์ใบเซ็นชื่อ (A4)
           </button>
         </div>
       </div>
@@ -12474,7 +12551,7 @@ function renderExamineesSubTab(appState, appView) {
       <!-- 5. แถบค้นหาและตัวกรอง (Search & Filter Bar) -->
       <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-surface-elevated, #f8fafc); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; margin-bottom: 12px; flex-wrap: wrap;">
         <div style="display: flex; gap: 8px; align-items: center; flex: 1; min-width: 280px; flex-wrap: wrap;">
-          <input type="text" id="input-search-examinees" class="form-input" style="max-width: 250px; font-size: 13px;" placeholder="🔍 ค้นหาชื่อ, เลขประจำตัวสอบ, กลุ่มวิชา, เลขที่นั่ง..." value="${appView.examineeSearchQuery || ''}">
+          <input type="text" id="input-search-examinees" class="form-input" style="max-width: 250px; font-size: 13px;" placeholder="ค้นหาชื่อ, เลขประจำตัวสอบ, กลุ่มวิชา, เลขที่นั่ง..." value="${appView.examineeSearchQuery || ''}">
 
           <select id="select-filter-examinee-session" class="form-input" style="width: auto; font-size: 13px;">
             <option value="all" ${sessionFilter === 'all' ? 'selected' : ''}>รอบสอบทั้งหมด (${sessions.length} รอบ)</option>
@@ -12493,7 +12570,7 @@ function renderExamineesSubTab(appState, appView) {
                 </option>
               `;
             }).join('')}
-            <option value="unassigned" ${roomFilter === 'unassigned' ? 'selected' : ''}>⚠️ ยังไม่มีห้อง</option>
+            <option value="unassigned" ${roomFilter === 'unassigned' ? 'selected' : ''}>ยังไม่มีห้อง</option>
           </select>
 
           <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-main); cursor: pointer; user-select: none;">
@@ -12509,11 +12586,11 @@ function renderExamineesSubTab(appState, appView) {
           <label class="pdpa-toggle-switch" title="สลับการซ่อน/แสดงเลขบัตรประชาชนตามหลัก PDPA" style="margin-left: 4px;">
             <input type="checkbox" id="btn-toggle-examinee-pdpa" ${appView.maskPDPA ? 'checked' : ''}>
             <span class="pdpa-slider"></span>
-            <span class="pdpa-label">${appView.maskPDPA ? '🔒 ซ่อน PDPA' : '👁️ แสดงข้อมูล'}</span>
+            <span class="pdpa-label">${appView.maskPDPA ? 'ซ่อน PDPA' : 'แสดงข้อมูล'}</span>
           </label>
 
           ${(query || sessionFilter !== 'all' || roomFilter !== 'all' || unseatedOnly || specialNeedsOnly) ? `
-            <button class="btn btn-secondary btn-sm" id="btn-clear-examinee-filters" style="font-size: 12px;">✕ ล้างตัวกรอง</button>
+            <button class="btn btn-secondary btn-sm" id="btn-clear-examinee-filters" style="font-size: 12px;">ล้างตัวกรอง</button>
           ` : ''}
         </div>
 
@@ -12554,10 +12631,10 @@ function renderExamineesSubTab(appState, appView) {
               ${pageItems.length === 0 ? `
                 <tr>
                   <td colspan="9" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
-                    <div style="font-size: 36px; margin-bottom: 8px;">🎓</div>
+                    
                     <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">ไม่พบข้อมูลผู้เข้าสอบตามเงื่อนไขที่เลือก</div>
                     <div style="font-size: 13px; margin-top: 4px; color: var(--text-muted);">
-                      ${roomFilter !== 'all' ? `ยังไม่มีผู้เข้าสอบถูกจัดลงห้อง ${roomFilter} หรือเงื่อนไขตัวกรองไม่ตรง` : 'คุณสามารถกด "➕ เพิ่มผู้เข้าสอบ" หรือใช้ "เครื่องมือจำลอง" ด้านบนเพื่อสร้างข้อมูล'}
+                      ${roomFilter !== 'all' ? `ยังไม่มีผู้เข้าสอบถูกจัดลงห้อง ${roomFilter} หรือเงื่อนไขตัวกรองไม่ตรง` : 'คุณสามารถกด "เพิ่มผู้เข้าสอบ" หรือใช้ "เครื่องมือจำลอง" ด้านบนเพื่อสร้างข้อมูล'}
                     </div>
                   </td>
                 </tr>
@@ -12579,7 +12656,7 @@ function renderExamineesSubTab(appState, appView) {
                   </td>
                   <td>
                     <div style="font-weight: 700; color: var(--text-main);">${e.title || ''}${e.firstName} ${e.lastName}</div>
-                    ${e.specialNeeds ? `<div style="font-size: 11px; color: #7e22ce; font-weight: 600; margin-top: 2px;">⚠️ ${e.specialNeeds}</div>` : ''}
+                    ${e.specialNeeds ? `<div style="font-size: 11px; color: #7e22ce; font-weight: 600; margin-top: 2px;">${e.specialNeeds}</div>` : ''}
                   </td>
                   <td>
                     ${(() => {
@@ -12611,8 +12688,8 @@ function renderExamineesSubTab(appState, appView) {
                     `)}
                   </td>
                   <td style="text-align: center; white-space: nowrap;">
-                    <button class="btn btn-secondary btn-sm" data-action="edit-examinee" data-id="${e.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขข้อมูล">✏️</button>
-                    <button class="btn btn-ghost-danger btn-sm" data-action="delete-examinee" data-id="${e.id}" style="padding: 3px 7px; font-size: 12px;" title="ลบข้อมูล">🗑️</button>
+                    <button class="btn btn-secondary btn-sm" data-action="edit-examinee" data-id="${e.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขข้อมูล" title="แก้ไข" aria-label="แก้ไข">${icon('edit', 13)}</button>
+                    <button class="btn btn-ghost-danger btn-sm" data-action="delete-examinee" data-id="${e.id}" style="padding: 3px 7px; font-size: 12px;" title="ลบข้อมูล" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
                   </td>
                 </tr>
               `).join('')}
@@ -12643,15 +12720,15 @@ function renderExamineesSubTab(appState, appView) {
             </div>
 
             <div style="font-size: 12.5px; color: var(--text-body); margin-top: 4px;">
-              <div>🏫 ${e.faculty || '-'} (${e.major || ''})</div>
-              <div>🏢 ห้องสอบ: <strong>${e.roomCode ? `ห้อง ${e.roomCode} (ชั้น ${e.floor || 1})` : 'ยังไม่ระบุ'}</strong> • รอบ: ${e.sessionId}</div>
-              <div>🪪 เลขบัตร: ${maskCitizenId(e.citizenId, appView.maskPDPA)}</div>
-              ${e.specialNeeds ? `<div style="color: #7e22ce; font-size: 11.5px; margin-top: 2px;">⚠️ ${e.specialNeeds}</div>` : ''}
+              <div>${e.faculty || '-'} (${e.major || ''})</div>
+              <div>ห้องสอบ: <strong>${e.roomCode ? `ห้อง ${e.roomCode} (ชั้น ${e.floor || 1})` : 'ยังไม่ระบุ'}</strong> • รอบ: ${e.sessionId}</div>
+              <div>เลขบัตร: ${maskCitizenId(e.citizenId, appView.maskPDPA)}</div>
+              ${e.specialNeeds ? `<div style="color: #7e22ce; font-size: 11.5px; margin-top: 2px;">${e.specialNeeds}</div>` : ''}
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; border-top: 1px solid var(--border-subtle); padding-top: 8px;">
-              <button class="btn btn-secondary btn-sm" data-action="edit-examinee" data-id="${e.id}" style="font-size: 12px;">✏️ แก้ไข</button>
-              <button class="btn btn-ghost-danger btn-sm" data-action="delete-examinee" data-id="${e.id}" style="font-size: 12px;">🗑️ ลบ</button>
+              <button class="btn btn-secondary btn-sm" data-action="edit-examinee" data-id="${e.id}" style="font-size: 12px;">${icon('edit', 13)} แก้ไข</button>
+              <button class="btn btn-ghost-danger btn-sm" data-action="delete-examinee" data-id="${e.id}" style="font-size: 12px;">${icon('trash', 13)} ลบ</button>
             </div>
           </div>
         `).join('')}
@@ -12664,12 +12741,12 @@ function renderExamineesSubTab(appState, appView) {
             หน้า <strong>${safePage}</strong> จาก <strong>${totalPages}</strong> หน้า (ทั้งหมด ${filtered.length} คน)
           </div>
           <div style="display: flex; gap: 6px; align-items: center;">
-            <button class="btn btn-secondary btn-sm" id="btn-examinee-prev-page" ${safePage <= 1 ? 'disabled' : ''} style="padding: 4px 10px; font-size: 12px;">
-              ◀ หน้าก่อน
+            <button class="btn btn-secondary btn-sm" id="btn-examinee-prev-page" ${safePage <= 1 ? 'disabled' : ''} style="padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+              ${icon('chevron-left', 12)} หน้าก่อน
             </button>
             <span style="padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--brand-purple);">${safePage} / ${totalPages}</span>
-            <button class="btn btn-secondary btn-sm" id="btn-examinee-next-page" ${safePage >= totalPages ? 'disabled' : ''} style="padding: 4px 10px; font-size: 12px;">
-              หน้าถัดไป ▶
+            <button class="btn btn-secondary btn-sm" id="btn-examinee-next-page" ${safePage >= totalPages ? 'disabled' : ''} style="padding: 4px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
+              หน้าถัดไป ${icon('chevron-right', 12)}
             </button>
           </div>
         </div>
@@ -12689,8 +12766,8 @@ function renderExamineeModal(data = null, appState, appView) {
     <div class="modal-overlay" id="modal-examinee-form-overlay">
       <div class="modal-content" style="max-width: 640px; width: 95vw;">
         <div class="modal-header">
-          <div class="card-title">${isEdit ? `✏️ แก้ไขข้อมูลผู้เข้าสอบ (${ex.id})` : '➕ เพิ่มผู้เข้าสอบใหม่'}</div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+          <div class="card-title">${isEdit ? `${icon('edit', 13)} แก้ไขข้อมูลผู้เข้าสอบ (${ex.id})` : 'เพิ่มผู้เข้าสอบใหม่'}</div>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <form id="form-master-examinee" style="padding: 16px 20px;">
@@ -12787,7 +12864,7 @@ function renderExamineeModal(data = null, appState, appView) {
 
           <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-modal">ยกเลิก</button>
-            <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 700;">💾 บันทึกข้อมูล</button>
+            <button type="submit" class="btn btn-primary btn-sm" style="font-weight: 700;">บันทึกข้อมูล</button>
           </div>
         </form>
       </div>
@@ -12801,6 +12878,7 @@ function renderExamineeModal(data = null, appState, appView) {
  * แอปพลิเคชัน UI หลัก (Main Application View Controller)
  * จัดการหน้าจอทั้งหมด (Dashboard, Scheduler, 3 Views, Manual Edit, What-if, Versions, Settings, Audit Log, Test Suite)
  */
+
 
 
 
@@ -12867,6 +12945,7 @@ class AppView {
   // เปลี่ยนแท็บหน้าหลัก
   setTab(tab) {
     this.currentTab = tab;
+    this.activeModal = null;
     document.body.style.overflow = '';
     this.render();
   }
@@ -12924,7 +13003,7 @@ class AppView {
                 <div class="brand-title">ระบบจัดตารางผู้คุมสอบ</div>
                 <div class="brand-subtitle">${appState.settings.project.universityName}</div>
               </div>
-              <button class="mobile-sidebar-close" id="btn-close-mobile-sidebar" aria-label="ปิดเมนู" title="ปิดเมนู">✕</button>
+              <button class="mobile-sidebar-close" id="btn-close-mobile-sidebar" aria-label="ปิดเมนู" title="ปิดเมนู">${icon('close', 16)}</button>
             </div>
 
             <ul class="nav-list">
@@ -13059,7 +13138,7 @@ class AppView {
                     ${appState.isAdmin() ? 'Admin' : (appState.isTeacher() ? 'อาจารย์' : 'ผู้คุม')}
                   </span>
                   <span class="user-switch-pill">
-                    <span class="desktop-only">สลับ</span>▾
+                    <span class="desktop-only">สลับ</span> ${icon('chevron-down', 11)}
                   </span>
                 </div>
 
@@ -13083,18 +13162,18 @@ class AppView {
                       <button class="btn btn-secondary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="ส่งออกไฟล์และเอกสารพิมพ์">
                         ${this.svgIcon('download')}
                         <span>ส่งออก/พิมพ์</span>
-                        <span style="font-size: 10px; margin-left: 2px;">▾</span>
+                        <span style="display:inline-flex; align-items:center; margin-left: 2px;">${icon('chevron-down', 10)}</span>
                       </button>
                       <div class="custom-dropdown-menu custom-dropdown-menu-right" role="menu">
                         <button class="custom-dropdown-item" id="btn-export-excel" type="button" role="menuitem">
-                          <span class="dropdown-item-icon">📗</span>
+                          <span class="dropdown-item-icon">${icon('file-text', 14)}</span>
                           <div>
                             <div class="dropdown-item-title">ส่งออกตาราง Excel (.xlsx)</div>
                             <div class="dropdown-item-desc">ตารางคุมสอบรวมทุกห้องและสถิติโควต้า</div>
                           </div>
                         </button>
                         <button class="custom-dropdown-item" id="btn-export-pdf" type="button" role="menuitem">
-                          <span class="dropdown-item-icon">🖨️</span>
+                          <span class="dropdown-item-icon">${icon('print', 14)}</span>
                           <div>
                             <div class="dropdown-item-title">ส่งออกรายงานตารางคุมสอบ (PDF)</div>
                             <div class="dropdown-item-desc">ใบเซ็นชื่อปฏิบัติงานและสรุปยอดภาระงาน</div>
@@ -13102,14 +13181,14 @@ class AppView {
                         </button>
                         <div class="custom-dropdown-divider"></div>
                         <button class="custom-dropdown-item" id="btn-print-door-signs" type="button" role="menuitem" title="พิมพ์ชุดป้ายติดบอร์ดหน้าห้องสอบและผังที่นั่งจริง (10 ห้อง 520 ที่นั่ง)">
-                          <span class="dropdown-item-icon">🪧</span>
+                          <span class="dropdown-item-icon">${icon('room', 14)}</span>
                           <div>
                             <div class="dropdown-item-title">ป้ายหน้าห้อง & ผังที่นั่งจริง</div>
                             <div class="dropdown-item-desc">ชุดป้ายติดบอร์ด 10 ห้องสอบ 520 ที่นั่ง</div>
                           </div>
                         </button>
                         <button class="custom-dropdown-item" id="btn-print-appointment-order" type="button" role="menuitem" title="พิมพ์คำสั่งแต่งตั้งคณะกรรมการกำกับการสอบ (ก.พ.) ฉบับทางการตราครุฑ">
-                          <span class="dropdown-item-icon">📜</span>
+                          <span class="dropdown-item-icon">${icon('clipboard', 14)}</span>
                           <div>
                             <div class="dropdown-item-title">คำสั่งแต่งตั้งคณะกรรมการคุมสอบ (ก.พ.)</div>
                             <div class="dropdown-item-desc">คำสั่งมหาวิทยาลัยราชภัฏบุรีรัมย์ ฉบับทางการตราครุฑ</div>
@@ -13194,7 +13273,7 @@ class AppView {
 
   getPageTitle() {
     switch (this.currentTab) {
-      case 'visitor': return '🌐 ระบบจัดห้องคุมสอบ กพ. และคุรุสภา — มหาวิทยาลัยราชภัฏบุรีรัมย์';
+      case 'visitor': return 'ระบบจัดห้องคุมสอบ กพ. และคุรุสภา — มหาวิทยาลัยราชภัฏบุรีรัมย์';
       case 'my-profile': return 'ตารางการปฏิบัติงานคุมสอบของฉัน';
       case 'my-availability': return 'เลือกวันเวลาสะดวก & โควต้าในการคุมสอบ';
       case 'rooms-overview': return 'ข้อมูลอาคาร 17 และห้องสอบปฏิบัติการคอมพิวเตอร์ (CBT Center)';
@@ -13276,7 +13355,7 @@ class AppView {
     if (!proctor) {
       return `
         <div class="card" style="text-align: center; padding: 40px; border-top: 4px solid var(--accent-500);">
-          <div style="font-size: 48px; margin-bottom: 12px;">👤</div>
+          <div style="display: flex; justify-content: center; margin-bottom: 12px; color: var(--text-muted);">${icon('user', 44)}</div>
           <h2 style="margin-bottom: 8px;">ยังไม่พบข้อมูลผู้คุมสอบในระบบ</h2>
           <p style="color: var(--text-muted); font-size: 15px;">กรุณาเพิ่มข้อมูลผู้คุมสอบในระบบก่อน</p>
         </div>
@@ -13308,7 +13387,7 @@ class AppView {
         <div class="card-body" style="padding: 12px 14px;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 24px;">👤</span>
+              <span style="display: inline-flex; color: var(--text-muted);">${icon('user', 24)}</span>
               <div>
                 <strong style="font-size: 15px; color: var(--text-main);">เลือกชื่ออาจารย์ / ผู้คุมสอบ:</strong>
                 <div style="font-size: 11.5px; color: var(--text-muted);">แตะเลือกชื่อของท่านเพื่อดูตารางคุมสอบ วัน เวลา ห้องสอบ และเพื่อนร่วมคุมห้องทันที</div>
@@ -13316,17 +13395,17 @@ class AppView {
             </div>
             <div style="flex: 1; min-width: 240px; max-width: 100%;">
               <select id="select-active-proctor-mobile" class="form-select mobile-proctor-select" style="width: 100%; font-size: 14px; font-weight: 600; padding: 8px 12px; border: 2px solid var(--primary-500); border-radius: var(--radius-md); background-color: var(--bg-surface-elevated); color: var(--text-main); cursor: pointer;">
-                <optgroup label="👑 สิทธิ์ผู้ดูแลระบบ">
-                  <option value="admin" ${appState.isAdmin() && !this.activeViewingProctorId ? 'selected' : ''}>👑 ผู้ดูแลระบบ (Admin) - โหมดจัดการเต็มรูปแบบ</option>
+                <optgroup label="สิทธิ์ผู้ดูแลระบบ">
+                  <option value="admin" ${appState.isAdmin() && !this.activeViewingProctorId ? 'selected' : ''}>ผู้ดูแลระบบ (Admin) - โหมดจัดการเต็มรูปแบบ</option>
                 </optgroup>
-                <optgroup label="👨‍🏫 อาจารย์ผู้คุมสอบ (Faculty)">
+                <optgroup label="อาจารย์ผู้คุมสอบ (Faculty)">
                   ${appState.proctors.filter(p => p.proctorType === 'faculty').map(p => `
                     <option value="${p.id}" ${proctor && proctor.id === p.id ? 'selected' : ''}>
                       ${appState.formatProctorDisplayName(p)} (${p.department || 'อาจารย์'})
                     </option>
                   `).join('')}
                 </optgroup>
-                <optgroup label="👤 เจ้าหน้าที่ศูนย์คอมพิวเตอร์และอินเทอร์เน็ต (Staff)">
+                <optgroup label="เจ้าหน้าที่ศูนย์คอมพิวเตอร์และอินเทอร์เน็ต (Staff)">
                   ${appState.proctors.filter(p => p.proctorType === 'staff').map(p => `
                     <option value="${p.id}" ${proctor && proctor.id === p.id ? 'selected' : ''}>
                       ${appState.formatProctorDisplayName(p)} (${p.department || 'เจ้าหน้าที่'})
@@ -13343,28 +13422,28 @@ class AppView {
       <div class="card" style="border-top: 4px solid var(--primary-500); background: linear-gradient(135deg, var(--bg-surface), var(--primary-50));">
         <div class="card-body" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
           <div style="display: flex; align-items: center; gap: 18px;">
-            <div style="width: 60px; height: 60px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--primary-600), var(--accent-500)); color: white; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: var(--shadow-md);">
-              ${proctor.proctorType === 'faculty' ? '👨‍🏫' : '👤'}
+            <div style="width: 60px; height: 60px; border-radius: var(--radius-sm); background: var(--brand-purple); color: white; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: var(--shadow-md);">
+              
             </div>
             <div>
               <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <h2 style="font-size: 20px; font-weight: 700;">${appState.formatProctorDisplayName(proctor)}</h2>
                 <span class="role-tag ${proctor.proctorType === 'faculty' ? 'teacher' : 'proctor'}">
-                  ${proctor.proctorType === 'faculty' ? '👨‍🏫 อาจารย์' : '👤 เจ้าหน้าที่'} (${proctor.level === 'chief' ? 'หัวหน้าห้องได้' : 'ผู้ช่วย'})
+                  ${proctor.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่'} (${proctor.level === 'chief' ? 'หัวหน้าห้องได้' : 'ผู้ช่วย'})
                 </span>
                 <span class="badge ${proctor.isActive ? 'badge-normal' : 'badge-danger'}">
                   ${proctor.isActive ? 'พร้อมปฏิบัติงาน' : 'งดรับงาน'}
                 </span>
               </div>
               <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-                รหัส: <strong>${proctor.id}</strong> | สังกัด: <strong>${proctor.department}</strong> | 📞 ${proctor.phone} | ✉️ ${proctor.email}
+                รหัส: <strong>${proctor.id}</strong> | สังกัด: <strong>${proctor.department}</strong> | โทร: ${proctor.phone} | อีเมล: ${proctor.email}
               </div>
             </div>
           </div>
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="btn btn-primary btn-sm" id="btn-sudden-leave-modal" style="font-weight: 700; box-shadow: 0 2px 8px rgba(59,31,84,0.25); display: flex; align-items: center; gap: 6px;">
-              <span>🔄 ขอสลับตัว / เปลี่ยนตัว</span>
+              <span>ขอสลับตัว / เปลี่ยนตัว</span>
             </button>
           </div>
         </div>
@@ -13373,10 +13452,10 @@ class AppView {
       <!-- ส่วนที่ 1: ตารางคุมสอบที่ได้รับมอบหมาย -->
       <div class="card" style="margin-top: 6px;">
         <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <div class="card-title">📅 ตารางการปฏิบัติงานคุมสอบของฉัน (${myAssignments.length} รอบ)</div>
+          <div class="card-title">ตารางการปฏิบัติงานคุมสอบของฉัน (${myAssignments.length} รอบ)</div>
           <div style="display: flex; gap: 8px;">
-            <button class="btn btn-accent btn-sm" id="btn-print-my-schedule">
-              🖨️ พิมพ์ตารางคุมสอบของฉัน (PDF)
+            <button class="btn btn-primary btn-sm" id="btn-print-my-schedule">
+              ${icon('print', 14)} พิมพ์ตารางคุมสอบของฉัน (PDF)
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-goto-scheduler-from-profile" title="ดูเอกสารคำสั่งแต่งตั้งคณะกรรมการกำกับการสอบภาคความรู้ความสามารถทั่วไป (ก.พ.) ฉบับทางการ">
               ดูตารางภาพรวมทั้งหมด →
@@ -13415,7 +13494,7 @@ class AppView {
                   const coProctorText = coAssigns.map(other => {
                     const cp = appState.proctors.find(x => x.id === other.proctorId);
                     if (!cp) return null;
-                    return `${appState.formatProctorDisplayName(cp)} (${other.role === 'chief' ? 'หัวหน้าห้อง' : 'ผู้ช่วย'})${cp.phone ? ` 📞${cp.phone}` : ''}`;
+                    return `${appState.formatProctorDisplayName(cp)} (${other.role === 'chief' ? 'หัวหน้าห้อง' : 'ผู้ช่วย'})${cp.phone ? ` โทร: ${cp.phone}` : ''}`;
                   }).filter(Boolean).join('<br>') || '-';
 
                   return `
@@ -13428,19 +13507,19 @@ class AppView {
                       </td>
                       <td>
                         <span class="badge" style="background: var(--accent-50); color: var(--accent-600); border: 1px solid var(--accent-200); font-weight: 700;">
-                          💻 ${r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId)}
+                          ${r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId)}
                         </span>
                       </td>
                       <td>${r ? `${r.building} (ชั้น ${r.floor})` : '-'}</td>
                       <td>
                         <span class="badge ${a.role === 'chief' ? 'badge-warning' : 'badge-normal'}">
-                          ${a.role === 'chief' ? '⭐ หัวหน้าห้อง' : (a.role === 'reserve' ? '🛡️ ผู้คุมสำรอง' : '👤 ผู้ช่วย')}
+                          ${a.role === 'chief' ? 'หัวหน้าห้อง' : (a.role === 'reserve' ? 'ผู้คุมสำรอง' : 'ผู้ช่วย')}
                         </span>
                       </td>
                       <td>${coProctorText}</td>
                       <td>
                         <span class="badge ${a.status === 'locked' ? 'badge-locked' : 'badge-normal'}">
-                          ${a.status === 'locked' ? '🔒 ยืนยันแล้ว' : '✅ ปกติ'}
+                          ${a.status === 'locked' ? 'ยืนยันแล้ว' : 'ปกติ'}
                         </span>
                       </td>
                     </tr>
@@ -13489,16 +13568,16 @@ class AppView {
                       <strong class="m-card-title">${s.name}</strong>
                     </div>
                     <span class="badge ${a.status === 'locked' ? 'badge-locked' : 'badge-normal'}" style="font-size: 11px;">
-                      ${a.status === 'locked' ? '🔒 ยืนยันแล้ว' : '✅ ปกติ'}
+                      ${a.status === 'locked' ? 'ยืนยันแล้ว' : 'ปกติ'}
                     </span>
                   </div>
 
                   <div class="m-card-datetime" style="background: rgba(126, 34, 206, 0.05); padding: 8px 10px; border-radius: var(--radius-sm); margin: 4px 0;">
                     <div style="display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--text-main);">
-                      <span>📅 ${formatThaiDate(s.date)}</span>
+                      <span>${formatThaiDate(s.date)}</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--primary-700); margin-top: 3px;">
-                      <span>⏰ เวลาปฏิบัติงาน: <strong>${formatThaiTimeRange(startWithPrep, endWithWrap)}</strong></span>
+                      <span>เวลาปฏิบัติงาน: <strong>${formatThaiTimeRange(startWithPrep, endWithWrap)}</strong></span>
                     </div>
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
                       (เวลาสอบจริง: ${formatThaiTimeRange(s.startTime, s.endTime)} • เตรียมตัวก่อนสอบ ${s.prepMinutes || 30} นาที)
@@ -13509,7 +13588,7 @@ class AppView {
                     <div class="m-card-row">
                       <span class="m-card-label" style="font-weight: 600;">ห้องสอบ CBT:</span>
                       <span class="badge" style="background: var(--accent-50); color: var(--accent-700); border: 1px solid var(--accent-200); font-weight: 700; font-size: 12.5px;">
-                        💻 ${r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId)}
+                        ${r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId)}
                       </span>
                     </div>
                     <div class="m-card-row">
@@ -13519,18 +13598,18 @@ class AppView {
                     <div class="m-card-row">
                       <span class="m-card-label">หน้าที่ของท่าน:</span>
                       <span class="badge ${a.role === 'chief' ? 'badge-warning' : 'badge-normal'}" style="font-size: 12.5px; font-weight: 700;">
-                        ${a.role === 'chief' ? '⭐ หัวหน้าห้อง' : (a.role === 'reserve' ? '🛡️ ผู้คุมสำรอง' : '👤 ผู้ช่วยคุมสอบ')}
+                        ${a.role === 'chief' ? 'หัวหน้าห้อง' : (a.role === 'reserve' ? 'ผู้คุมสำรอง' : 'ผู้ช่วยคุมสอบ')}
                       </span>
                     </div>
 
                     ${coProctors.length > 0 ? `
                       <div class="m-card-row" style="align-items: flex-start; padding-top: 6px; border-top: 1px dashed var(--border-subtle); margin-top: 4px;">
-                        <span class="m-card-label" style="font-weight: 600; color: var(--text-main);">👥 คุมร่วมกับ:</span>
+                        <span class="m-card-label" style="font-weight: 600; color: var(--text-main);">คุมร่วมกับ:</span>
                         <div style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
                           ${coProctors.map(cp => `
                             <div style="font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
                               <span style="font-weight: 600;">${cp.name} <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">(${cp.role})</span></span>
-                              ${cp.phone ? `<a href="tel:${cp.phone}" style="color: var(--primary-600); text-decoration: none; font-size: 11.5px; font-weight: 600; background: var(--primary-50); padding: 2px 6px; border-radius: 4px;">📞 ${cp.phone}</a>` : ''}
+                              ${cp.phone ? `<a href="tel:${cp.phone}" style="color: var(--primary-600); text-decoration: none; font-size: 11.5px; font-weight: 600; background: var(--primary-50); padding: 2px 6px; border-radius: 4px;">โทร: ${cp.phone}</a>` : ''}
                             </div>
                           `).join('')}
                         </div>
@@ -13539,11 +13618,11 @@ class AppView {
                   </div>
 
                   <div class="m-card-actions" style="display: flex; gap: 8px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-                    <button class="btn btn-accent btn-sm" data-action="print-my-schedule" style="flex: 1; justify-content: center; font-size: 12.5px; font-weight: 600;">
-                      🖨️ พิมพ์ตาราง PDF
+                    <button class="btn btn-primary btn-sm" data-action="print-my-schedule" style="flex: 1; justify-content: center; font-size: 12.5px; font-weight: 600;">
+                      ${icon('print', 14)} พิมพ์ตาราง PDF
                     </button>
                     <button class="btn btn-secondary btn-sm" data-action="sudden-leave" style="flex: 1; justify-content: center; font-size: 12.5px;">
-                      🔄 ขอสลับตัว / เปลี่ยนตัว
+                      ขอสลับตัว / เปลี่ยนตัว
                     </button>
                   </div>
                 </div>
@@ -13570,7 +13649,7 @@ class AppView {
     if (!proctor) {
       return `
         <div class="card" style="text-align: center; padding: 40px; border-top: 4px solid var(--accent-500);">
-          <div style="font-size: 48px; margin-bottom: 12px;">👤</div>
+          <div style="display: flex; justify-content: center; margin-bottom: 12px; color: var(--text-muted);">${icon('user', 44)}</div>
           <h2 style="margin-bottom: 8px;">ยังไม่พบข้อมูลผู้คุมสอบในระบบ</h2>
           <p style="color: var(--text-muted); font-size: 15px;">กรุณาเพิ่มข้อมูลผู้คุมสอบในระบบก่อน</p>
         </div>
@@ -13588,7 +13667,7 @@ class AppView {
           <div class="card-body" style="padding: 12px 14px;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 24px;">📅</span>
+                <span style="display: inline-flex; color: var(--text-muted);">${icon('calendar', 24)}</span>
                 <div>
                   <strong style="font-size: 15px; color: var(--text-main);">เลือกวันสะดวก & โควต้าของ:</strong>
                   <div style="font-size: 11.5px; color: var(--text-muted);">แตะเลือกชื่ออาจารย์เพื่อดูหรือกำหนดวันสะดวกและโควต้า</div>
@@ -13596,17 +13675,17 @@ class AppView {
               </div>
               <div style="flex: 1; min-width: 240px; max-width: 100%; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <select id="select-active-proctor-avail" class="form-select mobile-proctor-select" style="flex: 1; min-width: 200px; font-size: 14px; font-weight: 600; padding: 8px 12px; border: 2px solid var(--accent-500); border-radius: var(--radius-md); background-color: var(--bg-surface-elevated); color: var(--text-main); cursor: pointer;">
-                  <optgroup label="👑 สิทธิ์ผู้ดูแลระบบ">
-                    <option value="admin" ${appState.isAdmin() && !this.activeViewingProctorId ? 'selected' : ''}>👑 ผู้ดูแลระบบ (Admin) - กลับแดชบอร์ดภาพรวม</option>
+                  <optgroup label="สิทธิ์ผู้ดูแลระบบ">
+                    <option value="admin" ${appState.isAdmin() && !this.activeViewingProctorId ? 'selected' : ''}>ผู้ดูแลระบบ (Admin) - กลับแดชบอร์ดภาพรวม</option>
                   </optgroup>
-                  <optgroup label="👨‍🏫 อาจารย์ผู้คุมสอบ (Faculty)">
+                  <optgroup label="อาจารย์ผู้คุมสอบ (Faculty)">
                     ${appState.proctors.filter(p => p.proctorType === 'faculty').map(p => `
                       <option value="${p.id}" ${proctor && proctor.id === p.id ? 'selected' : ''}>
                         ${appState.formatProctorDisplayName(p)} (${p.department || 'อาจารย์'})
                       </option>
                     `).join('')}
                   </optgroup>
-                  <optgroup label="👤 เจ้าหน้าที่ศูนย์คอมพิวเตอร์และอินเทอร์เน็ต (Staff)">
+                  <optgroup label="เจ้าหน้าที่ศูนย์คอมพิวเตอร์และอินเทอร์เน็ต (Staff)">
                     ${appState.proctors.filter(p => p.proctorType === 'staff').map(p => `
                       <option value="${p.id}" ${proctor && proctor.id === p.id ? 'selected' : ''}>
                         ${appState.formatProctorDisplayName(p)} (${p.department || 'เจ้าหน้าที่'})
@@ -13615,7 +13694,7 @@ class AppView {
                   </optgroup>
                 </select>
                 <button class="btn btn-secondary btn-sm" id="btn-open-user-modal-inline" type="button" style="white-space: nowrap; font-size: 12.5px;" title="เปิดหน้าต่างสลับบทบาทหรือเข้าสู่ระบบ">
-                  🔑 สลับบัญชี
+                  สลับบัญชี
                 </button>
               </div>
             </div>
@@ -13623,11 +13702,11 @@ class AppView {
         </div>
 
         <!-- Header Card -->
-        <div class="card" style="border-top: 4px solid var(--accent-500); background: linear-gradient(135deg, var(--bg-surface), rgba(245,158,11,0.08));">
+        <div class="card" style="border-top: 4px solid var(--accent-500); background: var(--bg-surface);">
           <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
             <div style="display: flex; align-items: center; gap: 14px;">
-              <div style="width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-600), var(--accent-500)); color: white; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: var(--shadow-md);">
-                📅
+              <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--brand-purple); color: white; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: var(--shadow-md);">
+                ${icon('calendar', 24)}
               </div>
               <div>
                 <h2 style="font-size: 20px; font-weight: 700; margin: 0;">ตั้งค่าวันเวลาสะดวก & โควต้าคุมสอบของฉัน</h2>
@@ -13637,7 +13716,7 @@ class AppView {
               </div>
             </div>
             <button class="btn btn-secondary btn-sm" id="btn-back-to-my-profile">
-              👤 กลับไปยังตารางของฉัน
+              กลับไปยังตารางของฉัน
             </button>
           </div>
         </div>
@@ -13649,14 +13728,14 @@ class AppView {
           <div class="card" style="margin-bottom: 20px;">
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
               <div>
-                <div class="card-title">📅 1. เลือกวันที่สะดวกปฏิบัติหน้าที่ (Available Exam Dates)</div>
+                <div class="card-title">1. เลือกวันที่สะดวกปฏิบัติหน้าที่ (Available Exam Dates)</div>
                 <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
                   ระบบจะจัดตารางเฉพาะวันที่ท่านติ๊กเลือกเท่านั้น (Hard Rule H4: ห้ามจัดในวันไม่สะดวกเด็ดขาด)
                 </div>
               </div>
               <div style="display: flex; gap: 6px;">
-                <button type="button" class="btn btn-secondary btn-sm" data-action="select-all-dates">✓ เลือกทุกวัน</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="clear-all-dates">✕ ล้างการเลือก</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="select-all-dates">เลือกทุกวัน</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="clear-all-dates">ล้างการเลือก</button>
               </div>
             </div>
             <div class="card-body">
@@ -13678,7 +13757,7 @@ class AppView {
                         </div>
                       </div>
                       <span class="badge" style="background: ${isChecked ? 'var(--success-50)' : 'var(--bg-surface)'}; color: ${isChecked ? 'var(--success-700)' : 'var(--text-muted)'}; border: 1px solid ${isChecked ? 'var(--success-200)' : 'var(--border-subtle)'}; font-weight: 600;">
-                        ${isChecked ? '✓ ยินดีรับงาน' : '✕ ไม่สะดวก'}
+                        ${isChecked ? 'ยินดีรับงาน' : 'ไม่สะดวก'}
                       </span>
                     </label>
                   `;
@@ -13690,7 +13769,7 @@ class AppView {
           <!-- ส่วนที่ 2: รูปแบบกะ/ช่วงเวลาที่ต้องการ -->
           <div class="card" style="margin-bottom: 20px;">
             <div class="card-header">
-              <div class="card-title">⏰ 2. รูปแบบกะที่ต้องการ (Session Pattern)</div>
+              <div class="card-title">2. รูปแบบกะที่ต้องการ (Session Pattern)</div>
               <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
                 ระบุลักษณะการจัดรอบสอบต่อวันที่เหมาะสมกับตารางงานของท่าน
               </div>
@@ -13701,7 +13780,7 @@ class AppView {
                   <div style="display: flex; align-items: center; justify-content: space-between;">
                     <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px;">
                       <input type="radio" name="sessionPattern" value="FULL_DAY_PAIRED" ${proctor.sessionPattern === 'FULL_DAY_PAIRED' ? 'checked' : ''} style="accent-color: var(--primary-600);">
-                      <span>🌅+🌇 เช้า + บ่าย คู่กัน</span>
+                      <span>เช้า + บ่าย คู่กัน</span>
                     </div>
                     <span class="badge badge-normal" style="font-size: 10px;">แนะนำ</span>
                   </div>
@@ -13714,7 +13793,7 @@ class AppView {
                   <div style="display: flex; align-items: center; justify-content: space-between;">
                     <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px;">
                       <input type="radio" name="sessionPattern" value="SINGLE_PER_DAY" ${proctor.sessionPattern === 'SINGLE_PER_DAY' ? 'checked' : ''} style="accent-color: var(--primary-600);">
-                      <span>⏱️ วันละ 1 รอบเท่านั้น</span>
+                      <span>วันละ 1 รอบเท่านั้น</span>
                     </div>
                   </div>
                   <div style="font-size: 12px; color: var(--text-muted); line-height: 1.4; padding-left: 24px;">
@@ -13726,7 +13805,7 @@ class AppView {
                   <div style="display: flex; align-items: center; justify-content: space-between;">
                     <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px;">
                       <input type="radio" name="sessionPattern" value="ANY" ${proctor.sessionPattern === 'ANY' ? 'checked' : ''} style="accent-color: var(--primary-600);">
-                      <span>🔄 ยืดหยุ่น รอบใดก็ได้</span>
+                      <span>ยืดหยุ่น รอบใดก็ได้</span>
                     </div>
                   </div>
                   <div style="font-size: 12px; color: var(--text-muted); line-height: 1.4; padding-left: 24px;">
@@ -13740,7 +13819,7 @@ class AppView {
           <!-- ส่วนที่ 3: เลือกโควต้าในการคุมสอบของตัวเอง -->
           <div class="card" style="margin-bottom: 20px;">
             <div class="card-header">
-              <div class="card-title">🎯 3. เลือกโควต้าในการคุมสอบของตัวเอง (Personal Quota Limits)</div>
+              <div class="card-title">3. เลือกโควต้าในการคุมสอบของตัวเอง (Personal Quota Limits)</div>
               <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
                 ระบบจะคำนวณและล็อกไม่ให้จัดเกินเพดานโควต้าที่ท่านเลือกอย่างเด็ดขาด (Hard Rule H3)
               </div>
@@ -13808,7 +13887,7 @@ class AppView {
               ยกเลิก
             </button>
             <button type="submit" class="btn btn-primary" style="padding: 10px 28px; font-weight: 700; font-size: 15px; box-shadow: 0 4px 12px rgba(126,34,206,0.3);">
-              💾 บันทึกความพร้อม & โควต้าของฉัน
+              บันทึกความพร้อม & โควต้าของฉัน
             </button>
           </div>
         </form>
@@ -13820,11 +13899,11 @@ class AppView {
   renderRoomsOverviewTab() {
     return `
       <div style="display: flex; flex-direction: column; gap: 16px;">
-        <div class="card" style="border-top: 4px solid var(--primary-500); background: linear-gradient(135deg, var(--bg-surface), rgba(126,34,206,0.06));">
+        <div class="card" style="border-top: 4px solid var(--primary-500); background: var(--bg-surface);">
           <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 14px;">
-              <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-600), var(--primary-800)); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px;">
-                🏢
+              <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--primary-600); color: white; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                ${icon('building', 24)}
               </div>
               <div>
                 <h2 style="font-size: 18px; font-weight: 700; margin: 0;">ทำเนียบห้องปฏิบัติการคอมพิวเตอร์และผังอาคาร 17 (CBT Center)</h2>
@@ -13891,7 +13970,7 @@ class AppView {
       ${hasDraftPending ? `
         <div class="dashboard-draft-notice ${needsSwapDoc ? 'is-swap-locked' : ''}">
           <div class="dashboard-draft-notice-body">
-            <span class="dashboard-draft-badge">${needsSwapDoc ? '🔒 รอออกใบเซ็นสลับ' : '📝 ตารางฉบับร่างรอยืนยัน'}</span>
+            <span class="dashboard-draft-badge">${needsSwapDoc ? 'รอออกใบเซ็นสลับ' : 'ตารางฉบับร่างรอยืนยัน'}</span>
             <div class="dashboard-draft-text">
               <strong>${needsSwapDoc
                 ? `มีการสลับ/เปลี่ยนตัวผู้คุมสอบ ${pendingSwapsCount} รายการในฉบับร่าง — ต้องออกใบเซ็นสลับจาก ผศ.ดร.ณัฐพล แสนคำ ส่งตรวจก่อนจึงจะยืนยันได้`
@@ -13900,7 +13979,7 @@ class AppView {
             </div>
           </div>
           <button class="btn btn-accent btn-sm" id="btn-goto-confirm-schedule" type="button" style="white-space: nowrap;">
-            ${needsSwapDoc ? '📄 ไปออกใบเซ็นและยืนยัน →' : '✅ ไปตรวจสอบและยืนยันตาราง →'}
+            ${needsSwapDoc ? 'ไปออกใบเซ็นและยืนยัน →' : 'ไปตรวจสอบและยืนยันตาราง →'}
           </button>
         </div>
       ` : ''}
@@ -13910,8 +13989,8 @@ class AppView {
         <!-- การ์ด 1: ห้องสอบ CBT -->
         <div class="kpi-card-v2 accent-primary" data-action="view-kpi-rooms" role="button" tabindex="0" title="คลิกเพื่อดูรายละเอียดห้องปฏิบัติการคอมพิวเตอร์ (CBT) ทั้ง 10 ห้อง">
           <div class="kpi-card-v2-header">
-            <div class="kpi-icon-circle cbt">💻</div>
-            <span class="kpi-click-badge">ดูห้อง ↗</span>
+            <div class="kpi-icon-circle cbt">${icon('monitor', 20)}</div>
+            <span class="kpi-click-badge">ดูห้อง ${icon('external-link', 11)}</span>
           </div>
           <div class="kpi-title-text">ห้องปฏิบัติการ CBT (อาคาร 17)</div>
           <div class="kpi-value-row">
@@ -13925,15 +14004,15 @@ class AppView {
             })()}
           </div>
           <div class="kpi-sub-detail">
-            <span>🏛️ ชั้น 1 (4 ห้อง) &bull; ชั้น 2 (6 ห้อง)</span>
+            <span>ชั้น 1 (4 ห้อง) &bull; ชั้น 2 (6 ห้อง)</span>
           </div>
         </div>
 
         <!-- การ์ด 2: ผู้คุมสอบในระบบ -->
         <div class="kpi-card-v2 accent-primary" data-action="view-kpi-proctors" role="button" tabindex="0" title="คลิกเพื่อดูรายชื่อและสถานะผู้คุมสอบทั้งหมด">
           <div class="kpi-card-v2-header">
-            <div class="kpi-icon-circle proctors">👥</div>
-            <span class="kpi-click-badge">ดูรายชื่อ ↗</span>
+            <div class="kpi-icon-circle proctors">${icon('users', 20)}</div>
+            <span class="kpi-click-badge">ดูรายชื่อ ${icon('external-link', 11)}</span>
           </div>
           <div class="kpi-title-text">ผู้คุมสอบในระบบ</div>
           <div class="kpi-value-row">
@@ -13941,15 +14020,15 @@ class AppView {
             <div style="font-size: 13px; font-weight: 700; color: var(--brand-purple);">หัวหน้า ${chiefCount} คน</div>
           </div>
           <div class="kpi-sub-detail">
-            <span>🛡️ หัวหน้าห้อง ${chiefCount} &bull; ผู้ช่วย ${activeProctors - chiefCount} คน</span>
+            <span>หัวหน้าห้อง ${chiefCount} &bull; ผู้ช่วย ${activeProctors - chiefCount} คน</span>
           </div>
         </div>
 
         <!-- การ์ด 3: สถานะการจัดตาราง (เฉพาะที่ยืนยันแล้ว) -->
         <div class="kpi-card-v2 ${dashIsComplete ? 'accent-success' : 'accent-warning'}" data-action="view-kpi-schedule-status" role="button" tabindex="0" title="คลิกเพื่อดูสถานะความคืบหน้าการจัดตารางรายรอบ (เฉพาะตารางที่ยืนยันแล้ว)">
           <div class="kpi-card-v2-header">
-            <div class="kpi-icon-circle schedule">🎯</div>
-            <span class="kpi-click-badge">ความคืบหน้า ↗</span>
+            <div class="kpi-icon-circle schedule">${icon('calendar', 20)}</div>
+            <span class="kpi-click-badge">ความคืบหน้า ${icon('external-link', 11)}</span>
           </div>
           <div class="kpi-title-text">ความคืบหน้าจัดตาราง (ยืนยันแล้ว)</div>
           <div class="kpi-value-row">
@@ -13969,8 +14048,8 @@ class AppView {
         <!-- การ์ด 4: ตรวจสอบกฎเกณฑ์ H1-H8 (เฉพาะที่ยืนยันแล้ว) -->
         <div class="kpi-card-v2 ${dashValResult.errorCount > 0 ? 'accent-danger' : (dashValResult.warningCount > 0 ? 'accent-warning' : 'accent-success')}" data-action="view-kpi-rules-audit" role="button" tabindex="0" title="คลิกเพื่อดูรายงานการตรวจสอบกฎ H1-H8 และ S1-S7">
           <div class="kpi-card-v2-header">
-            <div class="kpi-icon-circle rules">🛡️</div>
-            <span class="kpi-click-badge">ผลตรวจสอบ ↗</span>
+            <div class="kpi-icon-circle rules">${icon('shield', 20)}</div>
+            <span class="kpi-click-badge">ผลตรวจสอบ ${icon('external-link', 11)}</span>
           </div>
           <div class="kpi-title-text">ผลตรวจสอบกฎระเบียบ</div>
           <div class="kpi-value-row">
@@ -13980,7 +14059,7 @@ class AppView {
             <div style="font-size: 12px; font-weight: 600; color: var(--text-muted);">${dashValResult.warningCount} คำเตือน (Soft)</div>
           </div>
           <div class="kpi-sub-detail">
-            <span>${dashValResult.errorCount > 0 ? '⚠️ ต้องแก้ไขก่อนใช้งานจริง' : (dashAssignedSlots === 0 ? '⏳ ยังไม่มีตารางที่ยืนยัน' : '✅ ผ่านเกณฑ์ Hard Rules H1-H8 ครบถ้วน')}</span>
+            <span>${dashValResult.errorCount > 0 ? ' ต้องแก้ไขก่อนใช้งานจริง' : (dashAssignedSlots === 0 ? 'ยังไม่มีตารางที่ยืนยัน' : ' ผ่านเกณฑ์ Hard Rules H1-H8 ครบถ้วน')}</span>
           </div>
         </div>
       </div>
@@ -13990,30 +14069,30 @@ class AppView {
         <div class="hero-action-header">
           <div>
             <div class="hero-action-title">
-              <span>⚡ ศูนย์สั่งการจัดตาราง (Quick Command Center)</span>
+              <span>ศูนย์สั่งการจัดตาราง (Quick Command Center)</span>
             </div>
             <div class="hero-action-desc">
-              ระบบจัดตารางอัจฉริยะแบบ Greedy Constraint Satisfaction ตรวจสอบกฎ H1-H8 ครบทุกมิติ
+              ระบบจัดตารางและเกลี่ยภาระงานอัตโนมัติตามเกณฑ์ OCSC (ตรวจสอบกฎข้อบังคับ H1-H8)
             </div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button class="btn btn-accent" id="btn-run-solver-quick" style="padding: 9px 20px;">
-              🚀 เริ่มจัดตารางอัตโนมัติ
+              เริ่มจัดตารางอัตโนมัติ
             </button>
             <button class="btn btn-secondary" id="btn-calc-min-proctor">
-              🔍 คำนวณผู้คุมขั้นต่ำ
+              คำนวณผู้คุมขั้นต่ำ
             </button>
             <!-- เครื่องมือทดสอบย่อย ยุบรวมใน Dropdown เรียบง่าย ไม่เกะกะสายตา -->
             <div style="position: relative; display: inline-block;">
               <button class="btn btn-secondary btn-sm" id="btn-toggle-dash-tools" type="button" onclick="const m=document.getElementById('dash-tools-menu-content'); if(m) m.style.display=(m.style.display==='none'||!m.style.display)?'block':'none'; event.stopPropagation();" style="padding: 8px 12px;">
-                🧪 เครื่องมือทดสอบ ▾
+                เครื่องมือทดสอบ ${icon('chevron-down', 11)}
               </button>
               <div id="dash-tools-menu-content" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 250px; padding: 6px;">
                 <button id="btn-quick-gen-proctors-hero" type="button" style="width: 100%; text-align: left; padding: 9px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                  🎲 สุ่มสร้างผู้คุมให้พอดี (80 คน)
+                  สุ่มสร้างผู้คุมให้พอดี (80 คน)
                 </button>
                 <button id="btn-add-20-proctors-hero" type="button" style="width: 100%; text-align: left; padding: 9px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                  ➕ สุ่มเพิ่ม 20 คน
+                  สุ่มเพิ่ม 20 คน
                 </button>
               </div>
             </div>
@@ -14023,15 +14102,15 @@ class AppView {
         <!-- แถบสรุปสถานะความพร้อมแบบแถวเดียว กะทัดรัด (แทนการ์ดย่อย 4 ใบเดิมที่ซ้ำซ้อน) -->
         <div class="dash-status-strip">
           <span class="dash-status-item" data-quick-action="floor-plan" role="button" tabindex="0" title="คลิกเพื่อดูผังห้องสอบอาคาร 17">
-            🏛️ อาคาร 17 (10 ห้อง 520 เครื่อง)
+            อาคาร 17 (10 ห้อง 520 เครื่อง)
           </span>
           <span class="dash-status-sep">•</span>
           <span class="dash-status-item" data-quick-action="rules-audit" role="button" tabindex="0" title="คลิกเพื่อตรวจสอบรายงานกฎ H1-H8">
-            🛡️ กฎ H1-H8 ${dashValResult.errorCount === 0 ? 'ผ่านครบถ้วน' : `พบข้อผิดพลาด ${dashValResult.errorCount} ข้อ`}
+            กฎ H1-H8 ${dashValResult.errorCount === 0 ? 'ผ่านครบถ้วน' : `พบข้อผิดพลาด ${dashValResult.errorCount} ข้อ`}
           </span>
           <span class="dash-status-sep">•</span>
           <span class="dash-status-item" data-quick-action="run-solver" role="button" tabindex="0" title="คลิกเพื่อเริ่มจัดตาราง">
-            👥 ผู้คุมพร้อม ${activeProctors} คน
+            ผู้คุมพร้อม ${activeProctors} คน
           </span>
         </div>
       </div>
@@ -14040,14 +14119,14 @@ class AppView {
       <!-- กล่องแสดงผลลัพธ์การคำนวณจำนวนผู้คุมขั้นต่ำ -->
       <div class="card" style="border-left: 4px solid var(--primary-500);">
         <div class="card-header">
-          <div class="card-title">💡 ผลการประเมินจำนวนผู้คุมขั้นต่ำ (Minimum Proctor Calculation)</div>
+          <div class="card-title">ผลการประเมินจำนวนผู้คุมขั้นต่ำ (Minimum Proctor Calculation)</div>
           <button class="btn btn-secondary btn-sm" id="btn-close-min-calc">ปิด</button>
         </div>
         <div class="card-body">
-          <p style="font-size: 15px; margin-bottom: 12px; line-height: 1.6;">${this.minProctorResult.explanation}</p>
+          <p style="font-size: 14.5px; margin-bottom: 12px; line-height: 1.6;">${(this.minProctorResult.explanation || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
           <div style="font-weight: 600; margin-bottom: 6px;">คำแนะนำและทางเลือก:</div>
           <ul style="padding-left: 20px; line-height: 1.6;">
-            ${this.minProctorResult.recommendations.map(r => `<li>${r}</li>`).join('')}
+            ${this.minProctorResult.recommendations.map(r => `<li>${r.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</li>`).join('')}
           </ul>
         </div>
       </div>` : ''}
@@ -14057,7 +14136,7 @@ class AppView {
       <div class="violations-summary-card ${dashValResult.errorCount > 0 ? 'has-error' : ''}">
         <div class="violations-summary-header">
           <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 18px;">${dashValResult.errorCount > 0 ? '🚨' : '⚠️'}</span>
+            <span style="font-size: 18px;">${dashValResult.errorCount > 0 ? '' : ''}</span>
             <div>
               <strong style="color: ${dashValResult.errorCount > 0 ? 'var(--danger-600)' : 'var(--warning-600)'};">
                 ${dashValResult.errorCount > 0 ? `พบข้อผิดพลาดที่ขัดกฎ Hard Constraints (${dashValResult.errorCount} ข้อ)` : `พบข้อสังเกต Soft Constraints (${dashValResult.warningCount} รายการ)`}
@@ -14070,7 +14149,7 @@ class AppView {
           <div style="display: flex; align-items: center; gap: 8px;">
             <span class="violations-badge-counter">${dashValResult.violations.length} รายการ</span>
             <button class="btn btn-secondary btn-sm" data-action="view-kpi-rules-audit">
-              ดูทั้งหมด ↗
+              ดูทั้งหมด ${icon('external-link', 11)}
             </button>
           </div>
         </div>
@@ -14079,7 +14158,7 @@ class AppView {
             <div class="alert ${v.severity === 'error' ? 'alert-danger' : 'alert-warning'}" style="margin: 0; padding: 10px 14px;">
               <div>
                 <strong>[${v.ruleCode}] ${v.ruleName}:</strong> ${v.message}<br>
-                <span style="font-size: 12px; opacity: 0.9;">💡 แนะนำ: ${v.suggestion}</span>
+                <span style="font-size: 12px; opacity: 0.9;">แนะนำ: ${v.suggestion}</span>
               </div>
             </div>
           `).join('')}
@@ -14090,21 +14169,21 @@ class AppView {
       <div class="card">
         <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
           <div>
-            <div class="card-title">📋 รายการรอบการทดสอบ (${appState.sessions.length} รอบ)</div>
+            <div class="card-title">รายการรอบการทดสอบ (${appState.sessions.length} รอบ)</div>
             <div class="card-subtitle">แสดงเฉพาะข้อมูลตารางผู้คุมสอบที่ผ่านการกดยืนยันแล้ว (${dashAssignedSlots}/${totalSlots} ตำแหน่ง)</div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <!-- สลับมุมมอง: ตารางละเอียด vs การ์ดสรุป -->
             <div class="view-toggle-group">
               <button class="view-toggle-btn ${this.dashboardSessionView === 'table' ? 'active' : ''}" data-session-view="table" title="แสดงตารางข้อมูลแบบละเอียด">
-                📑 ตารางละเอียด
+                ตารางละเอียด
               </button>
               <button class="view-toggle-btn ${this.dashboardSessionView === 'cards' ? 'active' : ''}" data-session-view="cards" title="แสดงการ์ดข้อมูลแบบกระชับ">
-                🗂️ การ์ดสรุป
+                การ์ดสรุป
               </button>
             </div>
             <button class="btn btn-secondary btn-sm" id="btn-add-session-dash">
-              ➕ เพิ่มรอบสอบใหม่
+              เพิ่มรอบสอบใหม่
             </button>
             <button class="btn btn-primary btn-sm" id="btn-go-scheduler-full">
               ดูตารางผู้คุมแบบเต็ม →
@@ -14143,14 +14222,14 @@ class AppView {
                                 <h4 class="session-card-title-clean">${s.name}</h4>
                               </div>
                               <span class="session-time-badge">
-                                🕒 ${formatThaiTimeRange(s.startTime, s.endTime)}
+                                ${formatThaiTimeRange(s.startTime, s.endTime)}
                               </span>
                             </div>
 
                             <div class="session-meta-strip">
-                              <span>🏛️ <strong>${sAllocs.length}</strong> ห้อง</span>
+                              <span><strong>${sAllocs.length}</strong> ห้อง</span>
                               <span>&bull;</span>
-                              <span>👥 <strong>${s.totalExaminees}</strong> คน</span>
+                              <span><strong>${s.totalExaminees}</strong> คน</span>
                               <span>&bull;</span>
                               <span style="font-size: 11.5px; color: var(--text-muted);">เตรียมตัว ${s.prepMinutes} น. / สรุปงาน ${s.wrapMinutes} น.</span>
                             </div>
@@ -14160,7 +14239,7 @@ class AppView {
                               <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 4px;">
                                 <span style="color: var(--text-muted);">${s.prepMinutes ? 'ผู้คุมสอบประจำรอบ:' : 'ผู้คุมสอบ:'}</span>
                                 <span class="session-status-badge ${isFull ? 'badge-complete' : 'badge-incomplete'}">
-                                  ${isFull ? `✓ ยืนยันครบแล้ว (${sAssigns.length}/${neededInSession})` : (sAssigns.length === 0 ? `⏳ รอยืนยันตาราง (0/${neededInSession})` : `🚨 ขาด ${neededInSession - sAssigns.length} คน (${sAssigns.length}/${neededInSession})`)}
+                                  ${isFull ? `ยืนยันครบแล้ว (${sAssigns.length}/${neededInSession})` : (sAssigns.length === 0 ? `รอยืนยันตาราง (0/${neededInSession})` : ` ขาด ${neededInSession - sAssigns.length} คน (${sAssigns.length}/${neededInSession})`)}
                                 </span>
                               </div>
                               <div class="session-progress-track" style="height: 6px;">
@@ -14257,23 +14336,23 @@ class AppView {
     const latestDoc = (appState.swapDocHistory && appState.swapDocHistory.length > 0) ? appState.swapDocHistory[0] : null;
 
     let confirmBarClass = 'is-synced';
-    let confirmBadgeText = '✅ ยืนยันแล้ว';
+    let confirmBadgeText = 'ยืนยันแล้ว';
     let confirmTitle = `ตารางสอบยืนยันใช้งานแล้ว (${confirmedCount}/${totalSlots} ตำแหน่ง)`;
     let confirmDesc = 'ข้อมูลบนหน้าแดชบอร์ดตรงกับตารางฉบับนี้เรียบร้อยแล้ว';
 
     if (needsSwapDoc) {
       confirmBarClass = 'is-swap-required';
-      confirmBadgeText = `🔒 รอออกใบเซ็นสลับ (${pendingSwapsCount})`;
+      confirmBadgeText = `รอออกใบเซ็นสลับ (${pendingSwapsCount})`;
       confirmTitle = `มีการสลับ/เปลี่ยนตัวผู้คุมสอบ ${pendingSwapsCount} รายการ — ต้องออกใบเซ็นสลับส่งตรวจก่อนยืนยัน`;
       confirmDesc = 'กรุณากด "ออกใบเซ็นสลับส่งตรวจ" (เอกสารบันทึกข้อความจาก ผศ.ดร.ณัฐพล แสนคำ) เพื่อปลดล็อกปุ่มยืนยันตาราง';
     } else if (pendingSwapsCount > 0 && swapDocIssued) {
       confirmBarClass = 'is-ready';
-      confirmBadgeText = `📄 ออกใบเซ็นแล้ว (${latestDoc?.docNumber || ''})`;
+      confirmBadgeText = `ออกใบเซ็นแล้ว (${latestDoc?.docNumber || ''})`;
       confirmTitle = `ออกใบเซ็นสลับ ${pendingSwapsCount} รายการส่งตรวจเรียบร้อยแล้ว — พร้อมยืนยันตาราง`;
       confirmDesc = 'กดปุ่ม "ยืนยันตารางสอบ" ด้านขวา เพื่อบันทึกและส่งข้อมูลตารางล่าสุดขึ้นหน้าแดชบอร์ด';
     } else if (hasDraftChanges) {
       confirmBarClass = 'is-draft';
-      confirmBadgeText = '📝 ฉบับร่างรอยืนยัน';
+      confirmBadgeText = 'ฉบับร่างรอยืนยัน';
       confirmTitle = `ตารางฉบับร่าง (${assignedSlots}/${totalSlots} ตำแหน่ง) — ยังไม่ถูกส่งขึ้นหน้าแดชบอร์ด`;
       confirmDesc = 'เมื่อตรวจสอบความเรียบร้อยแล้ว กรุณากดปุ่ม "ยืนยันตารางสอบ" เพื่อให้ข้อมูลแสดงบนหน้าแดชบอร์ด';
     }
@@ -14286,20 +14365,20 @@ class AppView {
             ⊞ ตามรอบ x ห้อง (กริด)
           </button>
           <button class="btn btn-sm ${this.scheduleSubView === 'personal' ? 'btn-primary' : 'btn-secondary'}" id="subview-personal">
-            👤 รายบุคคล (ปฏิทิน)
+            รายบุคคล (ปฏิทิน)
           </button>
           <button class="btn btn-sm ${this.scheduleSubView === 'workload' ? 'btn-primary' : 'btn-secondary'}" id="subview-workload">
-            📊 สรุปภาระงาน (กราฟ)
+            สรุปภาระงาน (กราฟ)
           </button>
         </div>
 
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           ${appState.isAdmin() ? `
             <button class="btn btn-accent btn-sm" id="btn-run-solver" style="padding: 7px 16px;">
-              ⚡ จัดอัตโนมัติ (Auto-Schedule)
+              จัดอัตโนมัติ (Auto-Schedule)
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-add-session-quick" style="font-weight: 600;">
-              ➕ เพิ่มรอบสอบใหม่
+              เพิ่มรอบสอบใหม่
             </button>
             <!-- เมนูคำสั่งเพิ่มเติม (More Options Dropdown) -->
             <div style="position: relative; display: inline-block;">
@@ -14308,19 +14387,19 @@ class AppView {
               </button>
               <div id="sched-more-menu-content" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 200px; padding: 6px;">
                 <button id="btn-sudden-leave-modal" type="button" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                  🚑 แจ้งผู้คุมลากะทันหัน
+                  แจ้งผู้คุมลากะทันหัน
                 </button>
                 <button id="btn-clear-schedule" type="button" style="width: 100%; text-align: left; padding: 8px 12px; background: none; border: none; font-size: 13px; cursor: pointer; border-radius: 6px; display: flex; align-items: center; gap: 8px; color: #DC2626;" onmouseover="this.style.background='rgba(220, 38, 38, 0.08)'" onmouseout="this.style.background='none'" title="ล้างตารางที่จัดไว้เพื่อจัดใหม่หรือแก้ไขอย่างอิสระ">
-                  🗑️ ล้างตารางที่จัดไว้
+                  ล้างตารางที่จัดไว้
                 </button>
               </div>
             </div>
           ` : `
             <button class="btn btn-accent btn-sm" id="btn-goto-my-profile">
-              👤 ไปที่ข้อมูลและตารางของฉัน
+              ไปที่ข้อมูลและตารางของฉัน
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-sudden-leave-modal">
-              🚑 แจ้งขอสลับเวร / ลา
+              แจ้งขอสลับเวร / ลา
             </button>
           `}
         </div>
@@ -14340,14 +14419,14 @@ class AppView {
           <div class="schedule-confirm-actions">
             ${pendingSwapsCount > 0 ? `
               <button class="btn btn-sm ${needsSwapDoc ? 'btn-accent' : 'btn-secondary'}" id="btn-open-swap-doc-modal" type="button">
-                📄 ${needsSwapDoc ? `ออกใบเซ็นสลับส่งตรวจ (${pendingSwapsCount} รายการ)` : `ดู/พิมพ์ใบเซ็นสลับ (${latestDoc?.docNumber || ''})`}
+                ${needsSwapDoc ? `ออกใบเซ็นสลับส่งตรวจ (${pendingSwapsCount} รายการ)` : `ดู/พิมพ์ใบเซ็นสลับ (${latestDoc?.docNumber || ''})`}
               </button>
               <button class="btn btn-ghost btn-sm swap-clear-btn" id="btn-clear-pending-swaps" type="button" title="เอาใบสลับตัวออกทั้งหมด (กรณีทดสอบหรือสลับผิด)">
-                🗑️ เอาใบสลับออก
+                เอาใบสลับออก
               </button>
             ` : (latestDoc ? `
               <button class="btn btn-secondary btn-sm" id="btn-view-last-swap-doc" type="button" title="เปิดดูหรือลบประวัติบันทึกข้อความขอสลับตัว">
-                📄 ประวัติใบเซ็นสลับ (${appState.swapDocHistory.length})
+                ประวัติใบเซ็นสลับ (${appState.swapDocHistory.length})
               </button>
             ` : '')}
 
@@ -14358,16 +14437,16 @@ class AppView {
                 type="button"
                 ${needsSwapDoc ? 'disabled title="ต้องออกใบเซ็นสลับตัวจาก ผศ.ดร.ณัฐพล แสนคำ ส่งตรวจก่อนจึงจะยืนยันได้"' : 'title="ยืนยันตารางสอบฉบับนี้เพื่อส่งข้อมูลขึ้นหน้าแดชบอร์ด"'}
               >
-                ${needsSwapDoc ? '🔒 ยืนยันตาราง (รอออกใบเซ็นสลับ)' : '✅ ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)'}
+                ${needsSwapDoc ? 'ยืนยันตาราง (รอออกใบเซ็นสลับ)' : ' ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)'}
               </button>
               ${confirmedCount > 0 ? `
                 <button class="btn btn-ghost btn-sm" id="btn-discard-draft" type="button" title="ยกเลิกการแก้ไขฉบับร่างและกลับไปใช้ตารางที่ยืนยันล่าสุด">
-                  ↩ ยกเลิกฉบับร่าง
+                  ยกเลิกฉบับร่าง
                 </button>
               ` : ''}
             ` : `
               <button class="btn btn-secondary btn-sm" id="btn-confirm-publish-schedule" type="button" disabled title="ตารางปัจจุบันถูกยืนยันขึ้นแดชบอร์ดเรียบร้อยแล้ว">
-                ✓ ยืนยันขึ้นแดชบอร์ดแล้ว
+                ยืนยันขึ้นแดชบอร์ดแล้ว
               </button>
             `}
           </div>
@@ -14378,39 +14457,39 @@ class AppView {
       ${!appState.isAdmin() ? `
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(135deg, var(--primary-50), var(--accent-50)); border: 1px solid var(--accent-500); padding: 10px 16px; border-radius: var(--radius-md); font-size: 13px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 18px;">💡</span>
+            
             <span>
               คุณกำลังดูตารางในฐานะ <strong>"${appState.currentUser?.name}"</strong> 
-              (ตำแหน่งที่ได้รับมอบหมายของคุณจะถูกเน้น <strong style="color: var(--accent-600);">⭐ สีทอง</strong> อย่างชัดเจนในตาราง)
+              (ตำแหน่งที่ได้รับมอบหมายของคุณจะถูกเน้น <strong style="color: var(--accent-600);">สีทอง</strong> อย่างชัดเจนในตาราง)
             </span>
           </div>
-          <button class="btn btn-sm btn-secondary" id="btn-open-user-modal-notice">🔑 สลับเป็น Admin เพื่อแก้ไขระบบ</button>
+          <button class="btn btn-sm btn-secondary" id="btn-open-user-modal-notice">สลับเป็น Admin เพื่อแก้ไขระบบ</button>
         </div>
       ` : ''}
 
       <!-- แถวสัญลักษณ์และคำอธิบายสี (ยุบเป็นปุ่มกะทัดรัด ไม่เกะกะสายตา) -->
       <div class="scheduler-legend-strip" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--bg-surface); padding: 6px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); font-size: 12.5px;">
         <div style="position: relative; display: inline-block;">
-          <button class="btn btn-ghost btn-sm" id="btn-toggle-legend-pop" type="button" onclick="const p=document.getElementById('legend-popout-content'); if(p) p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none'; event.stopPropagation();" style="font-size: 12px; color: var(--text-muted); padding: 3px 10px; border: 1px solid var(--border-subtle); border-radius: 9999px;">
-            ⓘ คำอธิบายสัญลักษณ์และสี ▾
+          <button class="btn btn-ghost btn-sm" id="btn-toggle-legend-pop" type="button" onclick="const p=document.getElementById('legend-popout-content'); if(p) p.style.display=(p.style.display==='none'||!p.style.display)?'block':'none'; event.stopPropagation();" style="font-size: 12px; color: var(--text-muted); padding: 3px 10px; border: 1px solid var(--border-subtle); border-radius: 4px;">
+            ${icon('info', 14)} คำอธิบายสัญลักษณ์และสี ${icon('chevron-down', 11)}
           </button>
           <div id="legend-popout-content" style="display: none; position: absolute; left: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 320px; padding: 12px;">
             <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 8px; color: var(--text-main);">คำอธิบายสัญลักษณ์และสี:</div>
             <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
-              <div><span class="badge badge-normal">✅ ปกติ / ผ่าน</span> จัดผู้คุมถูกต้องตามกฎ H1-H8 ครบถ้วน</div>
-              <div><span class="badge badge-warning">⚠️ ใกล้เต็ม</span> ภาระงานใกล้ถึงโควต้าสะสม</div>
-              <div><span class="badge badge-danger">🚨 ผิดกฎ</span> ขัดต่อเงื่อนไข Hard Constraints</div>
-              <div><span class="badge badge-locked">🔒 ล็อกไว้</span> ตำแหน่งนี้ถูกตรึงคงที่ไม่ถูกเปลี่ยน</div>
-              <div><span class="badge" style="border: 1px solid var(--accent-500); background: var(--accent-50); color: var(--accent-600); font-weight: 700;">⭐ ตำแหน่งของคุณ</span> ตำแหน่งที่ได้รับมอบหมาย</div>
+              <div><span class="badge badge-normal">ปกติ / ผ่าน</span> จัดผู้คุมถูกต้องตามกฎ H1-H8 ครบถ้วน</div>
+              <div><span class="badge badge-warning">ใกล้เต็ม</span> ภาระงานใกล้ถึงโควต้าสะสม</div>
+              <div><span class="badge badge-danger">ผิดกฎ</span> ขัดต่อเงื่อนไข Hard Constraints</div>
+              <div><span class="badge badge-locked">ล็อกไว้</span> ตำแหน่งนี้ถูกตรึงคงที่ไม่ถูกเปลี่ยน</div>
+              <div><span class="badge" style="border: 1px solid var(--accent-500); background: var(--accent-50); color: var(--accent-600); font-weight: 700;">ตำแหน่งของคุณ</span> ตำแหน่งที่ได้รับมอบหมาย</div>
             </div>
             <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-subtle); font-size: 11.5px; color: var(--text-muted);">
-              💡 แตะหรือคลิกที่ชื่อผู้คุมเพื่อเปลี่ยนตัว / สลับห้อง / ปลดล็อก ได้ทันที
+              คลิกที่ชื่อผู้คุมเพื่อเปลี่ยนตัว / สลับห้อง / ปลดล็อก ได้ทันที
             </div>
           </div>
         </div>
 
         <span style="font-size: 12px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px;">
-          <span>💡</span> <em>คลิกที่ชื่อผู้คุมเพื่อเปลี่ยนตัว หรือลากชิปเพื่อสลับห้อง</em>
+          <em>คลิกที่ชื่อผู้คุมเพื่อเปลี่ยนตัว หรือลากชิปเพื่อสลับห้อง</em>
         </span>
       </div>
 
@@ -14420,7 +14499,7 @@ class AppView {
           <div class="scheduler-filter-scroll" style="display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding: 2px 0; flex: 1;">
             <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-right: 4px; flex-shrink: 0;">กรองรอบ:</span>
             <button class="btn btn-sm ${this.selectedSessionFilter === 'all' ? 'btn-primary' : 'btn-secondary'}" data-filter-session="all">
-              🌐 ทุกรอบ (${appState.sessions.length})
+              ทุกรอบ (${appState.sessions.length})
             </button>
             ${appState.sessions.map(s => `
               <button class="btn btn-sm ${this.selectedSessionFilter === s.id ? 'btn-primary' : 'btn-secondary'}" data-filter-session="${s.id}" title="${s.name}">
@@ -14430,7 +14509,7 @@ class AppView {
           </div>
           ${this.selectedSessionFilter !== 'all' ? `
             <button class="btn btn-ghost btn-sm" data-filter-session="all" style="font-size: 12px; padding: 3px 8px; white-space: nowrap; flex-shrink: 0;">
-              ✕ ล้างตัวกรอง
+              ล้างตัวกรอง
             </button>
           ` : ''}
         </div>
@@ -14468,7 +14547,7 @@ class AppView {
                     <span class="badge badge-normal" style="font-size: 11px;">${sessionAllocs.length} ห้อง (${session.totalExaminees || 0} คน)</span>
                   </div>
                   <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
-                    📅 ${formatThaiDate(session.date)} &bull; ⏰ เวลาสอบ <strong>${formatThaiTimeRange(session.startTime, session.endTime)}</strong>
+                    ${formatThaiDate(session.date)} &bull; เวลาสอบ <strong>${formatThaiTimeRange(session.startTime, session.endTime)}</strong>
                     <span style="opacity: 0.8; font-size: 11.5px;">(เตรียมตัว ${session.prepMinutes} น. / สรุป ${session.wrapMinutes} น.)</span>
                   </div>
                 </div>
@@ -14482,7 +14561,7 @@ class AppView {
                       const isCurrentUser = appState.currentUser?.proctorId === r.proctorId;
                       return `
                         <span class="proctor-chip ${r.status === 'locked' ? 'is-locked' : ''} ${isCurrentUser ? 'is-current-user' : ''}" data-assign-id="${r.id}" style="font-size: 12px; padding: 3px 8px;">
-                          <span>${isCurrentUser ? '⭐ ' : (r.status === 'locked' ? '🔒 ' : '')}${p ? `${p.firstName} ${p.lastName}` : r.proctorId}</span>
+                          <span>${isCurrentUser ? `${icon('star', 12)} ` : (r.status === 'locked' ? `${icon('lock', 12)} ` : '')}${p ? `${p.firstName} ${p.lastName}` : r.proctorId}</span>
                         </span>
                       `;
                     }).join('')}
@@ -14499,17 +14578,17 @@ class AppView {
                       </button>
                       <div id="sess-menu-${session.id}" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 100; min-width: 190px; padding: 6px;">
                         <button data-action="edit-session" data-session-id="${session.id}" type="button" style="width: 100%; text-align: left; padding: 8px 10px; background: none; border: none; font-size: 12.5px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; gap: 6px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                          ✏️ แก้เวลา/ข้อมูลรอบ
+                          ${icon('edit', 13)} แก้เวลา/ข้อมูลรอบ
                         </button>
                         <button data-action="add-room-to-session" data-session-id="${session.id}" type="button" style="width: 100%; text-align: left; padding: 8px 10px; background: none; border: none; font-size: 12.5px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; gap: 6px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                          ➕ เพิ่มห้องในรอบนี้
+                          เพิ่มห้องในรอบนี้
                         </button>
                         <button data-action="clear-session-assigns" data-session-id="${session.id}" type="button" style="width: 100%; text-align: left; padding: 8px 10px; background: none; border: none; font-size: 12.5px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; gap: 6px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                          🔄 ล้างผู้คุมรอบนี้
+                          ล้างผู้คุมรอบนี้
                         </button>
                         <div style="border-top: 1px solid var(--border-subtle); margin: 4px 0;"></div>
                         <button data-action="cancel-session" data-session-id="${session.id}" type="button" style="width: 100%; text-align: left; padding: 8px 10px; background: none; border: none; font-size: 12.5px; cursor: pointer; border-radius: 4px; display: flex; align-items: center; gap: 6px; color: #DC2626;" onmouseover="this.style.background='rgba(220, 38, 38, 0.08)'" onmouseout="this.style.background='none'">
-                          ❌ ยกเลิกรอบนี้
+                          ยกเลิกรอบนี้
                         </button>
                       </div>
                     </div>
@@ -14564,10 +14643,10 @@ class AppView {
                               </button>
                               <div id="alloc-menu-${alloc.id}" style="display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); z-index: 100; min-width: 140px; padding: 4px;">
                                 <button data-action="edit-alloc" data-alloc-id="${alloc.id}" type="button" style="width: 100%; text-align: left; padding: 6px 8px; background: none; border: none; font-size: 12px; cursor: pointer; border-radius: 4px; color: var(--text-main);" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
-                                  ✏️ แก้ไขจำนวนคน
+                                  ${icon('edit', 13)} แก้ไขจำนวนคน
                                 </button>
                                 <button data-action="remove-alloc" data-alloc-id="${alloc.id}" type="button" style="width: 100%; text-align: left; padding: 6px 8px; background: none; border: none; font-size: 12px; cursor: pointer; border-radius: 4px; color: var(--danger-500);" onmouseover="this.style.background='var(--danger-50)'" onmouseout="this.style.background='none'">
-                                  🗑️ ถอดห้องออก
+                                  ถอดห้องออก
                                 </button>
                               </div>
                             </div>
@@ -14577,7 +14656,7 @@ class AppView {
                         <!-- ตำแหน่ง 1: หัวหน้าห้อง (Chief) -->
                         <div class="proctor-slot-wrapper">
                           <div class="proctor-slot-label is-chief-label">
-                            <span>👑 หัวหน้าห้อง (Chief):</span>
+                            <span>หัวหน้าห้อง (Chief):</span>
                           </div>
                           <div class="proctor-slot-container"
                                data-drop-zone="slot"
@@ -14595,7 +14674,7 @@ class AppView {
                                       data-room-id="${alloc.roomId}"
                                       data-role="chief"
                                       data-order-index="1">
-                                ➕ ระบุหัวหน้าห้อง (แตะเพื่อเลือก)
+                                ระบุหัวหน้าห้อง (แตะเพื่อเลือก)
                               </button>
                             `}
                           </div>
@@ -14604,7 +14683,7 @@ class AppView {
                         <!-- ตำแหน่ง 2: ผู้ช่วยผู้คุมคนที่ 1 (Assistant 1) -->
                         <div class="proctor-slot-wrapper">
                           <div class="proctor-slot-label">
-                            <span>👤 ผู้ช่วยคนที่ 1 (Assistant 1):</span>
+                            <span>ผู้ช่วยคนที่ 1 (Assistant 1):</span>
                           </div>
                           <div class="proctor-slot-container"
                                data-drop-zone="slot"
@@ -14622,7 +14701,7 @@ class AppView {
                                       data-room-id="${alloc.roomId}"
                                       data-role="proctor"
                                       data-order-index="2">
-                                ➕ ระบุผู้ช่วยคนที่ 1 (แตะเพื่อเลือก)
+                                ระบุผู้ช่วยคนที่ 1 (แตะเพื่อเลือก)
                               </button>
                             `}
                           </div>
@@ -14632,7 +14711,7 @@ class AppView {
                         ${needThree ? `
                           <div class="proctor-slot-wrapper is-large-room-slot">
                             <div class="proctor-slot-label" style="color: var(--warning-600); font-weight: 600;">
-                              <span>👤 ผู้ช่วยคนที่ 2 (ห้องใหญ่):</span>
+                              <span>ผู้ช่วยคนที่ 2 (ห้องใหญ่):</span>
                             </div>
                             <div class="proctor-slot-container"
                                  data-drop-zone="slot"
@@ -14650,7 +14729,7 @@ class AppView {
                                         data-room-id="${alloc.roomId}"
                                         data-role="proctor"
                                         data-order-index="3">
-                                  ➕ ระบุผู้ช่วยคนที่ 2 (แตะเพื่อเลือก)
+                                  ระบุผู้ช่วยคนที่ 2 (แตะเพื่อเลือก)
                                 </button>
                               `}
                             </div>
@@ -14686,10 +14765,10 @@ class AppView {
            data-room-id="${assignment.roomId || ''}"
            data-role="${assignment.role}"
            data-order-index="${assignment.orderIndex || 1}"
-           title="${isCurrentUser ? '⭐ ตำแหน่งคุมสอบของคุณ (คลิกแก้ไข / ลากเพื่อย้ายหรือสลับ)' : (assignment.reason || 'คลิกเพื่อแก้ไข หรือลากเพื่อสลับห้อง/รอบ')}">
+           title="${isCurrentUser ? 'ตำแหน่งคุมสอบของคุณ (คลิกแก้ไข / ลากเพื่อย้ายหรือสลับ)' : (assignment.reason || 'คลิกเพื่อแก้ไข หรือลากเพื่อสลับห้อง/รอบ')}">
         <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;">
           <span class="drag-handle" title="ลากเพื่อย้ายหรือสลับรอบ/ห้อง" aria-hidden="true">⠿</span>
-          <span style="flex-shrink: 0;">${isCurrentUser ? '⭐' : (assignment.status === 'locked' ? '🔒' : (assignment.role === 'chief' ? '👑' : '👤'))}</span>
+          <span style="flex-shrink: 0; display: inline-flex; align-items: center;">${isCurrentUser ? icon('star', 12) : (assignment.status === 'locked' ? icon('lock', 12) : (assignment.role === 'chief' ? '<span class="badge badge-chief" style="font-size:9.5px; padding:1px 4px;">Chief</span>' : ''))}</span>
           <span style="font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis;">${isCurrentUser ? '<strong>คุณ: </strong>' : ''}${p ? `${p.academicTitle ? `${p.academicTitle} ` : ''}${p.firstName} ${p.lastName}` : assignment.proctorId}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
@@ -14710,7 +14789,7 @@ class AppView {
       <div class="card">
         <div class="card-header">
           <div class="card-title">ปฏิทินตารางคุมสอบรายบุคคล</div>
-          <input type="text" id="input-search-proctor" class="form-input" style="max-width: 250px;" placeholder="🔍 ค้นหาชื่อผู้คุม...">
+          <input type="text" id="input-search-proctor" class="form-input" style="max-width: 250px;" placeholder="ค้นหาชื่อผู้คุม...">
         </div>
         <div class="card-body" style="padding: 0;">
           <div class="table-wrapper" style="border: none;">
@@ -14787,13 +14866,13 @@ class AppView {
     return `
       <div class="metrics-grid">
         <div class="metric-card">
-          <div class="metric-label">📊 ภาระงานเฉลี่ย</div>
+          <div class="metric-label">ภาระงานเฉลี่ย</div>
           <div class="metric-value">${mean.toFixed(1)} <span style="font-size: 15px; font-weight: normal;">รอบ/คน</span></div>
           <div class="metric-sub">จากจำนวนรอบสอบทั้งหมด</div>
         </div>
 
         <div class="metric-card">
-          <div class="metric-label">⚖️ ส่วนเบี่ยงเบนมาตรฐาน (SD)</div>
+          <div class="metric-label">ส่วนเบี่ยงเบนมาตรฐาน (SD)</div>
           <div class="metric-value" style="color: ${sd < 1.0 ? 'var(--success-500)' : 'var(--warning-500)'}">
             ${sd.toFixed(2)}
           </div>
@@ -14801,7 +14880,7 @@ class AppView {
         </div>
 
         <div class="metric-card">
-          <div class="metric-label">👥 สัดส่วนอาจารย์ : เจ้าหน้าที่</div>
+          <div class="metric-label">สัดส่วนอาจารย์ : เจ้าหน้าที่</div>
           <div class="metric-value">50 : 50</div>
           <div class="metric-sub">ผสมผสานตามเกณฑ์ soft constraint S5</div>
         </div>
@@ -14847,23 +14926,23 @@ class AppView {
       <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
         <div style="display: inline-flex; flex-wrap: wrap; background-color: var(--bg-surface); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); gap: 6px; width: fit-content;">
           <button type="button" class="btn btn-sm ${this.proctorSubTab === 'quota' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-proctor-quota" style="${this.proctorSubTab === 'quota' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            👥 จัดการกลุ่ม & เงื่อนไขบุคลากร
+            จัดการกลุ่ม & เงื่อนไขบุคลากร
           </button>
           <!-- ย้ายไปหน้าข้อมูลระบบแล้ว ซ่อนไว้ ยังไม่ลบ -->
           <!--
           <button type="button" class="btn btn-sm ${this.proctorSubTab === 'info' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-proctor-info" style="${this.proctorSubTab === 'info' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            👤 ข้อมูลผู้คุมสอบ (${appState.proctors.length})
+            ข้อมูลผู้คุมสอบ (${appState.proctors.length})
           </button>
           -->
           <button type="button" class="btn btn-sm ${this.proctorSubTab === 'personal-summary' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-proctor-summary" style="${this.proctorSubTab === 'personal-summary' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            📊 สรุปคุมสอบรายบุคคล
+            สรุปคุมสอบรายบุคคล
           </button>
           <button type="button" class="btn btn-sm ${this.proctorSubTab === 'swaps' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-proctor-swaps" style="${this.proctorSubTab === 'swaps' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;">
             <span>⇄ คำขอเปลี่ยนตัว</span>
             ${(appState.pendingSwaps?.length || 0) > 0 ? `<span style="background: #ef4444; color: white; border-radius: 10px; padding: 1px 7px; font-size: 11px; font-weight: 800;">${appState.pendingSwaps.length}</span>` : ''}
           </button>
           <button type="button" class="btn btn-sm ${this.proctorSubTab === 'docs' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-proctor-docs" style="${this.proctorSubTab === 'docs' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            📄 เอกสารและคำสั่งสอบ
+            เอกสารและคำสั่งสอบ
           </button>
         </div>
       </div>
@@ -14926,7 +15005,7 @@ class AppView {
       <div style="display: flex; flex-direction: column; gap: 14px;">
         <!-- Header Title (ตามภาพต้นแบบ ไม่รวม breadcrumb) -->
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 2px;">
-          <span style="font-size: 24px; color: var(--primary-700);">👥</span>
+          <span style="display: inline-flex; color: var(--primary-700);">${icon('users', 24)}</span>
           <div>
             <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: var(--text-main);">
               จัดการกลุ่มบุคลากร & เงื่อนไขการคุมสอบ (Core & Reserve Pool)
@@ -14979,21 +15058,21 @@ class AppView {
           <div style="display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 280px;">
             <div style="display: flex; gap: 8px;">
               <button class="btn btn-primary btn-sm" id="btn-add-proctor-quota" style="flex: 1; font-weight: 700; box-shadow: 0 2px 8px rgba(59,31,84,0.2);">
-                👤+ เพิ่มผู้คุมสอบ
+                เพิ่มผู้คุมสอบ
               </button>
               <button class="btn btn-secondary btn-sm" id="btn-preset-quotas" style="flex: 1; font-weight: 600;" title="จำลองข้อมูลโควต้าและเงื่อนไขเริ่มต้น">
-                ✨ จำลองข้อมูล (Preset)
+                จำลองข้อมูล (Preset)
               </button>
             </div>
             <div style="display: flex; gap: 8px;">
               <button class="btn btn-secondary btn-sm" id="btn-clear-core-pool" style="flex: 1; font-size: 12px; color: #b91c1c;" title="ย้ายบุคลากรกลุ่มหลักทั้งหมดไปเป็นกลุ่มสำรอง">
-                🗑️ ล้างกลุ่มหลัก
+                ล้างกลุ่มหลัก
               </button>
               <button class="btn btn-secondary btn-sm" id="btn-clear-reserve-pool" style="flex: 1; font-size: 12px; color: #b45309;" title="ย้ายบุคลากรกลุ่มสำรองทั้งหมดไปเป็นกลุ่มหลัก">
-                🗑️ ล้างกลุ่มสำรอง
+                ล้างกลุ่มสำรอง
               </button>
               <button class="btn btn-secondary btn-sm" id="btn-reset-proctor-quotas" style="font-size: 12px;" title="รีเซ็ตโควต้าและเงื่อนไขทั้งหมด">
-                🔄 รีเซ็ต
+                รีเซ็ต
               </button>
             </div>
           </div>
@@ -15025,17 +15104,17 @@ class AppView {
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">ปรับทั้งชุด:</span>
                 <button class="btn btn-secondary btn-sm" id="btn-set-all-core" style="color: #15803d; border-color: rgba(22, 163, 74, 0.4); font-size: 12.5px; padding: 5px 10px;" title="ตั้งบุคลากรทั้งหมดเป็นกลุ่มหลัก">
-                  ✓ ตั้งเป็นกลุ่มหลักทั้งหมด
+                  ตั้งเป็นกลุ่มหลักทั้งหมด
                 </button>
                 <button class="btn btn-secondary btn-sm" id="btn-set-all-reserve" style="color: #b45309; border-color: rgba(217, 119, 6, 0.4); font-size: 12.5px; padding: 5px 10px;" title="ตั้งบุคลากรทั้งหมดเป็นกลุ่มสำรอง">
-                  👥 ตั้งเป็นกลุ่มสำรองทั้งหมด
+                  ตั้งเป็นกลุ่มสำรองทั้งหมด
                 </button>
               </div>
             </div>
 
             <!-- ค้นหาด้านขวา -->
             <div style="min-width: 260px; max-width: 380px; flex: 1;">
-              <input type="text" class="form-input" id="search-proctors-quota-input" placeholder="🔍 ค้นหาชื่อ-สกุล, คณะ/สำนัก, หรือสาขาวิชา..." value="${this.proctorQuotaSearchKeyword || ''}" style="padding: 7px 12px; font-size: 13px; width: 100%;">
+              <input type="text" class="form-input" id="search-proctors-quota-input" placeholder="ค้นหาชื่อ-สกุล, คณะ/สำนัก, หรือสาขาวิชา..." value="${this.proctorQuotaSearchKeyword || ''}" style="padding: 7px 12px; font-size: 13px; width: 100%;">
             </div>
           </div>
         </div>
@@ -15044,11 +15123,11 @@ class AppView {
         <div class="proctor-priority-box">
           <div id="btn-toggle-priority-logic" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" title="คลิกเพื่อเปิด/ซ่อนคำอธิบายเงื่อนไข">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 15px;">💡</span>
+              
               <span style="font-weight: 700; color: #92400e; font-size: 13.5px;">ลำดับความสำคัญของเงื่อนไขการจัดคุมสอบ (Priority Logic)</span>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" style="font-size: 11.5px; padding: 2px 8px; border-radius: var(--radius-sm); pointer-events: none;">
-              ${this.isPriorityLogicOpen ? '▲ ซ่อนคำอธิบาย' : '▼ เปิดดูคำอธิบาย'}
+              ${this.isPriorityLogicOpen ? `${icon('chevron-up', 12)} ซ่อนคำอธิบาย` : `${icon('chevron-down', 12)} เปิดดูคำอธิบาย`}
             </button>
           </div>
           ${this.isPriorityLogicOpen ? `
@@ -15109,7 +15188,7 @@ class AppView {
                           • ${p.department}${p.subDepartment ? ' (' + p.subDepartment + ')' : ''}
                         </div>
                         <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                          📞 ${p.phone || '-'} | ✉️ ${this.maskPDPA ? '•••••••@••••••' : (p.email || '-')}
+                          โทร: ${p.phone || '-'} | อีเมล: ${this.maskPDPA ? '•••••••@••••••' : (p.email || '-')}
                         </div>
                       </td>
                       <td style="padding: 12px 14px; text-align: center; white-space: nowrap;">
@@ -15167,10 +15246,10 @@ class AppView {
                       <td style="padding: 12px 14px; text-align: center;">
                         <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
                           <button class="btn btn-sm btn-save-quota-row" data-action="save-proctor-quota-row" data-proctor-id="${p.id}" title="บันทึกโควต้า & เงื่อนไข" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: #16a34a; font-weight: 800; font-size: 14px; padding: 4px 9px; border-radius: var(--radius-sm); cursor: pointer;">
-                            ✓
+                            ${icon('check', 13)}
                           </button>
                           <button class="btn btn-sm" data-action="delete-proctor" data-proctor-id="${p.id}" title="ลบผู้คุมสอบ" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: #b91c1c; font-size: 13px; padding: 4px 8px; border-radius: var(--radius-sm); cursor: pointer;">
-                            🗑️
+                            ${icon('trash', 13)}
                           </button>
                         </div>
                       </td>
@@ -15195,7 +15274,7 @@ class AppView {
           <div class="master-subtabs-row">
             <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 20px;">👥</span>
+                <span style="display: inline-flex; color: var(--primary-700);">${icon('users', 20)}</span>
                 <div>
                   <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main);">จัดการข้อมูลผู้คุมสอบ (${appState.proctors.length} ท่าน)</h3>
                   <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
@@ -15206,23 +15285,23 @@ class AppView {
             </div>
             <div class="master-action-buttons">
               <button class="btn btn-primary btn-sm" id="btn-add-master-item" style="font-weight: 700; box-shadow: 0 2px 8px rgba(124,58,237,0.25);">
-                ➕ เพิ่มผู้คุมสอบ
+                เพิ่มผู้คุมสอบ
               </button>
               <div class="custom-dropdown" id="dropdown-master-csv">
                 <button class="btn btn-secondary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="จัดการไฟล์ CSV">
-                  <span>📁 นำเข้า/ส่งออก CSV</span>
-                  <span style="font-size: 10px; margin-left: 2px;">▾</span>
+                  <span>นำเข้า/ส่งออก CSV</span>
+                  <span style="display:inline-flex; align-items:center; margin-left: 2px;">${icon('chevron-down', 10)}</span>
                 </button>
                 <div class="custom-dropdown-menu custom-dropdown-menu-right" role="menu">
                   <button class="custom-dropdown-item" id="btn-download-template" type="button" role="menuitem">
-                    <span class="dropdown-item-icon">📥</span>
+                    <span class="dropdown-item-icon">${icon('upload', 14)}</span>
                     <div>
                       <div class="dropdown-item-title">ดาวน์โหลดแม่แบบ CSV</div>
                       <div class="dropdown-item-desc">ไฟล์ตัวอย่างพร้อมคอลัมน์มาตรฐาน</div>
                     </div>
                   </button>
                   <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
-                    <span class="dropdown-item-icon">📤</span>
+                    <span class="dropdown-item-icon">${icon('download', 14)}</span>
                     <div>
                       <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
                       <div class="dropdown-item-desc">อัปโหลดไฟล์ข้อมูลเข้าระบบ</div>
@@ -15231,7 +15310,7 @@ class AppView {
                   </label>
                   <div class="custom-dropdown-divider"></div>
                   <button class="custom-dropdown-item" id="btn-export-current-csv" type="button" role="menuitem">
-                    <span class="dropdown-item-icon">💾</span>
+                    <span class="dropdown-item-icon">${icon('download', 14)}</span>
                     <div>
                       <div class="dropdown-item-title">ส่งออกข้อมูลเป็น CSV</div>
                       <div class="dropdown-item-desc">ดาวน์โหลดข้อมูลทั้งหมดในแท็บนี้</div>
@@ -15247,10 +15326,10 @@ class AppView {
             <button class="test-tools-header" type="button" id="btn-toggle-test-tools" aria-expanded="${this.isTestToolsOpen ? 'true' : 'false'}">
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span class="badge badge-warning" style="font-size: 10px; padding: 2px 6px;">ทดสอบระบบ</span>
-                <span style="font-size: 13px; font-weight: 600; color: var(--text-main);">🧪 เครื่องมือทดสอบระบบ & ชุดข้อมูลจำลอง</span>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text-main);">เครื่องมือทดสอบระบบ & ชุดข้อมูลจำลอง</span>
               </div>
               <span class="accordion-arrow" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-                ${this.isTestToolsOpen ? '▲ ซ่อน' : '▼ เปิดดู'}
+                ${this.isTestToolsOpen ? `${icon('chevron-up', 12)} ซ่อน` : `${icon('chevron-down', 12)} เปิดดู`}
               </span>
             </button>
             <div class="test-tools-body" style="${this.isTestToolsOpen ? 'display: block;' : 'display: none;'}">
@@ -15258,7 +15337,7 @@ class AppView {
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span style="font-size: 12px; font-weight: 600; color: #92400e;">สุ่มเพิ่มบุคลากร:</span>
                   <button class="btn btn-secondary btn-sm" id="btn-add-random-20-master" title="สุ่มเพิ่มอาจารย์และบุคลากรอีก 20 ท่าน" style="background: var(--bg-surface); font-size: 12px;">
-                    ➕ สุ่มเพิ่ม 20 คน
+                    สุ่มเพิ่ม 20 คน
                   </button>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -15304,7 +15383,7 @@ class AppView {
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
           <div>
             <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: var(--text-main);">
-              📊 สรุปตารางคุมสอบรายบุคคล และภาระงาน (Workload Summary)
+              สรุปตารางคุมสอบรายบุคคล และภาระงาน (Workload Summary)
             </h2>
             <p style="margin: 3px 0 0; font-size: 13px; color: var(--text-muted);">
               ตรวจสอบการกระจายงาน รายการรอบสอบที่ได้รับมอบหมาย และชั่วโมงปฏิบัติงานของกรรมการแต่ละท่าน
@@ -15312,7 +15391,7 @@ class AppView {
           </div>
           <div style="display: flex; gap: 8px;">
             <button class="btn btn-secondary btn-sm" id="btn-export-workload-csv" data-action="export-csv-proctors" style="font-size: 12.5px;">
-              📥 ส่งออกรายงาน CSV
+              ${icon('download', 14)} ส่งออกรายงาน CSV
             </button>
           </div>
         </div>
@@ -15438,22 +15517,22 @@ class AppView {
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="btn btn-primary btn-sm" id="btn-open-sudden-leave-swaps" style="font-weight: 700; box-shadow: 0 2px 8px rgba(59,31,84,0.2);">
-              ➕ แจ้งขอสลับตัว / เปลี่ยนตัว
+              แจ้งขอสลับตัว / เปลี่ยนตัว
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-open-swap-memo-swaps" style="font-weight: 600;">
-              📄 ดู/พิมพ์ใบเซ็นสลับราชการ
+              ดู/พิมพ์ใบเซ็นสลับราชการ
             </button>
           </div>
         </div>
 
         ${pendingSwaps.length === 0 ? `
           <div class="card" style="text-align: center; padding: 48px 20px; border-top: 4px solid var(--primary-600);">
-            <div style="font-size: 40px; margin-bottom: 10px;">✅</div>
+            <div style="font-size: 40px; margin-bottom: 10px;"></div>
             <h3 style="margin: 0 0 6px; font-size: 17px; font-weight: 700; color: var(--text-main);">ไม่มีคำขอสลับตัวค้างอยู่ในระบบ</h3>
             <p style="margin: 0; font-size: 13.5px; color: var(--text-muted);">กรรมการทุกท่านมีตารางปฏิบัติหน้าที่ครบถ้วนและพร้อมคุมสอบตามกำหนดการ</p>
             <div style="margin-top: 16px;">
               <button class="btn btn-primary btn-sm" id="btn-create-first-swap">
-                ➕ ยื่นคำขอสลับตัว / เปลี่ยนตัว
+                ยื่นคำขอสลับตัว / เปลี่ยนตัว
               </button>
             </div>
           </div>
@@ -15463,11 +15542,11 @@ class AppView {
               <div>
                 <strong style="color: #b45309; font-size: 14.5px;">รายการคำขอที่รอจัดการ (${pendingSwaps.length} รายการ)</strong>
                 <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-                  ${swapDocIssued ? '✅ ออกใบเซ็นสลับส่งตรวจเรียบร้อยแล้ว' : '🔒 ต้องออกใบเซ็นสลับราชการก่อนยืนยันตาราง'}
+                  ${swapDocIssued ? ' ออกใบเซ็นสลับส่งตรวจเรียบร้อยแล้ว' : 'ต้องออกใบเซ็นสลับราชการก่อนยืนยันตาราง'}
                 </div>
               </div>
               <button class="btn btn-accent btn-sm" id="btn-issue-swap-doc-swaps">
-                📄 ${swapDocIssued ? 'ดูใบเซ็นสลับ' : 'ออกใบเซ็นสลับส่งตรวจ'}
+                ${swapDocIssued ? 'ดูใบเซ็นสลับ' : 'ออกใบเซ็นสลับส่งตรวจ'}
               </button>
             </div>
             <div class="card-body" style="padding: 0; overflow-x: auto;">
@@ -15534,7 +15613,7 @@ class AppView {
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <div>
           <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: var(--text-main);">
-            📄 เอกสารและคำสั่งแต่งตั้งคณะกรรมการกำกับการสอบ
+            เอกสารและคำสั่งแต่งตั้งคณะกรรมการกำกับการสอบ
           </h2>
           <p style="margin: 3px 0 0; font-size: 13px; color: var(--text-muted);">
             ออกเอกสารคำสั่งแต่งตั้งทางการของมหาวิทยาลัย และบันทึกข้อความขออนุมัติเปลี่ยนแปลงกรรมการคุมสอบ
@@ -15546,7 +15625,7 @@ class AppView {
           <div class="card" style="border-top: 4px solid var(--primary-600); display: flex; flex-direction: column; justify-content: space-between;">
             <div class="card-body" style="padding: 20px;">
               <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-                <div style="font-size: 32px;">📋</div>
+                <div style="display: flex; justify-content: center; margin-bottom: 8px; color: var(--primary-600);">${icon('clipboard', 28)}</div>
                 <div>
                   <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main);">
                     คำสั่งแต่งตั้งคณะกรรมการกำกับการสอบ
@@ -15561,7 +15640,7 @@ class AppView {
               </p>
               <div style="display: flex; gap: 8px;">
                 <button class="btn btn-primary btn-sm" id="btn-print-appointment-order-doc" style="flex: 1; font-weight: 700;">
-                  🖨️ พิมพ์คำสั่งทางการ (PDF)
+                  ${icon('print', 14)} พิมพ์คำสั่งทางการ (PDF)
                 </button>
               </div>
             </div>
@@ -15571,7 +15650,7 @@ class AppView {
           <div class="card" style="border-top: 4px solid var(--accent-500); display: flex; flex-direction: column; justify-content: space-between;">
             <div class="card-body" style="padding: 20px;">
               <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-                <div style="font-size: 32px;">📝</div>
+                <div style="display: flex; justify-content: center; margin-bottom: 8px; color: var(--primary-600);">${icon('file-text', 28)}</div>
                 <div>
                   <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main);">
                     บันทึกข้อความขอเปลี่ยนแปลงกรรมการ (ใบเซ็นสลับ)
@@ -15586,10 +15665,10 @@ class AppView {
               </p>
               <div style="display: flex; gap: 8px;">
                 <button class="btn btn-accent btn-sm" id="btn-print-swap-memo-doc" style="flex: 1; font-weight: 700;">
-                  📄 ดู/พิมพ์ใบเซ็นสลับ (PDF)
+                  ${icon('print', 14)} ดู/พิมพ์ใบเซ็นสลับ (PDF)
                 </button>
                 <button class="btn btn-secondary btn-sm" id="btn-view-swap-history-doc">
-                  📜 ประวัติ (${swapDocHistory.length})
+                  ประวัติ (${swapDocHistory.length})
                 </button>
               </div>
             </div>
@@ -15611,16 +15690,16 @@ class AppView {
       <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
         <div style="display: inline-flex; flex-wrap: wrap; background-color: var(--bg-surface); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); gap: 6px; width: fit-content;">
           <button type="button" class="btn btn-sm ${this.roomsSubTab === 'seating-grid' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-rooms-seating" style="${this.roomsSubTab === 'seating-grid' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            🪑 ผังห้องสอบและที่นั่ง
+            ผังห้องสอบและที่นั่ง
           </button>
           <button type="button" class="btn btn-sm ${this.roomsSubTab === 'table' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-rooms-table" style="${this.roomsSubTab === 'table' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            📋 ตารางห้องสอบ (${appState.rooms.length} ห้อง)
+            ตารางห้องสอบ (${appState.rooms.length} ห้อง)
           </button>
           <button type="button" class="btn btn-sm ${this.roomsSubTab === 'blueprint' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-rooms-blueprint" style="${this.roomsSubTab === 'blueprint' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            🏢 ผังอาคาร 17
+            ผังอาคาร 17
           </button>
           <button type="button" class="btn btn-sm ${this.roomsSubTab === 'directory' ? 'btn-primary' : 'btn-secondary'}" id="btn-subtab-rooms-directory" style="${this.roomsSubTab === 'directory' ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; box-shadow: 0 1px 3px rgba(59,31,84,0.25);' : 'background-color: #FFFFFF !important; color: var(--brand-purple, #3B1F54) !important; border: 1px solid var(--border-subtle, #E2E8F0) !important; font-weight: 600;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;">
-            📑 สารบบอาคาร 17 (Directory)
+            สารบบอาคาร 17 (Directory)
           </button>
         </div>
       </div>
@@ -15682,7 +15761,7 @@ class AppView {
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 22px;">🪑</span>
+                <span style="display: inline-flex; color: var(--text-muted);">${icon('room', 20)}</span>
                 <h2 style="margin: 0; font-size: 18px; font-weight: 800; color: var(--text-main);">
                   ห้องสอบและผังที่นั่ง (10 ห้องสอบมาตรฐาน)
                 </h2>
@@ -15697,11 +15776,11 @@ class AppView {
               <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-standard-capacity" style="font-weight: 600; padding: 6px 14px; font-size: 12.5px; border-radius: 6px; cursor: pointer;">
                 ↺ คืนค่าผังมาตรฐาน (520 ที่นั่ง)
               </button>
-              <button type="button" class="btn btn-warning btn-sm" id="btn-open-capacity-modal" style="background-color: var(--brand-gold, #E5A823) !important; color: var(--brand-purple, #3B1F54) !important; font-weight: 700; border: 1px solid #D97706 !important; padding: 6px 14px; font-size: 12.5px; border-radius: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(217,119,6,0.25);">
-                ⚙ ปรับความจุ / เลื่อนเลขที่นั่งสอบ
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-capacity-modal" style="background-color: var(--brand-gold, #E5A823) !important; color: var(--brand-purple, #3B1F54) !important; font-weight: 700; border: 1px solid #D97706 !important; padding: 6px 14px; font-size: 12.5px; border-radius: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(217,119,6,0.25);">
+                ปรับความจุ / เลื่อนเลขที่นั่งสอบ
               </button>
               <button type="button" class="btn btn-primary btn-sm" id="btn-print-seat-slips" style="background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important; padding: 6px 14px; font-size: 12.5px; border-radius: 6px; cursor: pointer; box-shadow: 0 1px 3px rgba(59,31,84,0.25);">
-                🖨️ พิมพ์บัตรประจำตัวที่นั่งสอบ
+                ${icon('print', 14)} พิมพ์บัตรประจำตัวที่นั่งสอบ
               </button>
             </div>
           </div>
@@ -15779,8 +15858,8 @@ class AppView {
                     <span class="badge" style="${pCount === 3 ? 'background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;' : 'background: #ECFDF5; color: #15803D; border: 1px solid #A7F3D0;'} font-size: 11px; font-weight: 700; padding: 2px 7px;">กรรมการ ${pCount} คน</span>
                   </div>
                   <div style="display: flex; gap: 4px; align-items: center;">
-                    ${disabledCount > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">🚫 ปิด ${disabledCount} ที่</span>` : ''}
-                    ${accessibleCount > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">♿ พิการ ${accessibleCount} ที่</span>` : ''}
+                    ${disabledCount > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">ปิด ${disabledCount} ที่</span>` : ''}
+                    ${accessibleCount > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">รองรับผู้พิการ ${accessibleCount} ที่</span>` : ''}
                   </div>
                 </div>
                 <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-bottom: 2px;">
@@ -15831,10 +15910,10 @@ class AppView {
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
             <div style="display: inline-flex; background: var(--bg-surface-elevated, #F1F5F9); padding: 4px; border-radius: 8px; border: 1px solid var(--border-subtle); gap: 6px;">
               <button type="button" class="btn btn-sm btn-select-blueprint-floor ${this.blueprintFloor === 1 ? 'btn-primary' : 'btn-secondary'}" data-floor="1" style="${this.blueprintFloor === 1 ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700;' : 'background-color: transparent !important; color: var(--text-main); font-weight: 600; border: none;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer;">
-                🏢 ผังอาคาร 17 ชั้น 1 (ห้องสอบ 1 - 4)
+                ผังอาคาร 17 ชั้น 1 (ห้องสอบ 1 - 4)
               </button>
               <button type="button" class="btn btn-sm btn-select-blueprint-floor ${this.blueprintFloor === 2 ? 'btn-primary' : 'btn-secondary'}" data-floor="2" style="${this.blueprintFloor === 2 ? 'background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700;' : 'background-color: transparent !important; color: var(--text-main); font-weight: 600; border: none;'} padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer;">
-                🏢 ผังอาคาร 17 ชั้น 2 (ห้องสอบ 5 - 10)
+                ผังอาคาร 17 ชั้น 2 (ห้องสอบ 5 - 10)
               </button>
             </div>
             <div style="font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
@@ -15864,34 +15943,34 @@ class AppView {
         <div class="master-subtabs-row">
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 20px;">🏢</span>
+              <span style="display: inline-flex; color: var(--text-muted);">${icon('building', 20)}</span>
               <div>
                 <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main);">จัดการข้อมูลห้องสอบ (${appState.rooms.length} ห้อง)</h3>
                 <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-                  ศูนย์สอบ CBT อาคาร 17 • ความจุรวม ${appState.rooms.reduce((s, r) => s + (r.capacity || 0), 0)} ที่นั่ง • 💡 <span style="color: var(--primary-700); font-weight: 600;">ดับเบิ้ลคลิกที่แถวห้องสอบเพื่อดูรายละเอียดได้ทันที</span>
+                  ศูนย์สอบ CBT อาคาร 17 • ความจุรวม ${appState.rooms.reduce((s, r) => s + (r.capacity || 0), 0)} ที่นั่ง • <span style="color: var(--primary-700); font-weight: 600;">ดับเบิ้ลคลิกที่แถวห้องสอบเพื่อดูรายละเอียดได้ทันที</span>
                 </div>
               </div>
             </div>
           </div>
           <div class="master-action-buttons">
             <button class="btn btn-primary btn-sm" id="btn-add-master-item" style="font-weight: 700; box-shadow: 0 2px 8px rgba(124,58,237,0.25);">
-              ➕ เพิ่มห้องสอบ
+              เพิ่มห้องสอบ
             </button>
             <div class="custom-dropdown" id="dropdown-master-csv">
               <button class="btn btn-secondary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="จัดการไฟล์ CSV">
-                <span>📁 นำเข้า/ส่งออก CSV</span>
-                <span style="font-size: 10px; margin-left: 2px;">▾</span>
+                <span>นำเข้า/ส่งออก CSV</span>
+                <span style="display:inline-flex; align-items:center; margin-left: 2px;">${icon('chevron-down', 10)}</span>
               </button>
               <div class="custom-dropdown-menu custom-dropdown-menu-right" role="menu">
                 <button class="custom-dropdown-item" id="btn-download-template" type="button" role="menuitem">
-                  <span class="dropdown-item-icon">📥</span>
+                  <span class="dropdown-item-icon">${icon('upload', 14)}</span>
                   <div>
                     <div class="dropdown-item-title">ดาวน์โหลดแม่แบบ CSV</div>
                     <div class="dropdown-item-desc">ไฟล์ตัวอย่างพร้อมคอลัมน์มาตรฐาน</div>
                   </div>
                 </button>
                 <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
-                  <span class="dropdown-item-icon">📤</span>
+                  <span class="dropdown-item-icon">${icon('download', 14)}</span>
                   <div>
                     <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
                     <div class="dropdown-item-desc">อัปโหลดไฟล์ข้อมูลเข้าระบบ</div>
@@ -15900,7 +15979,7 @@ class AppView {
                 </label>
                 <div class="custom-dropdown-divider"></div>
                 <button class="custom-dropdown-item" id="btn-export-current-csv" type="button" role="menuitem">
-                  <span class="dropdown-item-icon">💾</span>
+                  <span class="dropdown-item-icon">${icon('download', 14)}</span>
                   <div>
                     <div class="dropdown-item-title">ส่งออกข้อมูลเป็น CSV</div>
                     <div class="dropdown-item-desc">ดาวน์โหลดข้อมูลทั้งหมดในแท็บนี้</div>
@@ -15916,10 +15995,10 @@ class AppView {
           <button class="test-tools-header" type="button" id="btn-toggle-test-tools" aria-expanded="${this.isTestToolsOpen ? 'true' : 'false'}">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="badge badge-warning" style="font-size: 10px; padding: 2px 6px;">ทดสอบระบบ</span>
-              <span style="font-size: 13px; font-weight: 600; color: var(--text-main);">🧪 เครื่องมือทดสอบระบบ & ชุดข้อมูลจำลอง</span>
+              <span style="font-size: 13px; font-weight: 600; color: var(--text-main);">เครื่องมือทดสอบระบบ & ชุดข้อมูลจำลอง</span>
             </div>
             <span class="accordion-arrow" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-              ${this.isTestToolsOpen ? '▲ ซ่อน' : '▼ เปิดดู'}
+              ${this.isTestToolsOpen ? `${icon('chevron-up', 12)} ซ่อน` : `${icon('chevron-down', 12)} เปิดดู`}
             </span>
           </button>
           <div class="test-tools-body" style="${this.isTestToolsOpen ? 'display: block;' : 'display: none;'}">
@@ -15974,21 +16053,21 @@ class AppView {
                     <td style="white-space: nowrap;">ชั้น ${r.floor || 1}</td>
                     <td style="white-space: nowrap;">
                       <strong>${(r.disabledSeats || []).length > 0 ? `<span style="color: #15803D;">${(r.capacity || 0) - r.disabledSeats.length}</span> / ${r.capacity}` : `${r.capacity}`}</strong> ที่นั่ง
-                      ${(r.disabledSeats || []).length > 0 ? `<div style="font-size: 10.5px; color: #DC2626; font-weight: 700;">(🚫 ปิด ${r.disabledSeats.length} ที่)</div>` : ''}
+                      ${(r.disabledSeats || []).length > 0 ? `<div style="font-size: 10.5px; color: #DC2626; font-weight: 700;">(ปิด ${r.disabledSeats.length} ที่)</div>` : ''}
                     </td>
                     <td style="white-space: nowrap;"><span class="badge badge-normal" style="font-weight: 700; color: var(--primary-700);">${r.seatStart && r.seatEnd ? `${r.seatStart} - ${r.seatEnd}` : `${r.capacity} ที่`}</span></td>
-                    <td style="white-space: nowrap;"><span class="badge ${r.roomType === 'computer' ? 'badge-primary' : 'badge-normal'}">${r.roomType === 'computer' ? '💻 CBT' : '📝 บรรยาย'}</span></td>
+                    <td style="white-space: nowrap;"><span class="badge ${r.roomType === 'computer' ? 'badge-primary' : 'badge-normal'}">${r.roomType === 'computer' ? 'CBT' : 'บรรยาย'}</span></td>
                     <td style="white-space: nowrap;">
-                      <span class="badge ${r.accessibleForDisabled ? 'badge-success' : 'badge-normal'}">${r.accessibleForDisabled ? '♿ รองรับ' : '❌ ไม่รองรับ'}</span>
-                      ${(r.accessibleSeats || []).length > 0 ? `<div style="font-size: 10.5px; color: #1E40AF; font-weight: 700; margin-top: 2px;">(♿ ${r.accessibleSeats.length} ที่)</div>` : ''}
+                      <span class="badge ${r.accessibleForDisabled ? 'badge-success' : 'badge-normal'}">${r.accessibleForDisabled ? 'รองรับ' : 'ไม่รองรับ'}</span>
+                      ${(r.accessibleSeats || []).length > 0 ? `<div style="font-size: 10.5px; color: #1E40AF; font-weight: 700; margin-top: 2px;">(รองรับผู้พิการ ${r.accessibleSeats.length} ที่)</div>` : ''}
                     </td>
                     <td style="white-space: nowrap;"><span class="badge ${r.isActive !== false ? 'badge-success' : 'badge-danger'}">${r.isActive !== false ? 'เปิดสอบ' : 'ปิด'}</span></td>
                     <td style="text-align: center; white-space: nowrap;">
                       <div style="display: inline-flex; gap: 4px; align-items: center; justify-content: center;">
-                        <button class="btn btn-secondary btn-sm" data-action="view-room-detail" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; font-weight: 600;" title="ดูข้อมูลผังและสเปกห้อง">🔍 รายละเอียด</button>
-                        <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px;" title="พิมพ์ป้ายติดหน้าห้องสอบ">📄 ป้ายห้อง</button>
-                        <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 7px; font-size: 12px;" title="แก้ไขข้อมูลห้อง">✏️</button>
-                        <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 7px; font-size: 12px;" title="ลบห้องสอบ">🗑️</button>
+                        <button class="btn btn-secondary btn-sm" data-action="view-room-detail" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; font-weight: 600;" title="ดูข้อมูลผังและสเปกห้อง">${icon('eye', 13)} รายละเอียด</button>
+                        <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px;" title="พิมพ์ป้ายติดหน้าห้องสอบ">${icon('print', 13)} ป้ายห้อง</button>
+                        <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 7px; font-size: 12px;" title="แก้ไขข้อมูลห้อง" title="แก้ไข" aria-label="แก้ไข">${icon('edit', 13)}</button>
+                        <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 7px; font-size: 12px;" title="ลบห้องสอบ" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
                       </div>
                     </td>
                   </tr>
@@ -16014,19 +16093,19 @@ class AppView {
     const subtabsPillsHtml = `
       <div class="master-subtabs-pills" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
         <button class="btn btn-sm ${this.masterDataSubTab === 'sessions' ? 'btn-primary' : 'btn-secondary'}" data-master-tab="sessions">
-          📅 รอบการสอบ (${appState.sessions.length})
+          รอบการสอบ (${appState.sessions.length})
         </button>
         <button class="btn btn-sm ${this.masterDataSubTab === 'proctors' ? 'btn-primary' : 'btn-secondary'}" data-master-tab="proctors">
-          👤 ข้อมูลผู้คุมสอบ (${appState.proctors.length})
+          ข้อมูลผู้คุมสอบ (${appState.proctors.length})
         </button>
         <button class="btn btn-sm ${this.masterDataSubTab === 'examinees' ? 'btn-primary' : 'btn-secondary'}" data-master-tab="examinees">
-          🎓 ข้อมูลผู้เข้าสอบ (${examineesCount})
+          ข้อมูลผู้เข้าสอบ (${examineesCount})
         </button>
         <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px; display: inline-flex; align-items: center; gap: 8px;">
           <span>| เมนูอื่น:</span>
-          <a href="#" class="btn-link" data-goto-proctors="true" style="color: var(--primary-700); text-decoration: underline; font-weight: 600;">👥 จัดการกลุ่ม/โควต้าผู้คุมสอบ</a>
+          <a href="#" class="btn-link" data-goto-proctors="true" style="color: var(--primary-700); text-decoration: underline; font-weight: 600;">จัดการกลุ่ม/โควต้าผู้คุมสอบ</a>
           <span>•</span>
-          <a href="#" class="btn-link" data-goto-rooms="true" style="color: var(--primary-700); text-decoration: underline; font-weight: 600;">🏢 เมนูห้องสอบ (${appState.rooms.length})</a>
+          <a href="#" class="btn-link" data-goto-rooms="true" style="color: var(--primary-700); text-decoration: underline; font-weight: 600;">เมนูห้องสอบ (${appState.rooms.length})</a>
         </span>
       </div>
     `;
@@ -16039,7 +16118,7 @@ class AppView {
             ${subtabsPillsHtml}
           </div>
         </div>
-        <div class="card" style="box-shadow: 0 1px 4px rgba(0,0,0,0.06);">
+        <div class="card" >
           <div class="card-body" style="padding: 0;">
             ${renderExamineesSubTab(appState, this)}
           </div>
@@ -16054,23 +16133,23 @@ class AppView {
           ${subtabsPillsHtml}
           <div class="master-action-buttons">
             <button class="btn btn-primary btn-sm" id="btn-add-master-item" style="font-weight: 700; box-shadow: 0 2px 8px rgba(124,58,237,0.25);">
-              ➕ เพิ่ม${this.getMasterSubTabLabel()}
+              เพิ่ม${this.getMasterSubTabLabel()}
             </button>
             <div class="custom-dropdown" id="dropdown-master-csv">
               <button class="btn btn-secondary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="จัดการไฟล์ CSV">
-                <span>📁 นำเข้า/ส่งออก CSV</span>
-                <span style="font-size: 10px; margin-left: 2px;">▾</span>
+                <span>นำเข้า/ส่งออก CSV</span>
+                <span style="display:inline-flex; align-items:center; margin-left: 2px;">${icon('chevron-down', 10)}</span>
               </button>
               <div class="custom-dropdown-menu custom-dropdown-menu-right" role="menu">
                 <button class="custom-dropdown-item" id="btn-download-template" type="button" role="menuitem">
-                  <span class="dropdown-item-icon">📥</span>
+                  <span class="dropdown-item-icon">${icon('upload', 14)}</span>
                   <div>
                     <div class="dropdown-item-title">ดาวน์โหลดแม่แบบ CSV</div>
                     <div class="dropdown-item-desc">ไฟล์ตัวอย่างพร้อมคอลัมน์มาตรฐาน</div>
                   </div>
                 </button>
                 <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
-                  <span class="dropdown-item-icon">📤</span>
+                  <span class="dropdown-item-icon">${icon('download', 14)}</span>
                   <div>
                     <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
                     <div class="dropdown-item-desc">อัปโหลดไฟล์ข้อมูลเข้าระบบ</div>
@@ -16079,7 +16158,7 @@ class AppView {
                 </label>
                 <div class="custom-dropdown-divider"></div>
                 <button class="custom-dropdown-item" id="btn-export-current-csv" type="button" role="menuitem">
-                  <span class="dropdown-item-icon">💾</span>
+                  <span class="dropdown-item-icon">${icon('download', 14)}</span>
                   <div>
                     <div class="dropdown-item-title">ส่งออกข้อมูลเป็น CSV</div>
                     <div class="dropdown-item-desc">ดาวน์โหลดข้อมูลทั้งหมดในแท็บนี้</div>
@@ -16095,10 +16174,10 @@ class AppView {
           <button class="test-tools-header" type="button" id="btn-toggle-test-tools" aria-expanded="${this.isTestToolsOpen ? 'true' : 'false'}">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="badge badge-warning" style="font-size: 10px; padding: 2px 6px;">ทดสอบระบบ</span>
-              <span style="font-size: 13px; font-weight: 600; color: var(--text-main);">🧪 เครื่องมือทดสอบระบบ & ชุดข้อมูลจำลอง</span>
+              <span style="font-size: 13px; font-weight: 600; color: var(--text-main);">เครื่องมือทดสอบระบบ & ชุดข้อมูลจำลอง</span>
             </div>
             <span class="accordion-arrow" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-              ${this.isTestToolsOpen ? '▲ ซ่อน' : '▼ เปิดดู'}
+              ${this.isTestToolsOpen ? `${icon('chevron-up', 12)} ซ่อน` : `${icon('chevron-down', 12)} เปิดดู`}
             </span>
           </button>
           <div class="test-tools-body" style="${this.isTestToolsOpen ? 'display: block;' : 'display: none;'}">
@@ -16107,7 +16186,7 @@ class AppView {
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span style="font-size: 12px; font-weight: 600; color: #92400e;">สุ่มเพิ่มบุคลากร:</span>
                   <button class="btn btn-secondary btn-sm" id="btn-add-random-20-master" title="สุ่มเพิ่มอาจารย์และบุคลากรอีก 20 ท่าน" style="background: var(--bg-surface); font-size: 12px;">
-                    ➕ สุ่มเพิ่ม 20 คน
+                    สุ่มเพิ่ม 20 คน
                   </button>
                 </div>
               ` : '<div></div>'}
@@ -16172,15 +16251,15 @@ class AppView {
               <span class="chip-count">${totalCount}</span>
             </button>
             <button class="proctor-type-chip ${typeFilter === 'faculty' ? 'active' : ''}" data-proctor-type="faculty" type="button">
-              <span>👨‍🏫 อาจารย์</span>
+              <span>อาจารย์</span>
               <span class="chip-count">${facultyCount}</span>
             </button>
             <button class="proctor-type-chip ${typeFilter === 'staff' ? 'active' : ''}" data-proctor-type="staff" type="button">
-              <span>👤 เจ้าหน้าที่</span>
+              <span>เจ้าหน้าที่</span>
               <span class="chip-count">${staffCount}</span>
             </button>
             <button class="proctor-type-chip ${typeFilter === 'unavail' ? 'active' : ''}" data-proctor-type="unavail" type="button" title="ดูรายการช่วงเวลาที่ผู้คุมสอบแจ้งไม่ว่าง">
-              <span>⛔ ช่วงเวลาไม่ว่าง</span>
+              <span>ช่วงเวลาไม่ว่าง</span>
               <span class="chip-count" style="${unavailCount > 0 ? 'background: rgba(220, 38, 38, 0.12); color: #DC2626; font-weight: 700;' : ''}">${unavailCount}</span>
             </button>
           </div>
@@ -16204,10 +16283,10 @@ class AppView {
           <!-- แถบค้นหาช่วงเวลาไม่ว่าง -->
           <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 18px; background: var(--bg-surface-elevated); border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap;">
             <div style="display: flex; gap: 10px; align-items: center; flex: 1; min-width: 260px; flex-wrap: wrap;">
-              <input type="text" id="input-search-proctor" class="form-input" style="max-width: 320px; font-size: 13px;" placeholder="🔍 ค้นหารหัส, ชื่อผู้คุม, หรือเหตุผล..." value="${this.proctorSearchQuery || ''}">
+              <input type="text" id="input-search-proctor" class="form-input" style="max-width: 320px; font-size: 13px;" placeholder="ค้นหารหัส, ชื่อผู้คุม, หรือเหตุผล..." value="${this.proctorSearchQuery || ''}">
               ${query ? `
                 <button class="btn btn-secondary btn-sm" id="btn-clear-proctor-filter" style="font-size: 12px;">
-                  ✕ ล้างคำค้นหา
+                  ล้างคำค้นหา
                 </button>
               ` : ''}
             </div>
@@ -16218,14 +16297,14 @@ class AppView {
 
           ${filteredUnavails.length === 0 ? `
             <div style="padding: 40px 20px; text-align: center; color: var(--text-muted);">
-              <div style="font-size: 32px; margin-bottom: 8px;">⛔</div>
+              <div style="display: flex; justify-content: center; margin-bottom: 8px; color: var(--text-muted);">${icon('ban', 28)}</div>
               <div style="font-size: 15px; font-weight: 600;">${query ? 'ไม่พบข้อมูลช่วงเวลาไม่ว่างที่ตรงกับคำค้นหา' : 'ยังไม่มีผู้คุมสอบแจ้งช่วงเวลาไม่ว่าง'}</div>
               <div style="font-size: 13px; margin-top: 4px; margin-bottom: 14px;">
-                ${query ? 'ลองเปลี่ยนคำค้นหาหรือล้างคำค้นหา' : 'สามารถกดปุ่ม "➕ เพิ่มช่วงเวลาไม่ว่าง" ด้านบน เพื่อระบุวันที่และเวลาที่ผู้คุมติดภารกิจ'}
+                ${query ? 'ลองเปลี่ยนคำค้นหาหรือล้างคำค้นหา' : 'สามารถกดปุ่ม "เพิ่มช่วงเวลาไม่ว่าง" ด้านบน เพื่อระบุวันที่และเวลาที่ผู้คุมติดภารกิจ'}
               </div>
               ${query ? `
                 <button class="btn btn-secondary btn-sm" id="btn-clear-proctor-filter-empty" style="font-size: 12px;">
-                  ✕ ล้างคำค้นหา
+                  ล้างคำค้นหา
                 </button>
               ` : ''}
             </div>
@@ -16255,7 +16334,7 @@ class AppView {
                       </td>
                       <td>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                          <span style="font-size: 14px;">📅</span>
+                          
                           <div>
                             <div style="font-weight: 600; font-size: 12.5px; color: var(--text-main);">${formatThaiDate(u.startTime)}</div>
                             <div style="font-size: 11px; color: #DC2626; font-weight: 600;">เวลา ${formatThaiTimeRange(u.startTime, u.endTime)}</div>
@@ -16267,8 +16346,8 @@ class AppView {
                       </td>
                       <td style="text-align: center; white-space: nowrap;">
                         <div style="display: flex; gap: 4px; justify-content: center;">
-                          <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขช่วงเวลาไม่ว่างนี้">✏️ แก้ไข</button>
-                          <button class="btn btn-ghost-danger btn-sm" data-action="delete-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 6px; font-size: 12px;" title="ลบช่วงเวลานี้">🗑️</button>
+                          <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขช่วงเวลาไม่ว่างนี้">${icon('edit', 13)} แก้ไข</button>
+                          <button class="btn btn-ghost-danger btn-sm" data-action="delete-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 6px; font-size: 12px;" title="ลบช่วงเวลานี้" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
                         </div>
                       </td>
                     </tr>
@@ -16293,19 +16372,19 @@ class AppView {
                     </div>
                     <div class="m-card-proctor-body">
                       <div class="m-card-row">
-                        <span class="m-card-label">📅 วันที่ & เวลา:</span>
+                        <span class="m-card-label">วันที่ & เวลา:</span>
                         <div style="text-align: right; font-size: 12px; color: #DC2626; font-weight: 600;">
                           ${formatThaiDate(u.startTime)} (${formatThaiTimeRange(u.startTime, u.endTime)})
                         </div>
                       </div>
                       <div class="m-card-row">
-                        <span class="m-card-label">📝 เหตุผล:</span>
+                        <span class="m-card-label">เหตุผล:</span>
                         <span style="font-size: 12px; color: var(--text-main); text-align: right;">${u.reason || '-'}</span>
                       </div>
                     </div>
                     <div class="m-card-proctor-actions">
-                      <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="unavail" data-id="${u.id}" style="flex: 1; justify-content: center; font-size: 12px; padding: 6px 12px;">✏️ แก้ไข</button>
-                      <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="unavail" data-id="${u.id}" style="padding: 6px 12px; font-size: 12px;" title="ลบรายการนี้">🗑️</button>
+                      <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="unavail" data-id="${u.id}" style="flex: 1; justify-content: center; font-size: 12px; padding: 6px 12px;">${icon('edit', 13)} แก้ไข</button>
+                      <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="unavail" data-id="${u.id}" style="padding: 6px 12px; font-size: 12px;" title="ลบรายการนี้" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
                     </div>
                   </div>
                 `;
@@ -16332,7 +16411,7 @@ class AppView {
         <!-- แถบค้นหาและกรองผู้คุมสอบ (Search & Filter Bar) -->
         <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 18px; background: var(--bg-surface-elevated); border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap;">
           <div style="display: flex; gap: 10px; align-items: center; flex: 1; min-width: 260px; flex-wrap: wrap;">
-            <input type="text" id="input-search-proctor" class="form-input" style="max-width: 280px; font-size: 13px;" placeholder="🔍 ค้นหาชื่อ, รหัส (เช่น P001), หรือคณะ..." value="${this.proctorSearchQuery || ''}">
+            <input type="text" id="input-search-proctor" class="form-input" style="max-width: 280px; font-size: 13px;" placeholder="ค้นหาชื่อ, รหัส (เช่น P001), หรือคณะ..." value="${this.proctorSearchQuery || ''}">
             <select id="select-filter-level" class="form-input" style="width: auto; font-size: 13px;">
               <option value="all" ${levelFilter === 'all' ? 'selected' : ''}>ระดับทั้งหมด</option>
               <option value="chief" ${levelFilter === 'chief' ? 'selected' : ''}>เฉพาะหัวหน้าห้อง (Chief)</option>
@@ -16350,11 +16429,11 @@ class AppView {
             <label class="pdpa-toggle-switch" title="คลิกเพื่อสลับการซ่อน/แสดงอีเมลตามหลัก PDPA">
               <input type="checkbox" id="btn-toggle-pdpa" ${this.maskPDPA ? 'checked' : ''}>
               <span class="pdpa-slider"></span>
-              <span class="pdpa-label">${this.maskPDPA ? '🔒 ซ่อน PDPA' : '👁️ แสดงข้อมูล'}</span>
+              <span class="pdpa-label">${this.maskPDPA ? 'ซ่อน PDPA' : 'แสดงข้อมูล'}</span>
             </label>
             ${(query || levelFilter !== 'all' || quotaFilter !== 'all' || typeFilter !== 'all') ? `
               <button class="btn btn-secondary btn-sm" id="btn-clear-proctor-filter" style="font-size: 12px;">
-                ✕ ล้างตัวกรอง
+                ล้างตัวกรอง
               </button>
             ` : ''}
           </div>
@@ -16365,13 +16444,13 @@ class AppView {
 
         ${filteredProctors.length === 0 ? `
           <div style="padding: 40px 20px; text-align: center; color: var(--text-muted);">
-            <div style="font-size: 32px; margin-bottom: 8px;">🔍</div>
+            <div style="display: flex; justify-content: center; margin-bottom: 8px; color: var(--text-muted);">${icon('search', 28)}</div>
             <div style="font-size: 15px; font-weight: 600;">ไม่พบรายชื่อผู้คุมสอบที่ตรงกับเงื่อนไข</div>
             <div style="font-size: 13px; margin-top: 4px; margin-bottom: 14px;">
               ${typeFilter !== 'all' ? `ไม่พบผู้คุมสอบประเภท "${typeFilter === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่'}" ที่ตรงกับเงื่อนไข` : 'ลองเปลี่ยนคำค้นหาหรือล้างตัวกรอง'}
             </div>
             <button class="btn btn-secondary btn-sm" id="btn-clear-proctor-filter-empty" style="font-size: 12px;">
-              ✕ ล้างตัวกรองทั้งหมด
+              ล้างตัวกรองทั้งหมด
             </button>
           </div>
         ` : `
@@ -16449,8 +16528,8 @@ class AppView {
                     </td>
                     <td style="text-align: center; white-space: nowrap;">
                       <div style="display: flex; gap: 4px; justify-content: center;">
-                        <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="proctors" data-id="${p.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขข้อมูลผู้คุมท่านนี้">✏️ แก้ไข</button>
-                        <button class="btn btn-ghost-danger btn-sm" data-action="delete-master" data-type="proctors" data-id="${p.id}" style="padding: 3px 6px; font-size: 12px;" title="ลบผู้คุมท่านนี้">🗑️</button>
+                        <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="proctors" data-id="${p.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขข้อมูลผู้คุมท่านนี้">${icon('edit', 13)} แก้ไข</button>
+                        <button class="btn btn-ghost-danger btn-sm" data-action="delete-master" data-type="proctors" data-id="${p.id}" style="padding: 3px 6px; font-size: 12px;" title="ลบผู้คุมท่านนี้" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
                       </div>
                     </td>
                   </tr>
@@ -16485,25 +16564,25 @@ class AppView {
                       <span class="badge ${p.proctorType === 'faculty' ? 'badge-faculty' : 'badge-staff'}" style="font-size: 10px; padding: 2px 7px;">
                         ${p.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่'}
                       </span>
-                      ${p.level === 'chief' ? `<span class="badge badge-locked" style="font-size: 9.5px; padding: 1px 6px;">⭐ Chief</span>` : `<span class="badge" style="background:#f1f5f9; color:#64748b; font-size: 9.5px; padding: 1px 6px;">ผู้ช่วย</span>`}
+                      ${p.level === 'chief' ? `<span class="badge badge-locked" style="font-size: 9.5px; padding: 1px 6px;">Chief</span>` : `<span class="badge" style="background:#f1f5f9; color:#64748b; font-size: 9.5px; padding: 1px 6px;">ผู้ช่วย</span>`}
                     </div>
                   </div>
 
                   <div class="m-card-proctor-body">
                     <div class="m-card-row">
-                      <span class="m-card-label">🏛️ คณะ/สังกัด:</span>
+                      <span class="m-card-label">คณะ/สังกัด:</span>
                       <span style="font-size: 12px; color: var(--text-main); text-align: right; max-width: 65%; word-break: break-word;">${p.department || '-'}</span>
                     </div>
                     <div class="m-card-row">
-                      <span class="m-card-label">✉️ ติดต่อ:</span>
+                      <span class="m-card-label">ติดต่อ:</span>
                       <span style="font-size: 11.5px; color: var(--text-muted);">${this.maskPDPA ? '•••••••@••••••' : p.email}</span>
                     </div>
                     <div class="m-card-row">
-                      <span class="m-card-label">📅 วันที่สะดวก:</span>
+                      <span class="m-card-label">วันที่สะดวก:</span>
                       <div style="text-align: right;">${datesDisplay}</div>
                     </div>
                     <div class="m-card-row" style="align-items: center; padding-top: 6px; border-top: 1px dashed var(--border-subtle); margin-top: 2px;">
-                      <span class="m-card-label" style="font-weight: 700; color: var(--text-main);">🎯 ปรับโควต้า:</span>
+                      <span class="m-card-label" style="font-weight: 700; color: var(--text-main);">ปรับโควต้า:</span>
                       <div style="display: flex; align-items: center; gap: 8px;">
                         <select class="form-input form-select-quota" data-action="change-proctor-quota" data-proctor-id="${p.id}" style="padding: 3px 8px; font-size: 12px; height: 30px; width: auto; font-weight: 700; cursor: pointer; border-radius: 6px; background: var(--bg-surface-elevated); color: var(--text-main); border: 1px solid var(--border-subtle);">
                           ${[1, 2, 3, 4, 5, 6].map(q => `
@@ -16521,8 +16600,8 @@ class AppView {
                   </div>
 
                   <div class="m-card-proctor-actions">
-                    <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="proctors" data-id="${p.id}" style="flex: 1; justify-content: center; font-size: 12px; padding: 6px 12px;">✏️ แก้ไขข้อมูล</button>
-                    <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="proctors" data-id="${p.id}" style="padding: 6px 12px; font-size: 12px;" title="ลบผู้คุมท่านนี้">🗑️</button>
+                    <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="proctors" data-id="${p.id}" style="flex: 1; justify-content: center; font-size: 12px; padding: 6px 12px;">${icon('edit', 13)} แก้ไขข้อมูล</button>
+                    <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="proctors" data-id="${p.id}" style="padding: 6px 12px; font-size: 12px;" title="ลบผู้คุมท่านนี้" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
                   </div>
                 </div>
               `;
@@ -16538,20 +16617,20 @@ class AppView {
         <div class="building-navigator-header">
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button class="btn btn-sm ${this.roomsViewMode === 'table' ? 'btn-primary' : 'btn-secondary'}" data-floor-mode="table">
-              📋 ตารางห้องสอบ (${appState.rooms.length} ห้อง)
+              ตารางห้องสอบ (${appState.rooms.length} ห้อง)
             </button>
             <button class="btn btn-sm ${this.roomsViewMode === 'floor1' ? 'btn-primary' : 'btn-secondary'}" data-floor-mode="floor1">
-              🏢 ผังอาคาร 17 ชั้น 1 (ห้องสอบ 1 - 4)
+              ผังอาคาร 17 ชั้น 1 (ห้องสอบ 1 - 4)
             </button>
             <button class="btn btn-sm ${this.roomsViewMode === 'floor2' ? 'btn-primary' : 'btn-secondary'}" data-floor-mode="floor2">
-              🏢 ผังอาคาร 17 ชั้น 2 (ห้องสอบ 5 - 10)
+              ผังอาคาร 17 ชั้น 2 (ห้องสอบ 5 - 10)
             </button>
             <button class="btn btn-sm ${this.roomsViewMode === 'directory' ? 'btn-primary' : 'btn-secondary'}" data-floor-mode="directory">
-              📑 สารบบอาคาร 17 (Directory)
+              สารบบอาคาร 17 (Directory)
             </button>
           </div>
           <div style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
-            <span>💡</span>
+            
             <em>คลิกที่ห้องสอบใดก็ได้ เพื่อเปิดดูผังที่นั่ง สเปกห้อง และตารางผู้คุมสอบ</em>
           </div>
         </div>
@@ -16588,8 +16667,8 @@ class AppView {
                 <td>${s.totalExaminees} คน</td>
                 <td>${s.organization}</td>
                 <td style="text-align: center; white-space: nowrap;">
-                  <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="sessions" data-id="${s.id}" style="padding: 3px 8px; font-size: 12px;">✏️ แก้ไข</button>
-                  <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="sessions" data-id="${s.id}" style="padding: 3px 8px; font-size: 12px;">🗑️ ลบ</button>
+                  <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="sessions" data-id="${s.id}" style="padding: 3px 8px; font-size: 12px;">${icon('edit', 13)} แก้ไข</button>
+                  <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="sessions" data-id="${s.id}" style="padding: 3px 8px; font-size: 12px;">${icon('trash', 13)} ลบ</button>
                 </td>
               </tr>
             `).join('')}
@@ -16621,8 +16700,8 @@ class AppView {
                   <td>${formatThaiDate(u.startTime)} เวลา ${formatThaiTimeRange(u.startTime, u.endTime)}</td>
                   <td>${u.reason || '-'}</td>
                   <td style="text-align: center; white-space: nowrap;">
-                    <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 8px; font-size: 12px;">✏️ แก้ไข</button>
-                    <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 8px; font-size: 12px;">🗑️ ลบ</button>
+                    <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 8px; font-size: 12px;">${icon('edit', 13)} แก้ไข</button>
+                    <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="unavail" data-id="${u.id}" style="padding: 3px 8px; font-size: 12px;">${icon('trash', 13)} ลบ</button>
                   </td>
                 </tr>
               `;
@@ -16679,15 +16758,15 @@ class AppView {
               <td>${r.building} (ชั้น ${r.floor})</td>
               <td><strong>${r.capacity}</strong> ที่นั่ง</td>
               <td><span class="badge badge-normal" style="font-weight: 700; color: var(--primary-700);">${r.seatStart && r.seatEnd ? `${r.seatStart} - ${r.seatEnd}` : `${r.capacity} ที่`}</span></td>
-              <td><span class="badge ${r.roomType === 'computer' ? 'badge-primary' : 'badge-normal'}">${r.roomType === 'computer' ? '💻 CBT คอมพิวเตอร์' : 'ห้องปกติ'}</span></td>
-              <td>${r.accessibleForDisabled ? '♿ รองรับ' : '-'}</td>
+              <td><span class="badge ${r.roomType === 'computer' ? 'badge-primary' : 'badge-normal'}">${r.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'ห้องปกติ'}</span></td>
+              <td>${r.accessibleForDisabled ? 'รองรับ' : '-'}</td>
               <td><span class="badge ${r.isActive ? 'badge-normal' : 'badge-danger'}">${r.isActive ? 'พร้อมใช้' : 'ปิดปรับปรุง'}</span></td>
               <td style="text-align: center; white-space: nowrap;">
-                <button class="btn btn-accent btn-sm" data-action="view-room-detail" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; margin-right: 4px;" title="ดูข้อมูลห้อง ผังที่นั่ง สเปก และผู้คุมสอบ">🏢 รายละเอียด</button>
-                <button class="btn btn-primary btn-sm" data-action="view-seating-plan" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; margin-right: 4px;" title="ดูแผนผังโต๊ะสอบและเลขที่นั่ง">🗺️ ผังที่นั่ง</button>
-                <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; margin-right: 4px;" title="พิมพ์ป้ายหน้าห้องและผังที่นั่งห้องนี้">🪧 ป้ายห้อง</button>
-                <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px;">✏️</button>
-                <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px;">🗑️</button>
+                <button class="btn btn-secondary btn-sm" data-action="view-room-detail" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; margin-right: 4px;" title="ดูข้อมูลห้อง ผังที่นั่ง สเปก และผู้คุมสอบ">${icon('eye', 13)} รายละเอียด</button>
+                <button class="btn btn-primary btn-sm" data-action="view-seating-plan" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; margin-right: 4px;" title="ดูแผนผังโต๊ะสอบและเลขที่นั่ง">${icon('layout', 13)} ผังที่นั่ง</button>
+                <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px; margin-right: 4px;" title="พิมพ์ป้ายหน้าห้องและผังที่นั่งห้องนี้">ป้ายห้อง</button>
+                <button class="btn btn-secondary btn-sm" data-action="edit-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไข" aria-label="แก้ไข">${icon('edit', 13)}</button>
+                <button class="btn btn-danger btn-sm" data-action="delete-master" data-type="rooms" data-id="${r.id}" style="padding: 3px 8px; font-size: 12px;" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
               </td>
             </tr>
           `).join('')}
@@ -16733,7 +16812,7 @@ class AppView {
       <div class="card">
         <div class="card-header" style="background: var(--bg-surface-elevated);">
           <div>
-            <div class="card-title">🔮 เครื่องมือทดลองจำลองสถานการณ์ (What-if Simulation Engine)</div>
+            <div class="card-title">เครื่องมือทดลองจำลองสถานการณ์ (What-if Simulation Engine)</div>
             <div style="font-size: 13px; color: var(--text-muted); margin-top: 3px;">
               ทดลองเปลี่ยนตัวแปรเพื่อประเมินความเสี่ยงและเตรียมแผนสำรอง โดย<strong>ไม่กระทบต่อตารางการสอบจริง</strong>
             </div>
@@ -16744,42 +16823,42 @@ class AppView {
             <!-- Scenario 1: ลดโควต้า -->
             <div class="scenario-card-modern">
               <div class="scenario-card-top">
-                <div class="scenario-icon-box" style="background: hsl(268, 90%, 96%); color: var(--primary-600);">⏳</div>
+                <div class="scenario-icon-box" style="background: hsl(268, 90%, 96%); color: var(--primary-600);">${icon('clock', 20)}</div>
                 <div class="scenario-card-title">1. ถ้าลดโควต้าลง 1 รอบ/วัน</div>
               </div>
               <div class="scenario-card-desc">
                 จำลองว่าหากผู้คุมทุกคนสามารถคุมสอบได้ไม่เกิน 1 รอบต่อวัน จะเกิดคอขวดที่รอบใด และขาดผู้คุมจำนวนเท่าใด
               </div>
               <button class="btn btn-secondary btn-sm" data-action="run-whatif" data-scenario="reduce-quota" style="width: 100%; justify-content: center; font-weight: 600;">
-                ▶️ เริ่มจำลองสถานการณ์นี้
+                เริ่มจำลองสถานการณ์นี้
               </button>
             </div>
 
             <!-- Scenario 2: ผู้คุม 5 คนลาป่วย -->
             <div class="scenario-card-modern">
               <div class="scenario-card-top">
-                <div class="scenario-icon-box" style="background: hsl(355, 90%, 96%); color: var(--danger-500);">🚑</div>
+                <div class="scenario-icon-box" style="background: hsl(355, 90%, 96%); color: var(--danger-600);">${icon('alert-triangle', 20)}</div>
                 <div class="scenario-card-title">2. ถ้าผู้คุม 5 คนลาป่วยกะทันหัน</div>
               </div>
               <div class="scenario-card-desc">
                 สุ่มให้ผู้คุม 5 คนติดภารกิจด่วนในวันสอบ เพื่อทดสอบว่าระบบผู้คุมสำรองและบุคลากรที่เหลือจะรองรับได้สมบูรณ์หรือไม่
               </div>
               <button class="btn btn-secondary btn-sm" data-action="run-whatif" data-scenario="proctors-leave" style="width: 100%; justify-content: center; font-weight: 600;">
-                ▶️ เริ่มจำลองสถานการณ์นี้
+                เริ่มจำลองสถานการณ์นี้
               </button>
             </div>
 
             <!-- Scenario 3: ห้อง R03 ใช้ไม่ได้ -->
             <div class="scenario-card-modern">
               <div class="scenario-card-top">
-                <div class="scenario-icon-box" style="background: hsl(210, 95%, 96%); color: #2563EB;">❄️</div>
+                <div class="scenario-icon-box" style="background: hsl(210, 95%, 96%); color: #2563eb;">${icon('room', 20)}</div>
                 <div class="scenario-card-title">3. ถ้าห้องสอบ R03 แอร์เสีย</div>
               </div>
               <div class="scenario-card-desc">
                 ปิดการใช้งานห้องปฏิบัติการ CBT R03 แล้วเกลี่ยผู้เข้าสอบ 35 คนไปยังห้องอื่นเพื่อดูความจุห้องที่เหลือ
               </div>
               <button class="btn btn-secondary btn-sm" data-action="run-whatif" data-scenario="room-broken" style="width: 100%; justify-content: center; font-weight: 600;">
-                ▶️ เริ่มจำลองสถานการณ์นี้
+                เริ่มจำลองสถานการณ์นี้
               </button>
             </div>
           </div>
@@ -16788,7 +16867,7 @@ class AppView {
             <div style="margin-top: 24px; padding: 20px; background: var(--bg-surface-elevated); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); border-left: 5px solid ${this.whatIfScenario.success ? 'var(--success-500)' : 'var(--danger-500)'};">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                 <h4 style="font-size: 16px; margin: 0; color: var(--text-main);">
-                  📊 ผลการจำลอง: ${this.whatIfScenario.title}
+                  ผลการจำลอง: ${this.whatIfScenario.title}
                 </h4>
                 <span class="badge ${this.whatIfScenario.success ? 'badge-normal' : 'badge-danger'}" style="font-size: 12px;">
                   ${this.whatIfScenario.success ? 'ผ่านเกณฑ์สมบูรณ์' : 'พบข้อขัดข้อง'}
@@ -16799,8 +16878,8 @@ class AppView {
               </p>
               <div style="font-size: 13px; font-weight: 600; color: ${this.whatIfScenario.success ? 'var(--success-600)' : 'var(--danger-600)'};">
                 ${this.whatIfScenario.success 
-                  ? '✅ ข้อเสนอแนะ: ระบบและกำลังพลสำรองมีความยืดหยุ่นเพียงพอ สามารถรับมือสถานการณ์นี้ได้โดยไม่ต้องเพิ่มบุคลากรภายนอก' 
-                  : '⚠️ ข้อเสนอแนะ: แนะนำให้สำรองรายชื่อผู้ช่วยคุมสอบเพิ่มเติมอย่างน้อย 8 คน หรือคงโควต้า 2 รอบ/วันตามเดิม'}
+                  ? ' ข้อเสนอแนะ: ระบบและกำลังพลสำรองมีความยืดหยุ่นเพียงพอ สามารถรับมือสถานการณ์นี้ได้โดยไม่ต้องเพิ่มบุคลากรภายนอก' 
+                  : ' ข้อเสนอแนะ: แนะนำให้สำรองรายชื่อผู้ช่วยคุมสอบเพิ่มเติมอย่างน้อย 8 คน หรือคงโควต้า 2 รอบ/วันตามเดิม'}
               </div>
             </div>
           ` : ''}
@@ -16817,16 +16896,16 @@ class AppView {
         <div class="card">
           <div class="card-header" style="background: var(--bg-surface-elevated);">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 18px;">🕒</span>
+              
               <div class="card-title">ไทม์ไลน์ Snapshot (${appState.versions.length} เวอร์ชัน)</div>
             </div>
-            <button class="btn btn-primary btn-sm" id="btn-save-version">➕ บันทึก Snapshot</button>
+            <button class="btn btn-primary btn-sm" id="btn-save-version">บันทึก Snapshot</button>
           </div>
           <div class="card-body" style="padding: 20px;">
             ${appState.versions.length === 0 ? `
               <div style="padding: 30px 20px; text-align: center; color: var(--text-muted); border: 2px dashed var(--border-subtle); border-radius: var(--radius-md);">
                 ยังไม่มีการบันทึก Snapshot ไว้<br>
-                <small style="font-size: 12px; color: var(--text-muted);">กดปุ่ม "➕ บันทึก Snapshot" ด้านบน เพื่อเก็บประวัติตารางปัจจุบันไว้เปรียบเทียบหรือย้อนคืนได้ตลอดเวลา</small>
+                <small style="font-size: 12px; color: var(--text-muted);">กดปุ่ม "บันทึก Snapshot" ด้านบน เพื่อเก็บประวัติตารางปัจจุบันไว้เปรียบเทียบหรือย้อนคืนได้ตลอดเวลา</small>
               </div>
             ` : `
               <div class="timeline-flow">
@@ -16854,7 +16933,7 @@ class AppView {
         <div class="card">
           <div class="card-header" style="background: var(--bg-surface-elevated);">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 18px;">⚖️</span>
+              
               <div class="card-title">เปรียบเทียบความแตกต่าง (Version Diff)</div>
             </div>
           </div>
@@ -16865,7 +16944,7 @@ class AppView {
             ${appState.versions.length > 0 ? `
               <div style="display: flex; flex-direction: column; gap: 10px;">
                 <button class="btn btn-secondary btn-sm" data-action="compare-diff" data-v1="${appState.versions[0].id}" data-v2="current" style="justify-content: center; padding: 10px;">
-                  🔍 เปรียบเทียบตารางปัจจุบันกับเวอร์ชันที่ ${appState.versions[0].versionNumber}
+                  เปรียบเทียบตารางปัจจุบันกับเวอร์ชันที่ ${appState.versions[0].versionNumber}
                 </button>
               </div>
             ` : '<div style="font-size: 13px; color: var(--text-muted); text-align: center; padding: 20px;">ต้องบันทึกอย่างน้อย 1 Snapshot เพื่อเริ่มเปรียบเทียบ Diff</div>'}
@@ -16885,7 +16964,7 @@ class AppView {
         <div class="card">
           <div class="card-header" style="background: var(--bg-surface-elevated);">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 18px;">📋</span>
+              
               <div class="card-title">1. โควต้าภาระงานผู้คุมสอบ (Hard Constraints H3)</div>
             </div>
             <span class="badge badge-locked">Hard Rule</span>
@@ -16915,7 +16994,7 @@ class AppView {
         <div class="card">
           <div class="card-header" style="background: var(--bg-surface-elevated);">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 18px;">🏛️</span>
+              
               <div class="card-title">2. เกณฑ์ห้องสอบและเวลาพัก (H5, H6, H7, H8)</div>
             </div>
             <span class="badge badge-locked">Hard Rule</span>
@@ -16940,7 +17019,7 @@ class AppView {
               <div class="form-group" style="display: flex; flex-direction: column; justify-content: flex-end;">
                 <label class="form-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 0;">
                   <input type="checkbox" name="requireAllComputer" value="1" ${s.hardConstraints.h7_require_all_computer_rooms ? 'checked' : ''}>
-                  <span>💻 โหมดสอบบนคอมพิวเตอร์ (CBT 100%)</span>
+                  <span>โหมดสอบบนคอมพิวเตอร์ (CBT 100%)</span>
                 </label>
                 <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">บังคับให้ทุกห้องสอบต้องเป็นห้องปฏิบัติการคอมพิวเตอร์ (H7)</span>
               </div>
@@ -16952,7 +17031,7 @@ class AppView {
         <div class="card">
           <div class="card-header" style="background: var(--bg-surface-elevated);">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 18px;">⚖️</span>
+              
               <div class="card-title">3. น้ำหนักคะแนนความพึงพอใจและความเป็นธรรม (Soft Weights S1 - S7)</div>
             </div>
             <span class="badge badge-normal">Optimization</span>
@@ -17001,10 +17080,10 @@ class AppView {
         <!-- แถบปุ่มบันทึก -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--bg-surface); padding: 14px 20px; border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-settings">
-            🔄 รีเซ็ตเป็นค่าเริ่มต้น
+            รีเซ็ตเป็นค่าเริ่มต้น
           </button>
           <button type="submit" class="btn btn-primary" style="padding: 9px 24px; font-weight: 700;">
-            💾 บันทึกการตั้งค่าทั้งหมด
+            บันทึกการตั้งค่าทั้งหมด
           </button>
         </div>
       </form>
@@ -17017,7 +17096,7 @@ class AppView {
       <div class="card">
         <div class="card-header" style="background: var(--bg-surface-elevated); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 18px;">📜</span>
+            
             <div class="card-title">บันทึกประวัติการเปลี่ยนแปลง (Audit Activity Feed)</div>
           </div>
           <span class="badge badge-normal">${appState.auditLogs.length} รายการ</span>
@@ -17030,25 +17109,25 @@ class AppView {
           ` : `
             <div class="activity-feed-list">
               ${[...appState.auditLogs].reverse().map(log => {
-                let icon = '📝';
+                let logIcon = '';
                 let iconBg = 'var(--bg-surface-elevated)';
                 let actionColor = 'var(--primary-600)';
 
                 const act = (log.action || '').toLowerCase();
                 if (act.includes('create') || act.includes('add') || act.includes('insert')) {
-                  icon = '➕';
+                  logIcon = '';
                   iconBg = 'var(--success-50)';
                   actionColor = 'var(--success-600)';
                 } else if (act.includes('delete') || act.includes('remove') || act.includes('cancel') || act.includes('clear')) {
-                  icon = '🗑️';
+                  logIcon = '';
                   iconBg = 'var(--danger-50)';
                   actionColor = 'var(--danger-600)';
                 } else if (act.includes('solve') || act.includes('auto')) {
-                  icon = '🚀';
+                  logIcon = '';
                   iconBg = 'var(--primary-50)';
                   actionColor = 'var(--primary-600)';
                 } else if (act.includes('edit') || act.includes('update') || act.includes('swap') || act.includes('reassign')) {
-                  icon = '🔄';
+                  logIcon = '';
                   iconBg = 'hsl(210, 95%, 96%)';
                   actionColor = '#2563EB';
                 }
@@ -17056,7 +17135,7 @@ class AppView {
                 return `
                   <div class="activity-feed-item">
                     <div class="activity-feed-icon" style="background: ${iconBg};">
-                      ${icon}
+                      ${logIcon}
                     </div>
                     <div class="activity-feed-content">
                       <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
@@ -17066,7 +17145,7 @@ class AppView {
                           <span style="font-size: 12px; color: var(--text-muted); margin-left: 4px;">(${log.entityType})</span>
                         </div>
                         <span class="activity-feed-time">
-                          📅 ${formatThaiDate(log.timestamp)} &bull; ⏰ ${formatThaiTime(log.timestamp)}
+                          ${formatThaiDate(log.timestamp)} &bull; ${formatThaiTime(log.timestamp)}
                         </span>
                       </div>
                       <div class="activity-feed-detail" style="margin-top: 4px; line-height: 1.5;">
@@ -17088,9 +17167,9 @@ class AppView {
     return `
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🧪 รันชุดทดสอบอัตโนมัติ (Automated Test Suite)</div>
+          <div class="card-title">รันชุดทดสอบอัตโนมัติ (Automated Test Suite)</div>
           <button class="btn btn-primary btn-sm" id="btn-run-all-tests">
-            ▶️ รันการทดสอบทั้งหมดทันที
+            ${icon('play', 13)} รันการทดสอบทั้งหมดทันที
           </button>
         </div>
         <div class="card-body">
@@ -17101,7 +17180,7 @@ class AppView {
           ${this.testResults ? `
             <div style="margin-bottom: 20px; padding: 14px 18px; border-radius: var(--radius-md); background: ${this.testResults.failed === 0 ? 'var(--success-50)' : 'var(--danger-50)'};">
               <strong style="color: ${this.testResults.failed === 0 ? 'var(--success-500)' : 'var(--danger-500)'}; font-size: 16px;">
-                ${this.testResults.failed === 0 ? '🎉 การทดสอบทั้งหมดผ่านฉลุย 100%' : `❌ มีข้อผิดพลาด ${this.testResults.failed} ข้อ`}
+                ${this.testResults.failed === 0 ? 'การทดสอบทั้งหมดผ่านสมบูรณ์ 100%' : `มีข้อผิดพลาด ${this.testResults.failed} ข้อ`}
               </strong>
               <div>ผ่าน ${this.testResults.passed} จาก ${this.testResults.total} การทดสอบ</div>
             </div>
@@ -17136,7 +17215,7 @@ class AppView {
             </div>
           ` : `
             <div style="padding: 30px; text-align: center; color: var(--text-muted); border: 2px dashed var(--border-subtle); border-radius: var(--radius-md);">
-              กดปุ่ม "▶️ รันการทดสอบทั้งหมดทันที" เพื่อเริ่มรันการทดสอบและดูตาราง Benchmark
+              กดปุ่ม "${icon('play', 13)} รันการทดสอบทั้งหมดทันที" เพื่อเริ่มรันการทดสอบและดูตาราง Benchmark
             </div>
           `}
         </div>
@@ -17180,42 +17259,42 @@ class AppView {
         <div class="agent-chat-header">
           <div class="agent-brand-group">
             <div class="agent-avatar-badge">
-              ✨
+              ${icon('sliders', 18)}
             </div>
             <div>
               <div class="agent-title-row">
-                <span class="agent-title-text">ProctorAI Copilot</span>
+                <span class="agent-title-text">ระบบวิเคราะห์และตรวจสอบตารางสอบ</span>
                 <span class="agent-status-beacon" title="พร้อมทำงาน (Offline Local Engine)"></span>
                 <span class="agent-tag-copilot">v2.0</span>
               </div>
               <div class="agent-sub-text">
-                Neural Constraint Engine • Local Offline • ปลอดภัยไม่ส่งข้อมูลออกนอกเครื่อง
+                ประมวลผลภายในศูนย์สอบ (Local Engine) • สอดคล้องตามมาตรฐานความปลอดภัย PDPA
               </div>
             </div>
           </div>
 
           <!-- Topbar Telemetry Status Chips -->
           <div class="agent-header-telemetry">
-            <div class="agent-telemetry-pill" data-quick-prompt="ช่วยวิเคราะห์สุขภาพและความสมบูรณ์ของตารางปัจจุบันหน่อย" title="คลิกเพื่อให้ AI วิเคราะห์สุขภาพตาราง">
-              <span style="color: ${val.isValid && completeness === 100 ? '#86efac' : '#fca5a5'};">●</span>
+            <div class="agent-telemetry-pill" data-quick-prompt="วิเคราะห์สุขภาพและความสมบูรณ์ของตารางปัจจุบันหน่อย" title="คลิกเพื่อให้ AI วิเคราะห์สุขภาพตาราง">
+              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background: ${val.isValid && completeness === 100 ? '#86efac' : '#fca5a5'}; margin-right:4px;"></span>
               <span>ตาราง: <strong>${val.isValid && completeness === 100 ? '100% สมบูรณ์' : `${completeness}% (${val.errorCount} ข้อผิด)`}</strong></span>
             </div>
 
-            <div class="agent-telemetry-pill" data-quick-prompt="ช่วยจัดตารางคุมสอบอัตโนมัติให้หน่อย" title="คลิกเพื่อให้ AI จัดการตำแหน่งที่ยังว่าง">
-              <span>⚡ จัดแล้ว: <strong>${assignedSlots}/${totalRequiredSlots}</strong></span>
+            <div class="agent-telemetry-pill" data-quick-prompt="จัดตารางคุมสอบอัตโนมัติให้หน่อย" title="คลิกเพื่อให้ AI จัดการตำแหน่งที่ยังว่าง">
+              <span>จัดแล้ว: <strong>${assignedSlots}/${totalRequiredSlots}</strong></span>
             </div>
 
             <div class="agent-telemetry-pill" data-quick-prompt="โครงการนี้ต้องใช้ผู้คุมสอบขั้นต่ำกี่คน?" title="คลิกเพื่อให้ AI วิเคราะห์ความจุบุคลากร">
-              <span>👥 บุคลากร: <strong>${totalProctors} คน</strong> (ขั้นต่ำ ${minCalc.minProctorsNeeded})</span>
+              <span>บุคลากร: <strong>${totalProctors} คน</strong> (ขั้นต่ำ ${minCalc.minProctorsNeeded})</span>
             </div>
 
             <div class="agent-telemetry-pill" data-quick-prompt="การเกลี่ยภาระงานของผู้คุมสอบยุติธรรมและสมดุลแค่ไหน?" title="คลิกเพื่อให้ AI วิเคราะห์ความยุติธรรม SD">
-              <span>⚖️ SD: <strong>${sdWorkload}</strong></span>
+              <span>SD: <strong>${sdWorkload}</strong></span>
             </div>
 
             <div class="agent-header-actions">
               <button class="btn btn-secondary btn-sm" id="btn-clear-chat" style="padding: 4px 10px; font-size: 11px; background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px;" title="ล้างประวัติการสนทนา">
-                🗑️ ล้างแชท
+                ล้างแชท
               </button>
             </div>
           </div>
@@ -17227,16 +17306,16 @@ class AppView {
             ${isInitialChat ? `
               <!-- ChatGPT / Claude Style Welcome Hero & Prompt Cards -->
               <div class="agent-hero-card-container">
-                <div class="agent-hero-logo">✨</div>
+                <div class="agent-hero-logo">${icon('shield', 28)}</div>
                 <div class="agent-hero-title">สวัสดีครับ มีอะไรให้ ProctorAI ช่วยจัดตารางวันนี้?</div>
                 <div class="agent-hero-subtitle">
-                  ผู้ช่วยปัญญาประดิษฐ์อัจฉริยะสำหรับวางแผนกำลังคน ตรวจสอบข้อกำหนดเด็ดขาด H1-H8 และสั่งจัดตารางสอบแบบอัตโนมัติ (100% Local Offline)
+                  ระบบวิเคราะห์และตรวจสอบความสมบูรณ์ของตารางคุมสอบ คำนวณผู้คุมขั้นต่ำ และเกลี่ยภาระงานตามระเบียบ ก.พ. (100% Local Offline)
                 </div>
 
                 <!-- 4 Quick Starter Prompt Cards (2x2 Grid) -->
                 <div class="agent-hero-grid">
-                  <div class="agent-hero-prompt-card" data-quick-prompt="ช่วยวิเคราะห์สุขภาพและความสมบูรณ์ของตารางปัจจุบันหน่อย">
-                    <div class="agent-hero-card-icon">🩺</div>
+                  <div class="agent-hero-prompt-card" data-quick-prompt="วิเคราะห์สุขภาพและความสมบูรณ์ของตารางปัจจุบันหน่อย">
+                    <div class="agent-hero-card-icon">${icon('check-circle', 20)}</div>
                     <div class="agent-hero-card-content">
                       <div class="agent-hero-card-title">
                         <span>ตรวจสุขภาพตาราง (Audit)</span>
@@ -17246,8 +17325,8 @@ class AppView {
                     </div>
                   </div>
 
-                  <div class="agent-hero-prompt-card" data-quick-prompt="ช่วยจัดตารางคุมสอบอัตโนมัติให้หน่อย">
-                    <div class="agent-hero-card-icon">⚡</div>
+                  <div class="agent-hero-prompt-card" data-quick-prompt="จัดตารางคุมสอบอัตโนมัติให้หน่อย">
+                    <div class="agent-hero-card-icon">${icon('refresh', 20)}</div>
                     <div class="agent-hero-card-content">
                       <div class="agent-hero-card-title">
                         <span>จัดตารางอัตโนมัติ (AI Solver)</span>
@@ -17258,7 +17337,7 @@ class AppView {
                   </div>
 
                   <div class="agent-hero-prompt-card" data-quick-prompt="โครงการนี้ต้องใช้ผู้คุมสอบขั้นต่ำกี่คน?">
-                    <div class="agent-hero-card-icon">👥</div>
+                    <div class="agent-hero-card-icon">${icon('users', 20)}</div>
                     <div class="agent-hero-card-content">
                       <div class="agent-hero-card-title">
                         <span>คำนวณผู้คุมขั้นต่ำ (Capacity)</span>
@@ -17269,7 +17348,7 @@ class AppView {
                   </div>
 
                   <div class="agent-hero-prompt-card" data-quick-prompt="ถ้ามีผู้คุมลาป่วยกะทันหัน ระบบมีแนวทางรับมืออย่างไร?">
-                    <div class="agent-hero-card-icon">🚨</div>
+                    <div class="agent-hero-card-icon"></div>
                     <div class="agent-hero-card-content">
                       <div class="agent-hero-card-title">
                         <span>รับมือผู้คุมลาฉุกเฉิน (Substitute)</span>
@@ -17286,7 +17365,7 @@ class AppView {
             ${this.aiAgent.chatHistory.map(m => `
               <div class="agent-message-row ${m.sender}">
                 <div class="agent-msg-avatar" title="${m.sender === 'agent' ? 'ProctorAI Agent' : (appState.currentUser?.name || 'คุณ')}">
-                  ${m.sender === 'agent' ? '✨' : '👤'}
+                  ${m.sender === 'agent' ? 'AI' : 'ผู้ใช้'}
                 </div>
                 <div class="agent-bubble ${m.sender}">
                   <div class="agent-bubble-meta">
@@ -17317,19 +17396,19 @@ class AppView {
           <div class="agent-footer-inner">
             <!-- Suggestion Chips -->
             <div class="agent-quick-prompts">
-              <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-right: 2px;">⚡ แนะนำ:</span>
-              <button class="agent-prompt-chip" data-quick-prompt="ช่วยวิเคราะห์สุขภาพและความสมบูรณ์ของตารางปัจจุบันหน่อย">🩺 ตรวจสุขภาพตาราง</button>
-              <button class="agent-prompt-chip" data-quick-prompt="ช่วยจัดตารางคุมสอบอัตโนมัติให้หน่อย">⚡ สั่งจัดตารางอัตโนมัติ</button>
-              <button class="agent-prompt-chip" data-quick-prompt="โครงการนี้ต้องใช้ผู้คุมสอบขั้นต่ำกี่คน?">👥 คำนวณผู้คุมขั้นต่ำ</button>
-              <button class="agent-prompt-chip" data-quick-prompt="ถ้ามีผู้คุมลาป่วยกะทันหัน ระบบมีแนวทางรับมืออย่างไร?">🚨 แนะนำคนลากะทันหัน</button>
-              <button class="agent-prompt-chip" data-quick-prompt="การเกลี่ยภาระงานของผู้คุมสอบยุติธรรมและสมดุลแค่ไหน?">📊 วิเคราะห์การเกลี่ยงาน</button>
-              <button class="agent-prompt-chip" data-quick-prompt="ช่วยสรุปกฎข้อบังคับเด็ดขาด H1 ถึง H8 ให้ฟังหน่อย">⚖️ อธิบายกฎ H1-H8</button>
-              <button class="agent-prompt-chip" data-quick-prompt="ระบบนี้เป็น Open Source อย่างไร และมีสิทธิ์การใช้งานแบบไหน?">🌐 สิทธิ์ Open Source (MIT)</button>
+              <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 700; margin-right: 2px;">แนะนำ:</span>
+              <button class="agent-prompt-chip" data-quick-prompt="วิเคราะห์สุขภาพและความสมบูรณ์ของตารางปัจจุบันหน่อย">ตรวจสุขภาพตาราง</button>
+              <button class="agent-prompt-chip" data-quick-prompt="จัดตารางคุมสอบอัตโนมัติให้หน่อย">สั่งจัดตารางอัตโนมัติ</button>
+              <button class="agent-prompt-chip" data-quick-prompt="โครงการนี้ต้องใช้ผู้คุมสอบขั้นต่ำกี่คน?">คำนวณผู้คุมขั้นต่ำ</button>
+              <button class="agent-prompt-chip" data-quick-prompt="ถ้ามีผู้คุมลาป่วยกะทันหัน ระบบมีแนวทางรับมืออย่างไร?"> แนะนำคนลากะทันหัน</button>
+              <button class="agent-prompt-chip" data-quick-prompt="การเกลี่ยภาระงานของผู้คุมสอบยุติธรรมและสมดุลแค่ไหน?">วิเคราะห์การเกลี่ยงาน</button>
+              <button class="agent-prompt-chip" data-quick-prompt="สรุปกฎข้อบังคับเด็ดขาด H1 ถึง H8 ให้ฟังหน่อย">อธิบายกฎ H1-H8</button>
+              <button class="agent-prompt-chip" data-quick-prompt="ระบบนี้เป็น Open Source อย่างไร และมีสิทธิ์การใช้งานแบบไหน?">สิทธิ์ Open Source (MIT)</button>
             </div>
 
             <!-- Capsule Input Form -->
             <form id="form-agent-chat" class="agent-input-dock">
-              <span style="font-size: 18px; color: var(--primary-500); margin-left: 2px;">✨</span>
+              <span style="font-size: 14px; color: var(--primary-500); margin-left: 2px; display: inline-flex; align-items: center;">${icon('search', 14)}</span>
               <input type="text" id="input-agent-chat" class="agent-input-field" placeholder="พิมพ์คำถาม หรือสั่งการ ProctorAI (เช่น 'ตรวจสุขภาพตาราง', 'ใครว่างวันที่ 24 บ้าง', 'คำนวณผู้คุมขั้นต่ำ')..." autocomplete="off" required>
               <button type="submit" class="agent-send-btn" title="ส่งคำสั่ง (Enter)">
                 ↑
@@ -17337,7 +17416,7 @@ class AppView {
             </form>
 
             <div class="agent-disclaimer">
-              🔒 ProctorAI ประมวลผลบนเครื่องของคุณแบบ Local 100% • ปลอดภัย ข้อมูลไม่รั่วไหล • MIT License
+              ProctorAI ประมวลผลบนเครื่องของคุณแบบ Local 100% • ปลอดภัย ข้อมูลไม่รั่วไหล • MIT License
             </div>
           </div>
         </div>
@@ -17354,7 +17433,7 @@ class AppView {
       .replace(/\*\*(.*?)\*\*/g, '<strong style="color: var(--text-main); font-weight: 700;">$1</strong>')
       .replace(/\*(.*?)\*/g, '<em style="color: var(--text-muted);">$1</em>')
       .replace(/^• (.*$)/gim, '<div style="margin: 3px 0 3px 12px; display: flex; align-items: flex-start; gap: 6px;"><span style="color: var(--primary-500); font-weight: bold;">•</span><div>$1</div></div>')
-      .replace(/^\- (.*$)/gim, '<div style="margin: 3px 0 3px 12px; display: flex; align-items: flex-start; gap: 6px;"><span style="color: var(--accent-500); font-weight: bold;">▪</span><div>$1</div></div>')
+      .replace(/^\- (.*$)/gim, '<div style="margin: 3px 0 3px 12px; display: flex; align-items: flex-start; gap: 6px;"><span style="color: var(--accent-500); font-weight: bold;">-</span><div>$1</div></div>')
       .replace(/\n\n/g, '<div style="height: 10px;"></div>')
       .replace(/\n/g, '<br>');
   }
@@ -17379,7 +17458,7 @@ class AppView {
                   รอบสอบ: <strong>${sessionId}</strong> ${roomId ? `| ห้อง: <strong>${roomId}</strong>` : ''}
                 </div>
               </div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
               ${currentAssign ? `
@@ -17393,10 +17472,10 @@ class AppView {
                   </div>
                   <div style="display: flex; gap: 6px;">
                     <button class="btn btn-secondary btn-sm" data-action="toggle-lock" data-assign-id="${currentAssign.id}" title="ล็อกตำแหน่งไม่ให้อัลกอริทึมเปลี่ยน">
-                      ${currentAssign.status === 'locked' ? '🔓 ปลดล็อก' : '🔒 ล็อกตำแหน่ง'}
+                      ${currentAssign.status === 'locked' ? 'ปลดล็อก' : 'ล็อกตำแหน่ง'}
                     </button>
                     <button class="btn btn-danger btn-sm" data-action="remove-assign" data-assign-id="${currentAssign.id}" title="นำผู้คุมออกจากตำแหน่งนี้เพื่อให้ตำแหน่งว่าง">
-                      🗑️ ปลดออก
+                      ปลดออก
                     </button>
                   </div>
                 </div>
@@ -17405,18 +17484,18 @@ class AppView {
               <!-- แถบลัด: สุ่มเลือกผู้คุมที่ผ่านเกณฑ์ทันที (Auto-Pick) -->
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(126,34,206,0.10)); border: 1px solid rgba(245,158,11,0.4); border-radius: var(--radius-md);">
                 <div>
-                  <strong style="font-size: 13px; color: var(--text-main);">⚡ ขี้เกียจเลือกทีละคน?</strong>
+                  <strong style="font-size: 13px; color: var(--text-main);">ต้องการเลือกอัตโนมัติ?</strong>
                   <div style="font-size: 11px; color: var(--text-muted);">ให้ระบบสุ่มเลือกผู้คุมที่ผ่านกฎ H1-H8 และเหมาะสมที่สุดให้ทันที</div>
                 </div>
-                <button type="button" class="btn btn-warning btn-sm" id="btn-auto-pick-slot" style="font-weight: 700; background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; border: none; box-shadow: 0 2px 6px rgba(245,158,11,0.35);">
-                  🎲 สุ่มเลือกผู้คุมให้เลย
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-auto-pick-slot" style="font-weight: 700; background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; border: none; box-shadow: 0 2px 6px rgba(245,158,11,0.35);">
+                  สุ่มเลือกผู้คุมให้เลย
                 </button>
               </div>
 
               <!-- กลุ่มที่ 1: ผู้คุมที่ว่างและผ่านเกณฑ์ (แนะนำ) -->
               <div>
                 <div style="font-size: 13px; font-weight: 600; color: var(--text-color); margin-bottom: 6px;">
-                  ✅ ผู้คุมที่ว่างและผ่านเกณฑ์ในรอบนี้ (${availableCandidates.length} คน)
+                   ผู้คุมที่ว่างและผ่านเกณฑ์ในรอบนี้ (${availableCandidates.length} คน)
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto;">
                   ${availableCandidates.map(c => `
@@ -17439,7 +17518,7 @@ class AppView {
               <!-- กลุ่มที่ 2: ผู้คุมคนอื่นในระบบ (สลับตัว/เลือกแทนได้) -->
               <div>
                 <div style="font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px;">
-                  🔄 ผู้คุมคนอื่นในระบบ (สลับห้อง หรือ เลือกแทนได้ - ${busyCandidates.length} คน)
+                  ผู้คุมคนอื่นในระบบ (สลับห้อง หรือ เลือกแทนได้ - ${busyCandidates.length} คน)
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto;">
                   ${busyCandidates.map(c => `
@@ -17454,7 +17533,7 @@ class AppView {
                       <div style="display: flex; gap: 4px;">
                         ${c.assignedInSameSession && currentAssign ? `
                           <button class="btn btn-secondary btn-sm" data-action="confirm-assign" data-proctor-id="${c.proctor.id}" data-swap="true" title="สลับห้องระหว่างสองคนนี้">
-                            🔄 สลับห้อง
+                            สลับห้อง
                           </button>
                         ` : ''}
                         <button class="btn btn-secondary btn-sm" data-action="confirm-assign" data-proctor-id="${c.proctor.id}" data-swap="false" title="เลือกคนนี้มาคุมตำแหน่งนี้">
@@ -17479,8 +17558,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content">
             <div class="modal-header">
-              <div class="card-title">🔄 ขอสลับตัว / เปลี่ยนตัวผู้คุมสอบ & เสนอตัวแทน</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">ขอสลับตัว / เปลี่ยนตัวผู้คุมสอบ & เสนอตัวแทน</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <div class="modal-body">
               <div class="form-group">
@@ -17527,8 +17606,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 640px; width: 95vw;">
             <div class="modal-header">
-              <div class="card-title">${isEdit ? `✏️ แก้ไขข้อมูลผู้คุมสอบ (${p.id})` : '➕ เพิ่มผู้คุมสอบใหม่'}</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">${isEdit ? `${icon('edit', 13)} แก้ไขข้อมูลผู้คุมสอบ (${p.id})` : 'เพิ่มผู้คุมสอบใหม่'}</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-master-proctor">
               <input type="hidden" name="id" value="${p.id || ''}">
@@ -17598,7 +17677,7 @@ class AppView {
                 <!-- แถว 5: วันที่สะดวกปฏิบัติหน้าที่ -->
                 <div style="background: var(--bg-surface-elevated, #f8fafc); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 8px 12px;">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 4px;">
-                    <label class="form-label" style="font-weight: 600; margin: 0; font-size: 13px;">📅 วันที่สะดวกปฏิบัติหน้าที่ (Available Dates):</label>
+                    <label class="form-label" style="font-weight: 600; margin: 0; font-size: 13px;">วันที่สะดวกปฏิบัติหน้าที่ (Available Dates):</label>
                     <span style="font-size: 11px; color: var(--text-muted);">* สำหรับผู้ที่ขอคุมวันเดียว ให้เลือกเฉพาะวันนั้น ระบบจะล็อกไม่ให้จัดวันอื่น</span>
                   </div>
                   <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -17646,7 +17725,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm">💾 บันทึกข้อมูลผู้คุม</button>
+                <button type="submit" class="btn btn-primary btn-sm">บันทึกข้อมูลผู้คุม</button>
               </div>
             </form>
           </div>
@@ -17662,8 +17741,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 520px;">
             <div class="modal-header">
-              <div class="card-title">${isEdit ? `✏️ แก้ไขข้อมูลห้องสอบ (${r.id})` : '➕ เพิ่มห้องสอบใหม่'}</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">${isEdit ? `${icon('edit', 13)} แก้ไขข้อมูลห้องสอบ (${r.id})` : 'เพิ่มห้องสอบใหม่'}</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-master-room">
               <input type="hidden" name="id" value="${r.id || ''}">
@@ -17692,7 +17771,7 @@ class AppView {
                   <div class="form-group">
                     <label class="form-label">ประเภทห้อง</label>
                     <select class="form-select" name="roomType">
-                      <option value="computer" ${r.roomType === 'computer' || !r.roomType ? 'selected' : ''}>💻 ห้องคอมพิวเตอร์ (CBT)</option>
+                      <option value="computer" ${r.roomType === 'computer' || !r.roomType ? 'selected' : ''}>ห้องคอมพิวเตอร์ (CBT)</option>
                       <option value="normal" ${r.roomType === 'normal' ? 'selected' : ''}>ห้องปกติ</option>
                     </select>
                   </div>
@@ -17701,7 +17780,7 @@ class AppView {
                 <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
                   <label class="form-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
                     <input type="checkbox" name="accessibleForDisabled" value="1" ${r.accessibleForDisabled ? 'checked' : ''}>
-                    <span>♿ รองรับผู้พิการ (ทางลาด/ลิฟต์)</span>
+                    <span>รองรับผู้พิการ (ทางลาด/ลิฟต์)</span>
                   </label>
                   <label class="form-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
                     <input type="checkbox" name="isActive" value="1" ${r.isActive !== false ? 'checked' : ''}>
@@ -17711,7 +17790,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm">💾 บันทึกข้อมูลห้อง</button>
+                <button type="submit" class="btn btn-primary btn-sm">บันทึกข้อมูลห้อง</button>
               </div>
             </form>
           </div>
@@ -17738,8 +17817,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 540px;">
             <div class="modal-header">
-              <div class="card-title">${isEdit ? `✏️ แก้ไขรอบการสอบ (${s.id})` : '➕ เพิ่มรอบการสอบใหม่'}</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">${isEdit ? `${icon('edit', 13)} แก้ไขรอบการสอบ (${s.id})` : 'เพิ่มรอบการสอบใหม่'}</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-master-session">
               <input type="hidden" name="id" value="${s.id || ''}">
@@ -17782,7 +17861,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm">💾 บันทึกรอบการสอบ</button>
+                <button type="submit" class="btn btn-primary btn-sm">บันทึกรอบการสอบ</button>
               </div>
             </form>
           </div>
@@ -17811,8 +17890,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header">
-              <div class="card-title">${isEdit ? '✏️ แก้ไขช่วงเวลาไม่ว่าง' : '➕ บันทึกช่วงเวลาไม่ว่างของผู้คุม'}</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">${isEdit ? `${icon('edit', 14)} แก้ไขช่วงเวลาไม่ว่าง` : `${icon('plus', 14)} บันทึกช่วงเวลาไม่ว่างของผู้คุม`}</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-master-unavail">
               <input type="hidden" name="id" value="${u.id || ''}">
@@ -17850,7 +17929,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm">💾 บันทึกช่วงเวลา</button>
+                <button type="submit" class="btn btn-primary btn-sm">บันทึกช่วงเวลา</button>
               </div>
             </form>
           </div>
@@ -17867,20 +17946,20 @@ class AppView {
             <div class="modal-header">
               <div>
                 <div class="card-title" style="display: flex; align-items: center; gap: 8px;">
-                  <span>🔑</span> เข้าสู่ระบบ / สลับบัญชีผู้ใช้งาน
+                  เข้าสู่ระบบ / สลับบัญชีผู้ใช้งาน
                 </div>
                 <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
                   เลือกว่าต้องการใช้งานในฐานะ Admin หรือ อาจารย์ หรือ ผู้คุมสอบ เพื่อทดสอบระบบได้ทันที
                 </div>
               </div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px;">
               <!-- บทบาทที่ 1: แอดมิน (Admin) -->
               <div style="border: 2px solid var(--accent-500); background: linear-gradient(135deg, var(--bg-surface), var(--accent-50)); padding: 16px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 22px;">👑</span>
+                    <span style="display: inline-flex; color: var(--text-muted);">${icon('user', 20)}</span>
                     <strong style="font-size: 16px;">ผู้ดูแลระบบ (Admin)</strong>
                     <span class="role-tag admin">สิทธิ์เต็ม 100%</span>
                   </div>
@@ -17896,7 +17975,7 @@ class AppView {
               <!-- บทบาทที่ 2: อาจารย์ (Teachers / Faculty) -->
               <div>
                 <div style="font-size: 14px; font-weight: 700; color: var(--primary-600); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                  <span>👨‍🏫</span> อาจารย์ (Faculty Proctors)
+                  อาจารย์ (Faculty Proctors)
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;">
                   ${accounts.teachers.map(t => `
@@ -17916,7 +17995,7 @@ class AppView {
               <!-- บทบาทที่ 3: ผู้คุมสอบทั่วไป/เจ้าหน้าที่ (Staff Proctors) -->
               <div>
                 <div style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                  <span>👤</span> เจ้าหน้าที่คุมสอบ (Staff Proctors)
+                  เจ้าหน้าที่คุมสอบ (Staff Proctors)
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;">
                   ${accounts.staff.map(s => `
@@ -17969,8 +18048,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 600px; width: 95vw;">
             <div class="modal-header">
-              <div class="card-title">✏️ แก้ไขข้อมูลส่วนตัว & โควต้าของฉัน (${p.id})</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">${icon('edit', 13)} แก้ไขข้อมูลส่วนตัว & โควต้าของฉัน (${p.id})</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-edit-my-profile">
               <input type="hidden" name="id" value="${p.id}">
@@ -18004,7 +18083,7 @@ class AppView {
 
                 <!-- วันที่สะดวกปฏิบัติหน้าที่ -->
                 <div style="background: var(--bg-surface-elevated, #f8fafc); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 14px;">
-                  <label class="form-label" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">📅 วันที่สะดวกปฏิบัติหน้าที่ (Available Dates):</label>
+                  <label class="form-label" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">วันที่สะดวกปฏิบัติหน้าที่ (Available Dates):</label>
                   <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     ${allExamDates.map(dStr => {
                       const isChecked = pDates.length === 0 || pDates.includes(dStr);
@@ -18062,7 +18141,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-close-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm">💾 บันทึกข้อมูลส่วนตัว & โควต้า</button>
+                <button type="submit" class="btn btn-primary btn-sm">บันทึกข้อมูลส่วนตัว & โควต้า</button>
               </div>
             </form>
           </div>
@@ -18081,8 +18160,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header">
-              <div class="card-title">➕ เพิ่มห้องสอบ CBT ในรอบ (${sessionId})</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">เพิ่มห้องสอบ CBT ในรอบ (${sessionId})</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-add-room-session">
               <input type="hidden" name="sessionId" value="${sessionId}">
@@ -18096,7 +18175,7 @@ class AppView {
                   <select class="form-select" name="roomId" required>
                     ${availableRooms.map(r => `
                       <option value="${r.id}">
-                        💻 ${r.name} (${r.building} ชั้น ${r.floor}) - จุ ${r.capacity} เครื่อง
+                        ${r.name} (${r.building} ชั้น ${r.floor}) - จุ ${r.capacity} เครื่อง
                       </option>
                     `).join('')}
                     ${availableRooms.length === 0 ? '<option disabled>ไม่มีห้องว่างเหลือในรอบนี้</option>' : ''}
@@ -18110,7 +18189,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-close-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm" ${availableRooms.length === 0 ? 'disabled' : ''}>➕ เพิ่มห้องนี้</button>
+                <button type="submit" class="btn btn-primary btn-sm" ${availableRooms.length === 0 ? 'disabled' : ''}>เพิ่มห้องนี้</button>
               </div>
             </form>
           </div>
@@ -18127,8 +18206,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 480px;">
             <div class="modal-header">
-              <div class="card-title">✏️ ปรับจำนวนผู้สอบ / ห้อง (${alloc?.roomId})</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">ปรับจำนวนผู้สอบ / ห้อง (${alloc?.roomId})</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-edit-alloc">
               <input type="hidden" name="allocId" value="${allocId}">
@@ -18138,7 +18217,7 @@ class AppView {
                   <select class="form-select" name="roomId">
                     ${appState.rooms.filter(r => r.isActive).map(r => `
                       <option value="${r.id}" ${r.id === alloc?.roomId ? 'selected' : ''}>
-                        💻 ${r.name} (${r.building} ชั้น ${r.floor}) - จุ ${r.capacity} เครื่อง
+                        ${r.name} (${r.building} ชั้น ${r.floor}) - จุ ${r.capacity} เครื่อง
                       </option>
                     `).join('')}
                   </select>
@@ -18154,7 +18233,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-close-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm">💾 บันทึก</button>
+                <button type="submit" class="btn btn-primary btn-sm">บันทึก</button>
               </div>
             </form>
           </div>
@@ -18169,8 +18248,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header">
-              <div class="card-title">⏳ แจ้งวัน-เวลาที่ไม่สะดวกคุมสอบ</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">แจ้งวัน-เวลาที่ไม่สะดวกคุมสอบ</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <form id="form-add-my-unavail">
               <input type="hidden" name="proctorId" value="${proctor ? proctor.id : ''}">
@@ -18198,7 +18277,7 @@ class AppView {
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-close-modal">ยกเลิก</button>
-                <button type="submit" class="btn btn-primary btn-sm">💾 บันทึกช่วงไม่สะดวก</button>
+                <button type="submit" class="btn btn-primary btn-sm">บันทึกช่วงไม่สะดวก</button>
               </div>
             </form>
           </div>
@@ -18213,8 +18292,8 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 520px;">
             <div class="modal-header">
-              <div class="card-title">🖨️ เลือกรูปแบบเอกสาร PDF ที่ต้องการพิมพ์</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">เลือกรูปแบบเอกสาร PDF ที่ต้องการพิมพ์</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
               <div style="font-size: 13px; color: var(--text-muted);">
@@ -18224,7 +18303,7 @@ class AppView {
               <!-- ทางเลือกที่ 1: ตารางคุมสอบของฉัน -->
               <div style="padding: 16px; border: 2px solid var(--primary-300); background: var(--bg-surface-elevated); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                  <strong style="font-size: 15px; color: var(--primary-700);">📄 ตารางและใบแจ้งปฏิบัติหน้าที่ของฉัน</strong>
+                  <strong style="font-size: 15px; color: var(--primary-700);">ตารางและใบแจ้งปฏิบัติหน้าที่ของฉัน</strong>
                   <button class="btn btn-primary btn-sm" id="btn-do-print-personal">
                     พิมพ์เอกสารนี้
                   </button>
@@ -18237,7 +18316,7 @@ class AppView {
               <!-- ทางเลือกที่ 2: ใบลงนามรวมทุกห้องสอบ (ของส่วนกลาง) -->
               <div style="padding: 16px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                  <strong style="font-size: 15px; color: var(--text-main);">📑 ใบลงนามประจำห้องสอบทั้งหมด (ของศูนย์สอบ)</strong>
+                  <strong style="font-size: 15px; color: var(--text-main);">ใบลงนามประจำห้องสอบทั้งหมด (ของศูนย์สอบ)</strong>
                   <button class="btn btn-secondary btn-sm" id="btn-do-print-all-rooms">
                     พิมพ์เอกสารนี้
                   </button>
@@ -18250,7 +18329,7 @@ class AppView {
               <!-- ทางเลือกที่ 3: ชุดป้ายติดบอร์ดหน้าห้องสอบ & ผังที่นั่ง (สำนักงาน ก.พ.) -->
               <div style="padding: 16px; border: 2px solid var(--accent-300); background: var(--accent-50); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                  <strong style="font-size: 15px; color: var(--accent-700);">🪧 ชุดป้ายติดบอร์ดหน้าห้องสอบ & ผังที่นั่ง (สนามสอบ ก.พ.)</strong>
+                  <strong style="font-size: 15px; color: var(--accent-700);">ชุดป้ายติดบอร์ดหน้าห้องสอบ & ผังที่นั่ง (สนามสอบ ก.พ.)</strong>
                   <button class="btn btn-accent btn-sm" id="btn-do-print-door-signs" style="font-weight: 700;">
                     พิมพ์เอกสารนี้
                   </button>
@@ -18263,7 +18342,7 @@ class AppView {
               <!-- ทางเลือกที่ 4: คำสั่งแต่งตั้งคณะกรรมการกำกับการสอบ (ก.พ.) ฉบับทางการตราครุฑ -->
               <div style="padding: 16px; border: 2px solid var(--primary-300); background: var(--bg-surface-elevated); border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                  <strong style="font-size: 15px; color: var(--primary-700);">📜 คำสั่งแต่งตั้งคณะกรรมการคุมสอบ (ก.พ.)</strong>
+                  <strong style="font-size: 15px; color: var(--primary-700);">คำสั่งแต่งตั้งคณะกรรมการคุมสอบ (ก.พ.)</strong>
                   <button class="btn btn-primary btn-sm" id="btn-do-print-appointment-order" style="font-weight: 700;">
                     พิมพ์เอกสารนี้
                   </button>
@@ -18296,19 +18375,19 @@ class AppView {
         <div class="modal-overlay">
           <div class="modal-content" style="max-width: 620px;">
             <div class="modal-header">
-              <div class="card-title">🌐 สัญญาอนุญาต Open Source (MIT License)</div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal">✕</button>
+              <div class="card-title">สัญญาอนุญาต Open Source (MIT License)</div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
               <div style="background: var(--bg-surface-elevated); padding: 14px; border-radius: var(--radius-md); border-left: 4px solid var(--accent-500);">
-                <strong style="color: var(--primary-700); font-size: 14px;">📜 MIT License — Open Source 100%</strong>
+                <strong style="color: var(--primary-700); font-size: 14px;">MIT License — Open Source 100%</strong>
                 <p style="font-size: 13px; color: var(--text-color); margin: 6px 0 0 0; line-height: 1.5;">
                   ระบบจัดตารางผู้คุมสอบนี้เป็นซอฟต์แวร์เสรีและเปิดเผยรหัสต้นฉบับ (Open Source) ภายใต้ใบอนุญาตสากล <strong>MIT License</strong> สามารถนำไปใช้งาน, คัดลอก, ปรับแต่ง หรือต่อยอดในสถาบันการศึกษาและหน่วยงานต่าง ๆ ได้อย่างอิสระ
                 </p>
               </div>
 
               <div>
-                <strong style="font-size: 13px;">🔒 การรับประกันความเป็นส่วนตัวระดับสูงสุด (Local-First):</strong>
+                <strong style="font-size: 13px;">การรับประกันความเป็นส่วนตัวระดับสูงสุด (Local-First):</strong>
                 <ul style="font-size: 12px; color: var(--text-muted); margin: 4px 0 0 16px; line-height: 1.5;">
                   <li>ระบบทำงานบนเบราว์เซอร์ของคุณ 100% (Client-Side Only)</li>
                   <li>ข้อมูลส่วนบุคคลผู้คุมสอบ (PDPA), ตารางสอบ และคะแนน จะไม่ถูกส่งออกไปยังเซิร์ฟเวอร์ภายนอก</li>
@@ -18364,7 +18443,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             <div class="modal-header">
               <div>
                 <div class="card-title" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <span>📄 เอกสารขออนุมัติเปลี่ยนตัว / สลับหน้าที่ผู้คุมสอบ</span>
+                  <span>เอกสารขออนุมัติเปลี่ยนตัว / สลับหน้าที่ผู้คุมสอบ</span>
                   <span class="badge ${alreadyIssued ? 'badge-normal' : 'badge-warning'}">
                     ${isHistory ? `ประวัติเอกสาร (${docNumber})` : (alreadyIssued ? `ส่งตรวจแล้ว (${docNumber})` : `รอส่งตรวจ (${swaps.length} รายการ)`)}
                   </span>
@@ -18373,7 +18452,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                   เสนอขออนุมัติต่อ: <strong>ผศ.ดร.ณัฐพล แสนคำ</strong> (ผู้ช่วยศาสตราจารย์ ดร.ณัฐพล แสนคำ — ผู้อนุมัติ)
                 </div>
               </div>
-              <button class="btn btn-secondary btn-sm" id="btn-close-modal" type="button">✕</button>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" type="button" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
 
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto;">
@@ -18382,14 +18461,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                 <div class="swap-manage-panel">
                   <div class="swap-manage-header">
                     <div>
-                      <strong>📋 รายการในใบสลับตัว (${swaps.length} รายการ)</strong>
+                      <strong>รายการในใบสลับตัว (${swaps.length} รายการ)</strong>
                       <div style="font-size: 11.5px; color: var(--text-muted);">
                         กรณีทดสอบหรือสลับผิด สามารถกดเอาออกทีละรายการ หรือล้างใบสลับทั้งหมดได้
                       </div>
                     </div>
                     ${swaps.length > 0 ? `
                       <button class="btn btn-ghost btn-sm swap-clear-btn" id="btn-clear-pending-swaps-modal" type="button">
-                        🗑️ ล้างใบสลับทั้งหมด
+                        ล้างใบสลับทั้งหมด
                       </button>
                     ` : ''}
                   </div>
@@ -18416,7 +18495,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                             data-swap-id="${sw.id}"
                             title="เอารายการนี้ออกจากใบสลับตัว"
                           >
-                            ✕ เอาออก
+                            เอาออก
                           </button>
                         </div>
                       `).join('')}
@@ -18443,7 +18522,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                 <div class="swap-manage-panel">
                   <div class="swap-manage-header">
                     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1;">
-                      <strong style="font-size: 13px;">📚 ประวัติใบเซ็นสลับ (${historyList.length} ฉบับ):</strong>
+                      <strong style="font-size: 13px;">ประวัติใบเซ็นสลับ (${historyList.length} ฉบับ):</strong>
                       ${historyList.length > 0 ? `
                         <select id="select-swap-doc-history" class="form-select" style="max-width: 320px; padding: 5px 10px; font-size: 12.5px;">
                           ${historyList.map(d => `
@@ -18457,7 +18536,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                       ${activeHistoryDoc ? `
                         <button class="btn btn-ghost btn-sm swap-clear-btn" id="btn-delete-swap-doc-history" data-doc-id="${activeHistoryDoc.id}" type="button" title="ลบเอกสารใบเซ็นสลับฉบับนี้ออกจากประวัติ">
-                          🗑️ ลบฉบับนี้
+                          ${icon('trash', 13)} ลบฉบับนี้
                         </button>
                       ` : ''}
                       ${historyList.length > 1 ? `
@@ -18483,17 +18562,17 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
             <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
               <button class="btn btn-secondary btn-sm" id="btn-print-swap-memo" type="button" ${swaps.length === 0 ? 'disabled' : ''}>
-                🖨️ พิมพ์ / บันทึก PDF ใบเซ็นสลับ
+                ${icon('print', 14)} พิมพ์ / บันทึก PDF ใบเซ็นสลับ
               </button>
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <button class="btn btn-secondary btn-sm" id="btn-close-modal" type="button">ปิดหน้าต่าง</button>
                 ${!isHistory && swaps.length > 0 ? (alreadyIssued ? `
                   <button class="btn btn-primary btn-sm" id="btn-close-modal-ready" type="button">
-                    ✅ ส่งตรวจแล้ว — กลับไปกดยืนยันตาราง
+                     ส่งตรวจแล้ว — กลับไปกดยืนยันตาราง
                   </button>
                 ` : `
                   <button class="btn btn-accent btn-sm" id="btn-mark-swap-doc-issued" type="button">
-                    ✅ ยืนยันส่งใบเซ็นสลับให้ตรวจสอบแล้ว (ปลดล็อกยืนยันตาราง)
+                     ยืนยันส่งใบเซ็นสลับให้ตรวจสอบแล้ว (ปลดล็อกยืนยันตาราง)
                   </button>
                 `) : ''}
               </div>
@@ -18603,7 +18682,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       const isDisabled = disabledSet.has(deskId);
       const isAccessible = accessibleSet.has(deskId);
       const statusCls = isDisabled ? 'seat-status-disabled' : (isAccessible ? 'seat-status-accessible' : 'seat-status-normal');
-      const icon = isDisabled ? '🚫' : (isAccessible ? '♿' : '🖥️');
+      const nodeIcon = isDisabled ? icon('ban', 14) : (isAccessible ? icon('accessible', 14) : icon('monitor', 14));
       const badgeText = isDisabled ? 'ปิด' : (isAccessible ? 'พิการ' : 'ปกติ');
       const assignedSeat = isDisabled ? '' : String(activeSeatSeq++);
       const displayText = isDisabled ? '—' : assignedSeat;
@@ -18620,7 +18699,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
              ${side ? `data-side="${side}"` : ''}
              title="${isDisabled ? `โต๊ะตัวที่ ${deskId} (ปิดการใช้งาน / ชำรุด — คลิกเพื่อเปิดใช้งาน)` : `ที่นั่งสอบ #${assignedSeat} [โต๊ะที่ ${deskId}] (ลากเพื่อสลับตำแหน่ง | คลิกซ้าย: รายละเอียด | คลิกขวา: เมนู)`}">
           <div class="seat-node-top">
-            <span class="seat-node-icon">${icon}</span>
+            <span class="seat-node-icon">${nodeIcon}</span>
             <span class="seat-node-badge">${badgeText}</span>
           </div>
           <div class="seat-node-num" style="${isDisabled ? 'color: #DC2626; font-weight: 800;' : ''}">${displayText}</div>
@@ -18655,7 +18734,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         <div style="display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; margin: 12px 0;">
           ${room.rows.map((r, rIdx) => `
             <div class="interactive-row-wrapper" data-row-idx="${rIdx}" style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;">
-              <div style="font-size: 12px; color: #64748B; width: 55px; text-align: right; font-weight: 700;">แถว ${r.rowNum} ➜</div>
+              <div style="font-size: 12px; color: #64748B; width: 55px; text-align: right; font-weight: 700;">แถว ${r.rowNum} <span style="display: inline-flex; vertical-align: middle;">${icon('chevron-right', 12)}</span></div>
               ${r.left ? `
                 <div class="interactive-seat-col col-seat-list" data-row-idx="${rIdx}" data-side="left" style="display: flex; gap: 5px; padding: 4px; border-radius: 6px; border: 1px dashed transparent;">
                   ${r.left.map((s, sIdx) => renderInteractiveSeatNode(s, undefined, undefined, sIdx, 'left')).join('')}
@@ -18689,12 +18768,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               <div style="display: flex; gap: 8px;">
                 ${block.columns.map((col, cIdx) => `
                   <div class="interactive-seat-col" data-block-idx="${bIdx}" data-col-idx="${cIdx}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 52px; min-height: 80px; padding: 4px; border-radius: 6px; background: rgba(241, 245, 249, 0.4); border: 1.5px dashed transparent; transition: all 0.2s;">
-                    <span style="font-size: 10px; color: #94A3B8; line-height: 1;">⬇️</span>
+                    <span style="display:inline-flex; align-items:center; color: #94A3B8; line-height: 1;">${icon('chevron-down', 11)}</span>
                     <div class="col-seat-list" style="display: flex; flex-direction: column; gap: 6px; width: 100%; align-items: center;">
                       ${col.map((s, sIdx) => renderInteractiveSeatNode(s, bIdx, cIdx, sIdx)).join('')}
                     </div>
                     <button type="button" class="btn btn-sm btn-col-add-seat" data-block-idx="${bIdx}" data-col-idx="${cIdx}" title="เพิ่มที่นั่งต่อท้ายคอลัมน์นี้" style="margin-top: 6px; font-size: 10px; padding: 3px 6px; border-radius: 4px; background: #FFFFFF; border: 1px dashed #94A3B8; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%;">
-                      <span>➕</span>
+                      
                       <span>เพิ่ม</span>
                     </button>
                   </div>
@@ -18725,7 +18804,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           <div class="modal-header" style="padding: 14px 22px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; flex-shrink: 0;">
             <div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 22px;">🪑</span>
+                <span style="display: inline-flex; color: var(--text-muted);">${icon('room', 20)}</span>
                 <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: var(--text-main);">
                   ผังที่นั่งสอบห้อง ${roomCode} : ${officialName}
                 </h3>
@@ -18742,15 +18821,15 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                 <span>คืนค่าผังเดิม</span>
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-resequence-seats" style="font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; background: #FFFFFF; border: 1px solid var(--border-subtle);" title="จัดเรียงเลขที่นั่งโต๊ะที่พร้อมใช้ใหม่ เริ่มนับ 1 ที่โต๊ะแรก">
-                <span>🔢</span>
+                
                 <span>เรียงเลขที่นั่ง 1..N</span>
               </button>
               <button type="button" class="btn btn-primary btn-sm" id="btn-modal-add-seat-top" style="background: #16A34A !important; border: 1px solid #15803D !important; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 6px; box-shadow: 0 1px 3px rgba(22,163,74,0.3); cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
-                <span>➕</span>
+                
                 <span>เพิ่มที่นั่งสอบ</span>
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-close-room-floorplan-modal" style="padding: 5px 12px; border-radius: 6px; font-weight: 700; cursor: pointer;">
-                ✖ ปิด
+                ปิด
               </button>
             </div>
           </div>
@@ -18762,13 +18841,13 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             <div id="seat-detail-container" style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; display: flex; flex-direction: column; justify-content: center; gap: 8px; flex-shrink: 0; min-height: 48px;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div style="font-size: 12.5px; color: #475569; display: flex; align-items: center; gap: 8px;">
-                  <span style="font-size: 16px;">💡</span>
+                  
                   <span>คลิกซ้ายที่นั่งเพื่อดูรายละเอียด/เลื่อนตำแหน่ง หรือ <strong>ลากเมาส์ (Drag & Drop)</strong> เพื่อสลับหรือจัดย้ายตำแหน่งได้อย่างอิสระ</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #64748B;">
-                  <span>🟢 ปกติ</span>
-                  <span>🚫 ปิดที่นั่ง</span>
-                  <span>♿ คนพิการ</span>
+                  <span>ปกติ</span>
+                  <span>ปิดที่นั่ง</span>
+                  <span>คนพิการ</span>
                 </div>
               </div>
             </div>
@@ -18779,16 +18858,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               <!-- จอโปรเจคเตอร์ / กระดานดำหน้าห้องสอบ & ประตูทางเข้า/ออก -->
               <div style="width: 100%; max-width: 860px; margin-bottom: 8px;">
                 <div style="position: relative; display: flex; justify-content: center; align-items: center; min-height: 40px; padding: 6px 12px; border-bottom: 2px solid #E2E8F0;">
-                  ${isFrontBoth ? `<div class="door-badge" style="position: absolute; left: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">🚪 ประตูหน้า (ซ้าย)</div>` : ''}
-                  ${isLeftSide ? `<div class="door-badge" style="position: absolute; left: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">🚪 ประตูข้าง (ฝั่งซ้าย)</div>` : ''}
+                  ${isFrontBoth ? `<div class="door-badge" style="position: absolute; left: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">ประตู: ประตูหน้า (ซ้าย)</div>` : ''}
+                  ${isLeftSide ? `<div class="door-badge" style="position: absolute; left: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">ประตู: ประตูข้าง (ฝั่งซ้าย)</div>` : ''}
                   
-                  <div style="background: linear-gradient(135deg, #2D1445 0%, #3B1F54 100%); color: #FFFFFF; padding: 6px 24px; border-radius: 6px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(59,31,84,0.2);">
-                    <span>🖥️</span>
+                  <div style="background: var(--brand-purple); color: #FFFFFF; padding: 6px 24px; border-radius: 6px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(59,31,84,0.2);">
+                    <span>${icon('monitor', 14)}</span>
                     <span>จอโปรเจคเตอร์ / กระดานดำหน้าห้องสอบ (โต๊ะกรรมการกำกับการสอบ)</span>
                   </div>
 
-                  ${isFrontBoth ? `<div class="door-badge" style="position: absolute; right: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">🚪 ประตูหน้า (ขวา)</div>` : ''}
-                  ${isRightSide ? `<div class="door-badge" style="position: absolute; right: 10px; font-size: 11px; padding: 3px 8px; background: #FFFBEB; border: 1px dashed #F59E0B; color: #92400E; border-radius: 4px; font-weight: 600;">🚪 ประตูข้าง (ฝั่งขวา)</div>` : ''}
+                  ${isFrontBoth ? `<div class="door-badge" style="position: absolute; right: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">ประตู: ประตูหน้า (ขวา)</div>` : ''}
+                  ${isRightSide ? `<div class="door-badge" style="position: absolute; right: 10px; font-size: 11px; padding: 3px 8px; background: #FFFBEB; border: 1px dashed #F59E0B; color: #92400E; border-radius: 4px; font-weight: 600;">ประตู: ประตูข้าง (ฝั่งขวา)</div>` : ''}
                 </div>
               </div>
 
@@ -18807,23 +18886,23 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               <strong style="color: var(--text-main);">สถานะห้อง:</strong>
               <span style="margin-left: 6px; color: #15803D; font-weight: 700;">พร้อมใช้ <span id="summary-floorplan-usable">${usableCount}</span> / <span id="summary-floorplan-total">${totalCap}</span> ที่</span>
               <span id="summary-floorplan-badges" style="margin-left: 6px;">
-                ${disabledCount > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700;">🚫 ปิด ${disabledCount} ที่</span>` : ''}
-                ${accessibleCount > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; margin-left: 4px;">♿ พิการ ${accessibleCount} ที่</span>` : ''}
+                ${disabledCount > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700;">ปิด ${disabledCount} ที่</span>` : ''}
+                ${accessibleCount > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; margin-left: 4px;">รองรับผู้พิการ ${accessibleCount} ที่</span>` : ''}
               </span>
             </div>
 
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-print-room-plan-modal" data-room-id="${room.id}" style="font-size: 12px;">
-                🖨️ พิมพ์ผังที่นั่งห้องนี้ (A4)
+                ${icon('print', 14)} พิมพ์ผังที่นั่งห้องนี้ (A4)
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-print-room-slips-modal" data-room-id="${room.id}" style="font-size: 12px;">
-                🪪 พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้
+                ${icon('id-card', 14)} พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-close-room-floorplan-modal-2" style="font-size: 12px;">
                 ยกเลิก
               </button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-save-floorplan-custom" data-room-id="${room.id}" style="background-color: #16A34A !important; border: 1px solid #15803D !important; font-weight: 700; font-size: 12.5px; box-shadow: 0 1px 3px rgba(22,163,74,0.35);">
-                ✔ ยืนยันและซิงค์ข้อมูลห้อง
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-floorplan-custom" data-room-id="${room.id}" class="btn btn-save-confirm btn-sm">
+                ยืนยันและซิงค์ข้อมูลห้อง
               </button>
             </div>
           </div>
@@ -18854,7 +18933,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           <div class="modal-header" style="padding: 14px 22px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; flex-shrink: 0;">
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 20px;">⚙</span>
+                
                 <h3 style="margin: 0; font-size: 17.5px; font-weight: 800; color: var(--text-main);">
                   ปรับความจุและคำนวณเลื่อนเลขที่นั่งสอบอัตโนมัติ
                 </h3>
@@ -18864,7 +18943,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               </div>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-cap-modal" style="padding: 5px 12px; border-radius: 6px; font-weight: 700; cursor: pointer;">
-              ✖ ปิด
+              ปิด
             </button>
           </div>
 
@@ -18874,7 +18953,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             <!-- แถบควบคุมทางลัดและเลขเริ่มต้นแบบกะทัดรัด -->
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #F1F5F9; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-subtle); flex-shrink: 0;">
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 12px; font-weight: 700; color: #475569;">⚡ ทางลัดผังสอบ:</span>
+                <span style="font-size: 12px; font-weight: 700; color: #475569;">ทางลัดผังสอบ:</span>
                 <button type="button" class="btn btn-secondary btn-sm btn-cap-preset" data-preset="standard" style="background: #FFFFFF; font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; cursor: pointer;">
                   ↺ มาตรฐานเดิม (10 ห้อง 520 ที่นั่ง)
                 </button>
@@ -18919,8 +18998,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                             <span style="font-weight: 800; color: var(--text-main); font-size: 13.5px;">ห้อง ${r.roomCode || r.code || r.id}</span>
                             <span class="badge" style="font-size: 10px; padding: 1px 5px; background: #E2E8F0; color: #475569;">ชั้น ${r.floor || 1}</span>
-                            ${disCount > 0 ? `<span class="badge" style="font-size: 10px; padding: 1px 5px; background: #FEE2E2; color: #991B1B; font-weight: 700; border: 1px solid #FCA5A5;">🚫 ปิด ${disCount} ที่</span>` : ''}
-                            ${accCount > 0 ? `<span class="badge" style="font-size: 10px; padding: 1px 5px; background: #DBEAFE; color: #1E40AF; font-weight: 700; border: 1px solid #BFDBFE;">♿ พิการ ${accCount} ที่</span>` : ''}
+                            ${disCount > 0 ? `<span class="badge" style="font-size: 10px; padding: 1px 5px; background: #FEE2E2; color: #991B1B; font-weight: 700; border: 1px solid #FCA5A5;">ปิด ${disCount} ที่</span>` : ''}
+                            ${accCount > 0 ? `<span class="badge" style="font-size: 10px; padding: 1px 5px; background: #DBEAFE; color: #1E40AF; font-weight: 700; border: 1px solid #BFDBFE;">รองรับผู้พิการ ${accCount} ที่</span>` : ''}
                           </div>
                           <div style="font-size: 11px; color: var(--primary-700); font-weight: 600; margin-top: 1px;">
                             ${r.officialName || r.name}
@@ -18971,7 +19050,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                     <strong style="color: var(--text-main);">สรุปผล:</strong>
                     <span id="summary-active-rooms" style="margin-left: 6px; color: #334155;">เปิดสอบ ${activeRooms.length} ห้อง</span> • 
                     <span id="summary-total-cap" style="color: #475569; font-weight: 700;">ความจุโต๊ะรวม ${totalCap} ที่นั่ง</span> • 
-                    <span id="summary-usable-cap" style="color: #15803D; font-weight: 800;">พร้อมใช้จริง ${totalUsable} ที่นั่ง${totalDis > 0 ? ` <span style="color: #DC2626; font-size: 11.5px; font-weight: 700;">(🚫 ปิด ${totalDis} ที่)</span>` : ''}</span> • 
+                    <span id="summary-usable-cap" style="color: #15803D; font-weight: 800;">พร้อมใช้จริง ${totalUsable} ที่นั่ง${totalDis > 0 ? ` <span style="color: #DC2626; font-size: 11.5px; font-weight: 700;">(ปิด ${totalDis} ที่)</span>` : ''}</span> • 
                     <span id="summary-seat-range" style="color: #1D4ED8; font-weight: 800;">ช่วงเลขที่นั่ง: ${minSeat} - ${maxSeat}</span>
                   </div>
                   <div style="font-size: 13px;">
@@ -18999,7 +19078,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                 ยกเลิก
               </button>
               <button type="button" class="btn btn-primary btn-sm" id="btn-save-cap-modal" style="background-color: #16A34A !important; border: 1px solid #15803D !important; font-weight: 700; font-size: 12.5px; box-shadow: 0 1px 3px rgba(22,163,74,0.3);">
-                ✔ บันทึกและคำนวณเลขที่นั่งสอบใหม่ทั้งหมด
+                บันทึกและคำนวณเลขที่นั่งสอบใหม่ทั้งหมด
               </button>
             </div>
           </div>
@@ -19015,6 +19094,59 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     if (!this._rootDelegatedBound) {
       this._rootDelegatedBound = true;
       this.root.addEventListener('click', (e) => {
+        // 0. Universal Modal Close & Cancel (Delegated - closes any open modal cleanly)
+        const modalCloseBtn = e.target.closest('#btn-cancel-cap-modal, #btn-cancel-cap-modal-2, #btn-close-room-floorplan-modal, #btn-close-room-floorplan-modal-2, #btn-close-modal, #btn-cancel-modal, #btn-close-modal-ready, #btn-close-csv-preview, #btn-cancel-csv-import, [data-action="close-modal"], .btn-close-modal, .modal-close');
+        if (modalCloseBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.activeModal = null;
+          document.body.style.overflow = '';
+          this.render();
+          return;
+        }
+
+        // Close modal when clicking directly on modal-overlay backdrop
+        if (e.target.classList && e.target.classList.contains('modal-overlay') && !e.target.closest('.modal-content, .modal-dialog')) {
+          this.activeModal = null;
+          document.body.style.overflow = '';
+          this.render();
+          return;
+        }
+
+        // Open Room Floorplan Modal (Delegated)
+        const openFloorplanBtn = e.target.closest('.btn-open-room-floorplan, [data-action="open-room-floorplan"]');
+        if (openFloorplanBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const roomId = openFloorplanBtn.getAttribute('data-room-id');
+          if (roomId) {
+            this.activeModal = { type: 'room-floorplan', roomId };
+            this.render();
+          }
+          return;
+        }
+
+        // Open Capacity Adjustment Modal (Delegated)
+        const openCapBtn = e.target.closest('#btn-open-capacity-modal, [data-action="open-capacity-modal"]');
+        if (openCapBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.activeModal = { type: 'capacity-adjustment' };
+          this.render();
+          return;
+        }
+
+        // Tab Navigation on Sidebar and Mobile Bottom Bar (Delegated)
+        const navItem = e.target.closest('.nav-item[data-tab], .mobile-nav-btn[data-tab]');
+        if (navItem) {
+          const tab = navItem.getAttribute('data-tab');
+          if (tab) {
+            e.preventDefault();
+            this.setTab(tab);
+            return;
+          }
+        }
+
         // 1. Modal Subtab Switcher (แผนผัง, สเปกห้อง, รอบการสอบ & ผู้คุมสอบ)
         const subtabBtn = e.target.closest('[data-room-detail-tab]');
         if (subtabBtn) {
@@ -19101,7 +19233,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             alert('ไม่มีข้อมูลผู้เข้าสอบในระบบ');
             return;
           }
-          if (confirm(`⚠️ ยืนยันการล้างข้อมูลผู้เข้าสอบทั้งหมดหรือไม่?\n\nระบบจะลบข้อมูลผู้เข้าสอบทั้งหมด ${total} คน (ทั้งข้อมูลจริงและข้อมูลจำลอง)\nกด "ตกลง" เพื่อยืนยันการล้างข้อมูล`)) {
+          if (confirm(` ยืนยันการล้างข้อมูลผู้เข้าสอบทั้งหมดหรือไม่?\n\nระบบจะลบข้อมูลผู้เข้าสอบทั้งหมด ${total} คน (ทั้งข้อมูลจริงและข้อมูลจำลอง)\nกด "ตกลง" เพื่อยืนยันการล้างข้อมูล`)) {
             const deleted = appState.clearAllExaminees();
             this.examineeCurrentPage = 1;
             alert(`ล้างข้อมูลผู้เข้าสอบทั้งหมดเรียบร้อยแล้ว (${deleted} คน)`);
@@ -19657,12 +19789,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         if (banner) {
           if (isExam) {
             banner.innerHTML = `
-              <span class="banner-icon">🏫</span>
-              <span class="banner-text"><strong>ห้อง ${code} : ${name}</strong> • <span class="badge badge-primary" style="font-size:11.5px; padding:2px 7px;">${examInfo}</span> <span style="color:var(--primary-600); font-weight:700; margin-left:8px;">👉 คลิกเพื่อเปิดผังที่นั่ง & สเปกห้อง</span></span>
+              
+              <span class="banner-text"><strong>ห้อง ${code} : ${name}</strong> • <span class="badge badge-primary" style="font-size:11.5px; padding:2px 7px;">${examInfo}</span> <span style="color:var(--primary-600); font-weight:700; margin-left:8px;">คลิกเพื่อเปิดผังที่นั่ง & สเปกห้อง</span></span>
             `;
           } else {
             banner.innerHTML = `
-              <span class="banner-icon">🏢</span>
+              
               <span class="banner-text"><strong>ห้อง ${code} : ${name}</strong> ${examInfo ? `• ${examInfo}` : ''}</span>
             `;
           }
@@ -19673,7 +19805,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const banner = this.root.querySelector('#blueprint-live-banner-f1') || this.root.querySelector('#blueprint-live-banner-f2');
         if (banner) {
           banner.innerHTML = `
-            <span class="banner-icon">💡</span>
+            
             <span class="banner-text">เลื่อนเมาส์ไปที่ห้องเพื่อดูรายละเอียด • <strong>คลิกที่ห้องสอบ (กรอบสีม่วง)</strong> เพื่อเปิดผังที่นั่งจริงและข้อมูลห้อง</span>
           `;
         }
@@ -19703,10 +19835,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // ----------------------------------------------------
     // หน้าจัดการห้องสอบ: สลับ 4 แท็บหลักระดับบน
-    // 1. 🪑 ผังห้องสอบและที่นั่ง (seating-grid)
-    // 2. 📋 ตารางห้องสอบ (table)
-    // 3. 🏢 ผังอาคาร 17 (blueprint)
-    // 4. 📑 สารบบอาคาร 17 (directory)
+    // 1. ผังห้องสอบและที่นั่ง (seating-grid)
+    // 2. ตารางห้องสอบ (table)
+    // 3. ผังอาคาร 17 (blueprint)
+    // 4. สารบบอาคาร 17 (directory)
     // ----------------------------------------------------
     const btnRoomsSeating = this.root.querySelector('#btn-subtab-rooms-seating');
     if (btnRoomsSeating) {
@@ -19897,7 +20029,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             numEl.style.fontWeight = '800';
           }
           if (badgeEl) badgeEl.textContent = 'ปิด';
-          if (iconEl) iconEl.textContent = '🚫';
+          if (iconEl) iconEl.innerHTML = icon('ban', 14);
           node.setAttribute('title', `โต๊ะตัวที่ ${deskId} (ปิดการใช้งาน / โต๊ะชำรุด — คลิกเพื่อเปิดใช้งาน)`);
         } else {
           node.setAttribute('data-seat', String(activeSeq));
@@ -19908,7 +20040,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           }
           const isAcc = node.classList.contains('seat-status-accessible');
           if (badgeEl) badgeEl.textContent = isAcc ? 'พิการ' : 'ปกติ';
-          if (iconEl) iconEl.textContent = isAcc ? '♿' : '🖥️';
+          if (iconEl) iconEl.innerHTML = isAcc ? icon('accessible', 14) : icon('monitor', 14);
           node.setAttribute('title', `ที่นั่งสอบ #${activeSeq} [โต๊ะที่ ${deskId}] (ลากเพื่อย้าย/สลับตำแหน่ง | คลิกซ้าย: รายละเอียด | คลิกขวา: เมนู)`);
           activeSeq++;
         }
@@ -19924,15 +20056,15 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
       if (newStatus === 'disabled') {
         node.classList.add('seat-status-disabled');
-        if (iconSpan) iconSpan.textContent = '🚫';
+        if (iconSpan) iconSpan.innerHTML = icon('ban', 14);
         if (badgeSpan) badgeSpan.textContent = 'ปิด';
       } else if (newStatus === 'accessible') {
         node.classList.add('seat-status-accessible');
-        if (iconSpan) iconSpan.textContent = '♿';
+        if (iconSpan) iconSpan.innerHTML = icon('accessible', 14);
         if (badgeSpan) badgeSpan.textContent = 'พิการ';
       } else {
         node.classList.add('seat-status-normal');
-        if (iconSpan) iconSpan.textContent = '🖥️';
+        if (iconSpan) iconSpan.innerHTML = icon('monitor', 14);
         if (badgeSpan) badgeSpan.textContent = 'ปกติ';
       }
 
@@ -19962,8 +20094,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       const sumBadges = this.root.querySelector('#summary-floorplan-badges');
       if (sumBadges) {
         sumBadges.innerHTML = `
-          ${disabledCount > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700;">🚫 ปิด ${disabledCount} ที่</span>` : ''}
-          ${accessibleCount > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; margin-left: 4px;">♿ พิการ ${accessibleCount} ที่</span>` : ''}
+          ${disabledCount > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700;">ปิด ${disabledCount} ที่</span>` : ''}
+          ${accessibleCount > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; margin-left: 4px;">รองรับผู้พิการ ${accessibleCount} ที่</span>` : ''}
         `;
       }
 
@@ -20020,13 +20152,13 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         container.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%;">
             <div style="font-size: 12.5px; color: #475569; display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 16px;">💡</span>
+              
               <span>ลบโต๊ะตัวที่ #${deskId} เรียบร้อยแล้ว • คลิกซ้ายที่นั่งอื่นเพื่อดูรายละเอียด หรือ <strong>ลากเมาส์ (Drag & Drop)</strong> เพื่อจัดผัง</span>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #64748B;">
-              <span>🟢 ปกติ</span>
-              <span>🚫 ปิดที่นั่ง</span>
-              <span>♿ คนพิการ</span>
+              <span>ปกติ</span>
+              <span>ปิดที่นั่ง</span>
+              <span>คนพิการ</span>
             </div>
           </div>
         `;
@@ -20062,8 +20194,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         return cid;
       };
 
-      const icon = isDisabled ? '🚫' : (examinee ? '👤' : (isAccessible ? '♿' : '🖥️'));
-      const statusTitle = isDisabled ? 'ปิดการใช้งาน (ชำรุด)' : (isAccessible ? 'ที่นั่งสำหรับผู้พิการ (♿)' : (examinee ? 'จัดที่นั่งแล้ว' : 'ใช้งานปกติ (ว่าง)'));
+      const statusIcon = isDisabled ? icon('ban', 14) : (examinee ? icon('user', 14) : (isAccessible ? icon('accessible', 14) : icon('monitor', 14)));
+      const statusTitle = isDisabled ? 'ปิดการใช้งาน (ชำรุด)' : (isAccessible ? 'ที่นั่งสำหรับผู้พิการ' : (examinee ? 'จัดที่นั่งแล้ว' : 'ใช้งานปกติ (ว่าง)'));
       const badgeStyle = isDisabled
         ? 'background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5;'
         : (examinee ? 'background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC;' : (isAccessible ? 'background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE;' : 'background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC;'));
@@ -20074,7 +20206,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           <div style="font-size: 14.5px; font-weight: 800; color: #1E293B;">
             ที่นั่งสอบ #${sNum} (โต๊ะตัวที่ ${deskId})
             <span class="badge" style="background: #F3E8FF; color: #6D28D9; border: 1px solid #D8B4FE; margin-left: 6px; font-size: 12px; font-weight: 700;">
-              👤 ${examinee.title || ''}${examinee.firstName} ${examinee.lastName}
+              ${examinee.title || ''}${examinee.firstName} ${examinee.lastName}
             </span>
             <span class="badge" style="${badgeStyle} margin-left: 4px; font-size: 11px;">${statusTitle}</span>
           </div>
@@ -20084,7 +20216,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             <span>เลข ปชช: <strong>${maskCitizenId(examinee.citizenId)}</strong></span>
             <span>•</span>
             <span>${examinee.faculty || ''} ${examinee.major ? `(${examinee.major})` : ''}</span>
-            ${examinee.specialNeeds ? `<span class="badge" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">♿ ${examinee.specialNeeds}</span>` : ''}
+            ${examinee.specialNeeds ? `<span class="badge" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">${icon('accessible', 12)} ${examinee.specialNeeds}</span>` : ''}
           </div>
         `;
       } else {
@@ -20102,7 +20234,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       container.innerHTML = `
         <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <span style="font-size: 26px;">${icon}</span>
+            <span style="font-size: 26px;">${statusIcon}</span>
             <div>
               ${examineeInfoHtml}
             </div>
@@ -20111,36 +20243,36 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-size: 12px; font-weight: 700; color: #475569;">สถานะ:</span>
             <button type="button" class="btn btn-sm btn-quick-seat-status" data-status="normal" style="background: ${curStatus === 'normal' ? '#10B981' : '#FFFFFF'}; color: ${curStatus === 'normal' ? '#FFFFFF' : '#065F46'}; border: 1.5px solid #10B981; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px; cursor: pointer;">
-              🟢 ปกติ
+              ปกติ
             </button>
             <button type="button" class="btn btn-sm btn-quick-seat-status" data-status="disabled" style="background: ${curStatus === 'disabled' ? '#EF4444' : '#FFFFFF'}; color: ${curStatus === 'disabled' ? '#FFFFFF' : '#991B1B'}; border: 1.5px solid #EF4444; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px; cursor: pointer;">
-              🚫 ปิดที่นั่ง
+              ปิดที่นั่ง
             </button>
             <button type="button" class="btn btn-sm btn-quick-seat-status" data-status="accessible" style="background: ${curStatus === 'accessible' ? '#3B82F6' : '#FFFFFF'}; color: ${curStatus === 'accessible' ? '#FFFFFF' : '#1E40AF'}; border: 1.5px solid #3B82F6; font-weight: 700; font-size: 11px; padding: 4px 8px; border-radius: 4px; cursor: pointer;">
-              ♿ คนพิการ
+              คนพิการ
             </button>
           </div>
         </div>
 
         <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; border-top: 1px dashed #CBD5E1; padding-top: 8px; margin-top: 6px; flex-wrap: wrap; gap: 8px;">
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-            <span style="font-size: 11.5px; font-weight: 700; color: #475569;">🎯 เลื่อนตำแหน่ง:</span>
-            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="up" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer;" title="เลื่อนที่นั่งขึ้น 1 ลำดับ">
-              ⬆️ เลื่อนขึ้น
+            <span style="font-size: 11.5px; font-weight: 700; color: #475569;">เลื่อนตำแหน่ง:</span>
+            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="up" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="เลื่อนที่นั่งขึ้น 1 ลำดับ">
+              ${icon('chevron-up', 11)} เลื่อนขึ้น
             </button>
-            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="down" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer;" title="เลื่อนที่นั่งลง 1 ลำดับ">
-              ⬇️ เลื่อนลง
+            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="down" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="เลื่อนที่นั่งลง 1 ลำดับ">
+              ${icon('chevron-down', 11)} เลื่อนลง
             </button>
-            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="left" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer;" title="ย้ายที่นั่งไปคอลัมน์ทางซ้าย">
-              ⬅️ ย้ายไปซ้าย
+            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="left" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="ย้ายที่นั่งไปคอลัมน์ทางซ้าย">
+              ${icon('chevron-left', 11)} ย้ายไปซ้าย
             </button>
-            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="right" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer;" title="ย้ายที่นั่งไปคอลัมน์ทางขวา">
-              ➡️ ย้ายไปขวา
+            <button type="button" class="btn btn-secondary btn-sm btn-move-seat-ctrl" data-dir="right" style="font-size: 11px; padding: 3px 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="ย้ายที่นั่งไปคอลัมน์ทางขวา">
+              ย้ายไปขวา ${icon('chevron-right', 11)}
             </button>
           </div>
 
           <button type="button" class="btn btn-danger btn-sm btn-delete-seat-ctrl" style="font-size: 11px; padding: 3px 10px; font-weight: 700; background: #FEE2E2 !important; color: #991B1B !important; border: 1px solid #FCA5A5 !important; border-radius: 4px; cursor: pointer;" title="ลบที่นั่งนี้ออกจากห้องสอบ">
-            🗑️ ลบที่นั่งนี้
+            ${icon('trash', 13)} ลบที่นั่งนี้
           </button>
         </div>
       `;
@@ -20259,30 +20391,30 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             ที่นั่งสอบ #${sNum}
           </div>
           <button class="ctx-opt-btn" data-action="status" data-status="normal" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 600; color: #1E293B; border-radius: 4px; cursor: pointer; text-align: left;">
-            🟢 ใช้งานปกติ (Normal)
+            ใช้งานปกติ (Normal)
           </button>
           <button class="ctx-opt-btn" data-action="status" data-status="disabled" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 600; color: #DC2626; border-radius: 4px; cursor: pointer; text-align: left;">
-            🚫 ปิดที่นั่ง / ชำรุด (Disabled)
+            ปิดที่นั่ง / ชำรุด (Disabled)
           </button>
           <button class="ctx-opt-btn" data-action="status" data-status="accessible" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 600; color: #2563EB; border-radius: 4px; cursor: pointer; text-align: left;">
-            ♿ ที่สำหรับคนพิการ (Accessible)
+            ที่สำหรับคนพิการ (Accessible)
           </button>
           <div style="height: 1px; background: #E2E8F0; margin: 4px 0;"></div>
           <button class="ctx-opt-btn" data-action="move" data-dir="up" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 600; color: #475569; border-radius: 4px; cursor: pointer; text-align: left;">
-            ⬆️ เลื่อนขึ้น 1 ตำแหน่ง
+            ${icon('chevron-up', 12)} เลื่อนขึ้น 1 ตำแหน่ง
           </button>
           <button class="ctx-opt-btn" data-action="move" data-dir="down" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 600; color: #475569; border-radius: 4px; cursor: pointer; text-align: left;">
-            ⬇️ เลื่อนลง 1 ตำแหน่ง
+            ${icon('chevron-down', 12)} เลื่อนลง 1 ตำแหน่ง
           </button>
           <button class="ctx-opt-btn" data-action="move" data-dir="left" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 600; color: #475569; border-radius: 4px; cursor: pointer; text-align: left;">
-            ⬅️ ย้ายไปคอลัมน์ซ้าย
+            ${icon('chevron-left', 12)} ย้ายไปคอลัมน์ซ้าย
           </button>
           <button class="ctx-opt-btn" data-action="move" data-dir="right" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 600; color: #475569; border-radius: 4px; cursor: pointer; text-align: left;">
-            ➡️ ย้ายไปคอลัมน์ขวา
+            ${icon('chevron-right', 12)} ย้ายไปคอลัมน์ขวา
           </button>
           <div style="height: 1px; background: #E2E8F0; margin: 4px 0;"></div>
           <button class="ctx-opt-btn" data-action="delete" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: none; background: none; font-size: 12px; font-weight: 700; color: #DC2626; border-radius: 4px; cursor: pointer; text-align: left;">
-            🗑️ ลบที่นั่งนี้ออกจากห้อง
+            ${icon('trash', 13)} ลบที่นั่งนี้ออกจากห้อง
           </button>
         `;
 
@@ -20353,7 +20485,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
              data-room-id="${currentRoom.id}"
              title="โต๊ะตัวที่ ${newDeskId} (ลากเพื่อย้าย/สลับตำแหน่ง | คลิกซ้าย: รายละเอียด | คลิกขวา: เมนู)">
           <div class="seat-node-top">
-            <span class="seat-node-icon">🖥️</span>
+            <span class="seat-node-icon">${icon('monitor', 14)}</span>
             <span class="seat-node-badge">ปกติ</span>
           </div>
           <div class="seat-node-num"></div>
@@ -20668,7 +20800,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         if (sumActive) sumActive.textContent = `เปิดสอบ ${activeCount} ห้อง`;
         if (sumCap) sumCap.textContent = `ความจุโต๊ะรวม ${totalCap} ที่นั่ง`;
         if (sumUsable) {
-          sumUsable.innerHTML = `พร้อมใช้จริง ${totalUsableCap} ที่นั่ง${totalDisabled > 0 ? ` <span style="color: #DC2626; font-size: 11.5px; font-weight: 700;">(🚫 ปิด ${totalDisabled} ที่)</span>` : ''}`;
+          sumUsable.innerHTML = `พร้อมใช้จริง ${totalUsableCap} ที่นั่ง${totalDisabled > 0 ? ` <span style="color: #DC2626; font-size: 11.5px; font-weight: 700;">(ปิด ${totalDisabled} ที่)</span>` : ''}`;
         }
         if (sumRange) sumRange.textContent = activeCount > 0 ? `ช่วงเลขที่นั่ง: ${minSeat} - ${maxSeat}` : 'ช่วงเลขที่นั่ง: -';
         if (sumProctors) sumProctors.textContent = `${totalProctors} คน`;
@@ -21122,7 +21254,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // สุ่มสร้างผู้คุม 80 คนทันที (Hero & Master Data)
     const handleGen80 = () => {
       appState.autoGenerateSufficientProctors(80);
-      alert('🎉 สุ่มสร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบ 80 ท่านเรียบร้อยแล้ว!\n\nคุณสามารถกดปุ่ม "🚀 เริ่มจัดตารางอัตโนมัติ" ได้ทันทีโดยไม่ต้องพิมพ์เองแม้แต่คนเดียว');
+      alert('สุ่มสร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบ 80 ท่านเรียบร้อยแล้ว!\n\nคุณสามารถกดปุ่ม "เริ่มจัดตารางอัตโนมัติ" ได้ทันทีโดยไม่ต้องพิมพ์เองแม้แต่คนเดียว');
     };
 
     const genProctorsHeroBtn = this.root.querySelector('#btn-quick-gen-proctors-hero');
@@ -21134,7 +21266,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // สุ่มเพิ่มผู้คุมอีก 20 คน (Hero & Master Data)
     const handleAdd20 = () => {
       const total = appState.addRandomProctors(20);
-      alert(`➕ สุ่มเพิ่มผู้คุมสอบให้อีก 20 ท่านเรียบร้อยแล้ว! (รวมทั้งสิ้น ${total} ท่าน)`);
+      alert(`สุ่มเพิ่มผู้คุมสอบให้อีก 20 ท่านเรียบร้อยแล้ว! (รวมทั้งสิ้น ${total} ท่าน)`);
     };
 
     const add20HeroBtn = this.root.querySelector('#btn-add-20-proctors-hero');
@@ -21928,7 +22060,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     if (runTestsBtn) {
       runTestsBtn.addEventListener('click', async () => {
         runTestsBtn.disabled = true;
-        runTestsBtn.textContent = '⏳ กำลังรันการทดสอบ...';
+        runTestsBtn.textContent = 'กำลังรันการทดสอบ...';
         this.testResults = await runAllTests();
         this.render();
       });
@@ -22438,7 +22570,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           detailBox.innerHTML = `
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px;">
               <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-size: 26px;">👤</span>
+                <span style="display: inline-flex; color: var(--text-muted);">${icon('user', 24)}</span>
                 <div>
                   <div style="font-size: 14px; font-weight: 800; color: #1E293B;">
                     ที่นั่งสอบ #${sNum} (โต๊ะตัวที่ ${deskId}) : <span style="color: #6D28D9;">${examinee.title || ''}${examinee.firstName} ${examinee.lastName}</span>
@@ -22450,7 +22582,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                     <span>เลขประจำตัว ปชช: <strong>${maskCitizenId(examinee.citizenId)}</strong></span>
                     <span>•</span>
                     <span>${examinee.faculty || ''} ${examinee.major ? `(${examinee.major})` : ''}</span>
-                    ${examinee.specialNeeds ? `<span class="badge" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">♿ ${examinee.specialNeeds}</span>` : ''}
+                    ${examinee.specialNeeds ? `<span class="badge" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">${icon('accessible', 12)} ${examinee.specialNeeds}</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -22464,7 +22596,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         } else if (isDisabled) {
           detailBox.innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 22px;">🚫</span>
+              <span style="display: inline-flex; color: var(--danger-500);">${icon('ban', 20)}</span>
               <div>
                 <strong style="color: #DC2626;">โต๊ะตัวที่ ${deskId} (ปิดการใช้งาน / ชำรุด)</strong>
                 <div style="font-size: 11.5px; color: #64748B;">ที่นั่งนี้ไม่เปิดให้จัดผู้เข้าสอบ</div>
@@ -22476,7 +22608,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         } else {
           detailBox.innerHTML = `
             <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 22px;">🖥️</span>
+              <span style="display: inline-flex; color: var(--primary-600);">${icon('monitor', 20)}</span>
               <div>
                 <strong style="color: #1E293B;">ที่นั่งสอบ #${sNum} (โต๊ะตัวที่ ${deskId})</strong>
                 <span class="badge" style="background: #F1F5F9; color: #475569; font-size: 11px; margin-left: 6px;">ที่นั่งว่าง (ยังไม่มีผู้เข้าสอบจัดนั่ง)</span>
@@ -22519,7 +22651,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         if (res.success) {
           this.activeModal = null;
           this.render();
-          alert(`🎲 สุ่มเลือก "${res.proctor.firstName} ${res.proctor.lastName}" (${res.proctor.academicTitle || ''}) เข้าคุมตำแหน่งนี้เรียบร้อยแล้ว!\nเหตุผล: ${res.reason || 'ผ่านเกณฑ์ Hard Rules H1-H8 สมบูรณ์'}`);
+          alert(`สุ่มเลือก "${res.proctor.firstName} ${res.proctor.lastName}" (${res.proctor.academicTitle || ''}) เข้าคุมตำแหน่งนี้เรียบร้อยแล้ว!\nเหตุผล: ${res.reason || 'ผ่านเกณฑ์ Hard Rules H1-H8 สมบูรณ์'}`);
         } else {
           alert(res.message || 'ไม่สามารถสุ่มเลือกได้');
         }
@@ -23237,7 +23369,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           isActive: myPrefForm.querySelector('input[name="isActive"]')?.checked ?? false
         });
 
-        alert('✅ บันทึกวันเวลาที่สะดวกและโควต้าคุมสอบของท่านเรียบร้อยแล้ว');
+        alert('บันทึกวันเวลาที่สะดวกและโควต้าคุมสอบเรียบร้อยแล้ว');
         this.setTab('my-profile');
       });
     }
@@ -23270,7 +23402,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         });
         this.activeModal = null;
         this.render();
-        alert('✅ บันทึกข้อมูลส่วนตัวและความพร้อมของคุณเรียบร้อยแล้ว');
+        alert('บันทึกข้อมูลส่วนตัวและความพร้อมเรียบร้อยแล้ว');
       });
     }
 
@@ -23440,24 +23572,24 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         this.setTab('scheduler');
       }
       const extraMsg = res.autoGeneratedNotice
-        ? '\n\n💡 ระบบได้สุ่มสร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบให้เพียงพอกับ 10 ห้องสอบ CBT อัตโนมัติ'
+        ? '\n\nระบบได้สุ่มสร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบให้เพียงพอกับ 10 ห้องสอบ CBT อัตโนมัติ'
         : '';
-      this.showToast(`จัดตารางฉบับร่างสำเร็จ (${res.assignments.length} ตำแหน่ง) — กรุณาตรวจสอบและกด "✅ ยืนยันตารางสอบ" เพื่อส่งขึ้นแดชบอร์ด`, 'info');
-      alert(`🎉 จัดตารางฉบับร่างอัตโนมัติสำเร็จ 100%!\n\nจัดได้ครบทั้งหมด ${res.assignments.length} ตำแหน่ง (เวลาที่ใช้: ${res.durationMs} มิลลิวินาที | คะแนนคุณภาพ: ${res.qualityScore}/100)\n\n📌 ขั้นตอนถัดไป: กรุณาตรวจสอบตารางในหน้า "จัดตารางและตรวจสอบผู้คุมสอบ" และกดปุ่ม "✅ ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อให้ข้อมูลแสดงผลบนแดชบอร์ด${extraMsg}`);
+      this.showToast(`จัดตารางฉบับร่างสำเร็จ (${res.assignments.length} ตำแหน่ง) — กรุณาตรวจสอบและกด " ยืนยันตารางสอบ" เพื่อส่งขึ้นแดชบอร์ด`, 'info');
+      alert(`ประมวลผลจัดตารางฉบับร่างเรียบร้อย (\n\nจัดได้ครบทั้งหมด ${res.assignments.length} ตำแหน่ง (เวลาที่ใช้: ${res.durationMs} มิลลิวินาที | คะแนนคุณภาพ: ${res.qualityScore}/100)\n\nขั้นตอนถัดไป: กรุณาตรวจสอบตารางในหน้า "จัดตารางและตรวจสอบผู้คุมสอบ" และกดปุ่ม " ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อให้ข้อมูลแสดงผลบนแดชบอร์ด${extraMsg}`);
     } else {
-      if (confirm(`⚠️ ยังขาดผู้คุมอีก ${res.missingSlots || 'บาง'} ตำแหน่ง\n\nต้องการให้ระบบ "สุ่มสร้างผู้คุมเพิ่มอัตโนมัติ 80 คน" ทันทีเพื่อจัดให้เสร็จสมบูรณ์เลยหรือไม่? (ไม่ต้องพิมพ์เอง)`)) {
+      if (confirm(` ยังขาดผู้คุมอีก ${res.missingSlots || 'บาง'} ตำแหน่ง\n\nต้องการให้ระบบ "สุ่มสร้างผู้คุมเพิ่มอัตโนมัติ 80 คน" ทันทีเพื่อจัดให้เสร็จสมบูรณ์เลยหรือไม่? (ไม่ต้องพิมพ์เอง)`)) {
         appState.autoGenerateSufficientProctors(80);
         const retry = appState.runAutoSchedule();
         if (retry.success) {
           if (navigateToScheduler && this.currentTab !== 'scheduler') {
             this.setTab('scheduler');
           }
-          this.showToast(`จัดตารางฉบับร่างสำเร็จ (${retry.assignments.length} ตำแหน่ง) — กรุณากด "✅ ยืนยันตารางสอบ" เพื่อส่งขึ้นแดชบอร์ด`, 'info');
-          alert(`🎉 สุ่มสร้างผู้คุมและจัดตารางฉบับร่างสำเร็จ 100% ครบทุกห้อง (${retry.assignments.length} ตำแหน่ง)!\n\n📌 กรุณาตรวจสอบและกดปุ่ม "✅ ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อยืนยันการใช้งานจริง`);
+          this.showToast(`จัดตารางฉบับร่างสำเร็จ (${retry.assignments.length} ตำแหน่ง) — กรุณากด " ยืนยันตารางสอบ" เพื่อส่งขึ้นแดชบอร์ด`, 'info');
+          alert(`จัดสรรบุคลากรและสร้างตารางฉบับร่างเรียบร้อยครบทุกห้อง (${retry.assignments.length} ตำแหน่ง)!\n\nกรุณาตรวจสอบและกดปุ่ม " ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อยืนยันการใช้งานจริง`);
           return;
         }
       }
-      alert(`⚠️ ไม่สามารถจัดตารางได้ครบทุกห้อง:\n\n${res.errorMessage}\n\nคำแนะนำ: ${res.diagnostic?.recommendation || 'กรุณาลองปรับเพิ่มผู้คุมหรือโควต้า'}`);
+      alert(` ไม่สามารถจัดตารางได้ครบทุกห้อง:\n\n${res.errorMessage}\n\nคำแนะนำ: ${res.diagnostic?.recommendation || 'กรุณาลองปรับเพิ่มผู้คุมหรือโควต้า'}`);
     }
   }
 
@@ -23619,9 +23751,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       copyLinkBtn.addEventListener('click', () => {
         if (navigator.clipboard) {
           navigator.clipboard.writeText(window.location.href);
-          alert('📋 คัดลอกลิงก์ระบบจัดห้องคุมสอบ กพ. และคุรุสภา เรียบร้อยแล้ว!');
+          alert('คัดลอกลิงก์ระบบเรียบร้อยแล้ว');
         } else {
-          alert('📋 ลิงก์ระบบ: ' + window.location.href);
+          alert('ลิงก์ระบบ: ' + window.location.href);
         }
       });
     }
@@ -23697,13 +23829,13 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     const toast = document.createElement('div');
     toast.className = `toast-item toast-${type}`;
-    const icon = type === 'success' ? '✅' : (type === 'error' ? '⚠️' : (type === 'warning' ? '🔔' : 'ℹ️'));
+    const iconHtml = type === 'success' ? icon('check-circle', 16) : (type === 'error' ? icon('alert-circle', 16) : (type === 'warning' ? icon('alert-triangle', 16) : icon('info', 16)));
     toast.innerHTML = `
       <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-size: 16px;">${icon}</span>
+        <span style="display: inline-flex; align-items: center;">${iconHtml}</span>
         <span>${message}</span>
       </div>
-      <button style="background:none; border:none; color:inherit; font-size:16px; cursor:pointer; opacity:0.8; margin-left: 8px;" onclick="this.parentElement.remove()">✕</button>
+      <button style="background:none; border:none; color:inherit; display:inline-flex; align-items:center; cursor:pointer; opacity:0.8; margin-left: 8px; padding:0;" onclick="this.parentElement.remove()" aria-label="ปิด">${icon('close', 14)}</button>
     `;
     container.appendChild(toast);
 
