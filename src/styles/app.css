@@ -1060,18 +1060,29 @@ h3, .card-subtitle {
 
 .proctor-chip.is-chief {
   font-weight: 600;
-  background-color: rgba(59, 31, 84, 0.05) !important;
-  border-color: rgba(59, 31, 84, 0.2) !important;
+  background-color: var(--bg-surface, #ffffff) !important;
+  border-color: rgba(59, 31, 84, 0.22) !important;
+  box-shadow: 0 1px 3px rgba(59, 31, 84, 0.06);
 }
 
-.proctor-chip.is-chief:hover {
-  background-color: rgba(59, 31, 84, 0.09) !important;
-  border-color: rgba(59, 31, 84, 0.35) !important;
+.proctor-chip.is-chief:hover,
+.room-card-modern .proctor-slot-wrapper.is-chief-slot .proctor-chip:hover {
+  background-color: #ffffff !important;
+  border-color: var(--brand-purple) !important;
+  box-shadow: 0 3px 12px rgba(59, 31, 84, 0.18) !important;
+  transform: translateY(-1px);
 }
 
 [data-theme="dark"] .proctor-chip.is-chief {
-  background-color: rgba(167, 139, 250, 0.1) !important;
+  background-color: #1e1528 !important;
   border-color: rgba(167, 139, 250, 0.25) !important;
+}
+
+[data-theme="dark"] .proctor-chip.is-chief:hover,
+[data-theme="dark"] .room-card-modern .proctor-slot-wrapper.is-chief-slot .proctor-chip:hover {
+  background-color: #241a33 !important;
+  border-color: #a78bfa !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4) !important;
 }
 
 .badge.badge-chief {
