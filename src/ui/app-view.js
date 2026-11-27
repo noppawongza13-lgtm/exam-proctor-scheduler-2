@@ -157,124 +157,127 @@ export class AppView {
       ` : `
         <!-- Staff & Scheduler Workspace Mode -->
         <div class="app-container">
-          <!-- Sidebar Navigation -->
-          <aside class="sidebar">
-            <div class="sidebar-header">
-              <div class="brand-icon" style="background: transparent; border: none; padding: 0; box-shadow: none;">
-                ${getUniversityEmblem(38, 'sidebar-seal')}
+          <!-- Sidebar Rail Container (Fixed 64px gutter in normal flow so main content never shifts) -->
+          <div class="sidebar-rail" id="sidebar-rail">
+            <!-- Sidebar Navigation (Auto-collapsing overlay) -->
+            <aside class="sidebar" id="app-sidebar" aria-label="เมนูหลักของระบบ">
+              <div class="sidebar-header">
+                <div class="brand-icon" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+                  ${getUniversityEmblem(38, 'sidebar-seal')}
+                </div>
+                <div class="sidebar-brand-text" style="flex: 1; min-width: 0;">
+                  <div class="brand-title">ระบบจัดตารางผู้คุมสอบ</div>
+                  <div class="brand-subtitle">${appState.settings.project.universityName}</div>
+                </div>
+                <button class="mobile-sidebar-close" id="btn-close-mobile-sidebar" aria-label="ปิดเมนู" title="ปิดเมนู">${icon('close', 16)}</button>
               </div>
-              <div style="flex: 1; min-width: 0;">
-                <div class="brand-title">ระบบจัดตารางผู้คุมสอบ</div>
-                <div class="brand-subtitle">${appState.settings.project.universityName}</div>
-              </div>
-              <button class="mobile-sidebar-close" id="btn-close-mobile-sidebar" aria-label="ปิดเมนู" title="ปิดเมนู">${icon('close', 16)}</button>
-            </div>
 
-            <ul class="nav-list">
-              <div class="nav-section-title">พอร์ทัลมหาวิทยาลัย</div>
-              <li class="nav-item nav-item-portal ${this.currentTab === 'visitor' ? 'active' : ''}" data-tab="visitor">
-                <span class="icon" aria-hidden="true">${this.svgIcon('globe')}</span>
-                <span>หน้าหลักผู้เข้าชม (Visitor)</span>
-              </li>
-
-              ${appState.isAdmin() ? `
-                <div class="nav-section-title">เมนูหลัก (ผู้ดูแลระบบ)</div>
-                <li class="nav-item ${this.currentTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('dashboard')}</span>
-                  <span>แดชบอร์ดภาพรวม</span>
-                </li>
-                <li class="nav-item ${this.currentTab === 'scheduler' ? 'active' : ''}" data-tab="scheduler">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('calendar')}</span>
-                  <span>จัดตารางคุมสอบ</span>
-                  ${valResult.errorCount > 0 ? `<span class="badge-count">${valResult.errorCount}</span>` : ''}
-                </li>
-                <li class="nav-item ${this.currentTab === 'proctors' ? 'active' : ''}" data-tab="proctors">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
-                  <span>จัดการผู้คุมสอบ</span>
-                  <span class="badge-count" style="background: rgba(124, 58, 237, 0.12); color: var(--primary-700); font-weight: 700; margin-left: auto;">${appState.proctors.length}</span>
-                </li>
-                <li class="nav-item ${this.currentTab === 'rooms' ? 'active' : ''}" data-tab="rooms">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('building')}</span>
-                  <span>จัดการห้องสอบ</span>
-                  <span class="badge-count" style="background: rgba(124, 58, 237, 0.12); color: var(--primary-700); font-weight: 700; margin-left: auto;">${appState.rooms.length}</span>
-                </li>
-                <li class="nav-item ${this.currentTab === 'master-data' ? 'active' : ''}" data-tab="master-data">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('database')}</span>
-                  <span>ข้อมูลพื้นฐาน</span>
-                </li>
-                <!-- ซ่อนไว้ ยังไม่ลบ -->
-                <li class="nav-item ${this.currentTab === 'what-if' ? 'active' : ''}" data-tab="what-if" style="display: none;" aria-hidden="true">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('sliders')}</span>
-                  <span>จำลอง What-if</span>
-                </li>
-                <!-- ซ่อนไว้ ยังไม่ลบ -->
-                <li class="nav-item ${this.currentTab === 'versions' ? 'active' : ''}" data-tab="versions" style="display: none;" aria-hidden="true">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('clock')}</span>
-                  <span>เวอร์ชัน & เปรียบเทียบ</span>
-                </li>
-                <li class="nav-item ${this.currentTab === 'audit' ? 'active' : ''}" data-tab="audit">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('file-text')}</span>
-                  <span>ประวัติการแก้ไข (Audit)</span>
+              <ul class="nav-list">
+                <div class="nav-section-title">พอร์ทัลมหาวิทยาลัย</div>
+                <li class="nav-item nav-item-portal ${this.currentTab === 'visitor' ? 'active' : ''}" data-tab="visitor" title="หน้าหลักผู้เข้าชม (Visitor)">
+                  <span class="icon" aria-hidden="true">${this.svgIcon('globe')}</span>
+                  <span>หน้าหลักผู้เข้าชม (Visitor)</span>
                 </li>
 
-                <div class="nav-section-title">การตั้งค่าและทดสอบ</div>
-                <li class="nav-item ${this.currentTab === 'settings' ? 'active' : ''}" data-tab="settings">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('settings')}</span>
-                  <span>ตั้งค่ากฎ & โควต้า</span>
-                </li>
-                <li class="nav-item ${this.currentTab === 'tests' ? 'active' : ''}" data-tab="tests">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('check-circle')}</span>
-                  <span>ชุดทดสอบระบบ (Test Suite)</span>
-                </li>
+                ${appState.isAdmin() ? `
+                  <div class="nav-section-title">เมนูหลัก (ผู้ดูแลระบบ)</div>
+                  <li class="nav-item ${this.currentTab === 'dashboard' ? 'active' : ''}" data-tab="dashboard" title="แดชบอร์ดภาพรวม">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('dashboard')}</span>
+                    <span>แดชบอร์ดภาพรวม</span>
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'scheduler' ? 'active' : ''}" data-tab="scheduler" title="จัดตารางคุมสอบ">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('calendar')}</span>
+                    <span>จัดตารางคุมสอบ</span>
+                    ${valResult.errorCount > 0 ? `<span class="badge-count">${valResult.errorCount}</span>` : ''}
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'proctors' ? 'active' : ''}" data-tab="proctors" title="จัดการผู้คุมสอบ">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
+                    <span>จัดการผู้คุมสอบ</span>
+                    <span class="badge-count">${appState.proctors.length}</span>
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'rooms' ? 'active' : ''}" data-tab="rooms" title="จัดการห้องสอบ">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('building')}</span>
+                    <span>จัดการห้องสอบ</span>
+                    <span class="badge-count">${appState.rooms.length}</span>
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'master-data' ? 'active' : ''}" data-tab="master-data" title="ข้อมูลพื้นฐาน">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('database')}</span>
+                    <span>ข้อมูลพื้นฐาน</span>
+                  </li>
+                  <!-- ซ่อนไว้ ยังไม่ลบ -->
+                  <li class="nav-item ${this.currentTab === 'what-if' ? 'active' : ''}" data-tab="what-if" style="display: none;" aria-hidden="true" title="จำลอง What-if">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('sliders')}</span>
+                    <span>จำลอง What-if</span>
+                  </li>
+                  <!-- ซ่อนไว้ ยังไม่ลบ -->
+                  <li class="nav-item ${this.currentTab === 'versions' ? 'active' : ''}" data-tab="versions" style="display: none;" aria-hidden="true" title="เวอร์ชัน & เปรียบเทียบ">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('clock')}</span>
+                    <span>เวอร์ชัน & เปรียบเทียบ</span>
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'audit' ? 'active' : ''}" data-tab="audit" title="ประวัติการแก้ไข (Audit)">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('file-text')}</span>
+                    <span>ประวัติการแก้ไข (Audit)</span>
+                  </li>
 
-                <div class="nav-section-title">มุมมองผู้คุมสอบ (จำลอง)</div>
-                <li class="nav-item ${this.currentTab === 'my-profile' ? 'active' : ''}" data-tab="my-profile">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
-                  <span>ตารางการปฏิบัติงานคุมสอบของฉัน</span>
-                </li>
-              ` : `
-                <!-- เมนูเฉพาะสำหรับ อาจารย์ และ เจ้าหน้าที่คุมสอบ (Proctor / Teacher) -->
-                <div class="nav-section-title">เมนูผู้คุมสอบ</div>
-                <li class="nav-item ${this.currentTab === 'my-profile' ? 'active' : ''}" data-tab="my-profile">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
-                  <span>ตารางการปฏิบัติงานคุมสอบของฉัน</span>
-                </li>
-                <li class="nav-item ${this.currentTab === 'scheduler' ? 'active' : ''}" data-tab="scheduler">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('file-text')}</span>
-                  <span>ตารางสอบภาพรวม (อ่านอย่างเดียว)</span>
-                </li>
-                <li class="nav-item ${this.currentTab === 'rooms-overview' ? 'active' : ''}" data-tab="rooms-overview">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('building')}</span>
-                  <span>ข้อมูลอาคาร 17 & ห้องสอบ</span>
-                </li>
+                  <div class="nav-section-title">การตั้งค่าและทดสอบ</div>
+                  <li class="nav-item ${this.currentTab === 'settings' ? 'active' : ''}" data-tab="settings" title="ตั้งค่ากฎ & โควต้า">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('settings')}</span>
+                    <span>ตั้งค่ากฎ & โควต้า</span>
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'tests' ? 'active' : ''}" data-tab="tests" title="ชุดทดสอบระบบ (Test Suite)">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('check-circle')}</span>
+                    <span>ชุดทดสอบระบบ (Test Suite)</span>
+                  </li>
 
-                <div class="nav-section-title">บริการ & ช่วยเหลือ</div>
-                <li class="nav-item" id="btn-sidebar-sudden-leave">
-                  <span class="icon" aria-hidden="true">${this.svgIcon('alert-circle')}</span>
-                  <span>ขอสลับตัว / เปลี่ยนตัว</span>
-                </li>
-              `}
-            </ul>
+                  <div class="nav-section-title">มุมมองผู้คุมสอบ (จำลอง)</div>
+                  <li class="nav-item ${this.currentTab === 'my-profile' ? 'active' : ''}" data-tab="my-profile" title="ตารางการปฏิบัติงานคุมสอบของฉัน">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
+                    <span>ตารางการปฏิบัติงานคุมสอบของฉัน</span>
+                  </li>
+                ` : `
+                  <!-- เมนูเฉพาะสำหรับ อาจารย์ และ เจ้าหน้าที่คุมสอบ (Proctor / Teacher) -->
+                  <div class="nav-section-title">เมนูผู้คุมสอบ</div>
+                  <li class="nav-item ${this.currentTab === 'my-profile' ? 'active' : ''}" data-tab="my-profile" title="ตารางการปฏิบัติงานคุมสอบของฉัน">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
+                    <span>ตารางการปฏิบัติงานคุมสอบของฉัน</span>
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'scheduler' ? 'active' : ''}" data-tab="scheduler" title="ตารางสอบภาพรวม (อ่านอย่างเดียว)">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('file-text')}</span>
+                    <span>ตารางสอบภาพรวม (อ่านอย่างเดียว)</span>
+                  </li>
+                  <li class="nav-item ${this.currentTab === 'rooms-overview' ? 'active' : ''}" data-tab="rooms-overview" title="ข้อมูลอาคาร 17 & ห้องสอบ">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('building')}</span>
+                    <span>ข้อมูลอาคาร 17 & ห้องสอบ</span>
+                  </li>
 
-            <div class="sidebar-footer">
-              <div class="sidebar-status-row">
-                <span>สถานะตาราง:</span>
-                <strong class="sidebar-status-value ${appState.currentStatus === 'published' ? 'is-published' : ''}">
-                  ${appState.currentStatus === 'published' ? 'เผยแพร่แล้ว' : (appState.currentStatus === 'review' ? 'รอตรวจสอบ' : 'แบบร่าง')}
-                </strong>
-              </div>
-              <button class="btn btn-secondary btn-sm sidebar-footer-btn" id="btn-toggle-theme" type="button">
-                ${this.svgIcon('sun-moon')}
-                <span>สลับโหมด สว่าง / มืด</span>
-              </button>
-              <div class="sidebar-license-row">
-                <span>Open Source</span>
-                <button class="btn btn-secondary btn-sm sidebar-license-btn" id="btn-show-license" type="button">
-                  MIT License
+                  <div class="nav-section-title">บริการ & ช่วยเหลือ</div>
+                  <li class="nav-item" id="btn-sidebar-sudden-leave" title="ขอสลับตัว / เปลี่ยนตัว">
+                    <span class="icon" aria-hidden="true">${this.svgIcon('alert-circle')}</span>
+                    <span>ขอสลับตัว / เปลี่ยนตัว</span>
+                  </li>
+                `}
+              </ul>
+
+              <div class="sidebar-footer">
+                <div class="sidebar-status-row">
+                  <span>สถานะตาราง:</span>
+                  <strong class="sidebar-status-value ${appState.currentStatus === 'published' ? 'is-published' : ''}">
+                    ${appState.currentStatus === 'published' ? 'เผยแพร่แล้ว' : (appState.currentStatus === 'review' ? 'รอตรวจสอบ' : 'แบบร่าง')}
+                  </strong>
+                </div>
+                <button class="btn btn-secondary btn-sm sidebar-footer-btn" id="btn-toggle-theme" type="button" title="สลับโหมด สว่าง / มืด">
+                  ${this.svgIcon('sun-moon')}
+                  <span>สลับโหมด สว่าง / มืด</span>
                 </button>
+                <div class="sidebar-license-row">
+                  <span>Open Source</span>
+                  <button class="btn btn-secondary btn-sm sidebar-license-btn" id="btn-show-license" type="button">
+                    MIT License
+                  </button>
+                </div>
               </div>
-            </div>
-          </aside>
+            </aside>
+          </div>
 
           <!-- Sidebar Backdrop for Mobile -->
           <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -6808,7 +6811,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     this.root.querySelectorAll('.nav-item').forEach(el => {
       el.addEventListener('click', () => {
         const tab = el.getAttribute('data-tab');
-        if (tab) this.setTab(tab);
+        if (tab) {
+          try { el.blur(); } catch (_) {}
+          const sidebar = this.root.querySelector('.sidebar');
+          if (sidebar) sidebar.classList.remove('is-expanded');
+          this.setTab(tab);
+        }
       });
     });
 
@@ -6887,6 +6895,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const currentTheme = document.documentElement.getAttribute('data-theme');
         const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', nextTheme);
+        try { themeBtn.blur(); } catch (_) {}
       });
     }
 
