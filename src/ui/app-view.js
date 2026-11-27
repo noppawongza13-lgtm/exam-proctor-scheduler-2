@@ -80,6 +80,8 @@ export class AppView {
     this.testResults = null;
 
     this.roomOverviewFloor = 1;
+    this.sidebarExpandMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_expand_mode')) || 'push';
+    this.sidebarDisplayMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_display_mode')) || 'auto';
 
     // ติดตามการเปลี่ยนแปลง state
     appState.subscribe(() => {
@@ -156,11 +158,11 @@ export class AppView {
         </main>
       ` : `
         <!-- Staff & Scheduler Workspace Mode -->
-        <div class="app-container">
-          <!-- Sidebar Rail Container (Fixed 64px gutter in normal flow so main content never shifts) -->
-          <div class="sidebar-rail" id="sidebar-rail">
-            <!-- Sidebar Navigation (Auto-collapsing overlay) -->
-            <aside class="sidebar" id="app-sidebar" aria-label="เมนูหลักของระบบ">
+        <div class="app-container" id="app-container" data-sidebar-expand-mode="${this.sidebarExpandMode}" data-sidebar-display-mode="${this.sidebarDisplayMode}">
+          <!-- Sidebar Rail Container (Push or Overlay mode) -->
+          <div class="sidebar-rail ${this.sidebarDisplayMode === 'pinned' ? 'is-expanded' : ''}" id="sidebar-rail">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar ${this.sidebarDisplayMode === 'pinned' ? 'is-expanded' : ''}" id="app-sidebar" data-expand-mode="${this.sidebarExpandMode}" data-display-mode="${this.sidebarDisplayMode}" aria-label="เมนูหลักของระบบ">
               <div class="sidebar-header">
                 <div class="brand-icon" style="background: transparent; border: none; padding: 0; box-shadow: none;">
                   ${getUniversityEmblem(38, 'sidebar-seal')}
@@ -4513,6 +4515,36 @@ export class AppView {
           </div>
         </div>
 
+        <!-- Card 4: การแสดงผลแถบเมนูนำทาง (Sidebar Navigation Settings) -->
+        <div class="card">
+          <div class="card-header" style="background: var(--bg-surface-elevated);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="card-title">4. การแสดงผลแถบเมนูนำทาง (Sidebar Navigation Settings)</div>
+            </div>
+            <span class="badge badge-normal">UI Preference</span>
+          </div>
+          <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+              <div class="form-group">
+                <label class="form-label">เมื่อเมนูขยาย</label>
+                <select class="form-input" name="sidebarExpandMode" id="select-sidebar-expand-mode">
+                  <option value="push" ${this.sidebarExpandMode === 'push' ? 'selected' : ''}>ดันเนื้อหาให้ขยับตาม (ค่าเริ่มต้น)</option>
+                  <option value="overlay" ${this.sidebarExpandMode === 'overlay' ? 'selected' : ''}>ขยายทับเนื้อหา</option>
+                </select>
+                <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">เลือกให้แถบเมนูดันหน้าเนื้อหา หรือกางลอยทับเนื้อหา</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label">รูปแบบการแสดงผลแถบเมนู</label>
+                <select class="form-input" name="sidebarDisplayMode" id="select-sidebar-display-mode">
+                  <option value="auto" ${this.sidebarDisplayMode === 'auto' ? 'selected' : ''}>ย่ออัตโนมัติ (ขยายเมื่อชี้)</option>
+                  <option value="pinned" ${this.sidebarDisplayMode === 'pinned' ? 'selected' : ''}>แสดงเต็มตลอด (280px)</option>
+                </select>
+                <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">กำหนดให้แถบเมนูหุบเป็นไอคอนหรือกางเต็มตลอดเวลา</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- แถบปุ่มบันทึก -->
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--bg-surface); padding: 14px 20px; border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-settings">
@@ -6814,11 +6846,18 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         if (tab) {
           try { el.blur(); } catch (_) {}
           const sidebar = this.root.querySelector('.sidebar');
+          const rail = this.root.querySelector('.sidebar-rail');
+          const container = this.root.querySelector('.app-container');
           if (sidebar) sidebar.classList.remove('is-expanded');
+          if (rail) rail.classList.remove('is-expanded');
+          if (container) container.classList.remove('sidebar-is-expanded');
           this.setTab(tab);
         }
       });
     });
+
+    // เริ่มการทำงานระบบควบคุม Sidebar (Hover Intent 130ms, Leave Delay 200ms, Push/Overlay Sync)
+    this.attachSidebarController();
 
     // นำทางแท็บด่วนบน Mobile Bottom Bar
     this.root.querySelectorAll('.mobile-nav-btn[data-tab]').forEach(el => {
@@ -9527,6 +9566,19 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         appState.settings.hardConstraints.h6_min_rest_minutes_between_sessions = Number(fd.get('minRest'));
         appState.settings.hardConstraints.h8_reserve_proctors_per_session = Number(fd.get('reserveCount'));
         appState.settings.hardConstraints.h7_require_all_computer_rooms = fd.get('requireAllComputer') === '1';
+
+        const sidebarExp = fd.get('sidebarExpandMode') || 'push';
+        const sidebarDisp = fd.get('sidebarDisplayMode') || 'auto';
+        this.sidebarExpandMode = sidebarExp;
+        this.sidebarDisplayMode = sidebarDisp;
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('bru_sidebar_expand_mode', sidebarExp);
+          localStorage.setItem('bru_sidebar_display_mode', sidebarDisp);
+        }
+        appState.settings.ui = appState.settings.ui || {};
+        appState.settings.ui.sidebarExpandMode = sidebarExp;
+        appState.settings.ui.sidebarDisplayMode = sidebarDisp;
+
         appState.notify();
         alert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
       });
@@ -9536,6 +9588,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     if (resetSettingsBtn) {
       resetSettingsBtn.addEventListener('click', () => {
         if (confirm('ต้องการรีเซ็ตการตั้งค่าเป็นค่ามาตรฐานทั้งหมดใช่หรือไม่?')) {
+          this.sidebarExpandMode = 'push';
+          this.sidebarDisplayMode = 'auto';
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('bru_sidebar_expand_mode', 'push');
+            localStorage.setItem('bru_sidebar_display_mode', 'auto');
+          }
           appState.resetSettings();
         }
       });
@@ -11302,6 +11360,96 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         }
       });
     }
+  }
+
+  // จัดการการขยาย/หุบ Sidebar พร้อม Hover Intent, Delay, Push/Overlay Sync และ Resize Event
+  attachSidebarController() {
+    const sidebar = this.root.querySelector('#app-sidebar');
+    const rail = this.root.querySelector('#sidebar-rail');
+    const container = this.root.querySelector('#app-container');
+    if (!sidebar || !rail || !container) return;
+
+    const displayMode = container.getAttribute('data-sidebar-display-mode') || 'auto';
+    if (displayMode === 'pinned') return; // ในโหมดแสดงเต็มตลอด ให้คงสถานะกางไว้ตลอด
+
+    let hoverIntentTimer = null;
+    let leaveTimer = null;
+    const HOVER_INTENT_MS = 130; // 120-150ms hover intent
+    const LEAVE_DELAY_MS = 200;  // 200ms delay on mouse leave
+
+    const expandSidebar = () => {
+      if (leaveTimer) {
+        clearTimeout(leaveTimer);
+        leaveTimer = null;
+      }
+      sidebar.style.willChange = 'width';
+      rail.style.willChange = 'width, flex-basis';
+      container.classList.add('sidebar-is-expanded');
+      rail.classList.add('is-expanded');
+      sidebar.classList.add('is-expanded');
+    };
+
+    const collapseSidebar = () => {
+      if (hoverIntentTimer) {
+        clearTimeout(hoverIntentTimer);
+        hoverIntentTimer = null;
+      }
+      sidebar.style.willChange = 'width';
+      rail.style.willChange = 'width, flex-basis';
+      container.classList.remove('sidebar-is-expanded');
+      rail.classList.remove('is-expanded');
+      sidebar.classList.remove('is-expanded');
+    };
+
+    sidebar.addEventListener('mouseenter', () => {
+      if (leaveTimer) {
+        clearTimeout(leaveTimer);
+        leaveTimer = null;
+      }
+      if (!sidebar.classList.contains('is-expanded')) {
+        hoverIntentTimer = setTimeout(() => {
+          expandSidebar();
+        }, HOVER_INTENT_MS);
+      }
+    });
+
+    sidebar.addEventListener('mouseleave', () => {
+      if (hoverIntentTimer) {
+        clearTimeout(hoverIntentTimer);
+        hoverIntentTimer = null;
+      }
+      // หากมี keyboard focus อยู่ใน sidebar ไม่ต้องหุบ
+      if (sidebar.matches(':focus-within')) return;
+      leaveTimer = setTimeout(() => {
+        collapseSidebar();
+      }, LEAVE_DELAY_MS);
+    });
+
+    // Keyboard Tab focus-within
+    sidebar.addEventListener('focusin', () => {
+      if (leaveTimer) {
+        clearTimeout(leaveTimer);
+        leaveTimer = null;
+      }
+      expandSidebar();
+    });
+
+    sidebar.addEventListener('focusout', () => {
+      setTimeout(() => {
+        if (!sidebar.contains(document.activeElement)) {
+          collapseSidebar();
+        }
+      }, 50);
+    });
+
+    // เมื่ออนิเมชันความกว้างจบ ให้ล้าง will-change และสั่ง resize หน้าจอเพื่อให้อัปเดตกราฟ/canvas ครั้งเดียว
+    sidebar.addEventListener('transitionend', (e) => {
+      if (e.target === sidebar && e.propertyName === 'width') {
+        sidebar.style.willChange = 'auto';
+        rail.style.willChange = 'auto';
+        window.dispatchEvent(new Event('resize'));
+      }
+    });
   }
 
   showToast(message, type = 'info') {

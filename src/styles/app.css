@@ -193,25 +193,50 @@ body {
 }
 
 /* ==========================================================================
-   B. Deep Purple Formal University Sidebar (Collapsible Auto-Overlay)
+   B. Deep Purple Formal University Sidebar (Responsive Collapsible Rail & Push Layout)
    ========================================================================== */
 :root {
-  --sidebar-collapsed-width: 64px;
-  --sidebar-expanded-width: 335px;
+  --sidebar-w-closed: 64px;
+  --sidebar-w-open: 280px;
+  --sidebar-collapsed-width: var(--sidebar-w-closed);
+  --sidebar-expanded-width: var(--sidebar-w-open);
+  --sidebar-transition-timing: 280ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Sidebar Rail: Fixed 64px placeholder in flex flow so .main-wrapper never shifts */
+/* Sidebar Rail: In push mode, width & flex-basis transition seamlessly with sidebar */
 .sidebar-rail {
-  width: var(--sidebar-collapsed-width);
-  min-width: var(--sidebar-collapsed-width);
-  max-width: var(--sidebar-collapsed-width);
-  flex: 0 0 var(--sidebar-collapsed-width);
+  width: var(--sidebar-w-closed);
+  min-width: var(--sidebar-w-closed);
+  max-width: var(--sidebar-w-closed);
+  flex: 0 0 var(--sidebar-w-closed);
   position: relative;
   z-index: 90;
+  box-sizing: border-box;
+  transition: width var(--sidebar-transition-timing),
+              min-width var(--sidebar-transition-timing),
+              max-width var(--sidebar-transition-timing),
+              flex-basis var(--sidebar-transition-timing);
+}
+
+/* PUSH MODE (Default): Rail widens to 280px in lockstep with the sidebar */
+.app-container[data-sidebar-expand-mode="push"] .sidebar-rail.is-expanded,
+.app-container[data-sidebar-display-mode="pinned"] .sidebar-rail {
+  width: var(--sidebar-w-open);
+  min-width: var(--sidebar-w-open);
+  max-width: var(--sidebar-w-open);
+  flex: 0 0 var(--sidebar-w-open);
+}
+
+/* OVERLAY MODE: Rail stays fixed at 64px, sidebar floats above content */
+.app-container[data-sidebar-expand-mode="overlay"] .sidebar-rail {
+  width: var(--sidebar-w-closed) !important;
+  min-width: var(--sidebar-w-closed) !important;
+  max-width: var(--sidebar-w-closed) !important;
+  flex: 0 0 var(--sidebar-w-closed) !important;
 }
 
 .sidebar {
-  width: var(--sidebar-collapsed-width);
+  width: var(--sidebar-w-closed);
   background-color: var(--brand-purple);
   background-image: var(--brand-purple-sidebar-grad);
   border-right: 1px solid rgba(255, 255, 255, 0.1);
@@ -222,37 +247,50 @@ body {
   top: 64px;
   height: calc(100vh - 64px);
   height: calc(100dvh - 64px);
-  z-index: 90;
+  z-index: 95;
   overflow-x: hidden;
   overflow-y: hidden;
   box-shadow: none;
-  /* Collapsing: delay 200ms before shrinking, 250ms duration with cubic-bezier */
-  transition: width 250ms cubic-bezier(0.4, 0, 0.2, 1) 200ms,
-              box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 200ms,
+  box-sizing: border-box;
+  transition: width var(--sidebar-transition-timing),
+              box-shadow var(--sidebar-transition-timing),
               background-color var(--transition-fast),
               border-color var(--transition-fast);
-  will-change: width, box-shadow;
 }
 
-/* Expanded state: on hover or keyboard focus-within */
-.sidebar:hover,
-.sidebar:focus-within,
-.sidebar.is-expanded {
-  width: var(--sidebar-expanded-width);
+/* Expanded state: when .is-expanded or in pinned mode */
+.sidebar.is-expanded,
+.app-container[data-sidebar-display-mode="pinned"] .sidebar {
+  width: var(--sidebar-w-open);
+}
+
+/* Keyboard focus-within fallback */
+.sidebar:focus-within {
+  width: var(--sidebar-w-open);
+}
+.app-container[data-sidebar-expand-mode="push"]:has(.sidebar:focus-within) .sidebar-rail {
+  width: var(--sidebar-w-open);
+  min-width: var(--sidebar-w-open);
+  max-width: var(--sidebar-w-open);
+  flex: 0 0 var(--sidebar-w-open);
+}
+
+/* Overlay mode gets shadow to float over content */
+.app-container[data-sidebar-expand-mode="overlay"] .sidebar.is-expanded {
   box-shadow: 6px 0 24px rgba(20, 10, 35, 0.35), 2px 0 6px rgba(20, 10, 35, 0.18);
-  /* Expanding: starts immediately (0ms delay), 250ms duration */
-  transition: width 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
-              box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
-              background-color var(--transition-fast),
-              border-color var(--transition-fast);
+}
+
+/* Push mode: subtle border shadow only */
+.app-container[data-sidebar-expand-mode="push"] .sidebar.is-expanded {
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
 }
 
 .sidebar-header {
-  padding: 13px 13px;
+  padding: 12px 13px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   height: 64px;
   box-sizing: border-box;
   overflow: hidden;
@@ -274,45 +312,51 @@ body {
   overflow: hidden;
   white-space: nowrap;
   opacity: 0;
-  transform: translateX(-8px);
+  transform: translateX(-6px);
   pointer-events: none;
   transition: opacity 120ms ease 0ms, transform 120ms ease 0ms;
 }
 
-.sidebar:hover .sidebar-brand-text,
+.sidebar.is-expanded .sidebar-brand-text,
 .sidebar:focus-within .sidebar-brand-text,
-.sidebar.is-expanded .sidebar-brand-text {
+.app-container[data-sidebar-display-mode="pinned"] .sidebar-brand-text {
   opacity: 1;
   transform: translateX(0);
   pointer-events: auto;
-  transition: opacity 180ms ease 90ms, transform 180ms cubic-bezier(0.4, 0, 0.2, 1) 90ms;
+  transition: opacity 180ms ease 80ms, transform 180ms cubic-bezier(0.4, 0, 0.2, 1) 80ms;
 }
 
 .brand-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #FFFFFF;
   line-height: 1.25;
   letter-spacing: -0.1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand-subtitle {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 400;
   color: rgba(255, 255, 255, 0.72);
   line-height: 1.3;
   margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nav-list {
   list-style: none;
-  padding: 8px 0;
+  padding: 6px 0;
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
@@ -339,7 +383,7 @@ body {
   font-weight: 700;
   color: #FDE047;
   letter-spacing: 0.5px;
-  padding: 0 16px;
+  padding: 0 14px;
   height: 0;
   min-height: 0;
   margin: 0;
@@ -353,25 +397,25 @@ body {
   transition: opacity 120ms ease 0ms, height 200ms ease 0ms, min-height 200ms ease 0ms, padding 200ms ease 0ms;
 }
 
-.sidebar:hover .nav-section-title,
+.sidebar.is-expanded .nav-section-title,
 .sidebar:focus-within .nav-section-title,
-.sidebar.is-expanded .nav-section-title {
-  height: 34px;
-  min-height: 34px;
-  padding: 12px 16px 4px 16px;
+.app-container[data-sidebar-display-mode="pinned"] .nav-section-title {
+  height: 28px;
+  min-height: 28px;
+  padding: 8px 14px 2px 14px;
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 180ms ease 90ms, height 200ms ease 0ms, min-height 200ms ease 0ms, padding 200ms ease 0ms;
+  transition: opacity 180ms ease 80ms, height 200ms ease 0ms, min-height 200ms ease 0ms, padding 200ms ease 0ms;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-height: 44px;
   height: 44px;
   flex-shrink: 0;
-  padding: 0 19px;
+  padding: 0 12px 0 21px;
   border-radius: 0 6px 6px 0;
   border-left: 3px solid transparent;
   color: rgba(255, 255, 255, 0.88);
@@ -409,7 +453,7 @@ body {
 .nav-item.nav-item-portal {
   color: rgba(255, 255, 255, 0.85);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .nav-item.nav-item-portal:hover {
@@ -442,32 +486,33 @@ body {
   color: var(--brand-gold-light);
 }
 
-/* Nav Item text: fades in after sidebar expansion, fades out before shrink */
+/* Nav Item text: text-overflow: ellipsis, nowrap, smooth fade-in */
 .nav-item > span:not(.icon):not(.badge-count):not(.nav-item-tag) {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0;
-  transform: translateX(-8px);
+  transform: translateX(-6px);
   pointer-events: none;
   transition: opacity 120ms ease 0ms, transform 120ms ease 0ms;
 }
 
-.sidebar:hover .nav-item > span:not(.icon):not(.badge-count):not(.nav-item-tag),
+.sidebar.is-expanded .nav-item > span:not(.icon):not(.badge-count):not(.nav-item-tag),
 .sidebar:focus-within .nav-item > span:not(.icon):not(.badge-count):not(.nav-item-tag),
-.sidebar.is-expanded .nav-item > span:not(.icon):not(.badge-count):not(.nav-item-tag) {
+.app-container[data-sidebar-display-mode="pinned"] .nav-item > span:not(.icon):not(.badge-count):not(.nav-item-tag) {
   opacity: 1;
   transform: translateX(0);
   pointer-events: auto;
-  transition: opacity 180ms ease 90ms, transform 180ms cubic-bezier(0.4, 0, 0.2, 1) 90ms;
+  transition: opacity 180ms ease 80ms, transform 180ms cubic-bezier(0.4, 0, 0.2, 1) 80ms;
 }
 
 /* Badge tags */
 .nav-item-tag {
   margin-left: auto;
   flex: 0 0 auto;
-  padding: 1px 7px;
+  padding: 1px 6px;
   font-size: 10.5px;
   font-weight: 600;
   border-radius: var(--radius-sm);
@@ -487,9 +532,9 @@ body {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  padding: 1px 7px !important;
-  font-size: 11px !important;
+  min-width: 20px;
+  padding: 1px 6px !important;
+  font-size: 10.5px !important;
   font-weight: 700 !important;
   border-radius: 10px !important;
   background: rgba(229, 168, 35, 0.28) !important;
@@ -503,16 +548,16 @@ body {
   transition: opacity 100ms ease 0ms, transform 100ms ease 0ms;
 }
 
-.sidebar:hover .badge-count,
-.sidebar:hover .nav-item-tag,
+.sidebar.is-expanded .badge-count,
+.sidebar.is-expanded .nav-item-tag,
 .sidebar:focus-within .badge-count,
 .sidebar:focus-within .nav-item-tag,
-.sidebar.is-expanded .badge-count,
-.sidebar.is-expanded .nav-item-tag {
+.app-container[data-sidebar-display-mode="pinned"] .badge-count,
+.app-container[data-sidebar-display-mode="pinned"] .nav-item-tag {
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
-  transition: opacity 160ms ease 100ms, transform 160ms cubic-bezier(0.4, 0, 0.2, 1) 100ms;
+  transition: opacity 160ms ease 90ms, transform 160ms cubic-bezier(0.4, 0, 0.2, 1) 90ms;
 }
 
 /* Sidebar Footer */
@@ -525,17 +570,17 @@ body {
   background: rgba(0, 0, 0, 0.14);
   flex-shrink: 0;
   overflow: hidden;
-  transition: padding 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: padding var(--sidebar-transition-timing);
 }
 
-.sidebar:hover .sidebar-footer,
+.sidebar.is-expanded .sidebar-footer,
 .sidebar:focus-within .sidebar-footer,
-.sidebar.is-expanded .sidebar-footer {
-  padding: 14px 16px;
+.app-container[data-sidebar-display-mode="pinned"] .sidebar-footer {
+  padding: 12px 14px;
 }
 
 .sidebar-status-row {
-  font-size: 12px;
+  font-size: 11.5px;
   color: rgba(255, 255, 255, 0.74);
   display: flex;
   justify-content: space-between;
@@ -550,13 +595,13 @@ body {
   transition: opacity 120ms ease 0ms, height 200ms ease 0ms;
 }
 
-.sidebar:hover .sidebar-status-row,
+.sidebar.is-expanded .sidebar-status-row,
 .sidebar:focus-within .sidebar-status-row,
-.sidebar.is-expanded .sidebar-status-row {
+.app-container[data-sidebar-display-mode="pinned"] .sidebar-status-row {
   height: 20px;
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 180ms ease 90ms, height 200ms ease 0ms;
+  transition: opacity 180ms ease 80ms, height 200ms ease 0ms;
 }
 
 .sidebar-status-value {
@@ -582,33 +627,36 @@ body {
   background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   color: #FFFFFF !important;
+  font-size: 13px !important;
   font-weight: 500 !important;
   border-radius: 6px;
-  transition: width 250ms cubic-bezier(0.4, 0, 0.2, 1), padding 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width var(--sidebar-transition-timing), padding var(--sidebar-transition-timing);
 }
 
 .sidebar-footer-btn span {
   display: none;
   opacity: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: opacity 120ms ease 0ms;
 }
 
-.sidebar:hover .sidebar-footer-btn,
+.sidebar.is-expanded .sidebar-footer-btn,
 .sidebar:focus-within .sidebar-footer-btn,
-.sidebar.is-expanded .sidebar-footer-btn {
+.app-container[data-sidebar-display-mode="pinned"] .sidebar-footer-btn {
   width: 100%;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   gap: 8px;
   justify-content: flex-start;
 }
 
-.sidebar:hover .sidebar-footer-btn span,
+.sidebar.is-expanded .sidebar-footer-btn span,
 .sidebar:focus-within .sidebar-footer-btn span,
-.sidebar.is-expanded .sidebar-footer-btn span {
+.app-container[data-sidebar-display-mode="pinned"] .sidebar-footer-btn span {
   display: inline;
   opacity: 1;
-  transition: opacity 180ms ease 90ms;
+  transition: opacity 180ms ease 80ms;
 }
 
 .sidebar-footer-btn:hover {
@@ -634,16 +682,16 @@ body {
   transition: opacity 120ms ease 0ms, height 200ms ease 0ms, padding 200ms ease 0ms;
 }
 
-.sidebar:hover .sidebar-license-row,
+.sidebar.is-expanded .sidebar-license-row,
 .sidebar:focus-within .sidebar-license-row,
-.sidebar.is-expanded .sidebar-license-row {
+.app-container[data-sidebar-display-mode="pinned"] .sidebar-license-row {
   height: 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: 6px;
   margin-top: 2px;
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 180ms ease 90ms, height 200ms ease 0ms;
+  transition: opacity 180ms ease 80ms, height 200ms ease 0ms;
 }
 
 .sidebar-license-btn {
@@ -662,6 +710,9 @@ body {
 
 /* Accessibility: prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --sidebar-transition-timing: 0ms !important;
+  }
   .sidebar,
   .sidebar-rail,
   .sidebar *,
