@@ -15,6 +15,177 @@ import { formatThaiDate, formatThaiTimeRange } from '../utils/thai-date.js';
 import { REAL_EXAM_ROOM_CONFIGS } from '../data/seed.js';
 import { triggerCSVDownload } from '../data/csv-io.js';
 
+// --- ค่าคงที่โครงการสอบและมาตรฐานรหัสสอบ (ก.พ. vs คุรุสภา แยกอิสระ) ---
+export const EXAM_PROJECTS = {
+  OCSC_69: {
+    id: 'OCSC_69',
+    shortName: 'ก.พ. 69',
+    name: 'โครงการสอบ ก.พ. 69 (ภาค ก.)',
+    agency: 'สำนักงาน ก.พ.',
+    centerCode: '10',
+    subjectCode: 'OCSC-CBT',
+    subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)',
+    ruleNote: 'สอบรวม 3 ชม. (นั่งคละระดับวุฒิในห้องเดียวกันได้ ไม่แยกสาขาวิชา • แยกรอบ/ห้องสอบจากคุรุสภา)',
+    idHint: 'เช่น 102000102 = [10 ศูนย์สอบ (เช่น 10/13/14)][2 ระดับวุฒิ (1=ปวช./ปวท./ปวส., 2=ป.ตรี, 3=ป.โท, 4=ป.เอก)][000102 ลำดับ 6 หลัก]'
+  },
+  KSP_69: {
+    id: 'KSP_69',
+    shortName: 'คุรุสภา 69',
+    name: 'โครงการสอบคุรุสภา 69 (วิชาชีพครู)',
+    agency: 'สำนักงานเลขาธิการคุรุสภา',
+    centerCode: '20',
+    subjectCode: 'KSP-CBT',
+    subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)',
+    ruleNote: 'แบ่งสอบเป็นรายวิชา/กลุ่มวิชาชีพครู (คนละวันและคนละสนาม/รอบสอบกับ ก.พ.)',
+    idHint: 'เช่น 201000001 = [20 ศูนย์สอบ][1 กลุ่มวิชา][000001 ลำดับ 6 หลัก]'
+  }
+};
+
+export const OCSC_LEVEL_OPTIONS = [
+  { code: '1', label: 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)' },
+  { code: '2', label: 'สอบ ก.พ. (ระดับปริญญาตรี)' },
+  { code: '3', label: 'สอบ ก.พ. (ระดับปริญญาโท)' },
+  { code: '4', label: 'สอบ ก.พ. (ระดับปริญญาเอก)' }
+];
+
+export const KSP_SUBJECT_GROUPS = [
+  'กลุ่มวิชาคอมพิวเตอร์ศึกษา',
+  'กลุ่มวิชาภาษาไทย',
+  'กลุ่มวิชาคณิตศาสตร์',
+  'กลุ่มวิชาภาษาอังกฤษ',
+  'กลุ่มวิชาการศึกษาปฐมวัย',
+  'กลุ่มวิชาวิทยาศาสตร์ทั่วไป'
+];
+
+export function repairCorruptedThaiText(value) {
+  if (!value) return '';
+  let text = String(value).trim();
+
+  // ซ่อมคำลงท้าย "ณ...ณ์" หรือ "ณ์์" ที่เกิดจากการแปลงซ้ำ (เช่น กิตติศักดิณณณณ์ -> กิตติศักดิ์)
+  const karanNameFixes = [
+    [/^กิตติศักดิณ+์*$/, 'กิตติศักดิ์'],
+    [/^อดิศักดิณ+์*$/, 'อดิศักดิ์'],
+    [/^กัญญารัตนณ+์*$/, 'กัญญารัตน์'],
+    [/^ภูมินทรณ+์*$/, 'ภูมินทร์'],
+    [/^ชนิกานตณ+์*$/, 'ชนิกานต์'],
+    [/^อธิวัฒนณ+์*$/, 'อธิวัฒน์'],
+    [/^ศุภกิตติณ+์*$/, 'ศุภกิตติ์'],
+    [/^รัตนาภรณ+์+$/, 'รัตนาภรณ์'],
+    [/^รัตนโกสินทรณ+์*$/, 'รัตนโกสินทร์'],
+    [/^ปัญญาวงศณ+์*$/, 'ปัญญาวงศ์'],
+    [/^สมบูรณ+์+$/, 'สมบูรณ์'],
+    [/^กาญจนรักษณ+์*$/, 'กาญจนรักษ์'],
+    [/^วัฒนานนทณ+์*$/, 'วัฒนานนท์'],
+    [/^ศิริพัฒนณ+์*$/, 'ศิริพัฒน์'],
+    [/^เกียรติสกุลณ+์*$/, 'เกียรติสกุล']
+  ];
+  for (const [rx, fixed] of karanNameFixes) {
+    if (rx.test(text)) {
+      text = fixed;
+      break;
+    }
+  }
+  if (/ณ{2,}์+$/.test(text)) {
+    text = text.replace(/ณ{2,}์+$/, '์');
+  }
+  text = text.replace(/์{2,}$/g, '์');
+
+  if (!text.includes('\uFFFD')) return text;
+
+  const exactPairs = [
+    [/^นางสา\uFFFD+$/g, 'นางสาว'],
+    [/นางสา\uFFFD+/g, 'นางสาว'],
+    [/กัญญ\uFFFD+รัตน์/g, 'กัญญารัตน์'],
+    [/รัตนาภ\uFFFD+ร์/g, 'รัตนาภรณ์'],
+    [/รัตนาภร\uFFFD+/g, 'รัตนาภรณ์'],
+    [/ภาคภ\uFFFD+มิ/g, 'ภาคภูมิ'],
+    [/ศุ\uFFFD+ิสรา/g, 'ศุภิสรา']
+  ];
+  for (const [pattern, replacement] of exactPairs) {
+    text = text.replace(pattern, replacement);
+  }
+  if (!text.includes('\uFFFD')) return text;
+
+  if (/คุรุสภา/.test(text) || /^สอ.*คุรุสภา/.test(text)) {
+    return 'สอบคุรุสภา (วิชาชีพครู)';
+  }
+  if (/ก\.พ\./.test(text)) {
+    if (/เอก/.test(text)) return 'สอบ ก.พ. (ระดับปริญญาเอก)';
+    if (/โท/.test(text)) return 'สอบ ก.พ. (ระดับปริญญาโท)';
+    if (/ปวช|ปวท|ปวส|อนุปริญญา/.test(text)) return 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)';
+    return 'สอบ ก.พ. (ระดับปริญญาตรี)';
+  }
+  if (/วิทยา.*ทั่วไป/.test(text)) return 'กลุ่มวิชาวิทยาศาสตร์ทั่วไป';
+  if (/คอมพิวเตอร์ศึกษา/.test(text)) return 'กลุ่มวิชาคอมพิวเตอร์ศึกษา';
+  if (/ภาษาไทย/.test(text)) return 'กลุ่มวิชาภาษาไทย';
+  if (/คณิตศาสตร์/.test(text)) return 'กลุ่มวิชาคณิตศาสตร์';
+  if (/ภาษาอังกฤษ/.test(text)) return 'กลุ่มวิชาภาษาอังกฤษ';
+  if (/ปฐมวัย/.test(text)) return 'กลุ่มวิชาการศึกษาปฐมวัย';
+
+  // Match against known mock Thai first/last names by replacing \uFFFD+ with wildcard
+  const knownNames = [
+    'กิตติศักดิ์', 'ชุติมา', 'ธีรภัทร', 'พรพิมล', 'ณัฐวุฒิ', 'ศุภิสรา', 'วรัญญู', 'พิชญา', 'ธนพล', 'ปิยะดา',
+    'อัครเดช', 'กัญญารัตน์', 'ศตวรรษ', 'อรทัย', 'ภูมินทร์', 'ชนิกานต์', 'พงศกร', 'กมลวรรณ', 'ชวลิต', 'รัตนาภรณ์',
+    'ปวเรศ', 'จิรภิญญา', 'ชลธวัช', 'สุดารัตน์', 'ธนทัต', 'วาสนา', 'ภาคภูมิ', 'เพ็ญนภา', 'กฤษฎา', 'สุชาดา',
+    'ปัญญาวุฒิ', 'มัทนี', 'จักรพันธ์', 'อังคณา', 'อดิศักดิ์', 'ชลธิชา', 'ธีระพงษ์', 'สุภาพร', 'อธิวัฒน์', 'ชญานิศ',
+    'เจริญผล', 'สายชล', 'รัตนโกสินทร์', 'ทองดี', 'วงศ์สุวรรณ', 'จันทร์กระจ่าง', 'ศรีสวัสดิ์', 'บุญชู', 'มีชัย', 'คงเกษม',
+    'อินทร์ศรี', 'สว่างวงศ์', 'แซ่ลิ้ม', 'ปัญญาวงศ์', 'สุขเกษม', 'มั่นคง', 'รัตนประเสริฐ', 'ดวงใจ', 'ทองใบ', 'ประเสริฐสุข',
+    'สมบูรณ์', 'วัฒนานนท์', 'กาญจนรักษ์', 'ทวีโชค', 'ชัยมงคล', 'ศิริพัฒน์', 'วงค์ไทย', 'พิทักษ์ธรรม', 'เพชรรัตน์', 'เกียรติสกุล'
+  ];
+  const regexStr = '^' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\uFFFD+/g, '.+') + '$';
+  try {
+    const rx = new RegExp(regexStr);
+    const matched = knownNames.find(n => rx.test(n));
+    if (matched) return matched;
+  } catch (e) {}
+
+  return text.replace(/\uFFFD+/g, '').trim();
+}
+
+export function inferExamProject(examinee) {
+  if (!examinee) return 'OCSC_69';
+  if (examinee.examProject === 'KSP_69' || examinee.examProject === 'OCSC_69') {
+    return examinee.examProject;
+  }
+  const fac = repairCorruptedThaiText(examinee.faculty || '');
+  const maj = repairCorruptedThaiText(examinee.major || '');
+  const subCode = String(examinee.subjectCode || '').toUpperCase();
+  const idStr = String(examinee.id || '');
+  if (subCode.includes('KSP') || fac.includes('คุรุสภา') || fac.includes('ครุศาสตร์') || idStr.startsWith('02-') || /^20\d{7}$/.test(idStr) || (!fac.includes('ก.พ.') && maj.includes('กลุ่มวิชา'))) {
+    return 'KSP_69';
+  }
+  return 'OCSC_69';
+}
+
+export function getOCSCLevelCode(faculty = '') {
+  const f = repairCorruptedThaiText(faculty);
+  if (f.includes('เอก')) return '4';
+  if (f.includes('โท')) return '3';
+  if (f.includes('ปวช') || f.includes('ปวท') || f.includes('ปวส') || f.includes('อนุปริญญา')) return '1';
+  return '2';
+}
+
+export function getSessionProject(session) {
+  if (!session) return 'OCSC_69';
+  if (session.examProject === 'KSP_69' || session.examProject === 'OCSC_69') {
+    return session.examProject;
+  }
+  const org = String(session.organization || '');
+  const nm = String(session.name || '');
+  const sid = String(session.id || '').toUpperCase();
+  if (org.includes('คุรุสภา') || nm.includes('คุรุสภา') || sid === 'S05' || sid === 'S06') {
+    return 'KSP_69';
+  }
+  return 'OCSC_69';
+}
+
+export function formatExamineeExamId(projectId = 'OCSC_69', levelOrGroupCode = '2', seqNum = 1, centerCodeOverride = null) {
+  const proj = EXAM_PROJECTS[projectId] || EXAM_PROJECTS.OCSC_69;
+  const center = String(centerCodeOverride || proj.centerCode).padStart(2, '0');
+  const codePart = String(levelOrGroupCode || (projectId === 'KSP_69' ? '1' : '2')).slice(0, 1);
+  return `${center}${codePart}${String(Math.max(1, Number(seqNum) || 1)).padStart(6, '0')}`;
+}
+
 // --- ฟังก์ชันช่วยเหลือเกี่ยวกับ PDPA และการจัดรูปแบบ ---
 export function maskCitizenId(id, masked = true) {
   if (!id) return '-';
@@ -25,7 +196,7 @@ export function maskCitizenId(id, masked = true) {
     }
     return id;
   }
-  // PDPA Format: x-xxxx-xxxxx-45-6 หรือ 1-xxxx-xxxxx-xx-6
+  // PDPA Format: 1-xxxx-xxxxx-45-6
   if (clean.length === 13) {
     return `${clean[0]}-xxxx-xxxxx-${clean.slice(10, 12)}-${clean[12]}`;
   }
@@ -33,30 +204,48 @@ export function maskCitizenId(id, masked = true) {
 }
 
 export function getStandardizedExamTrack(examinee) {
-  if (!examinee) return { track: '-', major: '' };
-  let track = examinee.faculty || '';
-  let major = examinee.major || '';
+  if (!examinee) return { examProject: 'OCSC_69', track: '-', major: '', subLabel: '' };
+  const examProject = inferExamProject(examinee);
+  let track = repairCorruptedThaiText(examinee.faculty || '');
+  let major = repairCorruptedThaiText(examinee.major || '');
 
-  if (!track || track.includes('คณะ')) {
-    const isTeacher = track.includes('ครุศาสตร์') || major.includes('ศึกษา');
-    track = isTeacher ? 'สอบคุรุสภา (วิชาชีพครู)' : 'สอบ ก.พ. (ระดับปริญญาตรี)';
-    if (!major || major.includes('วิทยาการคอมพิวเตอร์') || major.includes('คอม')) {
-      major = isTeacher ? 'กลุ่มวิชาคอมพิวเตอร์ศึกษา' : 'สาขาวิชาวิทยาการคอมพิวเตอร์';
-    } else if (major.includes('คณิตศาสตร์') || major.includes('คณิต')) {
-      major = isTeacher ? 'กลุ่มวิชาคณิตศาสตร์' : 'สาขาวิชาคณิตศาสตร์และสถิติ';
-    } else if (major.includes('ภาษาไทย')) {
-      major = isTeacher ? 'กลุ่มวิชาภาษาไทย' : 'สาขาวิชาภาษาไทย';
-    } else if (major.includes('ภาษาอังกฤษ')) {
-      major = isTeacher ? 'กลุ่มวิชาภาษาอังกฤษ' : 'สาขาวิชาภาษาอังกฤษ';
-    } else if (major.includes('การจัดการ') || major.includes('บริหาร')) {
-      major = isTeacher ? 'กลุ่มวิชาการศึกษาปฐมวัย' : 'สาขาวิชาการบริหารธุรกิจ';
-    } else if (major.includes('นิติ')) {
-      major = 'สาขาวิชานิติศาสตร์';
+  if (examProject === 'KSP_69') {
+    track = 'สอบคุรุสภา (วิชาชีพครู)';
+    if (!major || major.includes('สาขาวิชา')) {
+      if (major.includes('คอม')) major = 'กลุ่มวิชาคอมพิวเตอร์ศึกษา';
+      else if (major.includes('คณิต')) major = 'กลุ่มวิชาคณิตศาสตร์';
+      else if (major.includes('ภาษาไทย')) major = 'กลุ่มวิชาภาษาไทย';
+      else if (major.includes('ภาษาอังกฤษ')) major = 'กลุ่มวิชาภาษาอังกฤษ';
+      else if (major.includes('ปฐมวัย')) major = 'กลุ่มวิชาการศึกษาปฐมวัย';
+      else major = 'กลุ่มวิชาชีพครู';
     }
+    examinee.examProject = 'KSP_69';
     examinee.faculty = track;
     examinee.major = major;
+    return { examProject: 'KSP_69', track, major, subLabel: major };
   }
-  return { track, major };
+
+  // โครงการสอบ ก.พ. (ภาค ก.): แสดงเฉพาะระดับวุฒิ ไม่แสดงสาขาวิชา
+  if (!track || !track.includes('ก.พ.')) {
+    track = 'สอบ ก.พ. (ระดับปริญญาตรี)';
+  } else if (track.includes('เอก')) {
+    track = 'สอบ ก.พ. (ระดับปริญญาเอก)';
+  } else if (track.includes('โท')) {
+    track = 'สอบ ก.พ. (ระดับปริญญาโท)';
+  } else if (track.includes('ปวช') || track.includes('ปวท') || track.includes('ปวส') || track.includes('อนุปริญญา')) {
+    track = 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)';
+  } else {
+    track = 'สอบ ก.พ. (ระดับปริญญาตรี)';
+  }
+  examinee.examProject = 'OCSC_69';
+  examinee.faculty = track;
+  examinee.major = '';
+  return {
+    examProject: 'OCSC_69',
+    track,
+    major: '',
+    subLabel: 'ก.พ. ภาค ก. • สอบรวม 3 ชม.'
+  };
 }
 
 // --- การจัดการไฟล์ CSV พร้อมตัวถอดรหัส UTF-8 และ Windows-874 ---
@@ -115,6 +304,8 @@ export function parseCSVString(csvText) {
 
   // แมปหัวตารางภาษาไทยและภาษาอังกฤษ
   const columnMap = {
+    'โครงการสอบ': 'examProject',
+    'examproject': 'examProject',
     'รหัสประจำตัวสอบ': 'id',
     'รหัสนักศึกษา': 'id',
     'id': 'id',
@@ -126,8 +317,11 @@ export function parseCSVString(csvText) {
     'firstname': 'firstName',
     'นามสกุล': 'lastName',
     'lastname': 'lastName',
+    'ประเภทการสอบ / ระดับวุฒิ': 'faculty',
+    'ระดับวุฒิ': 'faculty',
     'คณะ': 'faculty',
     'faculty': 'faculty',
+    'กลุ่มวิชา': 'major',
     'สาขาวิชา': 'major',
     'major': 'major',
     'รหัสรอบสอบ': 'sessionId',
@@ -159,13 +353,14 @@ export function parseCSVString(csvText) {
 
 export function generateExamineeCSVTemplate() {
   const headers = [
+    'โครงการสอบ',
     'รหัสประจำตัวสอบ',
     'เลขบัตรประชาชน',
     'คำนำหน้า',
     'ชื่อ',
     'นามสกุล',
-    'คณะ',
-    'สาขาวิชา',
+    'ประเภทการสอบ / ระดับวุฒิ',
+    'กลุ่มวิชา',
     'รหัสรอบสอบ',
     'รหัสห้องสอบ',
     'เลขที่นั่ง',
@@ -174,9 +369,9 @@ export function generateExamineeCSVTemplate() {
   ];
 
   const sampleRows = [
-    ['69011234001', '1-3199-00123-45-1', 'นาย', 'กิตติศักดิ์', 'เจริญผล', 'คณะวิทยาศาสตร์', 'สาขาวิชาวิทยาการคอมพิวเตอร์', 's1', '17108', '1', 'confirmed', ''],
-    ['69011234002', '1-3199-00123-45-2', 'นางสาว', 'ชุติมา', 'สายชล', 'คณะครุศาสตร์', 'สาขาวิชาคอมพิวเตอร์ศึกษา', 's1', '17108', '2', 'confirmed', ''],
-    ['69011234003', '1-3199-00123-45-3', 'นาย', 'ธีรภัทร', 'รัตนโกสินทร์', 'คณะเทคโนโลยีอุตสาหกรรม', 'สาขาวิชาวิศวกรรมซอฟต์แวร์', 's1', '17108', '3', 'special_needs', 'ต้องการจอภาพขนาดใหญ่']
+    ['OCSC_69', '102000001', '1-3199-00123-45-1', 'นาย', 'กิตติศักดิ์', 'เจริญผล', 'สอบ ก.พ. (ระดับปริญญาตรี)', '', 'S01', '17108', '1', 'confirmed', ''],
+    ['OCSC_69', '103000002', '1-3199-00123-45-2', 'นางสาว', 'ชุติมา', 'สายชล', 'สอบ ก.พ. (ระดับปริญญาโท)', '', 'S01', '17108', '2', 'confirmed', ''],
+    ['OCSC_69', '101000003', '1-3199-00123-45-3', 'นาย', 'ธีรภัทร', 'รัตนโกสินทร์', 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)', '', 'S01', '17108', '3', 'special_needs', 'ต้องการจอภาพขนาดใหญ่']
   ];
 
   const csvRows = [headers.join(',')];
@@ -189,13 +384,14 @@ export function generateExamineeCSVTemplate() {
 
 export function exportExamineesToCSV(examinees = []) {
   const headers = [
+    'โครงการสอบ',
     'รหัสประจำตัวสอบ',
     'เลขบัตรประชาชน',
     'คำนำหน้า',
     'ชื่อ',
     'นามสกุล',
-    'คณะ',
-    'สาขาวิชา',
+    'ประเภทการสอบ / ระดับวุฒิ',
+    'กลุ่มวิชา',
     'รหัสรอบสอบ',
     'รหัสห้องสอบ',
     'เลขที่นั่ง',
@@ -205,14 +401,16 @@ export function exportExamineesToCSV(examinees = []) {
 
   const csvRows = [headers.join(',')];
   examinees.forEach(e => {
+    const std = getStandardizedExamTrack({ ...e });
     const row = [
+      std.examProject,
       e.id || '',
       e.citizenId || '',
       e.title || '',
       e.firstName || '',
       e.lastName || '',
-      e.faculty || '',
-      e.major || '',
+      std.track || '',
+      std.major || '',
       e.sessionId || '',
       e.roomCode || '',
       e.seatNumber !== null && e.seatNumber !== undefined ? e.seatNumber : '',
@@ -226,9 +424,18 @@ export function exportExamineesToCSV(examinees = []) {
 }
 
 // --- ระบบพิมพ์ใบเซ็นชื่อเข้าสอบ (A4 Portrait Print Sheet) ---
-export function openPrintableExamineeAttendanceSheet({ appState, session, room = null, examinees = [], masked = false }) {
-  const targetSession = session || (appState.sessions && appState.sessions[0]) || { id: 's1', name: 'รอบการสอบ', date: '2026-03-27' };
-  const sessionExaminees = examinees.length > 0 ? examinees : (appState.examinees || []).filter(e => e.sessionId === targetSession.id);
+export function openPrintableExamineeAttendanceSheet({ appState, session, room = null, examinees = [], masked = false, examProject = null }) {
+  const targetSession = session || (appState.sessions && appState.sessions[0]) || { id: 'S01', name: 'รอบการสอบ', date: '2026-03-27' };
+  const sessionExaminees = examinees.length > 0
+    ? examinees
+    : (appState.examinees || []).filter(e => {
+        if (String(e.sessionId).toLowerCase() !== String(targetSession.id).toLowerCase()) return false;
+        if (examProject && inferExamProject(e) !== examProject) return false;
+        return true;
+      });
+  const activeProjObj = examProject
+    ? (EXAM_PROJECTS[examProject] || EXAM_PROJECTS.OCSC_69)
+    : (sessionExaminees[0] ? (EXAM_PROJECTS[inferExamProject(sessionExaminees[0])] || EXAM_PROJECTS.OCSC_69) : EXAM_PROJECTS.OCSC_69);
 
   // หาห้องสอบทั้งหมดที่มีผู้เข้าสอบ
   const roomsInSheet = room ? [room] : appState.rooms.filter(r => {
@@ -237,7 +444,7 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
   });
 
   if (roomsInSheet.length === 0) {
-    alert('ไม่พบข้อมูลผู้เข้าสอบในรอบนี้สำหรับการพิมพ์');
+    alert('ไม่พบข้อมูลผู้เข้าสอบในรอบ/เงื่อนไขที่เลือกสำหรับการพิมพ์');
     return;
   }
 
@@ -255,7 +462,7 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
 
   let pagesHtml = '';
 
-  roomsInSheet.forEach((rm, rmIdx) => {
+  roomsInSheet.forEach((rm) => {
     const rmCode = rm.roomCode || rm.code;
     const roomExaminees = sessionExaminees
       .filter(e => (e.roomCode === rmCode || e.roomId === rm.id))
@@ -288,8 +495,8 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
         <div class="examinee-print-confidential-banner">เอกสารภายใน ห้ามเผยแพร่</div>
         <div class="examinee-print-header">
           <h2>มหาวิทยาลัยราชภัฏบุรีรัมย์</h2>
-          <h3>ใบลงชื่อผู้เข้าสอบและบันทึกการเข้าห้องสอบ (CBT Attendance Sheet)</h3>
-          <div style="font-size: 11pt; color: #333;">ศูนย์สอบคอมพิวเตอร์ อาคาร 17 ชั้น ${rm.floor || 1}</div>
+          <h3>ใบลงชื่อผู้เข้าสอบและบันทึกการเข้าห้องสอบ (${activeProjObj.name})</h3>
+          <div style="font-size: 11pt; color: #333;">ศูนย์สอบคอมพิวเตอร์ อาคาร 17 ชั้น ${rm.floor || 1} • ${activeProjObj.agency}</div>
         </div>
 
         <div class="examinee-print-meta-grid">
@@ -308,10 +515,10 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
             <tr>
               <th style="width: 40px;">ลำดับ</th>
               <th style="width: 60px;">เลขที่นั่ง</th>
-              <th style="width: 110px;">รหัสประจำตัว</th>
+              <th style="width: 115px;">รหัสประจำตัวสอบ</th>
               <th style="width: 140px;">เลขบัตรประชาชน</th>
               <th>ชื่อ - นามสกุล</th>
-              <th style="width: 150px;">คณะ / สาขาวิชา</th>
+              <th style="width: 165px;">ประเภทการสอบ / ระดับวุฒิ</th>
               <th style="width: 120px;">ลายมือชื่อผู้เข้าสอบ</th>
               <th style="width: 90px;">หมายเหตุ</th>
             </tr>
@@ -321,18 +528,22 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
               <tr>
                 <td colspan="8" style="text-align: center; padding: 20px; color: #666;">ยังไม่มีรายชื่อผู้เข้าสอบที่ระบุที่นั่งในห้องนี้</td>
               </tr>
-            ` : roomExaminees.map((ex, idx) => `
+            ` : roomExaminees.map((ex, idx) => {
+              const std = getStandardizedExamTrack({ ...ex });
+              const rawNote = String(ex.notes || '').trim();
+              const cleanNote = (!rawNote || /^ชุดข้อมูลจำลอง/.test(rawNote) || ex.isMock) ? '' : rawNote;
+              return `
               <tr>
-                <td style="text-align: center;">${idx + 1}</td>
-                <td style="text-align: center; font-weight: 700;">${ex.seatNumber !== null && ex.seatNumber !== undefined ? ex.seatNumber : '-'}</td>
-                <td style="text-align: center; font-family: monospace;">${ex.id}</td>
-                <td style="text-align: center; font-size: 9pt;">${maskCitizenId(ex.citizenId, masked)}</td>
-                <td>${ex.title || ''}${ex.firstName} ${ex.lastName}</td>
-                <td style="font-size: 8.5pt;">${ex.faculty || ''}<br><span style="color:#555;">${ex.major || ''}</span></td>
+                <td style="text-align: center; white-space: nowrap;">${idx + 1}</td>
+                <td style="text-align: center; font-weight: 700; white-space: nowrap;">${ex.seatNumber !== null && ex.seatNumber !== undefined ? ex.seatNumber : '-'}</td>
+                <td style="text-align: center; font-family: monospace; white-space: nowrap;">${ex.id}</td>
+                <td style="text-align: center; font-size: 9pt; white-space: nowrap;">${maskCitizenId(ex.citizenId, masked)}</td>
+                <td style="white-space: nowrap;">${ex.title || ''}${ex.firstName} ${ex.lastName}</td>
+                <td style="font-size: 8.5pt;">${std.track}${std.major ? `<br><span style="color:#555;">${std.major}</span>` : ''}</td>
                 <td style="text-align: center;"><div class="examinee-print-signature-line"></div></td>
-                <td style="font-size: 8pt; color: #555;">${ex.specialNeeds ? ex.specialNeeds : (ex.notes || '')}</td>
-              </tr>
-            `).join('')}
+                <td style="font-size: 8pt; color: #555; text-align: center;">${ex.status === 'absent' ? '<span style="color:#dc2626;font-weight:700;">ขาดสอบ</span>' : cleanNote}</td>
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>
 
@@ -371,25 +582,57 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
 // --- หน้าต่างตรวจทานก่อนนำเข้าไฟล์ CSV (Import Preview Modal) ---
 export function renderCSVPreviewModal(parsedRows, appState, appView) {
   const existingIds = new Set((appState.examinees || []).map(e => String(e.id)));
-  const existingSessions = new Set((appState.sessions || []).map(s => s.id));
+  const existingSessions = new Set((appState.sessions || []).map(s => String(s.id).toUpperCase()));
   const existingRooms = new Set((appState.rooms || []).map(r => r.roomCode || r.code || r.id));
+
+  // Map each session's current examProject (จากรอบสอบและผู้เข้าสอบ) เพื่อป้องกันนำ ก.พ. กับ คุรุสภา มาปะปนกัน
+  const sessionProjectMap = new Map();
+  (appState.sessions || []).forEach(s => {
+    const sKey = String(s.id || '').toUpperCase();
+    if (sKey) sessionProjectMap.set(sKey, getSessionProject(s));
+  });
+  (appState.examinees || []).forEach(ex => {
+    const sKey = String(ex.sessionId || '').toUpperCase();
+    if (!sKey) return;
+    if (!sessionProjectMap.has(sKey)) {
+      sessionProjectMap.set(sKey, inferExamProject(ex));
+    }
+  });
 
   let validCount = 0;
   let duplicateCount = 0;
   let warningCount = 0;
 
-  const analyzedRows = parsedRows.map((r, idx) => {
+  const analyzedRows = parsedRows.map((rawRow, idx) => {
+    const r = { ...rawRow };
+    const std = getStandardizedExamTrack(r);
+    r.examProject = std.examProject;
+    r.faculty = std.track;
+    r.major = std.major;
+    if (r.sessionId) r.sessionId = String(r.sessionId).toUpperCase() === 'S1' ? 'S01' : String(r.sessionId).toUpperCase();
+
     const errors = [];
     const warnings = [];
 
-    if (!r.id) errors.push('ขาดรหัสประจำตัว');
+    if (!r.id) errors.push('ขาดรหัสประจำตัวสอบ');
     if (!r.firstName) errors.push('ขาดชื่อ');
     if (!r.lastName) errors.push('ขาดนามสกุล');
+
+    const sKey = String(r.sessionId || '').toUpperCase();
+    if (sKey) {
+      if (sessionProjectMap.has(sKey) && sessionProjectMap.get(sKey) !== r.examProject) {
+        const curProj = EXAM_PROJECTS[sessionProjectMap.get(sKey)]?.shortName || sessionProjectMap.get(sKey);
+        const rowProj = EXAM_PROJECTS[r.examProject]?.shortName || r.examProject;
+        errors.push(`รอบ ${r.sessionId} ใช้กับโครงการ ${curProj} แล้ว ห้ามปนกับ ${rowProj}`);
+      } else if (!sessionProjectMap.has(sKey)) {
+        sessionProjectMap.set(sKey, r.examProject);
+      }
+    }
 
     const isDuplicate = existingIds.has(String(r.id));
     if (isDuplicate) duplicateCount++;
 
-    if (r.sessionId && !existingSessions.has(r.sessionId)) {
+    if (sKey && !existingSessions.has(sKey)) {
       warnings.push(`ไม่พบรหัสรอบ ${r.sessionId}`);
     }
     if (r.roomCode && !existingRooms.has(r.roomCode)) {
@@ -427,8 +670,8 @@ export function renderCSVPreviewModal(parsedRows, appState, appView) {
         <div class="csv-stat-banner">
           <div>พร้อมนำเข้า: <strong>${validCount}</strong> รายการ</div>
           ${duplicateCount > 0 ? `<div>รหัสซ้ำในระบบ: <strong style="color: #d97706;">${duplicateCount}</strong> รายการ</div>` : ''}
-          ${warningCount > 0 ? `<div>ℹ️ มีข้อสังเกต: <strong>${warningCount}</strong> รายการ</div>` : ''}
-          ${(parsedRows.length - validCount) > 0 ? `<div>ข้อมูลไม่สมบูรณ์: <strong style="color: #dc2626;">${parsedRows.length - validCount}</strong> รายการ</div>` : ''}
+          ${warningCount > 0 ? `<div>มีข้อสังเกต: <strong>${warningCount}</strong> รายการ</div>` : ''}
+          ${(parsedRows.length - validCount) > 0 ? `<div>ไม่ผ่านเกณฑ์/โครงการซ้อน: <strong style="color: #dc2626;">${parsedRows.length - validCount}</strong> รายการ</div>` : ''}
         </div>
 
         ${duplicateCount > 0 ? `
@@ -451,9 +694,10 @@ export function renderCSVPreviewModal(parsedRows, appState, appView) {
               <tr>
                 <th style="width: 40px;">#</th>
                 <th>สถานะแถว</th>
-                <th>รหัสประจำตัว</th>
+                <th>โครงการ</th>
+                <th>รหัสประจำตัวสอบ</th>
                 <th>ชื่อ-นามสกุล</th>
-                <th>คณะ / สาขาวิชา</th>
+                <th>ประเภท / ระดับวุฒิ</th>
                 <th>รอบสอบ</th>
                 <th>ห้องสอบ</th>
                 <th>เลขที่นั่ง</th>
@@ -473,9 +717,10 @@ export function renderCSVPreviewModal(parsedRows, appState, appView) {
                     `)}
                     ${ar.warnings.length > 0 ? `<div style="font-size: 10px; color: #b45309; margin-top: 2px;">${ar.warnings.join(', ')}</div>` : ''}
                   </td>
+                  <td><span class="badge" style="font-size: 10.5px;">${EXAM_PROJECTS[ar.data.examProject]?.shortName || ar.data.examProject}</span></td>
                   <td style="font-weight: 600;">${ar.data.id || '-'}</td>
                   <td>${ar.data.title || ''}${ar.data.firstName || ''} ${ar.data.lastName || ''}</td>
-                  <td>${ar.data.faculty || '-'}<br><span style="font-size: 11px; color: #666;">${ar.data.major || ''}</span></td>
+                  <td>${ar.data.faculty || '-'}${ar.data.major ? `<br><span style="font-size: 11px; color: #666;">${ar.data.major}</span>` : ''}</td>
                   <td>${ar.data.sessionId || '-'}</td>
                   <td>${ar.data.roomCode || '-'}</td>
                   <td style="text-align: center;">${ar.data.seatNumber || '-'}</td>
@@ -483,7 +728,7 @@ export function renderCSVPreviewModal(parsedRows, appState, appView) {
               `).join('')}
               ${analyzedRows.length > 100 ? `
                 <tr>
-                  <td colspan="8" style="text-align: center; color: #64748b; padding: 10px;">
+                  <td colspan="9" style="text-align: center; color: #64748b; padding: 10px;">
                     ... และอีก ${analyzedRows.length - 100} รายการ (แสดง 100 รายการแรก)
                   </td>
                 </tr>
@@ -545,36 +790,83 @@ export function renderCSVPreviewModal(parsedRows, appState, appView) {
 
 // --- ฟังก์ชันหลักสำหรับเรนเดอร์แท็บข้อมูลผู้เข้าสอบใน Master Data ---
 export function renderExamineesSubTab(appState, appView) {
-  const examinees = appState.examinees || [];
+  const allExaminees = appState.examinees || [];
   const sessions = appState.sessions || [];
   const rooms = appState.rooms || [];
   const roomConfigs = (REAL_EXAM_ROOM_CONFIGS || []).slice(0, 10);
 
-  // Filter States
+  // 1. แยกโครงการสอบตั้งแต่ระดับบนสุด (OCSC_69 = ก.พ. vs KSP_69 = คุรุสภา)
+  const activeProject = (appView.examineeProject === 'KSP_69') ? 'KSP_69' : 'OCSC_69';
+  const activeProjectMeta = EXAM_PROJECTS[activeProject];
+  const ocscCount = allExaminees.filter(e => inferExamProject(e) === 'OCSC_69').length;
+  const kspCount = allExaminees.filter(e => inferExamProject(e) === 'KSP_69').length;
+  const projectExaminees = allExaminees.filter(e => inferExamProject(e) === activeProject);
+
+  // ติดตามว่ารอบสอบใดเป็นของโครงการใด (แยก ก.พ. vs คุรุสภา ตั้งแต่ระดับรอบสอบและผู้เข้าสอบ)
+  const sessionProjectUsage = new Map();
+  sessions.forEach(s => {
+    const sKey = String(s.id || '').toUpperCase();
+    if (sKey) sessionProjectUsage.set(sKey, getSessionProject(s));
+  });
+  allExaminees.forEach(e => {
+    const sKey = String(e.sessionId || '').toUpperCase();
+    if (sKey && !sessionProjectUsage.has(sKey)) {
+      sessionProjectUsage.set(sKey, inferExamProject(e));
+    }
+  });
+  const projectSessions = sessions.filter(s => getSessionProject(s) === activeProject);
+
+  // Filter States (scoped under selected exam project)
   const query = (appView.examineeSearchQuery || '').toLowerCase().trim();
-  const sessionFilter = appView.examineeFilterSession || 'all';
+  const rawSessionFilter = appView.examineeFilterSession || 'all';
+  const sessionFilter = (rawSessionFilter !== 'all' && !projectSessions.some(s => String(s.id).toUpperCase() === String(rawSessionFilter).toUpperCase()))
+    ? 'all'
+    : rawSessionFilter;
   const roomFilter = appView.examineeFilterRoom || 'all';
+  const levelFilter = appView.examineeFilterLevel || 'all';
+  const summaryFilter = appView.examineeSummaryFilter || 'all'; // all | seated | unseated | mock
   const unseatedOnly = Boolean(appView.examineeFilterUnseatedOnly);
   const specialNeedsOnly = Boolean(appView.examineeFilterSpecialNeedsOnly);
   const currentPage = appView.examineeCurrentPage || 1;
   const userPageSize = appView.examineePageSize || 25;
+  const isFloorPickerOpen = Boolean(appView.isExamineeFloorPickerOpen);
+  const unmaskedSet = appView.examineeUnmaskedIds instanceof Set ? appView.examineeUnmaskedIds : new Set();
 
-  // คำนวณสรุปสถิติ (KPIs)
-  const totalCount = examinees.length;
-  const seatedCount = examinees.filter(e => e.seatNumber !== null && e.seatNumber !== undefined && e.seatNumber !== '').length;
+  // คำนวณสรุปสถิติ (KPIs) ของโครงการที่เลือก
+  const totalCount = projectExaminees.length;
+  const seatedCount = projectExaminees.filter(e => e.seatNumber !== null && e.seatNumber !== undefined && e.seatNumber !== '').length;
   const unseatedCount = totalCount - seatedCount;
-  const mockCount = examinees.filter(e => e.isMock).length;
-  const specialNeedsCount = examinees.filter(e => Boolean(e.specialNeeds)).length;
+  const mockCount = projectExaminees.filter(e => e.isMock).length;
 
-  // นับจำนวนผู้เข้าสอบรายห้องสำหรับชิปเมนูแยกห้อง
+  // นับจำนวนผู้เข้าสอบรายห้อง (อิงโครงการที่เลือก และรอบที่เลือกถ้าไม่ได้เลือก 'all')
+  const examineesForRoomCounts = sessionFilter !== 'all'
+    ? projectExaminees.filter(e => String(e.sessionId).toUpperCase() === String(sessionFilter).toUpperCase())
+    : projectExaminees;
   const roomCounts = new Map();
-  examinees.forEach(e => {
+  examineesForRoomCounts.forEach(e => {
     const code = e.roomCode || (e.roomId ? (rooms.find(r => r.id === e.roomId)?.roomCode || e.roomId) : '');
     if (code) {
       roomCounts.set(code, (roomCounts.get(code) || 0) + 1);
     }
   });
-  const unassignedCount = examinees.filter(e => !e.roomCode && !e.roomId).length;
+  const unassignedCount = examineesForRoomCounts.filter(e => !e.roomCode && !e.roomId).length;
+
+  // ตัวเลือก dropdown ประเภทการสอบ / ระดับวุฒิ (สำหรับตัวกรองก่อนพิมพ์ A4)
+  const levelOptionMap = new Map();
+  if (activeProject === 'OCSC_69') {
+    OCSC_LEVEL_OPTIONS.forEach(opt => levelOptionMap.set(opt.label, 0));
+    projectExaminees.forEach(e => {
+      const std = getStandardizedExamTrack({ ...e });
+      levelOptionMap.set(std.track, (levelOptionMap.get(std.track) || 0) + 1);
+    });
+  } else {
+    KSP_SUBJECT_GROUPS.forEach(g => levelOptionMap.set(g, 0));
+    projectExaminees.forEach(e => {
+      const std = getStandardizedExamTrack({ ...e });
+      const key = std.major || std.track;
+      levelOptionMap.set(key, (levelOptionMap.get(key) || 0) + 1);
+    });
+  }
 
   // ข้อมูลห้องที่กำลังเลือก (ถ้ามี)
   const selectedRoom = roomFilter !== 'all' && roomFilter !== 'unassigned'
@@ -582,8 +874,8 @@ export function renderExamineesSubTab(appState, appView) {
     : null;
 
   // กรองข้อมูลตามเงื่อนไข
-  let filtered = examinees.filter(e => {
-    if (sessionFilter !== 'all' && e.sessionId !== sessionFilter) return false;
+  let filtered = projectExaminees.filter(e => {
+    if (sessionFilter !== 'all' && String(e.sessionId || '').toUpperCase() !== String(sessionFilter).toUpperCase()) return false;
     if (roomFilter !== 'all') {
       if (roomFilter === 'unassigned') {
         if (e.roomCode || e.roomId) return false;
@@ -592,22 +884,32 @@ export function renderExamineesSubTab(appState, appView) {
         if (eCode !== roomFilter) return false;
       }
     }
-    if (unseatedOnly && (e.seatNumber !== null && e.seatNumber !== undefined && e.seatNumber !== '')) return false;
+    const isSeated = e.seatNumber !== null && e.seatNumber !== undefined && e.seatNumber !== '';
+    if (summaryFilter === 'seated' && !isSeated) return false;
+    if ((summaryFilter === 'unseated' || unseatedOnly) && isSeated) return false;
+    if (summaryFilter === 'mock' && !e.isMock) return false;
     if (specialNeedsOnly && !e.specialNeeds) return false;
+
+    const std = getStandardizedExamTrack({ ...e });
+    if (levelFilter !== 'all') {
+      if (activeProject === 'OCSC_69' && std.track !== levelFilter) return false;
+      if (activeProject === 'KSP_69' && (std.major || std.track) !== levelFilter) return false;
+    }
+
     if (!query) return true;
 
     const fullName = `${e.title || ''}${e.firstName || ''} ${e.lastName || ''}`.toLowerCase();
     const idStr = String(e.id || '').toLowerCase();
     const citStr = String(e.citizenId || '').toLowerCase();
-    const facStr = (e.faculty || '').toLowerCase();
-    const majStr = (e.major || '').toLowerCase();
+    const trackStr = (std.track || '').toLowerCase();
+    const majStr = (std.major || '').toLowerCase();
     const roomStr = (e.roomCode || '').toLowerCase();
     const seatStr = String(e.seatNumber || '');
 
     return idStr.includes(query) ||
            fullName.includes(query) ||
            citStr.includes(query) ||
-           facStr.includes(query) ||
+           trackStr.includes(query) ||
            majStr.includes(query) ||
            roomStr.includes(query) ||
            seatStr === query;
@@ -622,181 +924,147 @@ export function renderExamineesSubTab(appState, appView) {
     });
   }
 
-  // ขนาดหน้า: ถ้าเลือกห้องเฉพาะ ให้แสดงทั้งหมดในห้องนั้น (สูงสุด 100) ไม่ต้องแบ่งหน้ายาวๆ
+  // ขนาดหน้า
   const effectivePageSize = (roomFilter !== 'all' && userPageSize < 100) ? 100 : (userPageSize === 'all' ? 9999 : Number(userPageSize));
   const totalPages = Math.ceil(filtered.length / effectivePageSize) || 1;
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
   const startIndex = (safePage - 1) * effectivePageSize;
   const pageItems = filtered.slice(startIndex, startIndex + effectivePageSize);
 
+  const floor1Rooms = roomConfigs.filter(r => r.floor === 1);
+  const floor2Rooms = roomConfigs.filter(r => r.floor === 2);
+
   // HTML แสดงแท็บ
   return `
     <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 20px;">
-      <!-- Header Title (ตามภาพต้นแบบจัดการกลุ่มบุคลากร) -->
-      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 2px;">
-        
-        <div>
-          <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: var(--text-main);">
-            ข้อมูลผู้เข้าสอบ (CBT Center อาคาร 17)
-          </h2>
-          <p style="margin: 3px 0 0; font-size: 13px; color: var(--text-muted);">
-            ข้อมูลผู้เข้าสอบรายบุคคล • จัดผังที่นั่งและห้องสอบ CBT อาคาร 17 (10 ห้องสอบมาตรฐาน) • พิมพ์ใบเซ็นชื่อและบัตรประจำตัวสอบ
-          </p>
+      <!-- 0. แถบเลือกโครงการสอบระดับบนสุด (แยก ก.พ. และ คุรุสภา ออกจากกันโดยเด็ดขาด) -->
+      <div class="examinee-project-switcher">
+        <div class="examinee-project-tabs" role="tablist" aria-label="เลือกโครงการสอบ">
+          <button type="button" role="tab" aria-selected="${activeProject === 'OCSC_69' ? 'true' : 'false'}" class="examinee-project-tab ${activeProject === 'OCSC_69' ? 'active' : ''}" data-examinee-project="OCSC_69">
+            <span class="examinee-project-code">10</span>
+            <span>โครงการสอบ ก.พ. 69 (ภาค ก.)</span>
+            <span class="examinee-project-count">${ocscCount.toLocaleString()} คน</span>
+          </button>
+          <button type="button" role="tab" aria-selected="${activeProject === 'KSP_69' ? 'true' : 'false'}" class="examinee-project-tab ${activeProject === 'KSP_69' ? 'active' : ''}" data-examinee-project="KSP_69">
+            <span class="examinee-project-code">20</span>
+            <span>โครงการสอบคุรุสภา 69 (วิชาชีพครู)</span>
+            <span class="examinee-project-count">${kspCount.toLocaleString()} คน</span>
+          </button>
+        </div>
+        <div class="examinee-project-rule-note">
+          <span><strong>${activeProjectMeta.agency}:</strong> ${activeProjectMeta.ruleNote}</span>
+          <span class="examinee-id-format-hint">รูปแบบรหัส: <code>${activeProjectMeta.idHint}</code></span>
         </div>
       </div>
 
-      <!-- 1. 4 KPI Stat Cards + Action Buttons Group (ตามภาพต้นแบบหน้าจัดการกลุ่มบุคลากร) -->
-      <div style="display: flex; justify-content: space-between; align-items: stretch; gap: 14px; flex-wrap: wrap;">
-        <!-- 4 Cards -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; flex: 1; min-width: 520px;">
-          <div class="card" style="border-left: 4px solid var(--primary-700);">
-            <div class="card-body" style="padding: 12px 16px;">
-              <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">ผู้เข้าสอบทั้งหมด</div>
-              <div style="font-size: 24px; font-weight: 800; color: var(--text-main); margin-top: 2px;">
-                ${totalCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span>
-              </div>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">รองรับ 520 คน/รอบ (อาคาร 17)</div>
-            </div>
+      <!-- 1. แถบสรุป 4 ช่อง (รูปแบบเดียวกับหน้าข้อมูลบุคลากร .staff-summary-grid) -->
+      <div class="staff-summary-grid" style="margin-bottom: 2px;">
+        <div class="staff-summary-card ${summaryFilter === 'all' && !unseatedOnly ? 'active' : ''}" data-examinee-summary="all" title="คลิกเพื่อแสดงผู้เข้าสอบทั้งหมดในโครงการนี้">
+          <div class="staff-summary-icon-box" style="background: rgba(59, 31, 84, 0.08); color: var(--brand-purple, #3B1F54);">
+            ${icon('users', 22)}
           </div>
-
-          <div class="card" style="border-left: 4px solid #16a34a; background: rgba(22, 163, 74, 0.03);">
-            <div class="card-body" style="padding: 12px 16px;">
-              <div style="font-size: 12px; color: #16a34a; font-weight: 600;">จัดที่นั่งสอบแล้ว</div>
-              <div style="font-size: 24px; font-weight: 800; color: #15803d; margin-top: 2px;">
-                ${seatedCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span>
-              </div>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">พร้อมพิมพ์ผัง & ใบเซ็นชื่อ</div>
-            </div>
-          </div>
-
-          <div class="card" style="border-left: 4px solid ${unseatedCount > 0 ? '#dc2626' : '#d97706'}; background: ${unseatedCount > 0 ? 'rgba(220, 38, 38, 0.03)' : 'rgba(217, 119, 6, 0.03)'};">
-            <div class="card-body" style="padding: 12px 16px;">
-              <div style="font-size: 12px; color: ${unseatedCount > 0 ? '#dc2626' : '#d97706'}; font-weight: 600;">ยังไม่จัดที่นั่ง</div>
-              <div style="font-size: 24px; font-weight: 800; color: ${unseatedCount > 0 ? '#b91c1c' : '#b45309'}; margin-top: 2px;">
-                ${unseatedCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span>
-              </div>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                ${unseatedCount > 0 ? 'คลิกจัดที่นั่งอัตโนมัติ' : 'จัดผังที่นั่งครบ 100%'}
-              </div>
-            </div>
-          </div>
-
-          <div class="card" style="border-left: 4px solid var(--primary-600); background: rgba(59, 31, 84, 0.03);">
-            <div class="card-body" style="padding: 12px 16px;">
-              <div style="font-size: 12px; color: var(--primary-700); font-weight: 600;">ข้อมูลจำลอง (Mock)</div>
-              <div style="font-size: 24px; font-weight: 800; color: var(--primary-800); margin-top: 2px;">
-                ${mockCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span>
-              </div>
-              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                ${mockCount > 0 ? 'โหมดทดสอบระบบ' : 'ไม่มีข้อมูลจำลอง'}
-              </div>
-            </div>
+          <div class="staff-summary-info">
+            <span class="staff-summary-label">ผู้เข้าสอบทั้งหมด (${activeProjectMeta.shortName})</span>
+            <span class="staff-summary-value">${totalCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span></span>
           </div>
         </div>
 
-        <!-- Action Buttons Group (ตามภาพต้นแบบจัดการกลุ่มบุคลากรทางขวา) -->
-        <div style="display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 290px;">
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <button class="btn btn-primary btn-sm" id="btn-add-examinee-direct" style="flex: 1; font-weight: 700; box-shadow: 0 2px 8px rgba(59,31,84,0.2);">
-              เพิ่มผู้เข้าสอบ
-            </button>
-            <button class="btn btn-secondary btn-sm" id="btn-toggle-examinee-mock-tools" style="flex: 1; font-weight: 600;" title="เปิด/ปิด เครื่องมือสร้างข้อมูลจำลองผู้เข้าสอบ">
-              จำลองข้อมูล (Mock)
-            </button>
+        <div class="staff-summary-card ${summaryFilter === 'seated' ? 'active' : ''}" data-examinee-summary="seated" title="คลิกเพื่อกรองเฉพาะผู้เข้าสอบที่จัดที่นั่งแล้ว">
+          <div class="staff-summary-icon-box" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+            ${icon('check', 22)}
           </div>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <button class="btn btn-secondary btn-sm" id="btn-clear-all-examinees-main" style="flex: 1; font-size: 12px; color: #b91c1c; font-weight: 700;" title="ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ (ล้างข้อมูลทดลอง)">
-              ล้างผู้เข้าสอบทั้งหมด
+          <div class="staff-summary-info">
+            <span class="staff-summary-label">จัดที่นั่งสอบแล้ว</span>
+            <span class="staff-summary-value" style="color: #059669;">${seatedCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span></span>
+          </div>
+        </div>
+
+        <div class="staff-summary-card ${(summaryFilter === 'unseated' || unseatedOnly) ? 'active' : ''}" data-examinee-summary="unseated" title="คลิกเพื่อกรองเฉพาะผู้เข้าสอบที่ยังไม่จัดที่นั่ง">
+          <div class="staff-summary-icon-box" style="background: ${unseatedCount > 0 ? 'rgba(220, 38, 38, 0.1)' : 'rgba(217, 119, 6, 0.12)'}; color: ${unseatedCount > 0 ? '#dc2626' : '#b45309'};">
+            ${icon('alert-circle', 22)}
+          </div>
+          <div class="staff-summary-info">
+            <span class="staff-summary-label">ยังไม่จัดที่นั่ง</span>
+            <span class="staff-summary-value" style="color: ${unseatedCount > 0 ? '#dc2626' : '#b45309'};">${unseatedCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span></span>
+          </div>
+        </div>
+
+        <div class="staff-summary-card ${summaryFilter === 'mock' ? 'active' : ''}" data-examinee-summary="mock" title="คลิกเพื่อกรองเฉพาะข้อมูลจำลอง (Mock)">
+          <div class="staff-summary-icon-box" style="background: rgba(229, 168, 35, 0.15); color: #B45309;">
+            ${icon('clipboard-list', 22)}
+          </div>
+          <div class="staff-summary-info">
+            <span class="staff-summary-label">ข้อมูลจำลอง (Mock)</span>
+            <span class="staff-summary-value" style="color: #B45309;">${mockCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.5 แถบเครื่องมือจัดการข้อมูลผู้เข้าสอบ (กระชับแถวเดียวใต้กรอบสรุป) -->
+      <div class="examinee-action-strip">
+        <div style="font-size: 12.5px; color: var(--text-muted);">
+          จัดการรายชื่อ <strong>${activeProjectMeta.name}</strong> • ศูนย์สอบคอมพิวเตอร์ อาคาร 17 (รองรับ 520 ที่นั่ง/รอบ)
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" id="btn-add-examinee-direct" style="font-weight: 700;">
+            ${icon('plus', 13)} เพิ่มผู้เข้าสอบ
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-toggle-examinee-mock-tools" style="font-weight: 600;" title="เปิด/ปิด เครื่องมือสร้างข้อมูลจำลองผู้เข้าสอบ">
+            จำลองข้อมูล (Mock)
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-auto-allocate-seats-direct" title="จัดที่นั่งอัตโนมัติ (1 - 520) เฉพาะโครงการที่เลือก">
+            จัดที่นั่งอัตโนมัติ
+          </button>
+          ${mockCount > 0 ? `
+            <button class="btn btn-secondary btn-sm" id="btn-clear-mock-examinees-direct" style="color: #b45309;" title="ลบเฉพาะข้อมูลจำลอง (Mock)">
+              ล้างเฉพาะ Mock
             </button>
-            ${mockCount > 0 ? `
-              <button class="btn btn-secondary btn-sm" id="btn-clear-mock-examinees-direct" style="flex: 1; font-size: 12px; color: #b45309;" title="ลบเฉพาะข้อมูลจำลอง (Mock)">
-                ล้างเฉพาะ Mock
+          ` : ''}
+          <button class="btn btn-secondary btn-sm" id="btn-clear-all-examinees-main" style="color: #b91c1c; font-weight: 700;" title="ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ">
+            ล้างผู้เข้าสอบทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. เมนูเลือกดูแบบแยกชั้น / ห้องสอบ (พับเปิด-ปิดได้ แต่แสดงชัดเจนว่ากดเปิดดูชั้น 1 และชั้น 2 ได้) -->
+      <div class="card examinee-floor-picker-card">
+        <div class="card-body" style="padding: 10px 16px;">
+          <div class="examinee-floor-toggle-header">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="examinee-room-chip ${roomFilter === 'all' ? 'active' : ''}" data-examinee-room="all" style="cursor: pointer;">
+                <span>ทั้งหมด</span>
+                <span class="chip-count">${examineesForRoomCounts.length}</span>
               </button>
-            ` : ''}
-            <button class="btn btn-secondary btn-sm" id="btn-auto-allocate-seats-direct" style="font-size: 12px;" title="จัดที่นั่งอัตโนมัติ (1 - 520)">
-              จัดที่นั่ง
+              ${unassignedCount > 0 ? `
+                <button type="button" class="examinee-room-chip ${roomFilter === 'unassigned' ? 'active' : ''}" data-examinee-room="unassigned" style="color: #b91c1c; border-color: rgba(220,38,38,0.3); background: #fef2f2; cursor: pointer;">
+                  <span>ยังไม่มีห้อง</span>
+                  <span class="chip-count" style="background: #dc2626; color: #fff;">${unassignedCount}</span>
+                </button>
+              ` : ''}
+              <span class="examinee-floor-summary-text">
+                แยกห้องสอบ อาคาร 17: <strong>ชั้น 1</strong> (${floor1Rooms.length} ห้อง) · <strong>ชั้น 2</strong> (${floor2Rooms.length} ห้อง)
+              </span>
+              ${roomFilter !== 'all' && roomFilter !== 'unassigned' ? `
+                <span class="badge badge-primary" style="font-size: 11px;">กำลังเลือก: ห้อง ${roomFilter}</span>
+              ` : ''}
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-sm examinee-floor-toggle-btn" id="btn-toggle-examinee-floor-bar" aria-expanded="${isFloorPickerOpen ? 'true' : 'false'}">
+              ${icon('room', 14)}
+              <span>${isFloorPickerOpen ? 'ปิดแถบชั้น 1 / ชั้น 2' : `เปิดดูชั้น 1 / ชั้น 2 (${roomConfigs.length} ห้อง)`}</span>
+              ${icon(isFloorPickerOpen ? 'chevron-up' : 'chevron-down', 14)}
             </button>
           </div>
-        </div>
-      </div>
 
-      <!-- 2. เมนูกดดูแบบแยกห้อง (10 ห้อง CBT อาคาร 17) - จัดเป็นแถวแยกชั้น ชั้น 2 อยู่ข้างล่างชั้น 1 ตรงกันเป็นระเบียบ -->
-      <div class="card" >
-        <div class="card-body" style="padding: 14px 18px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--brand-purple);">
-              
-              <span>เมนูกดดูแบบแยกห้อง (10 ห้องสอบมาตรฐาน CBT อาคาร 17):</span>
-            </div>
-            <span style="font-size: 11.5px; color: var(--text-muted);">
-              แตะเลือกห้องเพื่อดูรายชื่อ จัดการที่นั่ง และพิมพ์ใบเซ็นชื่อเฉพาะห้องนั้น
-            </span>
-          </div>
-
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <!-- แถวตัวเลือกหลัก: ทั้งหมด & ยังไม่มีห้อง -->
-            <div style="display: flex; align-items: flex-start; gap: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-subtle, #e2e8f0);">
-              <div style="width: 65px; min-width: 65px; padding-top: 5px;">
-                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">ตัวเลือก:</span>
-              </div>
-              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 1;">
-                <button type="button" class="examinee-room-chip ${roomFilter === 'all' ? 'active' : ''}" data-examinee-room="all" style="cursor: pointer;">
-                  <span>ทั้งหมด</span>
-                  <span class="chip-count">${totalCount}</span>
-                </button>
-                ${unassignedCount > 0 ? `
-                  <button type="button" class="examinee-room-chip ${roomFilter === 'unassigned' ? 'active' : ''}" data-examinee-room="unassigned" style="color: #b91c1c; border-color: rgba(220,38,38,0.3); background: #fef2f2; cursor: pointer;">
-                    <span>ยังไม่มีห้อง</span>
-                    <span class="chip-count" style="background: #dc2626; color: #fff;">${unassignedCount}</span>
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-
-            <!-- แถวชั้น 1 -->
-            <div style="display: flex; align-items: flex-start; gap: 10px;">
-              <div style="width: 65px; min-width: 65px; padding-top: 5px;">
-                <span class="badge" style="background: rgba(59,31,84,0.08); color: var(--brand-purple); font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px; display: inline-block;">ชั้น 1:</span>
-              </div>
-              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 1;">
-                ${roomConfigs.filter(r => r.floor === 1).map(r => {
-                  const count = roomCounts.get(r.code) || 0;
-                  return `
-                    <button type="button" class="examinee-room-chip ${roomFilter === r.code ? 'active' : ''}" data-examinee-room="${r.code}" title="${r.officialName || r.name} (ความจุ ${r.capacity} ที่นั่ง)" style="cursor: pointer;">
-                      <span>ห้อง ${r.code}</span>
-                      <span class="chip-count">${count}/${r.capacity}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <!-- แถวชั้น 2 (อยู่ข้างล่างชั้น 1 ตรงกันอย่างเป็นระเบียบ) -->
-            <div style="display: flex; align-items: flex-start; gap: 10px;">
-              <div style="width: 65px; min-width: 65px; padding-top: 5px;">
-                <span class="badge" style="background: rgba(59,31,84,0.08); color: var(--brand-purple); font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px; display: inline-block;">ชั้น 2:</span>
-              </div>
-              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 1;">
-                ${roomConfigs.filter(r => r.floor === 2).map(r => {
-                  const count = roomCounts.get(r.code) || 0;
-                  return `
-                    <button type="button" class="examinee-room-chip ${roomFilter === r.code ? 'active' : ''}" data-examinee-room="${r.code}" title="${r.officialName || r.name} (ความจุ ${r.capacity} ที่นั่ง)" style="cursor: pointer;">
-                      <span>ห้อง ${r.code}</span>
-                      <span class="chip-count">${count}/${r.capacity}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            ${roomConfigs.some(r => r.floor === 3) ? `
-              <!-- แถวชั้น 3 (ถ้ามี) -->
+          ${isFloorPickerOpen ? `
+            <div class="examinee-floor-drawer">
+              <!-- แถวชั้น 1 -->
               <div style="display: flex; align-items: flex-start; gap: 10px;">
                 <div style="width: 65px; min-width: 65px; padding-top: 5px;">
-                  <span class="badge" style="background: rgba(59,31,84,0.08); color: var(--brand-purple); font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px; display: inline-block;">ชั้น 3:</span>
+                  <span class="badge" style="background: rgba(59,31,84,0.08); color: var(--brand-purple); font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px; display: inline-block;">ชั้น 1:</span>
                 </div>
                 <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 1;">
-                  ${roomConfigs.filter(r => r.floor === 3).map(r => {
+                  ${floor1Rooms.map(r => {
                     const count = roomCounts.get(r.code) || 0;
                     return `
                       <button type="button" class="examinee-room-chip ${roomFilter === r.code ? 'active' : ''}" data-examinee-room="${r.code}" title="${r.officialName || r.name} (ความจุ ${r.capacity} ที่นั่ง)" style="cursor: pointer;">
@@ -807,14 +1075,32 @@ export function renderExamineesSubTab(appState, appView) {
                   }).join('')}
                 </div>
               </div>
-            ` : ''}
-          </div>
+
+              <!-- แถวชั้น 2 -->
+              <div style="display: flex; align-items: flex-start; gap: 10px;">
+                <div style="width: 65px; min-width: 65px; padding-top: 5px;">
+                  <span class="badge" style="background: rgba(59,31,84,0.08); color: var(--brand-purple); font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px; display: inline-block;">ชั้น 2:</span>
+                </div>
+                <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; flex: 1;">
+                  ${floor2Rooms.map(r => {
+                    const count = roomCounts.get(r.code) || 0;
+                    return `
+                      <button type="button" class="examinee-room-chip ${roomFilter === r.code ? 'active' : ''}" data-examinee-room="${r.code}" title="${r.officialName || r.name} (ความจุ ${r.capacity} ที่นั่ง)" style="cursor: pointer;">
+                        <span>ห้อง ${r.code}</span>
+                        <span class="chip-count">${count}/${r.capacity}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
         </div>
       </div>
 
       <!-- 2.1 แถบข้อมูลสรุปห้องที่กำลังเลือก (Active Room Banner) -->
       ${selectedRoom ? `
-        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border: 1.5px solid rgba(124,58,237,0.3); border-radius: 10px; padding: 12px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div style="background: var(--bg-surface-elevated); border: 1.5px solid rgba(124,58,237,0.3); border-radius: 8px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 14px;">
             <div style="width: 40px; height: 40px; border-radius: 6px; background: var(--primary-600); color: #fff; display: flex; align-items: center; justify-content: center;">
               ${icon('room', 20)}
@@ -828,12 +1114,12 @@ export function renderExamineesSubTab(appState, appView) {
                 </span>
               </div>
               <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
-                ช่วงที่นั่ง: <strong>#${selectedRoom.seatStart || 1} - #${selectedRoom.seatEnd || selectedRoom.capacity}</strong> • ${selectedRoom.description || 'ห้องปฏิบัติการคอมพิวเตอร์ อาคาร 17'}
+                ช่วงที่นั่ง: <strong>#${selectedRoom.seatStart || 1} - #${selectedRoom.seatEnd || selectedRoom.capacity}</strong> • ${activeProjectMeta.name}
               </div>
             </div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-primary btn-sm" id="btn-print-this-room" data-room="${selectedRoom.code}" style="font-size: 12px; font-weight: 700; box-shadow: 0 2px 6px rgba(59,31,84,0.2);">
+            <button class="btn btn-primary btn-sm" id="btn-print-this-room" data-room="${selectedRoom.code}" style="font-size: 12px; font-weight: 700;">
               ${icon('print', 14)} พิมพ์ใบเซ็นชื่อห้อง ${selectedRoom.code} (A4)
             </button>
             <button class="btn btn-secondary btn-sm" id="btn-quick-goto-room-grid" data-room="${selectedRoom.code}" style="font-size: 12px;">
@@ -843,22 +1129,24 @@ export function renderExamineesSubTab(appState, appView) {
         </div>
       ` : ''}
 
-      <!-- 3. เครื่องมือสร้างข้อมูลจำลอง (แสดงเมื่อกดปุ่ม จำลองข้อมูล (Mock)) -->
+      <!-- 3. เครื่องมือสร้างข้อมูลจำลอง (จำลองแยกโครงการ ไม่ผสม ก.พ. กับ คุรุสภา) -->
       ${appView.isExamineeTestToolsOpen ? `
-        <div class="card" style="margin-bottom: 14px; border: 1.5px dashed rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.03);">
+        <div class="card" style="border: 1.5px dashed rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.03);">
           <div class="card-body" style="padding: 12px 18px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <span class="badge badge-warning" style="font-size: 10px; padding: 2px 6px;">ทดสอบระบบ</span>
-                <span style="font-weight: 700; color: var(--brand-purple); font-size: 13px;">เครื่องมือสร้างข้อมูลจำลองผู้เข้าสอบ (Mock Examinee Generator)</span>
-                <span style="font-size: 11.5px; color: var(--text-muted);">สุ่มรายชื่อผู้เข้าสอบ 1-520 คน กระจายลง 10 ห้อง CBT</span>
+                <span style="font-weight: 700; color: var(--brand-purple); font-size: 13px;">เครื่องมือสร้างข้อมูลจำลอง (${activeProjectMeta.name})</span>
+                <span style="font-size: 11.5px; color: var(--text-muted);">สร้างรหัสสอบรูปแบบ <code>${activeProjectMeta.centerCode}2000102</code> (2 หลักศูนย์สอบ + 1 หลักระดับวุฒิ + 6 หลักลำดับ) เฉพาะโครงการนี้</span>
               </div>
               <button class="btn btn-ghost btn-sm" id="btn-close-examinee-mock-tools" type="button" style="padding: 2px 8px; font-size: 12px; color: var(--text-muted); cursor: pointer;">
                 ปิด
               </button>
             </div>
             <div style="font-size: 12.5px; color: var(--text-main); margin-bottom: 10px;">
-              <strong>เลือกรูปแบบข้อมูลจำลอง:</strong> สุ่มชื่อ-นามสกุล ประเภทการสอบ ก.พ./คุรุสภา กลุ่มวิชา เลขบัตรประชาชน (PDPA) พร้อมจัดที่นั่งเรียง 1 ถึง 520 ลง 10 ห้องสอบของอาคาร 17
+              ${activeProject === 'OCSC_69'
+                ? '<strong>ก.พ. ภาค ก.:</strong> สุ่มระดับ ปวช./ปวท./ปวส., ป.ตรี, ป.โท, ป.เอก นั่งคละระดับวุฒิในห้องเดียวกัน (ไม่ใส่สาขาวิชา) และไม่ปนกับคุรุสภา'
+                : '<strong>คุรุสภา 69:</strong> สุ่มกลุ่มวิชาชีพครูลงรอบสอบที่ยังว่าง/ใช้กับคุรุสภาเท่านั้น (ไม่ปนกับ ก.พ.)'}
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
               <button class="btn btn-secondary btn-sm" id="btn-mock-gen-20" type="button" style="background: var(--bg-surface); font-size: 12px;">
@@ -885,20 +1173,19 @@ export function renderExamineesSubTab(appState, appView) {
         </div>
       ` : ''}
 
-      <!-- 4. ส่วนหัวตารางและคำสั่งจัดการข้อมูล / พิมพ์ (Table Header & Toolbar) -->
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--brand-purple); display: flex; align-items: center; gap: 6px;">
-            
-            <span>รายชื่อผู้เข้าสอบ</span>
+      <!-- 4. ส่วนหัวตารางและคำสั่งจัดการข้อมูล / พิมพ์ -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; margin-bottom: 4px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <h3 class="examinee-table-heading">
+            รายชื่อผู้เข้าสอบ • ${activeProjectMeta.shortName}
           </h3>
-          <span class="badge" style="background: rgba(59,31,84,0.08); color: var(--brand-purple); font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 6px;">
+          <span class="badge examinee-count-badge">
             ${roomFilter === 'all' ? `${filtered.length.toLocaleString()} คน` : `ห้อง ${roomFilter} (${filtered.length.toLocaleString()} คน)`}
           </span>
+          ${levelFilter !== 'all' ? `<span class="badge badge-normal" style="font-size: 11.5px;">${levelFilter}</span>` : ''}
         </div>
 
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <!-- Dropdown จัดการไฟล์ CSV -->
           <div class="custom-dropdown" id="dropdown-examinees-actions">
             <button class="btn btn-secondary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="จัดการไฟล์ CSV (นำเข้า/ส่งออก/แม่แบบ)" style="white-space: nowrap; font-size: 12.5px;">
               <span>จัดการข้อมูล CSV</span>
@@ -909,7 +1196,7 @@ export function renderExamineesSubTab(appState, appView) {
                 <span class="dropdown-item-icon">${icon('upload', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">ดาวน์โหลดแม่แบบ CSV</div>
-                  <div class="dropdown-item-desc">ไฟล์ .csv ตัวอย่างพร้อมคอลัมน์มาตรฐาน</div>
+                  <div class="dropdown-item-desc">ไฟล์ .csv ตัวอย่างพร้อมคอลัมน์โครงการสอบ</div>
                 </div>
               </button>
 
@@ -928,7 +1215,7 @@ export function renderExamineesSubTab(appState, appView) {
                 <span class="dropdown-item-icon">${icon('download', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">ส่งออกข้อมูลเป็น CSV</div>
-                  <div class="dropdown-item-desc">ดาวน์โหลดรายชื่อผู้เข้าสอบที่แสดงอยู่</div>
+                  <div class="dropdown-item-desc">ส่งออกรายชื่อตามโครงการ/ตัวกรองปัจจุบัน</div>
                 </div>
               </button>
 
@@ -938,7 +1225,7 @@ export function renderExamineesSubTab(appState, appView) {
                 <span class="dropdown-item-icon">${icon('print', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">พิมพ์ใบเซ็นชื่อเข้าสอบ (A4)</div>
-                  <div class="dropdown-item-desc">จัดรูปแบบแยกห้องและมีช่องเซ็นชื่อ</div>
+                  <div class="dropdown-item-desc">จัดรูปแบบแยกห้องตามตัวกรองที่เลือก</div>
                 </div>
               </button>
 
@@ -946,7 +1233,7 @@ export function renderExamineesSubTab(appState, appView) {
                 <span class="dropdown-item-icon">${icon('room', 14)}</span>
                 <div>
                   <div class="dropdown-item-title">จัดที่นั่งอัตโนมัติ (1 - 520)</div>
-                  <div class="dropdown-item-desc">จัดเรียงที่นั่งให้คนที่ยังไม่มีที่นั่ง</div>
+                  <div class="dropdown-item-desc">จัดเรียงที่นั่งให้คนที่ยังไม่มีที่นั่งในโครงการนี้</div>
                 </div>
               </button>
 
@@ -956,7 +1243,7 @@ export function renderExamineesSubTab(appState, appView) {
                 <span class="dropdown-item-icon">${icon('trash', 14)}</span>
                 <div>
                   <div class="dropdown-item-title" style="color: #dc2626; font-weight: 700;">ล้างผู้เข้าสอบทั้งหมด</div>
-                  <div class="dropdown-item-desc">ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ (ล้างข้อมูลทดลอง)</div>
+                  <div class="dropdown-item-desc">ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ</div>
                 </div>
               </button>
 
@@ -972,22 +1259,21 @@ export function renderExamineesSubTab(appState, appView) {
             </div>
           </div>
 
-          <!-- ปุ่มพิมพ์ใบเซ็นชื่อ (A4) -->
-          <button class="btn btn-secondary btn-sm" id="btn-quick-print-examinees" type="button" style="font-size: 12.5px; font-weight: 600;" title="พิมพ์ใบเซ็นชื่อเข้าสอบ (A4)">
+          <button class="btn btn-secondary btn-sm" id="btn-quick-print-examinees" type="button" style="font-size: 12.5px; font-weight: 600;" title="พิมพ์ใบเซ็นชื่อเข้าสอบ (A4) ตามตัวกรอง">
             ${icon('print', 14)} พิมพ์ใบเซ็นชื่อ (A4)
           </button>
         </div>
       </div>
 
-      <!-- 5. แถบค้นหาและตัวกรอง (Search & Filter Bar) -->
-      <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-surface-elevated, #f8fafc); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+      <!-- 5. แถบค้นหาและตัวกรอง (เพิ่มตัวกรอง ประเภทการสอบ / ระดับวุฒิ ก่อนกดพิมพ์) -->
+      <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-surface-elevated, #f8fafc); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; margin-bottom: 4px; flex-wrap: wrap;">
         <div style="display: flex; gap: 8px; align-items: center; flex: 1; min-width: 280px; flex-wrap: wrap;">
-          <input type="text" id="input-search-examinees" class="form-input" style="max-width: 250px; font-size: 13px;" placeholder="ค้นหาชื่อ, เลขประจำตัวสอบ, กลุ่มวิชา, เลขที่นั่ง..." value="${appView.examineeSearchQuery || ''}">
+          <input type="text" id="input-search-examinees" class="form-input" style="max-width: 220px; font-size: 13px;" placeholder="ค้นหาชื่อ, เลขประจำตัว, ที่นั่ง..." value="${appView.examineeSearchQuery || ''}">
 
           <select id="select-filter-examinee-session" class="form-input" style="width: auto; font-size: 13px;">
-            <option value="all" ${sessionFilter === 'all' ? 'selected' : ''}>รอบสอบทั้งหมด (${sessions.length} รอบ)</option>
-            ${sessions.map(s => `
-              <option value="${s.id}" ${sessionFilter === s.id ? 'selected' : ''}>${s.name || s.id}</option>
+            <option value="all" ${sessionFilter === 'all' ? 'selected' : ''}>รอบสอบ${activeProjectMeta.shortName}ทั้งหมด (${projectSessions.length} รอบ)</option>
+            ${projectSessions.map(s => `
+              <option value="${s.id}" ${String(sessionFilter).toUpperCase() === String(s.id).toUpperCase() ? 'selected' : ''}>${s.name || s.id}</option>
             `).join('')}
           </select>
 
@@ -1004,6 +1290,13 @@ export function renderExamineesSubTab(appState, appView) {
             <option value="unassigned" ${roomFilter === 'unassigned' ? 'selected' : ''}>ยังไม่มีห้อง</option>
           </select>
 
+          <select id="select-filter-examinee-level" class="form-input" style="width: auto; font-size: 13px;" title="กรองตามระดับวุฒิ / กลุ่มวิชา">
+            <option value="all" ${levelFilter === 'all' ? 'selected' : ''}>${activeProject === 'OCSC_69' ? 'ระดับวุฒิทั้งหมด (ก.พ.)' : 'กลุ่มวิชาทั้งหมด (คุรุสภา)'}</option>
+            ${Array.from(levelOptionMap.entries()).map(([label, cnt]) => `
+              <option value="${label}" ${levelFilter === label ? 'selected' : ''}>${label} (${cnt})</option>
+            `).join('')}
+          </select>
+
           <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-main); cursor: pointer; user-select: none;">
             <input type="checkbox" id="chk-filter-unseated" ${unseatedOnly ? 'checked' : ''}>
             <span>เฉพาะไม่มีที่นั่ง</span>
@@ -1014,13 +1307,13 @@ export function renderExamineesSubTab(appState, appView) {
             <span>ต้องการดูแลพิเศษ</span>
           </label>
 
-          <label class="pdpa-toggle-switch" title="สลับการซ่อน/แสดงเลขบัตรประชาชนตามหลัก PDPA" style="margin-left: 4px;">
+          <label class="pdpa-toggle-switch" title="สลับการซ่อน/แสดงเลขบัตรประชาชนทั้งหน้าตามหลัก PDPA" style="margin-left: 2px;">
             <input type="checkbox" id="btn-toggle-examinee-pdpa" ${appView.maskPDPA ? 'checked' : ''}>
             <span class="pdpa-slider"></span>
-            <span class="pdpa-label">${appView.maskPDPA ? 'ซ่อน PDPA' : 'แสดงข้อมูล'}</span>
+            <span class="pdpa-label">${appView.maskPDPA ? 'ซ่อน PDPA' : 'แสดงเลขบัตรทั้งหมด'}</span>
           </label>
 
-          ${(query || sessionFilter !== 'all' || roomFilter !== 'all' || unseatedOnly || specialNeedsOnly) ? `
+          ${(query || sessionFilter !== 'all' || roomFilter !== 'all' || levelFilter !== 'all' || summaryFilter !== 'all' || unseatedOnly || specialNeedsOnly) ? `
             <button class="btn btn-secondary btn-sm" id="btn-clear-examinee-filters" style="font-size: 12px;">ล้างตัวกรอง</button>
           ` : ''}
         </div>
@@ -1046,30 +1339,32 @@ export function renderExamineesSubTab(appState, appView) {
         <div class="table-wrapper" style="border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; overflow-x: auto; background: var(--bg-surface, #fff);">
           <table class="data-table" style="width: 100%; font-size: 13px;">
             <thead>
-              <tr style="background: #faf5ff; border-bottom: 2px solid #e9d5ff;">
-                <th style="width: 70px; text-align: center; color: var(--brand-purple);">ที่นั่ง</th>
-                <th style="width: 130px; color: var(--brand-purple);">เลขประจำตัวสอบ</th>
-                <th style="width: 145px; color: var(--brand-purple);">เลขบัตรประชาชน</th>
-                <th style="min-width: 180px; color: var(--brand-purple);">ชื่อ - นามสกุล</th>
-                <th style="min-width: 170px; color: var(--brand-purple);">ประเภทการสอบ / กลุ่มวิชา</th>
-                <th style="width: 110px; color: var(--brand-purple);">รอบสอบ</th>
-                <th style="width: 130px; color: var(--brand-purple);">ห้องสอบ</th>
-                <th style="width: 100px; text-align: center; color: var(--brand-purple);">สถานะ</th>
-                <th style="text-align: center; width: 95px; color: var(--brand-purple);">จัดการ</th>
+              <tr class="examinee-table-head-row">
+                <th style="width: 70px; text-align: center;">ที่นั่ง</th>
+                <th style="width: 145px;">เลขประจำตัวสอบ</th>
+                <th style="width: 185px;">เลขบัตรประชาชน (PDPA)</th>
+                <th style="min-width: 175px;">ชื่อ - นามสกุล</th>
+                <th style="min-width: 190px;">${activeProject === 'OCSC_69' ? 'ระดับวุฒิที่สมัครสอบ (ก.พ.)' : 'ประเภทการสอบ / กลุ่มวิชา'}</th>
+                <th style="width: 90px;">รอบสอบ</th>
+                <th style="width: 125px;">ห้องสอบ</th>
+                <th style="width: 95px; text-align: center;">สถานะ</th>
+                <th style="text-align: center; width: 95px;">จัดการ</th>
               </tr>
             </thead>
             <tbody>
               ${pageItems.length === 0 ? `
                 <tr>
                   <td colspan="9" style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
-                    
-                    <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">ไม่พบข้อมูลผู้เข้าสอบตามเงื่อนไขที่เลือก</div>
+                    <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">ไม่พบข้อมูลผู้เข้าสอบใน ${activeProjectMeta.name}</div>
                     <div style="font-size: 13px; margin-top: 4px; color: var(--text-muted);">
-                      ${roomFilter !== 'all' ? `ยังไม่มีผู้เข้าสอบถูกจัดลงห้อง ${roomFilter} หรือเงื่อนไขตัวกรองไม่ตรง` : 'คุณสามารถกด "เพิ่มผู้เข้าสอบ" หรือใช้ "เครื่องมือจำลอง" ด้านบนเพื่อสร้างข้อมูล'}
+                      ${roomFilter !== 'all' ? `ยังไม่มีผู้เข้าสอบถูกจัดลงห้อง ${roomFilter} หรือเงื่อนไขตัวกรองไม่ตรง` : 'คุณสามารถกด "เพิ่มผู้เข้าสอบ" หรือใช้ "จำลองข้อมูล (Mock)" เพื่อสร้างข้อมูลเฉพาะโครงการนี้ได้'}
                     </div>
                   </td>
                 </tr>
-              ` : pageItems.map(e => `
+              ` : pageItems.map(e => {
+                const isRowRevealed = !appView.maskPDPA || unmaskedSet.has(String(e.id));
+                const std = getStandardizedExamTrack({ ...e });
+                return `
                 <tr style="transition: background 0.1s ease;">
                   <td style="text-align: center;">
                     ${e.seatNumber !== null && e.seatNumber !== undefined && e.seatNumber !== '' ? `
@@ -1078,32 +1373,34 @@ export function renderExamineesSubTab(appState, appView) {
                       <span class="badge-unseated" style="font-size: 11px; background: rgba(239, 68, 68, 0.12); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.3); padding: 2px 6px; border-radius: 4px;">ยังไม่มี</span>
                     `}
                   </td>
-                  <td style="font-family: monospace; font-weight: 700; color: var(--brand-purple);">
+                  <td class="examinee-id-cell" style="font-family: monospace; font-weight: 700; white-space: nowrap;">
                     ${e.id}
                     ${e.isMock ? `<span class="badge-mock" style="font-size: 10px; margin-left: 3px; padding: 1px 5px; background: rgba(229, 168, 35, 0.15); color: #b45309; border: 1px solid rgba(229, 168, 35, 0.4); border-radius: 3px;" title="ข้อมูลจำลองสำหรับทดสอบระบบ">MOCK</span>` : ''}
                   </td>
-                  <td style="font-family: monospace; font-size: 12px; color: var(--text-muted);">
-                    ${maskCitizenId(e.citizenId, appView.maskPDPA)}
+                  <td style="font-family: monospace; font-size: 12px; color: var(--text-muted); white-space: nowrap;">
+                    <div style="display: inline-flex; align-items: center; gap: 6px;">
+                      <span>${maskCitizenId(e.citizenId, !isRowRevealed)}</span>
+                      ${appView.maskPDPA ? `
+                        <button type="button" class="btn-examinee-eye ${isRowRevealed ? 'is-revealed' : ''}" data-action="toggle-examinee-eye" data-id="${e.id}" title="${isRowRevealed ? 'ซ่อนเลขบัตรประชาชน' : 'ดูเลขบัตรประชาชน 13 หลัก'}" aria-label="${isRowRevealed ? 'ซ่อนเลขบัตรประชาชน' : 'ดูเลขบัตรประชาชน'}">
+                          ${icon(isRowRevealed ? 'eye-off' : 'eye', 13)}
+                        </button>
+                      ` : ''}
+                    </div>
                   </td>
                   <td>
                     <div style="font-weight: 700; color: var(--text-main);">${e.title || ''}${e.firstName} ${e.lastName}</div>
                     ${e.specialNeeds ? `<div style="font-size: 11px; color: #7e22ce; font-weight: 600; margin-top: 2px;">${e.specialNeeds}</div>` : ''}
                   </td>
                   <td>
-                    ${(() => {
-                      const std = getStandardizedExamTrack(e);
-                      return `
-                        <div style="font-weight: 500; color: var(--text-main);">${std.track}</div>
-                        <div style="font-size: 11px; color: var(--text-muted);">${std.major}</div>
-                      `;
-                    })()}
+                    <div style="font-weight: 600; color: var(--text-main);">${std.track}</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">${std.major || std.subLabel}</div>
                   </td>
                   <td>
                     <span class="badge badge-normal" style="font-size: 11px;">${e.sessionId || '-'}</span>
                   </td>
                   <td>
                     ${e.roomCode ? `
-                      <div style="font-weight: 700; color: var(--brand-purple);">ห้อง ${e.roomCode}</div>
+                      <div class="examinee-room-cell" style="font-weight: 700;">ห้อง ${e.roomCode}</div>
                       <div style="font-size: 11px; color: var(--text-muted);">ชั้น ${e.floor || 1}</div>
                     ` : `
                       <span style="color: var(--text-muted); font-size: 12px;">ยังไม่ระบุ</span>
@@ -1119,11 +1416,12 @@ export function renderExamineesSubTab(appState, appView) {
                     `)}
                   </td>
                   <td style="text-align: center; white-space: nowrap;">
-                    <button class="btn btn-secondary btn-sm" data-action="edit-examinee" data-id="${e.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขข้อมูล" title="แก้ไข" aria-label="แก้ไข">${icon('edit', 13)}</button>
-                    <button class="btn btn-ghost-danger btn-sm" data-action="delete-examinee" data-id="${e.id}" style="padding: 3px 7px; font-size: 12px;" title="ลบข้อมูล" title="ลบ" aria-label="ลบ">${icon('trash', 13)}</button>
+                    <button class="btn btn-secondary btn-sm" data-action="edit-examinee" data-id="${e.id}" style="padding: 3px 8px; font-size: 12px;" title="แก้ไขข้อมูล" aria-label="แก้ไข">${icon('edit', 13)}</button>
+                    <button class="btn btn-ghost-danger btn-sm" data-action="delete-examinee" data-id="${e.id}" style="padding: 3px 7px; font-size: 12px;" title="ลบข้อมูล" aria-label="ลบ">${icon('trash', 13)}</button>
                   </td>
                 </tr>
-              `).join('')}
+              `;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -1132,8 +1430,11 @@ export function renderExamineesSubTab(appState, appView) {
       <!-- 7. รายการแบบการ์ดสำหรับหน้าจอมือถือ (Mobile Cards View) -->
       <div class="examinee-mobile-card-list">
         ${pageItems.length === 0 ? `
-          <div style="text-align: center; padding: 24px; color: var(--text-muted);">ไม่พบข้อมูลผู้เข้าสอบ</div>
-        ` : pageItems.map(e => `
+          <div style="text-align: center; padding: 24px; color: var(--text-muted);">ไม่พบข้อมูลผู้เข้าสอบใน ${activeProjectMeta.name}</div>
+        ` : pageItems.map(e => {
+          const isRowRevealed = !appView.maskPDPA || unmaskedSet.has(String(e.id));
+          const std = getStandardizedExamTrack({ ...e });
+          return `
           <div class="examinee-mobile-card" style="background: var(--bg-surface, #fff); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
               <div>
@@ -1151,9 +1452,16 @@ export function renderExamineesSubTab(appState, appView) {
             </div>
 
             <div style="font-size: 12.5px; color: var(--text-body); margin-top: 4px;">
-              <div>${e.faculty || '-'} (${e.major || ''})</div>
+              <div>${std.track}${std.major ? ` (${std.major})` : ''}</div>
               <div>ห้องสอบ: <strong>${e.roomCode ? `ห้อง ${e.roomCode} (ชั้น ${e.floor || 1})` : 'ยังไม่ระบุ'}</strong> • รอบ: ${e.sessionId}</div>
-              <div>เลขบัตร: ${maskCitizenId(e.citizenId, appView.maskPDPA)}</div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span>เลขบัตร: ${maskCitizenId(e.citizenId, !isRowRevealed)}</span>
+                ${appView.maskPDPA ? `
+                  <button type="button" class="btn-examinee-eye ${isRowRevealed ? 'is-revealed' : ''}" data-action="toggle-examinee-eye" data-id="${e.id}" title="${isRowRevealed ? 'ซ่อนเลขบัตร' : 'ดูเลขบัตร'}">
+                    ${icon(isRowRevealed ? 'eye-off' : 'eye', 12)}
+                  </button>
+                ` : ''}
+              </div>
               ${e.specialNeeds ? `<div style="color: #7e22ce; font-size: 11.5px; margin-top: 2px;">${e.specialNeeds}</div>` : ''}
             </div>
 
@@ -1162,12 +1470,13 @@ export function renderExamineesSubTab(appState, appView) {
               <button class="btn btn-ghost-danger btn-sm" data-action="delete-examinee" data-id="${e.id}" style="font-size: 12px;">${icon('trash', 13)} ลบ</button>
             </div>
           </div>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
 
       <!-- 8. การแบ่งหน้าแบบกะทัดรัด (Compact Pagination Controls) -->
       ${totalPages > 1 ? `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 10px;">
           <div style="font-size: 12.5px; color: var(--text-muted);">
             หน้า <strong>${safePage}</strong> จาก <strong>${totalPages}</strong> หน้า (ทั้งหมด ${filtered.length} คน)
           </div>
@@ -1193,19 +1502,58 @@ export function renderExamineeModal(data = null, appState, appView) {
   const sessions = appState.sessions || [];
   const rooms = appState.rooms || [];
 
+  const modalProject = ex.examProject
+    ? (ex.examProject === 'KSP_69' ? 'KSP_69' : 'OCSC_69')
+    : (ex.id ? inferExamProject(ex) : (appView?.examineeProject === 'KSP_69' ? 'KSP_69' : 'OCSC_69'));
+  const isKSP = modalProject === 'KSP_69';
+  const std = getStandardizedExamTrack({ ...ex, examProject: modalProject });
+
+  // ตรวจสอบรอบสอบที่เป็นของโครงการที่เลือกเท่านั้น (ห้ามจัด ก.พ. และ คุรุสภา ปะปนรอบ/ห้องเดียวกัน)
+  const projectSessions = sessions.filter(s => getSessionProject(s) === modalProject);
+  const selectableSessions = projectSessions.length > 0 ? projectSessions : sessions;
+  const sessionProjectUsage = new Map();
+  sessions.forEach(s => {
+    const sKey = String(s.id || '').toUpperCase();
+    if (sKey) sessionProjectUsage.set(sKey, getSessionProject(s));
+  });
+  (appState.examinees || []).forEach(item => {
+    if (isEdit && String(item.id) === String(ex.id)) return;
+    const sKey = String(item.sessionId || '').toUpperCase();
+    if (sKey && !sessionProjectUsage.has(sKey)) {
+      sessionProjectUsage.set(sKey, inferExamProject(item));
+    }
+  });
+
+  const defaultSessionId = (ex.sessionId && selectableSessions.some(s => String(s.id).toUpperCase() === String(ex.sessionId).toUpperCase()))
+    ? ex.sessionId
+    : (selectableSessions[0]?.id || sessions[0]?.id || 'S01');
+
+  const defaultIdPlaceholder = isKSP ? 'เช่น 201000001' : 'เช่น 102000102';
+
   return `
     <div class="modal-overlay" id="modal-examinee-form-overlay">
-      <div class="modal-content" style="max-width: 640px; width: 95vw;">
+      <div class="modal-content" style="max-width: 650px; width: 95vw;">
         <div class="modal-header">
           <div class="card-title">${isEdit ? `${icon('edit', 13)} แก้ไขข้อมูลผู้เข้าสอบ (${ex.id})` : 'เพิ่มผู้เข้าสอบใหม่'}</div>
           <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
         </div>
 
         <form id="form-master-examinee" style="padding: 16px 20px;">
+          <div style="margin-bottom: 12px;">
+            <label class="form-label" style="font-weight: 600; font-size: 13px;">โครงการสอบ <span style="color: red;">*</span></label>
+            <select name="examProject" id="examinee-modal-project" class="form-input" style="font-size: 13px; font-weight: 600;">
+              <option value="OCSC_69" ${!isKSP ? 'selected' : ''}>โครงการสอบ ก.พ. 69 (ภาค ก. • สำนักงาน ก.พ.)</option>
+              <option value="KSP_69" ${isKSP ? 'selected' : ''}>โครงการสอบคุรุสภา 69 (วิชาชีพครู • สำนักงานเลขาธิการคุรุสภา)</option>
+            </select>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;">
+              * แยกโครงการสอบอิสระ ห้ามจัดผู้เข้าสอบ ก.พ. และ คุรุสภา ลงในรอบหรือห้องสอบเดียวกัน
+            </div>
+          </div>
+
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
             <div>
               <label class="form-label" style="font-weight: 600; font-size: 13px;">เลขประจำตัวผู้เข้าสอบ <span style="color: red;">*</span></label>
-              <input type="text" name="id" class="form-input" style="font-size: 13px;" required value="${ex.id || ''}" placeholder="เช่น 69011234001" ${isEdit ? 'readonly style="background:#f1f5f9;"' : ''}>
+              <input type="text" name="id" class="form-input" style="font-size: 13px; font-family: monospace;" required value="${ex.id || ''}" placeholder="${defaultIdPlaceholder}" ${isEdit ? 'readonly style="background:#f1f5f9;"' : ''}>
             </div>
             <div>
               <label class="form-label" style="font-weight: 600; font-size: 13px;">เลขประจำตัวประชาชน (13 หลัก)</label>
@@ -1233,24 +1581,42 @@ export function renderExamineeModal(data = null, appState, appView) {
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+          <div style="display: grid; grid-template-columns: ${isKSP ? '1fr 1fr' : '1fr'}; gap: 12px; margin-bottom: 12px;">
             <div>
-              <label class="form-label" style="font-weight: 600; font-size: 13px;">ประเภทการสอบ / วุฒิการศึกษา</label>
-              <input type="text" name="faculty" class="form-input" style="font-size: 13px;" value="${ex.faculty || 'สอบ ก.พ. (ระดับปริญญาตรี)'}" placeholder="เช่น สอบ ก.พ. (ระดับปริญญาตรี) หรือ สอบคุรุสภา (วิชาชีพครู)">
+              <label class="form-label" style="font-weight: 600; font-size: 13px;">${isKSP ? 'ประเภทการสอบ' : 'ระดับวุฒิที่สมัครสอบ (ก.พ. ภาค ก.)'}</label>
+              ${isKSP ? `
+                <input type="text" name="faculty" class="form-input" style="font-size: 13px;" value="สอบคุรุสภา (วิชาชีพครู)" readonly>
+              ` : `
+                <select name="faculty" class="form-input" style="font-size: 13px;">
+                  ${OCSC_LEVEL_OPTIONS.map(opt => `
+                    <option value="${opt.label}" ${std.track === opt.label ? 'selected' : ''}>${opt.label}</option>
+                  `).join('')}
+                </select>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">ก.พ. ภาค ก. สอบรวม 3 ชม. (เนื้อหาเดียวกันตามระดับวุฒิ ไม่แยกสาขาวิชา และนั่งคละระดับในห้องเดียวกันได้)</div>
+              `}
             </div>
-            <div>
-              <label class="form-label" style="font-weight: 600; font-size: 13px;">สาขาวิชาเอก / กลุ่มวิชา</label>
-              <input type="text" name="major" class="form-input" style="font-size: 13px;" value="${ex.major || 'สาขาวิชาวิทยาการคอมพิวเตอร์'}" placeholder="เช่น สาขาวิชานิติศาสตร์ หรือ กลุ่มวิชาคอมพิวเตอร์ศึกษา">
-            </div>
+            ${isKSP ? `
+              <div>
+                <label class="form-label" style="font-weight: 600; font-size: 13px;">กลุ่มวิชา / วิชาเอก</label>
+                <select name="major" class="form-input" style="font-size: 13px;">
+                  ${KSP_SUBJECT_GROUPS.map(g => `
+                    <option value="${g}" ${(std.major === g || (!std.major && g === KSP_SUBJECT_GROUPS[0])) ? 'selected' : ''}>${g}</option>
+                  `).join('')}
+                </select>
+              </div>
+            ` : `<input type="hidden" name="major" value="">`}
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr 100px; gap: 12px; margin-bottom: 12px;">
             <div>
-              <label class="form-label" style="font-weight: 600; font-size: 13px;">รอบการสอบ <span style="color: red;">*</span></label>
+              <label class="form-label" style="font-weight: 600; font-size: 13px;">รอบการสอบ (${EXAM_PROJECTS[modalProject]?.shortName}) <span style="color: red;">*</span></label>
               <select name="sessionId" class="form-input" style="font-size: 13px;" required>
-                ${sessions.map(s => `
-                  <option value="${s.id}" ${(ex.sessionId === s.id || (!ex.sessionId && s.id === 's1')) ? 'selected' : ''}>${s.name || s.id}</option>
-                `).join('')}
+                ${selectableSessions.map(s => {
+                  const usedBy = sessionProjectUsage.get(String(s.id).toUpperCase());
+                  const hasConflict = usedBy && usedBy !== modalProject;
+                  const conflictLabel = hasConflict ? ` (สงวนไว้สำหรับ ${EXAM_PROJECTS[usedBy]?.shortName})` : '';
+                  return `<option value="${s.id}" ${hasConflict ? 'disabled' : ''} ${String(defaultSessionId).toUpperCase() === String(s.id).toUpperCase() ? 'selected' : ''}>${s.name || s.id}${conflictLabel}</option>`;
+                }).join('')}
               </select>
             </div>
             <div>
@@ -1301,4 +1667,615 @@ export function renderExamineeModal(data = null, appState, appView) {
       </div>
     </div>
   `;
+}
+
+// --- พรีวิวและสั่งพิมพ์เอกสารผู้เข้าสอบทางการในหน้า ส่งออก/พิมพ์ ---
+// รองรับ 2 แบบ:
+// 1. mode = 'examinee-reg'  -> ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (แยกโต๊ะลงทะเบียน 1-10)
+// 2. mode = 'examinee-room' -> ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ (ดึงกรรมการคุมสอบประจำห้อง 2-3 คน + สรุปยอด + ช่องลงนาม)
+export function renderExamineeOfficialSheetsPreview({ mode = 'examinee-room', appState, sessionId = null, roomCode = '17108', maskPDPA = false }) {
+  const isRegSheet = mode === 'examinee-reg';
+  const sessions = appState.sessions || [];
+  const examinees = appState.examinees || [];
+  const rooms = appState.rooms || [];
+  const roomConfigs = (REAL_EXAM_ROOM_CONFIGS || []).slice(0, 10);
+
+  // เลือกรอบเริ่มต้นจากรอบที่มีผู้เข้าสอบอยู่จริงก่อน
+  const defaultSessId = sessionId
+    || examinees[0]?.sessionId
+    || sessions[0]?.id
+    || 'S01';
+  const targetSession = sessions.find(s => String(s.id).toUpperCase() === String(defaultSessId).toUpperCase())
+    || sessions[0]
+    || { id: defaultSessId, name: 'รอบที่ 1 (รอบเช้า)', date: '2026-03-27', startTime: '2026-03-27T08:00:00+07:00', endTime: '2026-03-27T12:30:00+07:00' };
+
+  const sessProj = getSessionProject(targetSession);
+  const subtitleText = sessProj === 'KSP_69'
+    ? 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู ด้วยระบบอิเล็กทรอนิกส์ (e-Exam) สำนักงานเลขาธิการคุรุสภา ประจำปี 2569'
+    : 'การจัดสอบภาคความรู้ความสามารถทั่วไป ด้วยระบบอิเล็กทรอนิกส์ (e-Exam) สำนักงาน ก.พ. ประจำปี 2569 ครั้งที่ 1';
+
+  const dateThai = formatThaiDate(targetSession.date);
+  const timeRange = formatThaiTimeRange(targetSession.startTime, targetSession.endTime);
+
+  const sessionExaminees = examinees.filter(e => String(e.sessionId || '').toUpperCase() === String(targetSession.id).toUpperCase());
+
+  // รวมรายการห้องจาก rooms + config มาตรฐาน 10 ห้อง
+  const mergedRooms = (rooms.length > 0 ? rooms : roomConfigs).map((rm, idx) => {
+    const code = rm.roomCode || rm.code || rm.id;
+    const cfg = roomConfigs.find(c => c.code === code) || {};
+    return {
+      ...cfg,
+      ...rm,
+      code,
+      roomNumber: rm.roomNumber || cfg.roomNumber || (idx + 1),
+      floor: rm.floor || cfg.floor || 1,
+      capacity: rm.capacity || cfg.capacity || 40
+    };
+  });
+
+  const targetRooms = (!roomCode || roomCode === 'all')
+    ? mergedRooms.filter(rm => sessionExaminees.some(e => (e.roomCode || e.roomId) === rm.code || (e.roomId === rm.id)))
+    : mergedRooms.filter(rm => rm.code === roomCode);
+
+  const activeAssignments = (appState.confirmedAssignments && appState.confirmedAssignments.length > 0)
+    ? appState.confirmedAssignments
+    : (appState.assignments || []);
+  const proctorMap = new Map((appState.proctors || []).map(p => [p.id, p]));
+
+  const formatCitizenForSheet = (citId) => {
+    if (!citId) return '-';
+    if (maskPDPA) return maskCitizenId(citId, true);
+    const digits = String(citId).replace(/\D/g, '');
+    return digits.length === 13 ? digits : citId;
+  };
+  const getCitizenAttrs = (citId) => {
+    if (!citId) return '';
+    const digits = String(citId).replace(/\D/g, '');
+    const full = digits.length === 13 ? digits : String(citId);
+    const masked = maskCitizenId(citId, true);
+    return ` data-cid-full="${full}" data-cid-masked="${masked}"`;
+  };
+
+  const renderSingleSheetHtml = (rm, sheetMode = mode, targetSess = targetSession) => {
+    const isRegMode = sheetMode === 'examinee-reg';
+    const sessProjInner = getSessionProject(targetSess);
+    const subtitleInner = sessProjInner === 'KSP_69'
+      ? 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู ด้วยระบบอิเล็กทรอนิกส์ (e-Exam) สำนักงานเลขาธิการคุรุสภา ประจำปี 2569'
+      : 'การจัดสอบภาคความรู้ความสามารถทั่วไป ด้วยระบบอิเล็กทรอนิกส์ (e-Exam) สำนักงาน ก.พ. ประจำปี 2569 ครั้งที่ 1';
+    const dateInner = formatThaiDate(targetSess.date);
+    const timeInner = formatThaiTimeRange(targetSess.startTime, targetSess.endTime);
+    const sessExaminees = examinees.filter(e => String(e.sessionId || '').toUpperCase() === String(targetSess.id).toUpperCase());
+
+    const rmCode = rm.code;
+    const deskNo = rm.roomNumber || 1;
+    const roomExaminees = sessExaminees
+      .filter(e => e.roomCode === rmCode || (rm.id && e.roomId === rm.id))
+      .sort((a, b) => (Number(a.seatNumber) || 9999) - (Number(b.seatNumber) || 9999));
+
+    const totalEligible = roomExaminees.length;
+    const absentCount = roomExaminees.filter(e => e.status === 'absent').length;
+    const presentCount = Math.max(0, totalEligible - absentCount);
+
+    // ดึงกรรมการคุมสอบประจำห้องสอบ (2-3 คน เรียงหัวหน้าห้องขึ้นก่อน)
+    const alloc = (appState.allocations || []).find(a =>
+      String(a.sessionId || '').toUpperCase() === String(targetSess.id).toUpperCase() &&
+      (a.roomId === rm.id || a.roomCode === rmCode)
+    );
+    const roomAssigns = activeAssignments
+      .filter(a => {
+        if (alloc && a.allocationId === alloc.id) return true;
+        return String(a.sessionId || '').toUpperCase() === String(targetSess.id).toUpperCase() &&
+          (a.roomId === rm.id || a.roomCode === rmCode) &&
+          a.role !== 'reserve';
+      })
+      .sort((a, b) => {
+        if (a.role === 'chief' && b.role !== 'chief') return -1;
+        if (a.role !== 'chief' && b.role === 'chief') return 1;
+        return (a.orderIndex || 99) - (b.orderIndex || 99);
+      });
+
+    const proctorsInRoom = roomAssigns.map(asg => {
+      const p = proctorMap.get(asg.proctorId);
+      if (!p) return { fullName: asg.proctorId, dept: '' };
+      const titlePrefix = p.academicTitle ? `${p.academicTitle} ` : '';
+      return {
+        fullName: `${titlePrefix}${p.firstName} ${p.lastName}`.trim(),
+        dept: p.department || p.mainUnit || ''
+      };
+    });
+
+    if (isRegMode) {
+      return `
+        <article class="export-a4-page" data-room="${rmCode}" data-session="${targetSess.id}" data-mode="examinee-reg">
+          <header class="a4-doc-header">
+            <h1 class="a4-doc-title">ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ</h1>
+            <p class="a4-doc-subtitle">${subtitleInner}</p>
+            <div class="a4-meta-row">
+              <span>สนามสอบ: มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
+              <span>&bull;</span>
+              <span>อาคาร: อาคารนวัตปัญญา (อาคาร 17)</span>
+              <span>&bull;</span>
+              <span><strong class="a4-accent-desk">โต๊ะลงทะเบียนที่ ${deskNo}</strong> (ห้องสอบ ${rmCode})</span>
+            </div>
+            <div class="a4-meta-row">
+              <span>วันที่จัดสอบ: ${dateInner}</span>
+              <span>&bull;</span>
+              <span>รอบ: ${targetSess.name || targetSess.id} (${timeInner})</span>
+            </div>
+          </header>
+
+          <table class="a4-doc-table">
+            <thead>
+              <tr>
+                <th style="width: 6%;">ลำดับ</th>
+                <th style="width: 15%;">เลขประจำตัวสอบ</th>
+                <th style="width: 17%;">เลขบัตรประชาชน</th>
+                <th style="width: 32%;">ชื่อ - สกุล</th>
+                <th style="width: 9%;">ที่นั่งสอบ</th>
+                <th style="width: 21%;">ลายมือชื่อผู้เข้าสอบ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${roomExaminees.length === 0 ? `
+                <tr>
+                  <td colspan="6" class="a4-empty-cell">ยังไม่มีรายชื่อผู้เข้าสอบในโต๊ะลงทะเบียนนี้ (รอบ ${targetSess.id})</td>
+                </tr>
+              ` : roomExaminees.map((ex, idx) => `
+                <tr>
+                  <td class="center a4-nowrap">${idx + 1}</td>
+                  <td class="center mono a4-nowrap">${ex.id || '-'}</td>
+                  <td class="center mono a4-nowrap"${getCitizenAttrs(ex.citizenId)}>${formatCitizenForSheet(ex.citizenId)}</td>
+                  <td class="a4-nowrap">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
+                  <td class="center seat-bold a4-nowrap">${ex.seatNumber !== null && ex.seatNumber !== undefined ? ex.seatNumber : '-'}</td>
+                  <td></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </article>
+      `;
+    }
+
+    const sigCount = proctorsInRoom.length > 0 ? proctorsInRoom.length : 2;
+    return `
+      <article class="export-a4-page" data-room="${rmCode}" data-session="${targetSess.id}" data-mode="examinee-room">
+        <header class="a4-doc-header">
+          <h1 class="a4-doc-title">ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ</h1>
+          <p class="a4-doc-subtitle">${subtitleInner}</p>
+          <div class="a4-meta-row">
+            <span>สนามสอบ: มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
+            <span>&bull;</span>
+            <span>อาคาร: อาคารนวัตปัญญา (อาคาร 17) ชั้น ${rm.floor || 1}</span>
+            <span>&bull;</span>
+            <span><strong class="a4-accent-room">ห้องสอบ: ${rmCode}</strong> (${rm.capacity || 40} ที่นั่ง)</span>
+          </div>
+          <div class="a4-meta-row">
+            <span>วันที่จัดสอบ: ${dateInner}</span>
+            <span>&bull;</span>
+            <span>รอบ: ${targetSess.name || targetSess.id} (${timeInner})</span>
+          </div>
+        </header>
+
+        <div class="a4-proctor-box">
+          <div class="a4-proctor-box-title">กรรมการคุมสอบประจำห้องสอบ:</div>
+          <div class="a4-proctor-list">
+            ${proctorsInRoom.length > 0 ? proctorsInRoom.map((pr, idx) => `
+              <span class="a4-proctor-item">
+                <strong>${idx + 1}. ${pr.fullName}</strong>${pr.dept ? ` <span class="a4-proctor-dept">(${pr.dept})</span>` : ''}
+              </span>
+            `).join('') : `
+              <span class="a4-proctor-item" style="color: #64748b;">ยังไม่ได้จัดกรรมการคุมสอบประจำห้อง ${rmCode} ในรอบ ${targetSess.id}</span>
+            `}
+          </div>
+        </div>
+
+        <table class="a4-doc-table">
+          <thead>
+            <tr>
+              <th style="width: 5%;">ลำดับ</th>
+              <th style="width: 13%;">เลขประจำตัวสอบ</th>
+              <th style="width: 16%;">เลขบัตรประชาชน</th>
+              <th style="width: 30%;">ชื่อ - สกุล</th>
+              <th style="width: 8%;">ที่นั่งสอบ</th>
+              <th style="width: 18%;">ลายมือชื่อผู้เข้าสอบ</th>
+              <th style="width: 10%;">หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${roomExaminees.length === 0 ? `
+              <tr>
+                <td colspan="7" class="a4-empty-cell">ยังไม่มีรายชื่อผู้เข้าสอบในห้อง ${rmCode} (รอบ ${targetSess.id})</td>
+              </tr>
+            ` : roomExaminees.map((ex, idx) => {
+              const rawNote = String(ex.notes || '').trim();
+              const cleanNote = (!rawNote || /^ชุดข้อมูลจำลอง/.test(rawNote) || ex.isMock) ? '' : rawNote;
+              return `
+              <tr>
+                <td class="center a4-nowrap">${idx + 1}</td>
+                <td class="center mono a4-nowrap">${ex.id || '-'}</td>
+                <td class="center mono a4-nowrap"${getCitizenAttrs(ex.citizenId)}>${formatCitizenForSheet(ex.citizenId)}</td>
+                <td class="a4-nowrap">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
+                <td class="center seat-bold a4-nowrap">${ex.seatNumber !== null && ex.seatNumber !== undefined ? ex.seatNumber : '-'}</td>
+                <td></td>
+                <td class="center a4-nowrap">${ex.status === 'absent' ? '<span class="a4-absent-text">ขาดสอบ</span>' : cleanNote}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+
+        <footer class="a4-doc-footer">
+          <div class="a4-summary-bar">
+            <span>จำนวนผู้มีสิทธิเข้าสอบ: <strong>${totalEligible}</strong> คน</span>
+            <span>จำนวนผู้เข้าสอบ: <strong>${presentCount}</strong> คน</span>
+            <span>จำนวนผู้ขาดสอบ: <strong>${absentCount}</strong> คน</span>
+          </div>
+          <div class="a4-signatures-grid cols-${Math.min(3, Math.max(2, sigCount))}">
+            ${Array.from({ length: sigCount }).map((_, idx) => {
+              const pr = proctorsInRoom[idx];
+              const nameText = pr ? pr.fullName : '...........................................';
+              return `
+                <div class="a4-sig-block">
+                  <div class="a4-sig-line">ลงชื่อ..................................................</div>
+                  <div class="a4-sig-name">(${nameText})</div>
+                  <div class="a4-sig-role">กรรมการคุมสอบคนที่ ${idx + 1}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </footer>
+      </article>
+    `;
+  };
+
+  if (appState && appState._buildSheetsBundleOnly) {
+    const activeSessions = sessions.filter(s =>
+      String(s.id).toUpperCase() === String(targetSession.id).toUpperCase() ||
+      examinees.some(e => String(e.sessionId || '').toUpperCase() === String(s.id).toUpperCase())
+    );
+    const allPages = [];
+    (activeSessions.length ? activeSessions : [targetSession]).forEach(sess => {
+      mergedRooms.forEach(rm => {
+        allPages.push(renderSingleSheetHtml(rm, 'examinee-reg', sess));
+        allPages.push(renderSingleSheetHtml(rm, 'examinee-room', sess));
+      });
+    });
+    return {
+      allPagesHtml: allPages.join('\n'),
+      sessions: activeSessions.length ? activeSessions : [targetSession],
+      targetSession,
+      mergedRooms,
+      examinees
+    };
+  }
+
+  return `
+    <div class="export-doc-preview-shell">
+      <!-- Top Preview Control Bar -->
+      <div class="export-doc-preview-bar">
+        <div class="export-doc-bar-left">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-preview-back" title="กลับหน้ารวมเอกสาร">
+            ${icon('chevron-left', 15)} กลับ
+          </button>
+          <div>
+            <h2 class="export-doc-bar-title">
+              ${isRegSheet ? 'ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (Registration Desk Sign-in)' : 'ใบเซ็นชื่อในห้องสอบ (Attendance Sign-in Sheet)'}
+            </h2>
+            <p class="export-doc-bar-sub">
+              ${isRegSheet
+                ? 'ดึงรายชื่อผู้เข้าสอบตามโต๊ะลงทะเบียนที่ 1–10 และเลขที่นั่งจากระบบอัตโนมัติ'
+                : 'ดึงรายชื่อกรรมการคุมสอบประจำห้อง (2-3 คน) จากระบบมาลงหัวกระดาษอัตโนมัติ'}
+            </p>
+          </div>
+        </div>
+
+        <div class="export-doc-bar-controls">
+          <div class="export-doc-mode-switch" role="group" aria-label="เลือกประเภทเอกสาร">
+            <button type="button" class="btn btn-sm ${isRegSheet ? 'btn-primary' : 'btn-secondary'}" data-export-doc-mode="examinee-reg">
+              ใบรับบัตรหน้าโต๊ะ (ลงทะเบียน)
+            </button>
+            <button type="button" class="btn btn-sm ${!isRegSheet ? 'btn-primary' : 'btn-secondary'}" data-export-doc-mode="examinee-room">
+              ใบเซ็นชื่อในห้องสอบ
+            </button>
+          </div>
+
+          <select id="select-export-preview-session" class="form-input export-doc-select" aria-label="เลือกรอบสอบ">
+            ${sessions.map(s => {
+              const sProj = getSessionProject(s);
+              const projLabel = EXAM_PROJECTS[sProj]?.shortName || 'ก.พ. 69';
+              const sCnt = examinees.filter(e => String(e.sessionId || '').toUpperCase() === String(s.id).toUpperCase()).length;
+              return `<option value="${s.id}" ${String(targetSession.id).toUpperCase() === String(s.id).toUpperCase() ? 'selected' : ''}>${s.name || s.id} [${projLabel}] (${sCnt} คน)</option>`;
+            }).join('')}
+          </select>
+
+          <select id="select-export-preview-room" class="form-input export-doc-select" aria-label="เลือกห้องสอบ">
+            <option value="all" ${roomCode === 'all' ? 'selected' : ''}>${isRegSheet ? 'ทุกโต๊ะลงทะเบียน' : 'ทุกห้องที่มีผู้เข้าสอบ'}</option>
+            ${mergedRooms.map(rm => `
+              <option value="${rm.code}" ${roomCode === rm.code ? 'selected' : ''}>
+                ${isRegSheet ? `โต๊ะที่ ${rm.roomNumber} (ห้อง ${rm.code})` : `ห้อง ${rm.code} (${rm.capacity} ที่นั่ง)`}
+              </option>
+            `).join('')}
+          </select>
+
+          <label class="pdpa-toggle-switch" title="ซ่อนเลขบัตรประชาชน 13 หลักตาม PDPA">
+            <input type="checkbox" id="btn-export-preview-pdpa" ${maskPDPA ? 'checked' : ''}>
+            <span class="pdpa-slider"></span>
+            <span class="pdpa-label">${maskPDPA ? 'ซ่อน PDPA' : 'เลขบัตรเต็ม'}</span>
+          </label>
+
+          <button type="button" class="btn btn-primary btn-sm" id="btn-export-preview-print" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;">
+            ${icon('print', 14)} สั่งพิมพ์ (Print)
+          </button>
+        </div>
+      </div>
+
+      <!-- A4 Document Sheet Container -->
+      <div class="export-a4-sheet-container">
+        ${targetRooms.length === 0 ? `
+          <div class="export-doc-empty-hint">
+            <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">ไม่พบรายชื่อผู้เข้าสอบในรอบ ${targetSession.name || targetSession.id}</div>
+            <div>กรุณาเลือกรอบสอบอื่นที่มีข้อมูลผู้เข้าสอบ (เช่น ${examinees[0]?.sessionId || 'S01'}) หรือสร้างรายชื่อผู้เข้าสอบในเมนู ข้อมูลพื้นฐาน &gt; ข้อมูลผู้เข้าสอบ</div>
+          </div>
+        ` : targetRooms.map(rm => renderSingleSheetHtml(rm)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * สร้าง HTML ฉบับสมบูรณ์สำหรับเปิดหน้าต่าง/แท็บใหม่ (ใบรับบัตรที่นั่งสอบ / ใบเซ็นชื่อผู้เข้าสอบ)
+ * รองรับการเปิดหน้าใหม่เหมือนเอกสารทางการอื่นๆ พร้อมแถบสลับประเภทเอกสาร รอบสอบ ห้องสอบ PDPA และสั่งพิมพ์ A4
+ */
+export function buildExamineeOfficialSheetsStandaloneHtml({ mode = 'examinee-room', appState, sessionId = null, roomCode = '17108', maskPDPA = false }) {
+  const bundle = renderExamineeOfficialSheetsPreview({
+    mode,
+    appState: { ...appState, _buildSheetsBundleOnly: true },
+    sessionId,
+    roomCode,
+    maskPDPA
+  });
+
+  const initialMode = mode === 'examinee-reg' ? 'examinee-reg' : 'examinee-room';
+  const initialSessionId = bundle.targetSession?.id || 'S01';
+  const initialRoomCode = roomCode || '17108';
+  const docTitle = initialMode === 'examinee-reg'
+    ? 'ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ - ศูนย์สอบ มรภ.บุรีรัมย์'
+    : 'ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ - ศูนย์สอบ มรภ.บุรีรัมย์';
+
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${docTitle}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      font-family: 'Sarabun', 'TH Sarabun New', sans-serif;
+      color: #111827;
+    }
+    .standalone-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toolbar-title { font-size: 15px; font-weight: 700; color: #3B1F54; margin: 0; }
+    .toolbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #3B1F54;
+      border-color: #3B1F54;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .form-select {
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 5px 10px;
+      height: 32px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .pdpa-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      height: 32px;
+      cursor: pointer;
+    }
+    .export-a4-sheet-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 14px 36px;
+    }
+    .export-a4-page {
+      width: 100%;
+      max-width: 245mm;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 14mm 12mm;
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+    .a4-doc-header { text-align: center; margin-bottom: 12px; }
+    .a4-doc-title { margin: 0 0 4px; font-size: 19px; font-weight: 700; color: #000000; }
+    .a4-doc-subtitle { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #111827; }
+    .a4-meta-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #374151; line-height: 1.45; }
+    .a4-accent-desk { color: #B45309; font-weight: 700; }
+    .a4-accent-room { color: #15803D; font-weight: 700; }
+    .a4-proctor-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 14px; margin-bottom: 12px; font-size: 12.5px; color: #0f172a; }
+    .a4-proctor-box-title { font-weight: 700; margin-bottom: 3px; }
+    .a4-proctor-list { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+    .a4-proctor-dept { color: #64748b; font-weight: 400; font-size: 11.5px; }
+    .a4-doc-table { width: 100%; border-collapse: collapse; font-size: 12px; color: #000000; }
+    .a4-doc-table thead { display: table-header-group; }
+    .a4-doc-table tr { page-break-inside: avoid; break-inside: avoid; }
+    .a4-doc-table th, .a4-doc-table td { border: 1px solid #1e293b; padding: 5px 8px; line-height: 1.3; vertical-align: middle; }
+    .a4-doc-table th { background: #f8fafc; font-weight: 700; text-align: center; white-space: nowrap; }
+    .a4-nowrap { white-space: nowrap; }
+    .a4-doc-table td.center { text-align: center; }
+    .a4-doc-table td.mono { font-family: monospace; font-size: 11.5px; }
+    .a4-doc-table td.seat-bold { font-weight: 700; font-size: 13px; }
+    .a4-absent-text { color: #dc2626; font-weight: 700; }
+    .a4-empty-cell { text-align: center; padding: 20px !important; color: #64748b; }
+    .a4-doc-footer { margin-top: 12px; page-break-inside: avoid; break-inside: avoid; }
+    .a4-summary-bar { display: flex; justify-content: space-around; align-items: center; background: #f8fafc; border-top: 1.5px solid #cbd5e1; border-bottom: 1.5px solid #cbd5e1; padding: 7px 10px; font-size: 12.5px; color: #0f172a; }
+    .a4-signatures-grid { display: grid; gap: 18px; margin-top: 22px; text-align: center; font-size: 12px; color: #111827; }
+    .a4-signatures-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .a4-signatures-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .a4-sig-line { margin-bottom: 4px; }
+    .a4-sig-name { font-weight: 600; }
+    .a4-sig-role { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .empty-hint-box { display: none; background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 32px 24px; text-align: center; color: #64748b; max-width: 600px; }
+    @page { size: A4 portrait; margin: 8mm 10mm; }
+    @media print {
+      body { background: #ffffff; }
+      .standalone-toolbar, .empty-hint-box { display: none !important; }
+      .export-a4-sheet-container { padding: 0; gap: 0; }
+      .export-a4-page { border: none !important; margin: 0 !important; padding: 6mm 8mm !important; max-width: none !important; page-break-after: always; break-after: page; }
+      .export-a4-page.is-last-visible { page-break-after: avoid; break-after: avoid; }
+      .a4-doc-table { font-size: 11px; }
+      .a4-doc-table th, .a4-doc-table td { padding: 3.5px 5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="standalone-toolbar">
+    <div class="toolbar-left">
+      <h1 class="toolbar-title" id="doc-bar-title">${initialMode === 'examinee-reg' ? 'ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ' : 'ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ'}</h1>
+      <button type="button" class="btn ${initialMode === 'examinee-reg' ? 'btn-primary' : ''}" id="btn-mode-reg">ใบรับบัตรหน้าโต๊ะ (ลงทะเบียน)</button>
+      <button type="button" class="btn ${initialMode === 'examinee-room' ? 'btn-primary' : ''}" id="btn-mode-room">ใบเซ็นชื่อในห้องสอบ</button>
+    </div>
+    <div class="toolbar-controls">
+      <select id="sel-session" class="form-select" aria-label="เลือกรอบสอบ">
+        ${bundle.sessions.map(s => {
+          const sCnt = bundle.examinees.filter(e => String(e.sessionId || '').toUpperCase() === String(s.id).toUpperCase()).length;
+          return `<option value="${s.id}" ${String(initialSessionId).toUpperCase() === String(s.id).toUpperCase() ? 'selected' : ''}>${s.name || s.id} (${sCnt} คน)</option>`;
+        }).join('')}
+      </select>
+      <select id="sel-room" class="form-select" aria-label="เลือกห้องสอบ">
+        <option value="all" ${initialRoomCode === 'all' ? 'selected' : ''}>ทุกห้องที่มีผู้เข้าสอบ</option>
+        ${bundle.mergedRooms.map(rm => `<option value="${rm.code}" ${initialRoomCode === rm.code ? 'selected' : ''}>ห้อง ${rm.code} (โต๊ะที่ ${rm.roomNumber})</option>`).join('')}
+      </select>
+      <label class="pdpa-toggle">
+        <input type="checkbox" id="chk-pdpa" ${maskPDPA ? 'checked' : ''}>
+        <span>ซ่อน PDPA</span>
+      </label>
+      <button type="button" class="btn btn-primary" onclick="window.print()">สั่งพิมพ์ (Print A4)</button>
+      <button type="button" class="btn" onclick="window.close()">ปิดหน้าต่าง</button>
+    </div>
+  </header>
+
+  <main class="export-a4-sheet-container" id="sheets-container">
+    <div class="empty-hint-box" id="empty-hint">ไม่พบข้อมูลผู้เข้าสอบในรอบ/ห้องที่เลือก</div>
+    ${bundle.allPagesHtml}
+  </main>
+
+  <script>
+    (function() {
+      let curMode = ${JSON.stringify(initialMode)};
+      const selSession = document.getElementById('sel-session');
+      const selRoom = document.getElementById('sel-room');
+      const chkPdpa = document.getElementById('chk-pdpa');
+      const btnReg = document.getElementById('btn-mode-reg');
+      const btnRoom = document.getElementById('btn-mode-room');
+      const titleEl = document.getElementById('doc-bar-title');
+      const emptyEl = document.getElementById('empty-hint');
+
+      function applyFilter() {
+        const sVal = String(selSession.value || '').toUpperCase();
+        const rVal = String(selRoom.value || 'all');
+        const pages = Array.from(document.querySelectorAll('.export-a4-page'));
+        let visibleCount = 0;
+        let lastVisible = null;
+        pages.forEach(p => {
+          p.classList.remove('is-last-visible');
+          const pMode = p.getAttribute('data-mode');
+          const pSess = String(p.getAttribute('data-session') || '').toUpperCase();
+          const pRoom = String(p.getAttribute('data-room') || '');
+          const hasRows = !p.querySelector('.a4-empty-cell');
+          const matchRoom = rVal === 'all' ? hasRows : (pRoom === rVal);
+          const show = (pMode === curMode) && (pSess === sVal) && matchRoom;
+          p.style.display = show ? 'block' : 'none';
+          if (show) {
+            visibleCount++;
+            lastVisible = p;
+          }
+        });
+        if (lastVisible) lastVisible.classList.add('is-last-visible');
+        if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+        btnReg.classList.toggle('btn-primary', curMode === 'examinee-reg');
+        btnRoom.classList.toggle('btn-primary', curMode === 'examinee-room');
+        titleEl.textContent = curMode === 'examinee-reg' ? 'ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ' : 'ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ';
+      }
+
+      function applyPdpa() {
+        const mask = Boolean(chkPdpa.checked);
+        document.querySelectorAll('[data-cid-full]').forEach(td => {
+          td.textContent = mask ? td.getAttribute('data-cid-masked') : td.getAttribute('data-cid-full');
+        });
+      }
+
+      btnReg.addEventListener('click', () => { curMode = 'examinee-reg'; applyFilter(); });
+      btnRoom.addEventListener('click', () => { curMode = 'examinee-room'; applyFilter(); });
+      selSession.addEventListener('change', applyFilter);
+      selRoom.addEventListener('change', applyFilter);
+      chkPdpa.addEventListener('change', applyPdpa);
+      applyFilter();
+      applyPdpa();
+    })();
+  </script>
+</body>
+</html>`;
+}
+
+export function openExamineeOfficialSheetsNewWindow({ mode = 'examinee-room', appState, sessionId = null, roomCode = '17108', maskPDPA = false }) {
+  const html = buildExamineeOfficialSheetsStandaloneHtml({ mode, appState, sessionId, roomCode, maskPDPA });
+  try {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const blobUrl = URL.createObjectURL(blob);
+    const win = window.open(blobUrl, '_blank');
+    if (!win || win.closed || typeof win.closed === 'undefined') {
+      // Fallback: open inline preview if popup blocked
+      return false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
 }

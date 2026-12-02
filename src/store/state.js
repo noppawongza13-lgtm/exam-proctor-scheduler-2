@@ -17,8 +17,86 @@ import { solveSchedule } from '../solver/greedy-solver.js';
 import { calculateCandidateScore } from '../solver/scorer.js';
 import { generateAssignmentReason } from '../solver/explain.js';
 import { calculateMinimumProctors } from '../solver/min-proctor-calc.js';
+import { ORG_MAIN_UNITS, ORG_SUB_UNITS, ORG_SUSPECTED_DUPLICATES } from '../config/org-units.js';
+import {
+  EXAM_PROJECTS,
+  OCSC_LEVEL_OPTIONS,
+  KSP_SUBJECT_GROUPS,
+  repairCorruptedThaiText,
+  inferExamProject,
+  getOCSCLevelCode,
+  formatExamineeExamId,
+  getStandardizedExamTrack
+} from '../features/examinees.js';
 
 const STORAGE_KEY = 'EXAM_PROCTOR_SCHEDULER_V1';
+const AUTH_STORAGE_KEY = 'ETMS_AUTH_SESSION_V1';
+const SYNC_CHANNEL_NAME = 'ETMS_STATE_SYNC_V1';
+const TAB_ID = `tab_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+
+const MOCK_MALE_FIRST_NAMES = [
+  'กิตติศักดิ์', 'ธีรภัทร', 'ณัฐวุฒิ', 'วรัญญู', 'ธนพล', 'อัครเดช', 'ศตวรรษ', 'ภูมินทร์', 'พงศกร', 'ชวลิต',
+  'ปวเรศ', 'ชลธวัช', 'ธนทัต', 'ภาคภูมิ', 'กฤษฎา', 'ปัญญาวุฒิ', 'จักรพันธ์', 'อดิศักดิ์', 'ธีระพงษ์', 'อธิวัฒน์',
+  'กิตติกร', 'ชัยวัฒน์', 'ดนัย', 'นเรศ', 'ภัทรดนัย', 'ยุทธภูมิ', 'ณัฐภัทร', 'พีรพัฒน์', 'สิทธิชัย', 'รัชชานนท์',
+  'วุฒิชัย', 'สุรศักดิ์', 'อภิสิทธิ์', 'เอกรัฐ', 'ศิริชัย', 'นพดล', 'อนุชา', 'ประวิทย์', 'ปริวัฒน์', 'วีระยุทธ',
+  'ชาคริต', 'เกรียงไกร', 'ทรงพล', 'บวรวิชญ์', 'คมสันต์', 'เจษฎา', 'ตะวัน', 'พิชิตชัย', 'มนตรี', 'วรากร',
+  'สิรวิชญ์', 'อนันตชัย'
+];
+
+const MOCK_FEMALE_FIRST_NAMES = [
+  'ชุติมา', 'พรพิมล', 'ศุภิสรา', 'พิชญา', 'ปิยะดา', 'กัญญารัตน์', 'อรทัย', 'ชนิกานต์', 'กมลวรรณ', 'รัตนาภรณ์',
+  'จิรภิญญา', 'สุดารัตน์', 'วาสนา', 'เพ็ญนภา', 'สุชาดา', 'มัทนี', 'อังคณา', 'ชลธิชา', 'สุภาพร', 'ชญานิศ',
+  'จารุวรรณ', 'ณัฐภัสสร', 'ธนภรณ์', 'ปวีณา', 'มัลลิกา', 'รัตนาวลี', 'ลลิตา', 'นภัสสร', 'กนกวรรณ', 'กรกนก',
+  'จิราพร', 'ฐิติมา', 'ดวงพร', 'ทิพวรรณ', 'ธิดารัตน์', 'นฤมล', 'นันทวัน', 'นิภาพร', 'เบญจมาศ', 'ปนัดดา',
+  'พิมพ์ชนก', 'พิมพ์ลภัส', 'ภัทราพร', 'วรัญญา', 'วิไลวรรณ', 'ศิริพร', 'สิริยากร', 'สุนิสา', 'หทัยชนก', 'อริสรา',
+  'อัญชลี', 'แพรวา'
+];
+
+const MOCK_THAI_LAST_NAMES = [
+  'เจริญผล', 'สายชล', 'รัตนโกสินทร์', 'ทองดี', 'วงศ์สุวรรณ', 'จันทร์กระจ่าง', 'ศรีสวัสดิ์', 'บุญชู', 'มีชัย', 'คงเกษม',
+  'อินทร์ศรี', 'สว่างวงศ์', 'แซ่ลิ้ม', 'ปัญญาวงศ์', 'สุขเกษม', 'มั่นคง', 'รัตนประเสริฐ', 'ดวงใจ', 'ทองใบ', 'ประเสริฐสุข',
+  'สมบูรณ์', 'วัฒนานนท์', 'กาญจนรักษ์', 'ทวีโชค', 'ชัยมงคล', 'ศิริพัฒน์', 'วงค์ไทย', 'พิทักษ์ธรรม', 'เพชรรัตน์', 'เกียรติสกุล',
+  'วัฒนสุนทร', 'ประเสริฐผล', 'ศิริโภคิน', 'รุ่งเรืองกิจ', 'พรหมดี', 'ศรีสุข', 'เทพทอง', 'แก้วมณี', 'มีโชค', 'ชัยชนะ',
+  'บุญมี', 'แซ่ตั้ง', 'คงแก้ว', 'อัมพวา', 'ชูตระกูล', 'สุวรรณโชติ', 'พูลสวัสดิ์', 'งามขำ', 'ใจดี', 'ศรีสมบูรณ์',
+  'จันทร์เพ็ญ', 'สุขสำราญ', 'เหลืองอ่อน'
+];
+
+function buildUniqueThaiNameGenerator(usedFullNames = new Set()) {
+  let maleCursor = 0;
+  let femaleCursor = 0;
+  const totalPerGender = MOCK_MALE_FIRST_NAMES.length * MOCK_THAI_LAST_NAMES.length; // 52 * 53 = 2756 (gcd(373, 2756) = 1)
+
+  const take = (isMale) => {
+    const firstList = isMale ? MOCK_MALE_FIRST_NAMES : MOCK_FEMALE_FIRST_NAMES;
+    const lastList = MOCK_THAI_LAST_NAMES;
+    const offset = isMale ? 17 : 137;
+    let cursor = isMale ? maleCursor : femaleCursor;
+
+    for (let attempt = 0; attempt < totalPerGender; attempt++) {
+      const pos = ((cursor * 373) + offset) % totalPerGender;
+      cursor += 1;
+      const fn = firstList[pos % firstList.length];
+      const ln = lastList[Math.floor(pos / firstList.length) % lastList.length];
+      const key = `${fn} ${ln}`;
+      if (!usedFullNames.has(key)) {
+        usedFullNames.add(key);
+        if (isMale) maleCursor = cursor;
+        else femaleCursor = cursor;
+        return { firstName: fn, lastName: ln };
+      }
+    }
+
+    const fallbackIdx = cursor;
+    if (isMale) maleCursor = cursor + 1;
+    else femaleCursor = cursor + 1;
+    return {
+      firstName: firstList[fallbackIdx % firstList.length],
+      lastName: lastList[(fallbackIdx * 7) % lastList.length]
+    };
+  };
+
+  return { nextName: take };
+}
 
 export class AppState {
   constructor() {
@@ -26,12 +104,20 @@ export class AppState {
     this.undoStack = [];
     this.redoStack = [];
     this.maxUndoDepth = 30;
+    this.dataRevision = 0;
+    this.pendingExternalRevision = null;
+    this._lastPersistRejectedByConflict = false;
+    this._isEditBusyCheck = null;
+    this._pendingSyncHooks = new Set();
+    this._conflictHooks = new Set();
+    this._syncChannel = null;
 
     // โหลดข้อมูลเริ่มต้นหรือจาก LocalStorage
     this.loadInitialData();
 
-    // ซิงค์ข้อมูลกับเซิร์ฟเวอร์แบบเรียลไทม์ (สำหรับให้โทรศัพท์มือถือและคอมพิวเตอร์เห็นข้อมูลตารางตรงกัน)
+    // ซิงค์ข้ามแท็บ/หน้าต่างด้วย BroadcastChannel (สำรองด้วย storage event) และซิงค์เซิร์ฟเวอร์เฉพาะแท็บต้นเหตุ
     if (typeof window !== 'undefined') {
+      this.setupCrossTabSync();
       this.syncWithServer(true);
       if (typeof document !== 'undefined') {
         document.addEventListener('visibilitychange', () => {
@@ -58,6 +144,7 @@ export class AppState {
         const parsed = JSON.parse(saved);
         this.rooms = parsed.rooms || [];
         this.proctors = parsed.proctors || [];
+        this.masterStaff = parsed.masterStaff || [];
         this.sessions = parsed.sessions || [];
         this.allocations = parsed.allocations || [];
         this.unavailabilities = parsed.unavailabilities || [];
@@ -82,13 +169,14 @@ export class AppState {
         this.hasUnconfirmedChanges = parsed.hasUnconfirmedChanges !== undefined
           ? Boolean(parsed.hasUnconfirmedChanges)
           : (this.assignments.length > 0 && this.currentStatus !== 'published');
-        this.currentUser = parsed.currentUser || {
-          id: 'admin',
-          role: 'admin',
-          name: 'ผู้ดูแลระบบ (Admin)',
-          proctorId: null
+        this.currentUser = this.loadAuthSession();
+        this.orgUnits = parsed.orgUnits || {
+          mainUnits: [...ORG_MAIN_UNITS],
+          subUnits: [...ORG_SUB_UNITS],
+          suspectedDuplicates: [...ORG_SUSPECTED_DUPLICATES]
         };
         this.updatedAt = Number(parsed.updatedAt) || 0;
+        this.dataRevision = Number(parsed.dataRevision) || 0;
         // ตรวจสอบและอัปเกรดเป็นชุดข้อมูลบุคลากรจริง 42 ท่านและ 6 รอบสอบ (27-29 มี.ค. 2569) 10 ห้อง CBT 520 ที่นั่ง
         const hasRealPersonnel = this.proctors && this.proctors.some(p => p.firstName === 'เลอสันต์');
         const hasSixSessions = this.sessions && this.sessions.length === 6 && this.sessions[0].date === '2026-03-27';
@@ -198,45 +286,14 @@ export class AppState {
           this.settings.hardConstraints.h6_min_rest_minutes_between_sessions = 0;
         }
 
-        // ตรวจสอบและอัปเกรดข้อมูลผู้เข้าสอบให้ตรงกับประเภทการสอบ ก.พ. และ คุรุสภา (ลบคำว่า "คณะ" มหาวิทยาลัยออก)
-        if (Array.isArray(this.examinees) && this.examinees.some(e => e.faculty && e.faculty.includes('คณะ'))) {
-          const examCategories = [
-            { 
-              name: 'สอบ ก.พ. (ระดับปริญญาตรี)', 
-              majors: ['สาขาวิชานิติศาสตร์', 'สาขาวิชาวิทยาการคอมพิวเตอร์', 'สาขาวิชาการบัญชีและการเงิน', 'สาขาวิชารัฐศาสตร์/รปศ.', 'สาขาวิชาเศรษฐศาสตร์'],
-              subjectCode: 'OCSC-CBT',
-              subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)'
-            },
-            { 
-              name: 'สอบคุรุสภา (วิชาชีพครู)', 
-              majors: ['กลุ่มวิชาคอมพิวเตอร์ศึกษา', 'กลุ่มวิชาภาษาไทย', 'กลุ่มวิชาคณิตศาสตร์', 'กลุ่มวิชาภาษาอังกฤษ', 'กลุ่มวิชาการศึกษาปฐมวัย', 'กลุ่มวิชาวิทยาศาสตร์ทั่วไป'],
-              subjectCode: 'KSP-CBT',
-              subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)'
-            },
-            { 
-              name: 'สอบ ก.พ. (ระดับปริญญาโท)', 
-              majors: ['สาขาวิชารัฐประศาสนศาสตร์มหาบัณฑิต', 'สาขาวิชาบริหารธุรกิจมหาบัณฑิต', 'สาขาวิชานิติศาสตร์มหาบัณฑิต'],
-              subjectCode: 'OCSC-CBT',
-              subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)'
-            },
-            { 
-              name: 'สอบ ก.พ. (ระดับ ปวส./อนุปริญญา)', 
-              majors: ['สาขาวิชาการบัญชี', 'สาขาวิชาคอมพิวเตอร์ธุรกิจ', 'สาขาวิชาช่างไฟฟ้ากำลัง'],
-              subjectCode: 'OCSC-CBT',
-              subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)'
-            }
-          ];
-          this.examinees.forEach((e, idx) => {
-            if (e.faculty && e.faculty.includes('คณะ')) {
-              const isTeacher = e.faculty.includes('ครุศาสตร์') || (e.major && e.major.includes('ศึกษา'));
-              const catObj = isTeacher ? examCategories[1] : examCategories[idx % examCategories.length];
-              e.faculty = catObj.name;
-              e.major = catObj.majors[idx % catObj.majors.length];
-              e.subjectCode = catObj.subjectCode;
-              e.subjectName = catObj.subjectName;
-            }
-          });
-          this.persist();
+        // ปรับปรุงโครงสร้างข้อมูลผู้เข้าสอบ (แยกโครงการ ก.พ. / คุรุสภา ลบสาขาจาก ก.พ. และซ่อมข้อความที่เพี้ยน)
+        const examineeMigrated = this.migrateExamineesStructure();
+
+        // ปรับปรุงโครงสร้างข้อมูลบุคลากรเดิมให้รองรับโมเดลองค์กรใหม่ (Staff Directory Migration)
+        this.migrateProctorsStructure();
+        const allocSorted = this.sortRoomAllocations();
+        if (examineeMigrated || allocSorted) {
+          this.persist({ skipConflictCheck: true });
         }
         return;
       } catch (e) {
@@ -263,15 +320,16 @@ export class AppState {
     this.auditLogs = [];
     this.examinees = [];
     this.currentStatus = 'draft';
-    this.currentUser = {
-      id: 'admin',
-      role: 'admin',
-      name: 'ผู้ดูแลระบบ (Admin)',
-      proctorId: null
+    this.currentUser = this.loadAuthSession();
+    this.orgUnits = {
+      mainUnits: [...ORG_MAIN_UNITS],
+      subUnits: [...ORG_SUB_UNITS],
+      suspectedDuplicates: [...ORG_SUSPECTED_DUPLICATES]
     };
+    this.migrateProctorsStructure();
 
     this.logAudit('SYSTEM', 'INITIALIZE', 'APP', 'init', null, 'สร้างข้อมูลเริ่มต้นสำเร็จ (บุคลากรจริง มรภ.บุรีรัมย์ 42 ท่าน / 10 ห้อง CBT 520 ที่นั่ง / 6 รอบ)');
-    this.persist();
+    this.persist({ skipConflictCheck: true });
   }
 
   subscribe(listener) {
@@ -279,8 +337,41 @@ export class AppState {
     return () => this.listeners.delete(listener);
   }
 
-  notify() {
-    this.persist();
+  setEditBusyChecker(fn) {
+    this._isEditBusyCheck = typeof fn === 'function' ? fn : null;
+  }
+
+  isEditingBusy() {
+    try {
+      return Boolean(this._isEditBusyCheck && this._isEditBusyCheck());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  onPendingExternalSync(fn) {
+    this._pendingSyncHooks.add(fn);
+    return () => this._pendingSyncHooks.delete(fn);
+  }
+
+  onStaleWriteConflict(fn) {
+    this._conflictHooks.add(fn);
+    return () => this._conflictHooks.delete(fn);
+  }
+
+  emitPendingExternalSync() {
+    for (const hook of this._pendingSyncHooks) {
+      try { hook(this.pendingExternalRevision); } catch (e) {}
+    }
+  }
+
+  emitStaleWriteConflict(info) {
+    for (const hook of this._conflictHooks) {
+      try { hook(info); } catch (e) {}
+    }
+  }
+
+  emitListenersOnly() {
     for (const listener of this.listeners) {
       try {
         listener(this);
@@ -290,9 +381,146 @@ export class AppState {
     }
   }
 
-  persist() {
+  notify() {
+    const savedOk = this.persist();
+    if (!savedOk) return;
+    this.emitListenersOnly();
+  }
+
+  readDiskRevision() {
+    if (typeof localStorage === 'undefined') return 0;
     try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Number(parsed?.dataRevision) || 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  broadcastRevisionSignal(revision, updatedAt) {
+    if (typeof window === 'undefined' || !this._syncChannel) return;
+    try {
+      this._syncChannel.postMessage({
+        type: 'STATE_UPDATED',
+        revision,
+        sourceTabId: TAB_ID,
+        updatedAt
+      });
+    } catch (e) {}
+  }
+
+  setupCrossTabSync() {
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        this._syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+        this._syncChannel.addEventListener('message', (event) => {
+          const msg = event?.data;
+          if (!msg || msg.type !== 'STATE_UPDATED') return;
+          if (msg.sourceTabId === TAB_ID) return;
+          this.handleRemoteRevisionSignal(Number(msg.revision) || 0);
+        });
+      } catch (e) {
+        this._syncChannel = null;
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event) => {
+        if (event.key !== STORAGE_KEY || !event.newValue) return;
+        try {
+          const parsed = JSON.parse(event.newValue);
+          const rev = Number(parsed?.dataRevision) || 0;
+          this.handleRemoteRevisionSignal(rev);
+        } catch (e) {}
+      });
+    }
+  }
+
+  handleRemoteRevisionSignal(incomingRevision) {
+    const diskRev = this.readDiskRevision();
+    const targetRev = Math.max(incomingRevision || 0, diskRev);
+    if (targetRev <= (this.dataRevision || 0)) return;
+
+    if (this.isEditingBusy()) {
+      this.pendingExternalRevision = targetRev;
+      this.emitPendingExternalSync();
+      return;
+    }
+
+    this.reloadFromLocalStorage();
+  }
+
+  applyPendingExternalSync() {
+    if (this.pendingExternalRevision === null) return false;
+    return this.reloadFromLocalStorage();
+  }
+
+  reloadFromLocalStorage() {
+    if (typeof localStorage === 'undefined') return false;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return false;
+
+      const preservedUser = this.currentUser;
+      this.rooms = Array.isArray(parsed.rooms) ? parsed.rooms : (this.rooms || []);
+      this.proctors = Array.isArray(parsed.proctors) ? parsed.proctors : (this.proctors || []);
+      this.masterStaff = Array.isArray(parsed.masterStaff) ? parsed.masterStaff : (this.masterStaff || []);
+      this.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : (this.sessions || []);
+      this.allocations = Array.isArray(parsed.allocations) ? parsed.allocations : (this.allocations || []);
+      this.unavailabilities = Array.isArray(parsed.unavailabilities) ? parsed.unavailabilities : (this.unavailabilities || []);
+      this.assignments = Array.isArray(parsed.assignments) ? parsed.assignments : [];
+      this.confirmedAssignments = Array.isArray(parsed.confirmedAssignments) ? parsed.confirmedAssignments : [];
+      this.pendingSwaps = Array.isArray(parsed.pendingSwaps) ? parsed.pendingSwaps : [];
+      if (parsed.swapDocIssued !== undefined) this.swapDocIssued = Boolean(parsed.swapDocIssued);
+      if (Array.isArray(parsed.swapDocHistory)) this.swapDocHistory = parsed.swapDocHistory;
+      if (parsed.hasUnconfirmedChanges !== undefined) this.hasUnconfirmedChanges = Boolean(parsed.hasUnconfirmedChanges);
+      this.lastConfirmedAt = parsed.lastConfirmedAt || null;
+      if (parsed.currentStatus) this.currentStatus = parsed.currentStatus;
+      if (parsed.settings) this.settings = parsed.settings;
+      if (parsed.orgUnits) this.orgUnits = parsed.orgUnits;
+      if (Array.isArray(parsed.versions)) this.versions = parsed.versions;
+      if (Array.isArray(parsed.auditLogs)) this.auditLogs = parsed.auditLogs;
+      if (Array.isArray(parsed.examinees)) this.examinees = parsed.examinees;
+      this.migrateExamineesStructure();
+      this.migrateProctorsStructure();
+      this.sortRoomAllocations();
+
+      this.updatedAt = Number(parsed.updatedAt) || Date.now();
+      this.dataRevision = Number(parsed.dataRevision) || this.dataRevision || 0;
+      if (preservedUser) this.currentUser = preservedUser;
+
+      // ล้างประวัติ Undo/Redo เพื่อไม่ให้ย้อนกลับทับข้อมูลล่าสุดจากแท็บอื่น และไม่ยิง POST ซ้ำไปเซิร์ฟเวอร์
+      this.undoStack = [];
+      this.redoStack = [];
+      this.pendingExternalRevision = null;
+      this.emitPendingExternalSync();
+      this.emitListenersOnly();
+      return true;
+    } catch (e) {
+      console.warn('Reload from localStorage failed:', e);
+      return false;
+    }
+  }
+
+  persist(options = {}) {
+    try {
+      this._lastPersistRejectedByConflict = false;
+      const diskRev = this.readDiskRevision();
+      if (!options.skipConflictCheck && typeof localStorage !== 'undefined' && diskRev > (this.dataRevision || 0)) {
+        const heldRev = this.dataRevision || 0;
+        this._lastPersistRejectedByConflict = true;
+        this.reloadFromLocalStorage();
+        this.emitStaleWriteConflict({ heldRevision: heldRev, diskRevision: diskRev });
+        return false;
+      }
+
+      this.dataRevision = Math.max(this.dataRevision || 0, diskRev) + 1;
       this.updatedAt = Date.now();
+      const savedRev = this.dataRevision;
       const stateToSave = {
         rooms: this.rooms,
         proctors: this.proctors,
@@ -307,21 +535,29 @@ export class AppState {
         hasUnconfirmedChanges: this.hasUnconfirmedChanges,
         lastConfirmedAt: this.lastConfirmedAt,
         settings: this.settings,
+        orgUnits: this.orgUnits,
         versions: this.versions,
         auditLogs: this.auditLogs.slice(-200), // เก็บ 200 รายการล่าสุด
         examinees: this.examinees || [],
+        masterStaff: this.masterStaff || [],
         currentStatus: this.currentStatus,
         currentUser: this.currentUser,
-        updatedAt: this.updatedAt
+        updatedAt: this.updatedAt,
+        dataRevision: savedRev,
+        lastSourceTabId: TAB_ID
       };
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
       }
+      this.pendingExternalRevision = null;
+      this.broadcastRevisionSignal(savedRev, this.updatedAt);
 
-      // ส่งข้อมูลไปยังเซิร์ฟเวอร์เพื่อให้โทรศัพท์มือถือและอุปกรณ์อื่นซิงค์ข้อมูลตรงกันทันที
+      // เฉพาะแท็บต้นเหตุที่แก้ไขเท่านั้นที่ส่งข้อมูลไปยังเซิร์ฟเวอร์
       if (typeof window !== 'undefined' && typeof fetch === 'function') {
         if (this._syncTimer) clearTimeout(this._syncTimer);
         this._syncTimer = setTimeout(() => {
+          this._syncTimer = null;
+          this._isPostingState = true;
           fetch('/api/state', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -330,24 +566,34 @@ export class AppState {
           .then(res => res.json())
           .then(data => {
             if (data && data.updatedAt) {
-              this.updatedAt = data.updatedAt;
+              if ((this.dataRevision || 0) === savedRev) {
+                this.updatedAt = data.updatedAt;
+              }
               try {
                 const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-                cur.updatedAt = data.updatedAt;
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+                if (Number(cur.dataRevision) === savedRev) {
+                  cur.updatedAt = data.updatedAt;
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+                }
               } catch (e) {}
             }
           })
-          .catch(() => {});
+          .catch(() => {})
+          .finally(() => {
+            this._isPostingState = false;
+          });
         }, 100);
       }
+      return true;
     } catch (e) {
       console.warn('LocalStorage save error:', e);
+      return false;
     }
   }
 
   async syncWithServer(force = false) {
     if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+    if (!force && (this._syncTimer || this._isPostingState)) return;
     try {
       // 1. ตรวจสอบเวอร์ชันผ่าน endpoint check ก่อน เพื่อความรวดเร็วและประหยัด bandwidth
       const checkRes = await fetch('/api/state?check=1');
@@ -361,11 +607,47 @@ export class AppState {
         return;
       }
 
+      if (!force && (this._syncTimer || this._isPostingState)) return;
+
       // 2. ดึงข้อมูลตารางเวอร์ชันล่าสุดจากเซิร์ฟเวอร์
       const res = await fetch('/api/state');
       if (!res.ok) return;
       const serverState = await res.json();
       if (!serverState || typeof serverState !== 'object') return;
+
+      const resolvedServerUpdatedAt = Math.max(serverUpdatedAt, Number(serverState.updatedAt) || 0);
+      if (!force && resolvedServerUpdatedAt <= localUpdatedAt && localUpdatedAt > 0) {
+        return;
+      }
+
+      // หากข้อมูลบนเซิร์ฟเวอร์มี updatedAt ภายใน payload และ dataRevision ไม่ได้ใหม่กว่าหน่วยความจำปัจจุบัน
+      // (กรณี stat.mtimeMs ของไฟล์บนดิสก์ช้ากว่า Date.now() ตอนบันทึกไม่กี่ ms หรือแท็บเพื่อนบ้านซิงก์ผ่าน localStorage แล้ว)
+      // ให้อัปเดตเฉพาะ updatedAt เพื่อปิดรอบ check โดยไม่เขียนทับ state, ไม่ล้าง Undo/Redo และไม่ broadcast ซ้ำ
+      const serverPayloadUpdatedAt = Number(serverState.updatedAt) || 0;
+      const serverRev = Number(serverState.dataRevision) || 0;
+      const alreadyAppliedLocally = localUpdatedAt > 0 && serverPayloadUpdatedAt <= localUpdatedAt && (
+        serverState.lastSourceTabId === TAB_ID ||
+        (serverRev > 0 && serverRev <= (this.dataRevision || 0))
+      );
+      if (!force && alreadyAppliedLocally) {
+        this.updatedAt = Math.max(localUpdatedAt, resolvedServerUpdatedAt);
+        if (typeof localStorage !== 'undefined') {
+          try {
+            const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            if (Number(cur.dataRevision) === (this.dataRevision || 0)) {
+              cur.updatedAt = this.updatedAt;
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(cur));
+            }
+          } catch (e) {}
+        }
+        return;
+      }
+
+      if (!force && this.isEditingBusy()) {
+        this.pendingExternalRevision = Math.max(this.dataRevision || 0, this.readDiskRevision()) + 1;
+        this.emitPendingExternalSync();
+        return;
+      }
 
       const preservedUser = this.currentUser;
 
@@ -406,10 +688,23 @@ export class AppState {
       this.lastConfirmedAt = serverState.lastConfirmedAt || null;
       if (serverState.currentStatus) this.currentStatus = serverState.currentStatus;
       if (serverState.settings) this.settings = serverState.settings;
+      if (serverState.orgUnits) this.orgUnits = serverState.orgUnits;
       if (Array.isArray(serverState.versions)) this.versions = serverState.versions;
       if (Array.isArray(serverState.examinees)) this.examinees = serverState.examinees;
+      if (Array.isArray(serverState.masterStaff)) this.masterStaff = serverState.masterStaff;
+      this.migrateExamineesStructure();
+      this.migrateProctorsStructure();
+      this.sortRoomAllocations();
 
-      this.updatedAt = Math.max(serverUpdatedAt, Number(serverState.updatedAt) || 0);
+      const isNewerFromServer = resolvedServerUpdatedAt > localUpdatedAt || localUpdatedAt === 0;
+      this.updatedAt = Math.max(resolvedServerUpdatedAt, localUpdatedAt);
+      if (isNewerFromServer) {
+        this.dataRevision = Math.max(this.dataRevision || 0, this.readDiskRevision(), Number(serverState.dataRevision) || 0) + 1;
+        this.undoStack = [];
+        this.redoStack = [];
+      } else {
+        this.dataRevision = Math.max(this.dataRevision || 0, this.readDiskRevision(), Number(serverState.dataRevision) || 0);
+      }
 
       // คงสถานะผู้ใช้ที่ล็อกอินอยู่บนอุปกรณ์ปัจจุบัน
       if (preservedUser) {
@@ -421,6 +716,7 @@ export class AppState {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             rooms: this.rooms,
             proctors: this.proctors,
+            masterStaff: this.masterStaff || [],
             sessions: this.sessions,
             allocations: this.allocations,
             unavailabilities: this.unavailabilities,
@@ -432,32 +728,81 @@ export class AppState {
             hasUnconfirmedChanges: this.hasUnconfirmedChanges,
             lastConfirmedAt: this.lastConfirmedAt,
             settings: this.settings,
+            orgUnits: this.orgUnits,
             versions: this.versions,
             auditLogs: this.auditLogs.slice(-200),
+            examinees: this.examinees || [],
             currentStatus: this.currentStatus,
             currentUser: this.currentUser,
-            updatedAt: this.updatedAt
+            updatedAt: this.updatedAt,
+            dataRevision: this.dataRevision
           }));
         } catch (e) {}
       }
 
-      for (const listener of this.listeners) {
-        try {
-          listener(this);
-        } catch (e) {
-          console.error('State listener error during server sync:', e);
-        }
+      if (isNewerFromServer) {
+        this.broadcastRevisionSignal(this.dataRevision, this.updatedAt);
       }
+
+      this.emitListenersOnly();
     } catch (err) {
       // โหมดออฟไลน์
     }
   }
 
   // --- การจัดการสิทธิ์และผู้ใช้งาน (User & Role Authentication) ---
+  loadAuthSession() {
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+      return {
+        id: 'admin',
+        role: 'admin',
+        name: 'ผู้ดูแลระบบ (Admin)',
+        proctorId: null
+      };
+    }
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.id && parsed.role) return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  isAuthenticated() {
+    return Boolean(this.currentUser && this.currentUser.id && this.currentUser.role);
+  }
+
   setCurrentUser(user) {
     this.currentUser = user;
-    this.logAudit(user.id, 'AUTH_SWITCH', 'USER', user.id, null, user.name, `เข้าสู่ระบบเป็น: ${user.name} (${user.role})`);
+    if (typeof localStorage !== 'undefined') {
+      try {
+        if (user) {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+        } else {
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+      } catch (e) {}
+    }
+    if (user) {
+      this.logAudit(user.id, 'AUTH_LOGIN', 'USER', user.id, null, user.name, `เข้าสู่ระบบเป็น: ${user.name} (${user.role})`);
+    }
     this.persist();
+    this.notify();
+  }
+
+  logout() {
+    const prev = this.currentUser;
+    this.currentUser = null;
+    if (typeof localStorage !== 'undefined') {
+      try {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      } catch (e) {}
+    }
+    if (prev) {
+      this.logAudit(prev.id, 'AUTH_LOGOUT', 'USER', prev.id, prev.name, null, `ออกจากระบบ: ${prev.name}`);
+    }
     this.notify();
   }
 
@@ -483,7 +828,24 @@ export class AppState {
 
   getLoggedInProctor() {
     if (!this.currentUser?.proctorId) return null;
-    return this.proctors.find(p => p.id === this.currentUser.proctorId) || null;
+    const pId = String(this.currentUser.proctorId);
+    const inProject = this.proctors.find(p => String(p.id) === pId);
+    if (inProject) return inProject;
+    const inMaster = (this.masterStaff || []).find(m => String(m.id) === pId);
+    if (inMaster) return { ...inMaster, availableDates: inMaster.availableDates || ['2026-03-27', '2026-03-28', '2026-03-29'] };
+    if (this.currentUser.profile) return this.currentUser.profile;
+    return {
+      id: pId,
+      academicTitle: '',
+      firstName: this.currentUser.name || pId,
+      lastName: '',
+      proctorType: this.currentUser.role === 'teacher' ? 'faculty' : 'staff',
+      department: 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+      unit: 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+      availableDates: ['2026-03-27', '2026-03-28', '2026-03-29'],
+      projectQuota: 6,
+      dailyQuota: 2
+    };
   }
 
   getAvailableAccounts() {
@@ -522,6 +884,8 @@ export class AppState {
   pushUndo(actionDescription = 'แก้ไขตาราง') {
     this.undoStack.push({
       assignments: JSON.parse(JSON.stringify(this.assignments)),
+      allocations: JSON.parse(JSON.stringify(this.allocations || [])),
+      sessions: JSON.parse(JSON.stringify(this.sessions || [])),
       pendingSwaps: JSON.parse(JSON.stringify(this.pendingSwaps || [])),
       swapDocIssued: Boolean(this.swapDocIssued),
       hasUnconfirmedChanges: Boolean(this.hasUnconfirmedChanges),
@@ -547,6 +911,8 @@ export class AppState {
     const previous = this.undoStack.pop();
     this.redoStack.push({
       assignments: JSON.parse(JSON.stringify(this.assignments)),
+      allocations: JSON.parse(JSON.stringify(this.allocations || [])),
+      sessions: JSON.parse(JSON.stringify(this.sessions || [])),
       pendingSwaps: JSON.parse(JSON.stringify(this.pendingSwaps || [])),
       swapDocIssued: Boolean(this.swapDocIssued),
       hasUnconfirmedChanges: Boolean(this.hasUnconfirmedChanges),
@@ -554,6 +920,8 @@ export class AppState {
       description: previous.description
     });
     this.assignments = previous.assignments;
+    if (Array.isArray(previous.allocations)) this.allocations = previous.allocations;
+    if (Array.isArray(previous.sessions)) this.sessions = previous.sessions;
     if (Array.isArray(previous.pendingSwaps)) this.pendingSwaps = previous.pendingSwaps;
     if (previous.swapDocIssued !== undefined) this.swapDocIssued = previous.swapDocIssued;
     if (previous.hasUnconfirmedChanges !== undefined) this.hasUnconfirmedChanges = previous.hasUnconfirmedChanges;
@@ -568,6 +936,8 @@ export class AppState {
     const next = this.redoStack.pop();
     this.undoStack.push({
       assignments: JSON.parse(JSON.stringify(this.assignments)),
+      allocations: JSON.parse(JSON.stringify(this.allocations || [])),
+      sessions: JSON.parse(JSON.stringify(this.sessions || [])),
       pendingSwaps: JSON.parse(JSON.stringify(this.pendingSwaps || [])),
       swapDocIssued: Boolean(this.swapDocIssued),
       hasUnconfirmedChanges: Boolean(this.hasUnconfirmedChanges),
@@ -575,6 +945,8 @@ export class AppState {
       description: next.description
     });
     this.assignments = next.assignments;
+    if (Array.isArray(next.allocations)) this.allocations = next.allocations;
+    if (Array.isArray(next.sessions)) this.sessions = next.sessions;
     if (Array.isArray(next.pendingSwaps)) this.pendingSwaps = next.pendingSwaps;
     if (next.swapDocIssued !== undefined) this.swapDocIssued = next.swapDocIssued;
     if (next.hasUnconfirmedChanges !== undefined) this.hasUnconfirmedChanges = next.hasUnconfirmedChanges;
@@ -991,7 +1363,7 @@ export class AppState {
   }
 
   // --- สุ่มเลือกผู้คุมที่ผ่านเกณฑ์ทันที 1 ท่านใส่ลงในตำแหน่งที่เลือก (Auto-Pick Proctor for Slot) ---
-  autoPickProctorForSlot(sessionId, allocationId, roomId, role, currentAssignId) {
+  autoPickProctorForSlot(sessionId, allocationId, roomId, role, currentAssignId, orderIndex = null) {
     let candidates = this.getRecommendedSubstitutes(sessionId, allocationId, role, currentAssignId);
     let allowed = candidates.filter(c => c.allowed);
 
@@ -1009,6 +1381,7 @@ export class AppState {
         allocationId,
         roomId,
         role,
+        orderIndex,
         proctorId: topPick.proctor.id
       });
       return { success: true, proctor: topPick.proctor, reason: topPick.reason };
@@ -1030,13 +1403,20 @@ export class AppState {
   }
 
   // --- การแก้ด้วยมือ (Manual Override) ---
-  assignProctorManually({ sessionId, allocationId, roomId, proctorId, role, reason = '', doSwap = true }) {
+  assignProctorManually({ sessionId, allocationId, roomId, proctorId, role, orderIndex = null, reason = '', doSwap = true }) {
     this.pushUndo(`เปลี่ยนผู้คุมในห้อง ${roomId || 'สำรอง'}`);
+    const resolvedOrderIndex = orderIndex || (role === 'chief' ? 1 : (role === 'reserve' ? 1 : 2));
 
-    // ค้นหาผู้คุมเดิมในตำแหน่งนี้
+    // ค้นหาผู้คุมเดิมในตำแหน่งนี้ (แยกผู้ช่วย 1/2 และสำรองหลายคนด้วย orderIndex เมื่อระบุ)
     const existingInSlotIndex = this.assignments.findIndex(a => {
       if (role === 'reserve') {
+        if (orderIndex != null) {
+          return a.sessionId === sessionId && a.role === 'reserve' && (a.orderIndex || 1) === resolvedOrderIndex;
+        }
         return a.sessionId === sessionId && a.allocationId === allocationId && a.role === 'reserve';
+      }
+      if (orderIndex != null && role === 'proctor') {
+        return a.allocationId === allocationId && a.role === role && (a.orderIndex || 2) === resolvedOrderIndex;
       }
       return a.allocationId === allocationId && a.role === role;
     });
@@ -1063,7 +1443,13 @@ export class AppState {
     // ลบการจัดเดิมในตำแหน่งนี้ออก (ถ้ามี)
     const currentSlotAfterIndex = this.assignments.findIndex(a => {
       if (role === 'reserve') {
+        if (orderIndex != null) {
+          return a.sessionId === sessionId && a.role === 'reserve' && (a.orderIndex || 1) === resolvedOrderIndex;
+        }
         return a.sessionId === sessionId && a.allocationId === allocationId && a.role === 'reserve';
+      }
+      if (orderIndex != null && role === 'proctor') {
+        return a.allocationId === allocationId && a.role === role && (a.orderIndex || 2) === resolvedOrderIndex;
       }
       return a.allocationId === allocationId && a.role === role;
     });
@@ -1079,6 +1465,7 @@ export class AppState {
       roomId,
       proctorId,
       role,
+      orderIndex: resolvedOrderIndex,
       status: 'confirmed',
       source: 'manual',
       reason: reason || 'ปรับเปลี่ยนด้วยตนเองโดยผู้ประสานงาน'
@@ -1245,6 +1632,12 @@ export class AppState {
 
       this.logAudit('ADMIN', 'DRAG_SWAP', 'ASSIGNMENT', sourceAssign.id, null, { p1: proctor1.id, p2: proctor2.id }, `ลากสลับตัว ${proctor1.firstName} กับ ${proctor2.firstName}`);
       this.notify();
+      if (this._lastPersistRejectedByConflict) {
+        return {
+          success: false,
+          message: 'ข้อมูลถูกแก้ไขจากอีกหน้าต่าง การสลับล่าสุดยังไม่ถูกบันทึก กรุณาทำซ้ำบนข้อมูลล่าสุด'
+        };
+      }
       return {
         success: true,
         requiresSwapDoc: true,
@@ -1303,6 +1696,12 @@ export class AppState {
 
     this.logAudit('ADMIN', 'DRAG_MOVE', 'ASSIGNMENT', sourceAssign.id, null, sourceAssign, `ลากย้าย ${proctor1.firstName} ไปรอบ ${targetSessionId} ห้อง ${targetRoomId}`);
     this.notify();
+    if (this._lastPersistRejectedByConflict) {
+      return {
+        success: false,
+        message: 'ข้อมูลถูกแก้ไขจากอีกหน้าต่าง การย้ายล่าสุดยังไม่ถูกบันทึก กรุณาทำซ้ำบนข้อมูลล่าสุด'
+      };
+    }
     return {
       success: true,
       requiresSwapDoc: true,
@@ -1345,6 +1744,63 @@ export class AppState {
     });
     this.logAudit('ADMIN', 'SET_ALL_POOL', 'PROCTOR', 'ALL', null, { pool: poolType }, `ตั้งบุคลากรทั้งหมดเป็น ${poolType === 'reserve' ? 'กลุ่มสำรอง' : 'กลุ่มหลัก'}`);
     this.notify();
+  }
+
+  // ดึงบุคลากรจากฐานข้อมูลมหาวิทยาลัย (Master Staff) เข้าสู่โครงการสอบปัจจุบัน
+  addProctorsFromMaster(staffIds, targetPool = 'core') {
+    if (!Array.isArray(staffIds) || staffIds.length === 0) return 0;
+    const staffIdSet = new Set(staffIds.map(String));
+    let affectedCount = 0;
+
+    this.pushUndo(`ดึงบุคลากร ${staffIds.length} ท่านเข้าสู่โครงการสอบ`);
+
+    const existingMap = new Map();
+    this.proctors.forEach(p => existingMap.set(String(p.id), p));
+
+    (this.masterStaff || []).forEach(staff => {
+      const sId = String(staff.id);
+      if (staffIdSet.has(sId)) {
+        if (existingMap.has(sId)) {
+          const p = existingMap.get(sId);
+          p.pool = targetPool;
+          p.isActive = true;
+          affectedCount++;
+        } else {
+          const isFaculty = staff.academicTitle?.includes('อาจารย์') || staff.academicTitle?.includes('ศ.') || staff.academicTitle?.includes('รศ.') || staff.academicTitle?.includes('ผศ.');
+          const newProctor = {
+            id: sId,
+            academicTitle: staff.academicTitle || '',
+            firstName: staff.firstName || '',
+            lastName: staff.lastName || '',
+            proctorType: staff.proctorType || (isFaculty ? 'faculty' : 'staff'),
+            level: staff.level || (staff.academicTitle?.includes('ศาสตราจารย์') ? 'ชำนาญการพิเศษ' : 'ปฏิบัติการ'),
+            seniorityRank: staff.seniorityRank || (staff.academicTitle?.includes('ศ.') || staff.academicTitle?.includes('รศ.') ? 1 : staff.academicTitle?.includes('ผศ.') ? 2 : 3),
+            department: staff.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+            unit: staff.unit || staff.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+            subUnit: staff.subUnit || staff.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+            email: staff.email || `${sId}@bru.ac.th`,
+            phone: staff.phone || '',
+            projectQuota: 6,
+            dailyQuota: 2,
+            availableDates: ['2026-03-27', '2026-03-28', '2026-03-29'],
+            sessionPattern: 'any',
+            pool: targetPool,
+            keepSameRoom: false,
+            maxHours: 8,
+            isActive: true,
+            position: staff.position || '',
+            systemRole: staff.systemRole || 'proctor'
+          };
+          this.proctors.push(newProctor);
+          existingMap.set(sId, newProctor);
+          affectedCount++;
+        }
+      }
+    });
+
+    this.logAudit('ADMIN', 'IMPORT_PROCTORS', 'PROCTOR', targetPool, null, `ดึงบุคลากรเข้าโครงการสอบ ${affectedCount} ท่าน (กลุ่ม ${targetPool === 'core' ? 'หลัก Core' : 'สำรอง Reserve'})`);
+    this.notify();
+    return affectedCount;
   }
 
   // ปรับโควต้าของผู้คุมสอบรายคน
@@ -1449,6 +1905,7 @@ export class AppState {
       this.pushUndo(`เปลี่ยนสถานะล็อก ${a.proctorId}`);
       a.status = a.status === 'locked' ? 'confirmed' : 'locked';
       this.hasUnconfirmedChanges = true;
+      this.currentStatus = 'draft';
       this.logAudit('ADMIN', 'TOGGLE_LOCK', 'ASSIGNMENT', assignmentId, null, a.status);
       this.notify();
     }
@@ -1488,6 +1945,121 @@ export class AppState {
     this.notify();
   }
 
+  // --- การจัดการข้อมูลบุคลากรกลาง (Master Staff Directory CRUD) ---
+  saveMasterStaff(data) {
+    if (!Array.isArray(this.masterStaff)) this.masterStaff = [];
+    const oldId = data.originalId ? String(data.originalId).trim() : '';
+    let id = data.id ? String(data.id).trim() : '';
+    if (!id) {
+      const maxNum = this.masterStaff.reduce((max, p) => {
+        const num = parseInt(String(p.id).replace(/\D/g, ''), 10);
+        return isNaN(num) ? max : Math.max(max, num);
+      }, 0);
+      id = `P${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    const searchId = oldId || id;
+    const mIdx = this.masterStaff.findIndex(p => String(p.id) === String(searchId));
+    const existing = mIdx >= 0 ? this.masterStaff[mIdx] : null;
+
+    const unitVal = (data.unit !== undefined ? data.unit : (data.department || existing?.unit || existing?.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์')).trim();
+    const proctorType = data.proctorType || existing?.proctorType || 'staff';
+    const level = data.level || (proctorType === 'faculty' ? 'chief' : 'assistant');
+
+    const staffObj = {
+      ...(existing || {}),
+      id,
+      nationalId: data.nationalId !== undefined ? String(data.nationalId).trim() : (existing?.nationalId || ''),
+      academicTitle: data.academicTitle !== undefined ? data.academicTitle : (existing?.academicTitle || ''),
+      firstName: data.firstName || existing?.firstName || '',
+      lastName: data.lastName || existing?.lastName || '',
+      fullName: `${data.academicTitle ? data.academicTitle + ' ' : ''}${data.firstName || ''} ${data.lastName || ''}`.trim(),
+      position: data.position !== undefined ? data.position : (existing?.position || (proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่')),
+      proctorType,
+      level,
+      seniorityRank: data.seniorityRank !== undefined ? Number(data.seniorityRank) : (existing?.seniorityRank || (proctorType === 'faculty' ? 7 : 4)),
+      unit: unitVal,
+      department: unitVal,
+      subUnit: data.subUnit !== undefined ? data.subUnit : (existing?.subUnit || ''),
+      email: data.email !== undefined ? data.email : (existing?.email || ''),
+      phone: data.phone !== undefined ? data.phone : (existing?.phone || ''),
+      systemRole: data.systemRole || existing?.systemRole || 'proctor',
+      isActive: data.isActive !== undefined ? Boolean(data.isActive) : (existing?.isActive !== false),
+      dailyQuota: data.dailyQuota !== undefined ? Number(data.dailyQuota) : (existing?.dailyQuota ?? 2),
+      projectQuota: data.projectQuota !== undefined ? Number(data.projectQuota) : (existing?.projectQuota ?? 6),
+      maxHours: data.maxHours !== undefined ? Number(data.maxHours) : (existing?.maxHours ?? 18),
+      availableDates: Array.isArray(data.availableDates) ? data.availableDates : (existing?.availableDates || ['2026-03-27', '2026-03-28', '2026-03-29'])
+    };
+
+    if (mIdx >= 0) {
+      this.masterStaff[mIdx] = staffObj;
+    } else {
+      this.masterStaff.unshift(staffObj);
+    }
+
+    // ถ้าบุคคลนี้อยู่ในผู้คุมสอบของโครงการสอบปัจจุบันด้วย ให้อัปเดตข้อมูลตรงกัน
+    const pIdx = this.proctors.findIndex(p => String(p.id) === String(searchId));
+    if (pIdx >= 0) {
+      this.proctors[pIdx] = {
+        ...this.proctors[pIdx],
+        id: staffObj.id,
+        nationalId: staffObj.nationalId,
+        academicTitle: staffObj.academicTitle,
+        firstName: staffObj.firstName,
+        lastName: staffObj.lastName,
+        position: staffObj.position,
+        proctorType: staffObj.proctorType,
+        level: staffObj.level,
+        unit: staffObj.unit,
+        department: staffObj.department,
+        subUnit: staffObj.subUnit,
+        email: staffObj.email,
+        phone: staffObj.phone,
+        systemRole: staffObj.systemRole,
+        isActive: staffObj.isActive
+      };
+    }
+
+    // Sync directly to PostgreSQL master_personnel table
+    if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      fetch('/api/master-staff/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(staffObj)
+      }).catch(err => console.warn('Sync master staff failed:', err));
+    }
+
+    this.logAudit('ADMIN', mIdx >= 0 ? 'UPDATE' : 'CREATE', 'MASTER_STAFF', id, existing, staffObj, mIdx >= 0 ? 'แก้ไขข้อมูลบุคลากร' : 'เพิ่มบุคลากรใหม่');
+    this.notify();
+    return staffObj;
+  }
+
+  deleteMasterStaff(staffId) {
+    if (!Array.isArray(this.masterStaff)) return false;
+    const idx = this.masterStaff.findIndex(p => String(p.id) === String(staffId));
+    if (idx >= 0) {
+      const removed = this.masterStaff.splice(idx, 1)[0];
+      // ลบออกจากผู้คุมสอบในโครงการสอบปัจจุบันด้วย (ถ้ามี)
+      const pIdx = this.proctors.findIndex(p => String(p.id) === String(staffId));
+      if (pIdx >= 0) {
+        this.proctors.splice(pIdx, 1);
+        this.assignments = this.assignments.filter(a => String(a.proctorId) !== String(staffId));
+        this.unavailabilities = this.unavailabilities.filter(u => String(u.proctorId) !== String(staffId));
+      }
+      if (typeof window !== 'undefined' && typeof fetch === 'function') {
+        fetch('/api/master-staff/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: staffId })
+        }).catch(err => console.warn('Delete master staff sync failed:', err));
+      }
+      this.logAudit('ADMIN', 'DELETE', 'MASTER_STAFF', staffId, removed, null, 'ลบข้อมูลบุคลากรออกจากระบบ');
+      this.notify();
+      return true;
+    }
+    return false;
+  }
+
   // --- การจัดการข้อมูลหลัก (Master Data CRUD) ---
   saveProctor(data) {
     const isNew = !data.id || !this.proctors.some(p => p.id === data.id);
@@ -1506,15 +2078,20 @@ export class AppState {
     // หากผู้ใช้ทั่วไปแก้ไขข้อมูลตนเอง (ไม่ใช่ Admin) จะไม่อนุญาตให้แก้ไขสิทธิ์บริหารหรือลำดับอาวุโส (แต่ปรับโควต้าและความพร้อมของตนเองได้)
     const isSelfEdit = !this.isAdmin() && this.currentUser?.proctorId === id;
 
+    const unitVal = data.unit !== undefined ? data.unit : (data.department || existing?.unit || existing?.department || 'ทั่วไป');
     const proctorObj = {
       id,
       academicTitle: data.academicTitle !== undefined ? data.academicTitle : (existing?.academicTitle || ''),
       firstName: data.firstName || existing?.firstName || 'ไม่ระบุชื่อ',
       lastName: data.lastName || existing?.lastName || '',
+      position: data.position !== undefined ? data.position : (existing?.position || (data.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่')),
       proctorType: isSelfEdit ? (existing?.proctorType || 'faculty') : (data.proctorType || 'faculty'),
       level: isSelfEdit ? (existing?.level || 'assistant') : (data.level || 'assistant'),
       seniorityRank: isSelfEdit ? (existing?.seniorityRank || 4) : (data.seniorityRank !== undefined ? Number(data.seniorityRank) : (existing?.seniorityRank || (data.proctorType === 'faculty' ? 7 : 4))),
-      department: data.department || existing?.department || 'ทั่วไป',
+      unit: unitVal,
+      subUnit: data.subUnit !== undefined ? data.subUnit : (existing?.subUnit || ''),
+      unitNeedsReview: data.unitNeedsReview !== undefined ? Boolean(data.unitNeedsReview) : (existing?.unitNeedsReview || false),
+      department: unitVal,
       email: data.email || existing?.email || `${id.toLowerCase()}@bru.ac.th`,
       phone: data.phone || existing?.phone || '081-000-0000',
       dailyQuota: data.dailyQuota !== undefined ? Number(data.dailyQuota) : (existing?.dailyQuota ?? 2),
@@ -1524,7 +2101,8 @@ export class AppState {
       sessionPattern: data.sessionPattern !== undefined ? data.sessionPattern : (existing?.sessionPattern || ''),
       keepSameRoom: data.keepSameRoom !== undefined ? Boolean(data.keepSameRoom) : (existing?.keepSameRoom !== undefined ? existing.keepSameRoom : true),
       pool: isSelfEdit ? (existing?.pool || 'core') : (data.pool || existing?.pool || 'core'),
-      isActive: data.isActive !== undefined ? Boolean(data.isActive) : (existing?.isActive !== false)
+      isActive: data.isActive !== undefined ? Boolean(data.isActive) : (existing?.isActive !== false),
+      systemRole: isSelfEdit ? (existing?.systemRole || 'proctor') : (data.systemRole || existing?.systemRole || 'proctor')
     };
 
     if (idx >= 0) {
@@ -1554,6 +2132,127 @@ export class AppState {
       this.logAudit('ADMIN', 'DELETE', 'PROCTOR', proctorId, removed, null, 'ลบผู้คุมสอบออกจากระบบ');
       this.notify();
       return true;
+    }
+    return false;
+  }
+
+  sortRoomAllocations() {
+    if (!Array.isArray(this.allocations) || this.allocations.length <= 1) return false;
+    const roomMap = new Map((this.rooms || []).map(r => [r.id, r]));
+    const sessOrder = new Map((this.sessions || []).map((s, idx) => [s.id, idx]));
+    const getRoomRank = (roomId) => {
+      const r = roomMap.get(roomId);
+      if (r && r.roomNumber != null) return Number(r.roomNumber);
+      if (r && r.seatStart != null) return Number(r.seatStart) + 1000;
+      const m = String(roomId || '').match(/(\d+)/);
+      return m ? parseInt(m[1], 10) + 2000 : 99999;
+    };
+    const beforeIds = this.allocations.map(a => `${a.sessionId}:${a.roomId}`).join(',');
+    this.allocations.sort((a, b) => {
+      const sa = sessOrder.has(a.sessionId) ? sessOrder.get(a.sessionId) : 9999;
+      const sb = sessOrder.has(b.sessionId) ? sessOrder.get(b.sessionId) : 9999;
+      if (sa !== sb) return sa - sb;
+      if (a.sessionId !== b.sessionId) return String(a.sessionId).localeCompare(String(b.sessionId));
+      const ra = getRoomRank(a.roomId);
+      const rb = getRoomRank(b.roomId);
+      if (ra !== rb) return ra - rb;
+      return String(a.roomId || '').localeCompare(String(b.roomId || ''));
+    });
+    const afterIds = this.allocations.map(a => `${a.sessionId}:${a.roomId}`).join(',');
+    return beforeIds !== afterIds;
+  }
+
+  // --- ฟังก์ชันสำหรับการย้ายข้อมูลและจัดการหน่วยงาน (Org Units & Staff Directory) ---
+
+  migrateProctorsStructure() {
+    if (!Array.isArray(this.proctors)) return;
+    let changed = false;
+    const mainUnits = (this.orgUnits && Array.isArray(this.orgUnits.mainUnits)) ? this.orgUnits.mainUnits : ORG_MAIN_UNITS;
+    const subUnits = (this.orgUnits && Array.isArray(this.orgUnits.subUnits)) ? this.orgUnits.subUnits : ORG_SUB_UNITS;
+
+    for (const p of this.proctors) {
+      // 1. ตำแหน่ง (position)
+      if (p.position === undefined) {
+        p.position = p.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่';
+        changed = true;
+      }
+      // 2. สถานะการใช้งาน (isActive)
+      if (p.isActive === undefined) {
+        p.isActive = true;
+        changed = true;
+      }
+      // 3. สิทธิ์ในระบบ (systemRole: 'proctor' | 'admin')
+      if (p.systemRole === undefined) {
+        p.systemRole = (p.id === 'admin' || p.role === 'admin') ? 'admin' : 'proctor';
+        changed = true;
+      }
+      // 4. เบอร์โทรศัพท์ (phone)
+      if (!p.phone) {
+        p.phone = '081-000-0000';
+        changed = true;
+      }
+      // 5. จับคู่ คณะ/สำนัก (unit) และ สาขาวิชา/หน่วยงานย่อย (subUnit)
+      if (p.unit === undefined) {
+        const rawDept = (p.department || '').trim();
+        if (mainUnits.includes(rawDept)) {
+          p.unit = rawDept;
+          p.unitNeedsReview = false;
+        } else if (subUnits.includes(rawDept)) {
+          // หากตรงกับหน่วยงานย่อย เช่น ศูนย์คอมพิวเตอร์และอินเทอร์เน็ต
+          p.subUnit = rawDept;
+          p.unit = rawDept;
+          p.unitNeedsReview = true;
+        } else {
+          // จับคู่ไม่ได้: เก็บข้อความเดิมไว้ และทำเครื่องหมายรอตรวจสอบ
+          p.unit = rawDept || 'ทั่วไป';
+          p.unitNeedsReview = Boolean(rawDept && rawDept !== 'ทั่วไป');
+        }
+        if (p.subUnit === undefined) {
+          p.subUnit = '';
+        }
+        changed = true;
+      }
+      if (p.subUnit === undefined) {
+        p.subUnit = '';
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this.persist();
+    }
+  }
+
+  getProctorActiveAssignmentsCount(proctorId) {
+    if (!Array.isArray(this.assignments) || !proctorId) return 0;
+    return this.assignments.filter(a => a.proctorId === proctorId).length;
+  }
+
+  addOrgUnit(type, name) {
+    if (!name || typeof name !== 'string') return false;
+    const trimmed = name.trim();
+    if (!trimmed) return false;
+    if (!this.orgUnits) {
+      this.orgUnits = {
+        mainUnits: [...ORG_MAIN_UNITS],
+        subUnits: [...ORG_SUB_UNITS],
+        suspectedDuplicates: [...ORG_SUSPECTED_DUPLICATES]
+      };
+    }
+    if (type === 'main') {
+      if (!this.orgUnits.mainUnits.includes(trimmed)) {
+        this.orgUnits.mainUnits.push(trimmed);
+        this.persist();
+        this.notify();
+        return true;
+      }
+    } else if (type === 'sub') {
+      if (!this.orgUnits.subUnits.includes(trimmed)) {
+        this.orgUnits.subUnits.push(trimmed);
+        this.persist();
+        this.notify();
+        return true;
+      }
     }
     return false;
   }
@@ -1621,6 +2320,7 @@ export class AppState {
 
     const sessionObj = {
       id,
+      examProject: data.examProject === 'KSP_69' ? 'KSP_69' : (data.examProject === 'OCSC_69' ? 'OCSC_69' : this.inferSessionExamProject(data)),
       name: data.name || `รอบการสอบ ${id}`,
       date: data.date || '2026-10-24',
       startTime: data.startTime || `${data.date || '2026-10-24'}T09:00:00+07:00`,
@@ -1628,7 +2328,7 @@ export class AppState {
       totalExaminees: Number(data.totalExaminees) || 0,
       prepMinutes: Number(data.prepMinutes) || 30,
       wrapMinutes: Number(data.wrapMinutes) || 15,
-      organization: data.organization || 'ศูนย์สอบมหาวิทยาลัย'
+      organization: data.organization || (data.examProject === 'KSP_69' ? 'สำนักงานเลขาธิการคุรุสภา / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์' : 'สำนักงาน ก.พ. / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์')
     };
 
     const idx = this.sessions.findIndex(s => s.id === id);
@@ -1670,6 +2370,15 @@ export class AppState {
   }
 
   // --- การจัดการห้องสอบประจำรอบ (Room Allocations) สำหรับ Admin ---
+  syncSessionTotalExaminees(sessionId) {
+    const sess = this.sessions.find(s => s.id === sessionId);
+    if (sess) {
+      sess.totalExaminees = this.allocations
+        .filter(a => a.sessionId === sessionId)
+        .reduce((sum, a) => sum + (Number(a.examineesInRoom) || 0), 0);
+    }
+  }
+
   addRoomToSession(sessionId, roomId, examinees = 30) {
     if (this.allocations.some(a => a.sessionId === sessionId && a.roomId === roomId)) {
       return false; // มีห้องนี้ในรอบแล้ว
@@ -1685,6 +2394,9 @@ export class AppState {
     };
     this.pushUndo(`เพิ่มห้อง ${roomId} ในรอบ ${sessionId}`);
     this.allocations.push(newAlloc);
+    this.syncSessionTotalExaminees(sessionId);
+    this.hasUnconfirmedChanges = true;
+    this.currentStatus = 'draft';
     this.logAudit('ADMIN', 'ADD_ROOM_SESSION', 'ALLOCATION', newAlloc.id, null, newAlloc, `เพิ่มห้อง ${roomId} ในรอบ ${sessionId}`);
     this.notify();
     return newAlloc;
@@ -1696,6 +2408,11 @@ export class AppState {
       this.pushUndo('ถอดห้องสอบออกจากรอบ');
       const removed = this.allocations.splice(idx, 1)[0];
       this.assignments = this.assignments.filter(a => a.allocationId !== allocationId);
+      if (removed?.sessionId) {
+        this.syncSessionTotalExaminees(removed.sessionId);
+      }
+      this.hasUnconfirmedChanges = true;
+      this.currentStatus = 'draft';
       this.logAudit('ADMIN', 'REMOVE_ROOM_SESSION', 'ALLOCATION', allocationId, removed, null, 'ถอดห้องออกจากรอบการสอบ');
       this.notify();
       return true;
@@ -1714,6 +2431,9 @@ export class AppState {
         alloc.roomId = roomId;
         this.assignments.filter(a => a.allocationId === allocationId).forEach(a => a.roomId = roomId);
       }
+      this.syncSessionTotalExaminees(alloc.sessionId);
+      this.hasUnconfirmedChanges = true;
+      this.currentStatus = 'draft';
       this.logAudit('ADMIN', 'UPDATE_ALLOCATION', 'ALLOCATION', allocationId, null, alloc, 'แก้ไขจำนวนผู้เข้าสอบหรือห้อง');
       this.notify();
       return true;
@@ -1758,16 +2478,254 @@ export class AppState {
   }
 
   // --- การจัดการข้อมูลผู้เข้าสอบ (Examinee Management CRUD & Auto Allocation) ---
-  saveExaminee(data) {
+  inferSessionExamProject(session) {
+    if (!session) return 'OCSC_69';
+    if (session.examProject === 'KSP_69' || session.examProject === 'OCSC_69') {
+      return session.examProject;
+    }
+    const org = String(session.organization || '');
+    const nm = String(session.name || '');
+    const sid = String(session.id || '').toUpperCase();
+    if (org.includes('คุรุสภา') || nm.includes('คุรุสภา') || sid === 'S05' || sid === 'S06') {
+      return 'KSP_69';
+    }
+    return 'OCSC_69';
+  }
+
+  findSessionProjectConflict(sessionId, examProject, excludeExamineeId = null) {
+    if (!sessionId || !examProject) return null;
+    const sKey = String(sessionId).toUpperCase();
+    const targetSess = (this.sessions || []).find(s => String(s.id || '').toUpperCase() === sKey);
+    if (targetSess) {
+      const sessProj = this.inferSessionExamProject(targetSess);
+      if (sessProj !== examProject) return sessProj;
+    }
+    const conflict = (this.examinees || []).find(e => {
+      if (excludeExamineeId && String(e.id) === String(excludeExamineeId)) return false;
+      if (String(e.sessionId || '').toUpperCase() !== sKey) return false;
+      return inferExamProject(e) !== examProject;
+    });
+    return conflict ? inferExamProject(conflict) : null;
+  }
+
+  migrateExamineesStructure() {
+    let changed = false;
+
+    // 1. แยกโครงการสอบของรอบสอบ (S01-S04 = ก.พ., S05-S06 = คุรุสภา) ตั้งแต่แรก
+    if (Array.isArray(this.sessions)) {
+      this.sessions.forEach(s => {
+        const expectedProj = this.inferSessionExamProject(s);
+        if (s.examProject !== expectedProj) {
+          s.examProject = expectedProj;
+          changed = true;
+        }
+        const sid = String(s.id || '').toUpperCase();
+        if (expectedProj === 'KSP_69' && (sid === 'S05' || sid === 'S06') && String(s.organization || '').includes('สำนักงาน ก.พ.')) {
+          s.organization = 'สำนักงานเลขาธิการคุรุสภา / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์';
+          s.name = sid === 'S05' ? 'วันที่ 3 - รอบเช้า (คุรุสภา วิชาชีพครู)' : 'วันที่ 3 - รอบบ่าย (คุรุสภา กลุ่มวิชาเฉพาะ)';
+          changed = true;
+        } else if (expectedProj === 'OCSC_69' && ['S01', 'S02', 'S03', 'S04'].includes(sid) && String(s.name || '').includes('วิชาความรู้ทั่วไป')) {
+          s.name = s.name.replace('วิชาความรู้ทั่วไป', 'ก.พ. ภาค ก.');
+          changed = true;
+        } else if (expectedProj === 'OCSC_69' && ['S01', 'S02', 'S03', 'S04'].includes(sid) && String(s.name || '').includes('วิชาเฉพาะตำแหน่ง')) {
+          s.name = s.name.replace('วิชาเฉพาะตำแหน่ง', 'ก.พ. ภาค ก.');
+          changed = true;
+        }
+      });
+    }
+
+    if (!Array.isArray(this.examinees) || this.examinees.length === 0) return changed;
+
+    const seqByProject = { OCSC_69: 0, KSP_69: 0 };
+    this.examinees.forEach(e => {
+      const idStr = String(e.id || '');
+      const mNew = idStr.match(/^(\d{2})(\d)(\d{6})$/);
+      if (mNew) {
+        const projKey = mNew[1] === '20' ? 'KSP_69' : 'OCSC_69';
+        seqByProject[projKey] = Math.max(seqByProject[projKey], parseInt(mNew[3], 10) || 0);
+      }
+    });
+
+    this.examinees.forEach(e => {
+      const beforeTitle = e.title;
+      const beforeFirst = e.firstName;
+      const beforeLast = e.lastName;
+      const beforeNotes = e.notes;
+      const beforeSpec = e.specialNeeds;
+      const beforeFac = e.faculty;
+      const beforeMaj = e.major;
+      const beforeProj = e.examProject;
+      if (e.isMock && /^ชุดข้อมูลจำลอง/.test(String(e.notes || '').trim())) {
+        e.notes = '';
+        changed = true;
+      }
+      if (e.title) e.title = repairCorruptedThaiText(e.title);
+      if (e.firstName) e.firstName = repairCorruptedThaiText(e.firstName);
+      if (e.lastName) e.lastName = repairCorruptedThaiText(e.lastName);
+      if (e.notes) e.notes = repairCorruptedThaiText(e.notes);
+      if (e.specialNeeds) e.specialNeeds = repairCorruptedThaiText(e.specialNeeds);
+      const std = getStandardizedExamTrack(e);
+      const projMeta = EXAM_PROJECTS[std.examProject] || EXAM_PROJECTS.OCSC_69;
+      if (
+        e.title !== beforeTitle || e.firstName !== beforeFirst || e.lastName !== beforeLast ||
+        e.notes !== beforeNotes || e.specialNeeds !== beforeSpec ||
+        e.faculty !== beforeFac || e.major !== beforeMaj || e.examProject !== beforeProj
+      ) {
+        changed = true;
+      }
+      if (e.subjectCode !== projMeta.subjectCode) {
+        e.subjectCode = projMeta.subjectCode;
+        e.subjectName = projMeta.subjectName;
+        changed = true;
+      }
+      const idStr = String(e.id || '');
+      if (e.isMock && (/^69011234\d+$/.test(idStr) || /^(01|02)-\d-\d+$/.test(idStr))) {
+        seqByProject[std.examProject] += 1;
+        const levelCode = std.examProject === 'KSP_69' ? '1' : getOCSCLevelCode(std.track);
+        e.id = formatExamineeExamId(std.examProject, levelCode, seqByProject[std.examProject]);
+        changed = true;
+      }
+    });
+
+    // 1.5 กระจายชื่อ-นามสกุลผู้เข้าสอบจำลองที่ซ้ำกันให้ไม่ซ้ำซ้อน (คงชื่อจริงที่ไม่ใช่ Mock ไว้ทั้งหมด)
+    const seenFullNames = new Set();
+    this.examinees.forEach(e => {
+      if (!e.isMock) {
+        const key = `${String(e.firstName || '').trim()} ${String(e.lastName || '').trim()}`.trim();
+        if (key) seenFullNames.add(key);
+      }
+    });
+    const nameGen = buildUniqueThaiNameGenerator(seenFullNames);
+    this.examinees.forEach(e => {
+      if (!e.isMock) return;
+      const curFirst = String(e.firstName || '').trim();
+      const curLast = String(e.lastName || '').trim();
+      const key = `${curFirst} ${curLast}`.trim();
+      if (!key || seenFullNames.has(key)) {
+        const isMale = String(e.title || '').trim() === 'นาย';
+        const next = nameGen.nextName(isMale);
+        e.firstName = next.firstName;
+        e.lastName = next.lastName;
+        changed = true;
+      } else {
+        seenFullNames.add(key);
+      }
+    });
+
+    // 2. ย้ายผู้เข้าสอบ Mock ที่อยู่ผิดโครงการรอบสอบ (เช่น KSP ไปอยู่ในรอบ OCSC หรือปะปนกัน) ออกไปยังรอบของโครงการตนเอง
+    const findDedicatedSession = (projId) => {
+      return (this.sessions || []).find(s => this.inferSessionExamProject(s) === projId)
+        || (this.sessions || [])[0];
+    };
+
+    const touchedSessions = new Set();
+    this.examinees.forEach(e => {
+      if (!e.isMock) return;
+      const exProj = inferExamProject(e);
+      const curSess = (this.sessions || []).find(s => String(s.id || '').toUpperCase() === String(e.sessionId || '').toUpperCase());
+      const curSessProj = curSess ? this.inferSessionExamProject(curSess) : exProj;
+      if (curSessProj !== exProj) {
+        const targetSess = findDedicatedSession(exProj);
+        if (targetSess && targetSess.id !== e.sessionId) {
+          touchedSessions.add(String(e.sessionId || '').toUpperCase());
+          touchedSessions.add(String(targetSess.id || '').toUpperCase());
+          e.sessionId = targetSess.id;
+          e.sessionName = targetSess.name;
+          changed = true;
+        }
+      }
+    });
+
+    // หากมีรอบที่ใช้เฉพาะข้อมูล Mock และยังมีช่องเลขที่นั่งฟันหลอจากการแยกรอบ (เช่น 1..520 มี 390 คน) ให้เรียงชิด 1..N
+    const sessionKeysAll = new Set(this.examinees.map(e => String(e.sessionId || '').toUpperCase()).filter(Boolean));
+    for (const sKey of sessionKeysAll) {
+      const inSess = this.examinees.filter(e => String(e.sessionId || '').toUpperCase() === sKey && e.seatNumber !== null);
+      const hasReal = inSess.some(e => !e.isMock);
+      if (!hasReal && inSess.length > 0) {
+        const maxSeat = inSess.reduce((m, e) => Math.max(m, Number(e.seatNumber) || 0), 0);
+        if (maxSeat > inSess.length) {
+          touchedSessions.add(sKey);
+        }
+      }
+    }
+
+    // จัดเลขที่นั่งให้เรียงต่อเนื่อง 1..N (ไม่มีช่องฟันหลอจากการย้าย) สำหรับรอบที่ถูกแยกใหม่
+    if (touchedSessions.size > 0) {
+      changed = true;
+      const roomConfigs = (REAL_EXAM_ROOM_CONFIGS || []).slice(0, 10);
+      const seatSlots = [];
+      roomConfigs.forEach(rc => {
+        const room = (this.rooms || []).find(r => (r.roomCode || r.code) === rc.code) || {
+          id: `R${String(rc.roomNumber).padStart(2, '0')}`,
+          roomCode: rc.code,
+          officialName: rc.officialName,
+          name: rc.name,
+          floor: rc.floor
+        };
+        for (let seat = rc.seatStart; seat <= rc.seatEnd; seat++) {
+          seatSlots.push({
+            roomId: room.id,
+            roomCode: rc.code,
+            roomName: rc.officialName ? `ห้อง ${rc.code} (${rc.officialName})` : room.name,
+            floor: rc.floor,
+            seatNumber: seat
+          });
+        }
+      });
+
+      for (const sKey of touchedSessions) {
+        const group = this.examinees
+          .filter(e => e.isMock && String(e.sessionId || '').toUpperCase() === sKey && e.seatNumber !== null)
+          .sort((a, b) => (Number(a.seatNumber) || 9999) - (Number(b.seatNumber) || 9999));
+        group.forEach((e, idx) => {
+          const slot = seatSlots[idx];
+          if (slot) {
+            e.roomId = slot.roomId;
+            e.roomCode = slot.roomCode;
+            e.roomName = slot.roomName;
+            e.floor = slot.floor;
+            e.seatNumber = slot.seatNumber;
+            e.seatLabel = `ที่นั่ง ${slot.seatNumber}`;
+          }
+        });
+      }
+    }
+
+    return changed;
+  }
+
+  saveExaminee(data, options = {}) {
     if (!data) return null;
     const isNew = !data.id || !this.examinees.some(e => e.id === data.id);
+    const std = getStandardizedExamTrack({
+      ...data,
+      faculty: repairCorruptedThaiText(data.faculty || ''),
+      major: repairCorruptedThaiText(data.major || '')
+    });
+    const projMeta = EXAM_PROJECTS[std.examProject] || EXAM_PROJECTS.OCSC_69;
+
+    const targetSessionId = data.sessionId || (
+      (this.sessions || []).find(s => this.inferSessionExamProject(s) === std.examProject)?.id
+      || (this.sessions[0]?.id || 'S01')
+    );
+    if (!options.skipProjectCheck) {
+      const conflictProj = this.findSessionProjectConflict(targetSessionId, std.examProject, isNew ? null : data.id);
+      if (conflictProj) {
+        return {
+          error: `รอบสอบ ${targetSessionId} เป็นรอบของ "${EXAM_PROJECTS[conflictProj]?.name || conflictProj}" ไม่สามารถจัด "${projMeta.name}" ลงรอบหรือห้องสอบเดียวกันได้`
+        };
+      }
+    }
+
     let id = data.id;
     if (isNew && !id) {
-      const maxNum = this.examinees.reduce((max, e) => {
-        const num = parseInt(String(e.id).replace(/\D/g, ''), 10);
-        return isNaN(num) ? max : Math.max(max, num);
-      }, 69011234000);
-      id = String(maxNum + 1);
+      const maxSeq = this.examinees.reduce((max, e) => {
+        const m = String(e.id || '').match(/^\d{2}\d(\d{6})$/);
+        if (m) return Math.max(max, parseInt(m[1], 10) || 0);
+        return max;
+      }, 0);
+      const levelCode = std.examProject === 'KSP_69' ? '1' : getOCSCLevelCode(std.track);
+      id = formatExamineeExamId(std.examProject, levelCode, maxSeq + 1);
     }
 
     // Resolve room details
@@ -1783,7 +2741,7 @@ export class AppState {
     const floor = room ? room.floor : (data.floor ? Number(data.floor) : 1);
 
     // Resolve session
-    const session = this.sessions.find(s => s.id === data.sessionId);
+    const session = this.sessions.find(s => String(s.id).toLowerCase() === String(targetSessionId).toLowerCase());
     const sessionName = session ? session.name : (data.sessionName || '');
 
     const examineeObj = {
@@ -1792,12 +2750,13 @@ export class AppState {
       title: data.title || 'นาย',
       firstName: data.firstName || '',
       lastName: data.lastName || '',
-      faculty: data.faculty || 'คณะวิทยาศาสตร์',
-      major: data.major || 'สาขาวิชาวิทยาการคอมพิวเตอร์',
-      sessionId: data.sessionId || (this.sessions[0]?.id || 's1'),
+      examProject: std.examProject,
+      faculty: std.track,
+      major: std.major,
+      sessionId: targetSessionId,
       sessionName,
-      subjectCode: data.subjectCode || 'CBT-101',
-      subjectName: data.subjectName || 'การทดสอบความรู้ความสามารถทั่วไปทางคอมพิวเตอร์ (CBT Exam)',
+      subjectCode: data.subjectCode || projMeta.subjectCode,
+      subjectName: data.subjectName || projMeta.subjectName,
       roomId,
       roomCode,
       roomName,
@@ -1877,9 +2836,20 @@ export class AppState {
   }
 
   generateMockExaminees(count = 20, sessionId = null, options = {}) {
-    const targetSessionId = sessionId || (this.sessions && this.sessions[0] ? this.sessions[0].id : 's1');
+    const projectId = (options.examProject === 'KSP_69') ? 'KSP_69' : 'OCSC_69';
+    const projMeta = EXAM_PROJECTS[projectId];
+    const targetSessionId = sessionId || (
+      this.sessions.find(s => !this.findSessionProjectConflict(s.id, projectId))?.id
+      || (this.sessions && this.sessions[0] ? this.sessions[0].id : 'S01')
+    );
+
+    const conflictProj = this.findSessionProjectConflict(targetSessionId, projectId);
+    if (conflictProj && !options.allowMixedSession) {
+      return [];
+    }
+
     const targetSession = this.sessions.find(s => s.id === targetSessionId);
-    const sessionName = targetSession ? targetSession.name : 'รอบที่ 1';
+    const sessionName = targetSession ? targetSession.name : targetSessionId;
 
     const roomConfigs = (REAL_EXAM_ROOM_CONFIGS || []).slice(0, 10);
     const seatSlots = [];
@@ -1902,67 +2872,69 @@ export class AppState {
       }
     });
 
-    const thaiFirstNames = [
-      'กิตติศักดิ์', 'ชุติมา', 'ธีรภัทร', 'พรพิมล', 'ณัฐวุฒิ', 'ศุภิสรา', 'วรัญญู', 'พิชญา', 'ธนพล', 'ปิยะดา',
-      'อัครเดช', 'กัญญารัตน์', 'ศตวรรษ', 'อรทัย', 'ภูมินทร์', 'ชนิกานต์', 'พงศกร', 'กมลวรรณ', 'ชวลิต', 'รัตนาภรณ์',
-      'ปวเรศ', 'จิรภิญญา', 'ชลธวัช', 'สุดารัตน์', 'ธนทัต', 'วาสนา', 'ภาคภูมิ', 'เพ็ญนภา', 'กฤษฎา', 'สุชาดา',
-      'ปัญญาวุฒิ', 'มัทนี', 'จักรพันธ์', 'อังคณา', 'อดิศักดิ์', 'ชลธิชา', 'ธีระพงษ์', 'สุภาพร', 'อธิวัฒน์', 'ชญานิศ'
-    ];
-    const thaiLastNames = [
-      'เจริญผล', 'สายชล', 'รัตนโกสินทร์', 'ทองดี', 'วงศ์สุวรรณ', 'จันทร์กระจ่าง', 'ศรีสวัสดิ์', 'บุญชู', 'มีชัย', 'คงเกษม',
-      'อินทร์ศรี', 'สว่างวงศ์', 'แซ่ลิ้ม', 'ปัญญาวงศ์', 'สุขเกษม', 'มั่นคง', 'รัตนประเสริฐ', 'ดวงใจ', 'ทองใบ', 'ประเสริฐสุข',
-      'สมบูรณ์', 'วัฒนานนท์', 'กาญจนรักษ์', 'ทวีโชค', 'ชัยมงคล', 'ศิริพัฒน์', 'วงค์ไทย', 'พิทักษ์ธรรม', 'เพชรรัตน์', 'เกียรติสกุล'
-    ];
-    const examCategories = [
-      { 
-        name: 'สอบ ก.พ. (ระดับปริญญาตรี)', 
-        majors: ['สาขาวิชานิติศาสตร์', 'สาขาวิชาวิทยาการคอมพิวเตอร์', 'สาขาวิชาการบัญชีและการเงิน', 'สาขาวิชารัฐศาสตร์/รปศ.', 'สาขาวิชาเศรษฐศาสตร์'],
-        subjectCode: 'OCSC-CBT',
-        subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)'
-      },
-      { 
-        name: 'สอบคุรุสภา (วิชาชีพครู)', 
-        majors: ['กลุ่มวิชาคอมพิวเตอร์ศึกษา', 'กลุ่มวิชาภาษาไทย', 'กลุ่มวิชาคณิตศาสตร์', 'กลุ่มวิชาภาษาอังกฤษ', 'กลุ่มวิชาการศึกษาปฐมวัย', 'กลุ่มวิชาวิทยาศาสตร์ทั่วไป'],
-        subjectCode: 'KSP-CBT',
-        subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)'
-      },
-      { 
-        name: 'สอบ ก.พ. (ระดับปริญญาโท)', 
-        majors: ['สาขาวิชารัฐประศาสนศาสตร์มหาบัณฑิต', 'สาขาวิชาบริหารธุรกิจมหาบัณฑิต', 'สาขาวิชานิติศาสตร์มหาบัณฑิต'],
-        subjectCode: 'OCSC-CBT',
-        subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)'
-      },
-      { 
-        name: 'สอบ ก.พ. (ระดับ ปวส./อนุปริญญา)', 
-        majors: ['สาขาวิชาการบัญชี', 'สาขาวิชาคอมพิวเตอร์ธุรกิจ', 'สาขาวิชาช่างไฟฟ้ากำลัง'],
-        subjectCode: 'OCSC-CBT',
-        subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)'
-      }
+    const occupiedSeats = new Set(
+      (this.examinees || [])
+        .filter(e => String(e.sessionId || '').toUpperCase() === String(targetSessionId).toUpperCase() && e.seatNumber !== null && e.seatNumber !== undefined)
+        .map(e => `${e.roomCode}_${e.seatNumber}`)
+    );
+    const availableSlots = seatSlots.filter(slot => !occupiedSeats.has(`${slot.roomCode}_${slot.seatNumber}`));
+
+    const existingNames = new Set(
+      (this.examinees || [])
+        .map(e => `${String(e.firstName || '').trim()} ${String(e.lastName || '').trim()}`.trim())
+        .filter(Boolean)
+    );
+    const nameGen = buildUniqueThaiNameGenerator(existingNames);
+
+    // ก.พ. (OCSC): นั่งคละระดับวุฒิในห้องเดียวกันได้ ไม่แยกสาขาวิชา (รหัสวุฒิ 1=ปวช./ปวท./ปวส., 2=ป.ตรี, 3=ป.โท, 4=ป.เอก)
+    const ocscLevels = [
+      { code: '2', track: 'สอบ ก.พ. (ระดับปริญญาตรี)' },
+      { code: '3', track: 'สอบ ก.พ. (ระดับปริญญาโท)' },
+      { code: '1', track: 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)' },
+      { code: '2', track: 'สอบ ก.พ. (ระดับปริญญาตรี)' },
+      { code: '4', track: 'สอบ ก.พ. (ระดับปริญญาเอก)' }
     ];
 
-    let currentIdNum = 69011234000;
+    let maxSeq = 0;
     this.examinees.forEach(e => {
-      const n = parseInt(String(e.id).replace(/\D/g, ''), 10);
-      if (!isNaN(n) && n > currentIdNum) currentIdNum = n;
+      const m = String(e.id || '').match(/^(\d{2})\d(\d{6})$/);
+      if (m) {
+        const isSameProj = (m[1] === '20' ? 'KSP_69' : 'OCSC_69') === projectId;
+        if (isSameProj) maxSeq = Math.max(maxSeq, parseInt(m[2], 10) || 0);
+      }
     });
 
     const newExaminees = [];
     const actualCount = Math.min(Math.max(1, count), 520);
 
     for (let i = 0; i < actualCount; i++) {
-      currentIdNum++;
-      const id = String(currentIdNum);
+      maxSeq += 1;
       const isMale = (i % 2 === 0);
       const title = isMale ? 'นาย' : 'นางสาว';
-      const fn = thaiFirstNames[i % thaiFirstNames.length];
-      const ln = thaiLastNames[(i * 3 + 7) % thaiLastNames.length];
-      const catObj = examCategories[i % examCategories.length];
-      const maj = catObj.majors[i % catObj.majors.length];
+      const { firstName: fn, lastName: ln } = nameGen.nextName(isMale);
 
-      const citMid = String(100000000 + (i * 179 + 4321)).slice(-9);
-      const citizenId = `1-3199-${citMid.slice(0, 5)}-${citMid.slice(5, 7)}-${(i % 9) + 1}`;
+      let faculty = '';
+      let major = '';
+      let levelCode = '2';
 
-      const slot = seatSlots[i] || null;
+      if (projectId === 'KSP_69') {
+        faculty = 'สอบคุรุสภา (วิชาชีพครู)';
+        const grpIdx = i % KSP_SUBJECT_GROUPS.length;
+        major = KSP_SUBJECT_GROUPS[grpIdx];
+        levelCode = String(grpIdx + 1);
+      } else {
+        const lvl = ocscLevels[i % ocscLevels.length];
+        faculty = lvl.track;
+        major = '';
+        levelCode = lvl.code;
+      }
+
+      const id = formatExamineeExamId(projectId, levelCode, maxSeq);
+      const citSeed = maxSeq - 1;
+      const citMid = String(100000000 + (citSeed * 179 + 4321)).slice(-9);
+      const citizenId = `1-3199-${citMid.slice(0, 5)}-${citMid.slice(5, 7)}-${(citSeed % 9) + 1}`;
+
+      const slot = availableSlots[i] || seatSlots[i] || null;
 
       newExaminees.push({
         id,
@@ -1970,12 +2942,13 @@ export class AppState {
         title,
         firstName: fn,
         lastName: ln,
-        faculty: catObj.name,
-        major: maj,
+        examProject: projectId,
+        faculty,
+        major,
         sessionId: targetSessionId,
         sessionName,
-        subjectCode: catObj.subjectCode,
-        subjectName: catObj.subjectName,
+        subjectCode: projMeta.subjectCode,
+        subjectName: projMeta.subjectName,
         roomId: slot ? slot.roomId : '',
         roomCode: slot ? slot.roomCode : '',
         roomName: slot ? slot.roomName : '',
@@ -1985,22 +2958,32 @@ export class AppState {
         status: (i === 15 || i === 45) ? 'special_needs' : 'confirmed',
         specialNeeds: (i === 15) ? 'ต้องการจอขยายและแสงสว่างเพิ่มเติม' : ((i === 45) ? 'เก้าอี้เพื่อสุขภาพ/ทางลาดวิวแชร์' : ''),
         isMock: true,
-        notes: 'ชุดข้อมูลจำลองสำหรับทดสอบระบบ',
+        notes: '',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       });
     }
 
     this.examinees.push(...newExaminees);
-    this.logAudit('ADMIN', 'GENERATE_MOCK', 'EXAMINEE', targetSessionId, null, null, `สร้างข้อมูลผู้เข้าสอบจำลองจำนวน ${newExaminees.length} คน ในรอบ ${targetSessionId} (จัดที่นั่ง 1-${actualCount})`);
+    this.logAudit('ADMIN', 'GENERATE_MOCK', 'EXAMINEE', targetSessionId, null, null, `สร้างข้อมูลผู้เข้าสอบจำลอง (${projMeta.shortName}) จำนวน ${newExaminees.length} คน ในรอบ ${targetSessionId}`);
     this.notify();
     return newExaminees;
   }
 
-  autoAllocateSeats(sessionId) {
+  autoAllocateSeats(sessionId, examProject = null) {
     const targetSessionId = sessionId || (this.sessions && this.sessions[0] ? this.sessions[0].id : 's1');
-    const examineesInSession = this.examinees.filter(e => e.sessionId === targetSessionId);
+    const examineesInSession = this.examinees.filter(e => {
+      if (String(e.sessionId || '').toLowerCase() !== String(targetSessionId).toLowerCase()) return false;
+      if (examProject && inferExamProject(e) !== examProject) return false;
+      return true;
+    });
     if (examineesInSession.length === 0) return 0;
+
+    // ตรวจสอบว่าไม่มีผู้สมัครต่างโครงการอยู่ในรอบนี้แล้ว
+    const activeProj = examProject || inferExamProject(examineesInSession[0]);
+    if (this.findSessionProjectConflict(targetSessionId, activeProj)) {
+      return 0;
+    }
 
     const roomConfigs = (REAL_EXAM_ROOM_CONFIGS || []).slice(0, 10);
     const seatSlots = [];

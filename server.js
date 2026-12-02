@@ -4,6 +4,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
+import { getAppState, saveAppState, getDbStatus, syncSsoPersonnel, mapMasterPersonnelRow, upsertMasterPersonnel, deleteMasterPersonnel, pool } from './src/server/db.js';
+import { syncAllPersonnel } from './scripts/sync-sso.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,8 +26,304 @@ const MIME_TYPES = {
   '.pdf': 'application/pdf'
 };
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   let reqPath = req.url.split('?')[0];
+
+  // API Route for Database Status Check
+  if (reqPath === '/api/db-status') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    const status = await getDbStatus();
+    res.end(JSON.stringify(status));
+    return;
+  }
+
+  // API Route for Master Staff Directory (All University Personnel)
+  if (reqPath === '/api/master-staff') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    try {
+      const staffRes = await pool.query('SELECT * FROM master_personnel ORDER BY id ASC');
+      res.end(JSON.stringify({
+        ok: true,
+        count: staffRes.rowCount,
+        data: staffRes.rows.map(mapMasterPersonnelRow)
+      }));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message, data: [] }));
+    }
+    return;
+  }
+
+  // API Route to save/upsert a Master Staff record into PostgreSQL
+  if (reqPath === '/api/master-staff/save' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      try {
+        const staff = JSON.parse(body || '{}');
+        await upsertMasterPersonnel(staff);
+        res.end(JSON.stringify({ ok: true }));
+      } catch (e) {
+        res.end(JSON.stringify({ ok: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  // API Route to delete a Master Staff record from PostgreSQL
+  if (reqPath === '/api/master-staff/delete' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      try {
+        const { id } = JSON.parse(body || '{}');
+        await deleteMasterPersonnel(id);
+        res.end(JSON.stringify({ ok: true }));
+      } catch (e) {
+        res.end(JSON.stringify({ ok: false, error: e.message }));
+      }
+    });
+    return;
+  }
+
+  // API Route for Real BRU SSO + Admin + Test Teacher Login Authentication
+  if (reqPath === '/api/auth/login') {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type'
+      });
+      res.end();
+      return;
+    }
+
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', chunk => { body += chunk; });
+      req.on('end', async () => {
+        try {
+          const { username, password, loginType } = JSON.parse(body || '{}');
+          const cleanUser = String(username || '').trim();
+          const cleanPass = String(password || '');
+
+          if (!cleanUser || !cleanPass) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({ ok: false, error: 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน' }));
+            return;
+          }
+
+          const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+
+          // 1. บัญชีผู้ดูแลระบบ (Admin Credentials: 500284 / 100114)
+          if (cleanUser === '500284' && cleanPass === '100114') {
+            let adminName = 'ผู้ดูแลระบบ (Admin)';
+            try {
+              const masterRes = await pool.query('SELECT * FROM master_personnel WHERE id = $1', ['500284']);
+              if (masterRes.rows.length > 0) {
+                const m = mapMasterPersonnelRow(masterRes.rows[0]);
+                adminName = `${m.fullName} (Admin)`;
+              }
+            } catch (e) {}
+
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({
+              ok: true,
+              userlogin: '500284',
+              user: {
+                id: '500284',
+                role: 'admin',
+                name: adminName,
+                proctorId: null,
+                systemRole: 'admin'
+              }
+            }));
+            return;
+          }
+
+          // ถ้าเข้าจากหน้า Admin ด้วยบัญชีที่ไม่ใช่ Admin หลัก ให้ตรวจต่อผ่าน SSO + เช็กสิทธิ์ admin ด้านล่าง
+          // 2. บัญชีทดลองอาจารย์ (Test Teacher Account: teacher / 1234)
+          if (loginType !== 'admin' && cleanUser.toLowerCase() === 'teacher' && cleanPass === '1234') {
+            let demoTeacher = null;
+            try {
+              const currentState = await getAppState(stateFile);
+              if (currentState && Array.isArray(currentState.proctors)) {
+                demoTeacher = currentState.proctors.find(p => p.proctorType === 'faculty' && p.isActive !== false)
+                  || currentState.proctors[0];
+              }
+            } catch (e) {}
+
+            if (!demoTeacher) {
+              demoTeacher = {
+                id: 'P001',
+                academicTitle: 'ผศ.ดร.',
+                firstName: 'เลอสันต์',
+                lastName: 'ฤทธิขันธ์',
+                proctorType: 'faculty',
+                department: 'คณะวิทยาศาสตร์และเทคโนโลยี'
+              };
+            }
+
+            const displayName = `${demoTeacher.academicTitle ? demoTeacher.academicTitle + ' ' : ''}${demoTeacher.firstName || ''} ${demoTeacher.lastName || ''}`.trim();
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({
+              ok: true,
+              userlogin: demoTeacher.id,
+              user: {
+                id: demoTeacher.id,
+                role: 'teacher',
+                name: `${displayName} (ทดลอง)`,
+                proctorId: demoTeacher.id,
+                systemRole: 'proctor',
+                isDemo: true
+              },
+              profile: demoTeacher
+            }));
+            return;
+          }
+
+          // ป้องกันบัญชีนักศึกษาเบื้องต้น (รหัสนักศึกษามักเป็นตัวเลขล้วน 10-13 หลัก)
+          if (/^\d{10,13}$/.test(cleanUser)) {
+            res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({
+              ok: false,
+              error: 'ไม่อนุญาตให้ใช้บัญชีนักศึกษาเข้าสู่ระบบ (สงวนสิทธิ์เฉพาะบุคลากรเท่านั้น)'
+            }));
+            return;
+          }
+
+          // 3. ตรวจสอบตัวตนจริงผ่าน BRU SSO API (https://sso.bru.ac.th/api/login)
+          const ssoApiKey = process.env.BRU_SSO_API_KEY || 'bru_qpBjMoQw8n8_wIBgDPUzp7zW3ks0Wyz6QoRZTGWxUlg';
+          const ssoRes = await fetch('https://sso.bru.ac.th/api/login', {
+            method: 'POST',
+            headers: {
+              'X-API-Key': ssoApiKey,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ username: cleanUser, password: cleanPass })
+          });
+
+          const ssoData = await ssoRes.json();
+          if (!ssoRes.ok || !ssoData.ok) {
+            res.writeHead(ssoRes.status || 401, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({ ok: false, error: ssoData.message || 'ชื่อผู้ใช้หรือรหัสผ่าน BRU SSO ไม่ถูกต้อง' }));
+            return;
+          }
+
+          const ssoId = String(ssoData.data?.userlogin || cleanUser).trim();
+
+          // ตรวจสอบสิทธิ์จากฐานข้อมูลบุคลากรกลาง (master_personnel) และโครงการสอบปัจจุบัน
+          let masterProfile = null;
+          let poolProfile = null;
+          try {
+            const masterRes = await pool.query('SELECT * FROM master_personnel WHERE id = $1', [ssoId]);
+            if (masterRes.rows.length > 0) {
+              masterProfile = mapMasterPersonnelRow(masterRes.rows[0]);
+            }
+          } catch (e) {}
+
+          try {
+            const currentState = await getAppState(stateFile);
+            if (currentState) {
+              if (Array.isArray(currentState.proctors)) {
+                poolProfile = currentState.proctors.find(p => String(p.id) === ssoId) || null;
+              }
+              if (!masterProfile && Array.isArray(currentState.masterStaff)) {
+                masterProfile = currentState.masterStaff.find(p => String(p.id) === ssoId) || null;
+              }
+            }
+          } catch (e) {}
+
+          const matchedProfile = masterProfile
+            ? (poolProfile ? { ...masterProfile, ...poolProfile, systemRole: masterProfile.systemRole || poolProfile.systemRole, isActive: masterProfile.isActive !== false } : masterProfile)
+            : poolProfile;
+
+          if (!matchedProfile) {
+            res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({
+              ok: false,
+              error: 'บัญชีนี้ไม่มีรายชื่ออยู่ในฐานข้อมูลบุคลากร (สงวนสิทธิ์เฉพาะอาจารย์และเจ้าหน้าที่เท่านั้น)'
+            }));
+            return;
+          }
+
+          if (matchedProfile.isActive === false) {
+            res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({
+              ok: false,
+              error: 'บัญชีบุคลากรนี้ถูกปิดใช้งานในระบบ กรุณาติดต่อผู้ดูแลระบบ'
+            }));
+            return;
+          }
+
+          const isSystemAdmin = matchedProfile.systemRole === 'admin';
+
+          if (loginType === 'admin' && !isSystemAdmin) {
+            res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({ ok: false, error: 'บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ (Admin)' }));
+            return;
+          }
+
+          const displayName = `${matchedProfile.academicTitle ? matchedProfile.academicTitle + ' ' : ''}${matchedProfile.firstName || ''} ${matchedProfile.lastName || ''}`.trim();
+
+          const assignedRole = loginType === 'admin'
+            ? 'admin'
+            : (matchedProfile.proctorType === 'staff' ? 'proctor' : 'teacher');
+
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({
+            ok: true,
+            userlogin: ssoId,
+            token: ssoData.token,
+            user: {
+              id: ssoId,
+              role: assignedRole,
+              name: displayName || ssoId,
+              proctorId: assignedRole === 'admin' ? null : (matchedProfile.id || ssoId),
+              systemRole: matchedProfile.systemRole || 'proctor'
+            },
+            profile: matchedProfile
+          }));
+        } catch (err) {
+          res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({ ok: false, error: err.message }));
+        }
+      });
+      return;
+    }
+  }
+
+  // API Route for Triggering BRU SSO Sync
+  if (reqPath === '/api/sso/sync') {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type'
+      });
+      res.end();
+      return;
+    }
+
+    try {
+      const result = await syncAllPersonnel();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({ ok: true, ...result }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
 
   // API Route for multi-device state synchronization (PC <-> Mobile)
   if (reqPath === '/api/state') {
@@ -63,14 +361,9 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      if (fs.existsSync(stateFile)) {
-        try {
-          const content = fs.readFileSync(stateFile, 'utf8');
-          const stat = fs.statSync(stateFile);
-          const stateObj = JSON.parse(content);
-          if (!stateObj.updatedAt) {
-            stateObj.updatedAt = Math.round(stat.mtimeMs);
-          }
+      try {
+        const stateObj = await getAppState(stateFile);
+        if (stateObj) {
           res.writeHead(200, {
             'Content-Type': 'application/json; charset=utf-8',
             'Access-Control-Allow-Origin': '*',
@@ -78,14 +371,14 @@ const server = http.createServer((req, res) => {
           });
           res.end(JSON.stringify(stateObj));
           return;
-        } catch (e) {
-          res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-          res.end(JSON.stringify({ error: 'Failed to read shared state' }));
+        } else {
+          res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({ error: 'State not found' }));
           return;
         }
-      } else {
-        res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-        res.end(JSON.stringify({ error: 'State not found' }));
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+        res.end(JSON.stringify({ error: 'Failed to read shared state' }));
         return;
       }
     }
@@ -98,21 +391,18 @@ const server = http.createServer((req, res) => {
           req.destroy();
         }
       });
-      req.on('end', () => {
+      req.on('end', async () => {
         try {
           const parsed = JSON.parse(body);
-          parsed.updatedAt = Date.now();
           if (!fs.existsSync(dataDir)) {
             fs.mkdirSync(dataDir, { recursive: true });
           }
-          fs.writeFileSync(stateFile, JSON.stringify(parsed), 'utf8');
-          const stat = fs.statSync(stateFile);
-          const mtime = Math.round(stat.mtimeMs);
+          const saveResult = await saveAppState(parsed, stateFile);
           res.writeHead(200, {
             'Content-Type': 'application/json; charset=utf-8',
             'Access-Control-Allow-Origin': '*'
           });
-          res.end(JSON.stringify({ success: true, updatedAt: mtime }));
+          res.end(JSON.stringify({ success: true, updatedAt: parsed.updatedAt, ...saveResult }));
         } catch (e) {
           res.writeHead(400, {
             'Content-Type': 'application/json; charset=utf-8',

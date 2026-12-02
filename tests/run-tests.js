@@ -24,7 +24,8 @@ import { validateSchedule } from '../src/rules/validator.js';
 import { solveSchedule } from '../src/solver/greedy-solver.js';
 import { calculateMinimumProctors } from '../src/solver/min-proctor-calc.js';
 import { AppState } from '../src/store/state.js';
-import { maskCitizenId, parseCSVWithEncoding, parseCSVString, exportExamineesToCSV, generateExamineeCSVTemplate } from '../src/features/examinees.js';
+import { maskCitizenId, parseCSVWithEncoding, parseCSVString, exportExamineesToCSV, generateExamineeCSVTemplate, repairCorruptedThaiText, buildExamineeOfficialSheetsStandaloneHtml } from '../src/features/examinees.js';
+import { findExamineesForVisitor, renderExamineePassCard, maskCitizenIdForVisitor } from '../src/ui/visitor-portal.js';
 
 export async function runAllTests(logger = console.log) {
   let passed = 0;
@@ -262,61 +263,156 @@ export async function runAllTests(logger = console.log) {
 
   // Test 2: CSV Template & Parser
   const tpl = generateExamineeCSVTemplate();
-  assert(tpl.includes('รหัสประจำตัวสอบ') && tpl.includes('เลขที่นั่ง'), 'Examinee CSV Template: มีหัวตารางภาษาไทยครบถ้วน');
+  assert(tpl.includes('รหัสประจำตัวสอบ') && tpl.includes('เลขที่นั่ง') && tpl.includes('โครงการสอบ'), 'Examinee CSV Template: มีหัวตารางภาษาไทยครบถ้วน');
   const parsedTpl = parseCSVString(tpl);
-  assert(parsedTpl.length >= 3 && parsedTpl[0].id === '69011234001', 'Examinee CSV Parser: แปลงหัวตารางภาษาไทยเป็นโมเดลระบบถูกต้อง');
+  assert(parsedTpl.length >= 3 && parsedTpl[0].id === '102000001' && parsedTpl[0].examProject === 'OCSC_69', 'Examinee CSV Parser: แปลงหัวตารางภาษาไทยและรูปแบบรหัส ก.พ. 9 หลัก (102000001) ถูกต้อง');
 
   // Test 3: AppState Examinee CRUD
   const testState = new AppState();
   testState.examinees = [];
   const ex1 = testState.saveExaminee({
-    id: '69099999001',
+    id: '102000102',
     citizenId: '1-3199-00999-99-1',
     title: 'นาย',
     firstName: 'สมชาย',
     lastName: 'ใจดี',
-    sessionId: 's1',
+    examProject: 'OCSC_69',
+    faculty: 'สอบ ก.พ. (ระดับปริญญาตรี)',
+    major: 'สาขาวิชานิติศาสตร์',
+    sessionId: 'S01',
     roomCode: '17108',
     seatNumber: 1
   });
-  assert(testState.examinees.length === 1 && testState.examinees[0].firstName === 'สมชาย', 'Examinee CRUD: เพิ่มผู้เข้าสอบใหม่สำเร็จ');
+  assert(testState.examinees.length === 1 && testState.examinees[0].firstName === 'สมชาย' && testState.examinees[0].major === '', 'Examinee CRUD: เพิ่มผู้เข้าสอบ ก.พ. (รหัส 102000102) พร้อมตัดสาขาวิชาออกสำเร็จ');
 
   testState.saveExaminee({
-    id: '69099999001',
+    id: '102000102',
     firstName: 'สมชาย',
     lastName: 'ใจดีมาก',
-    sessionId: 's1',
+    examProject: 'OCSC_69',
+    faculty: 'สอบ ก.พ. (ระดับปริญญาตรี)',
+    sessionId: 'S01',
     roomCode: '17108',
     seatNumber: 1
   });
   assert(testState.examinees.length === 1 && testState.examinees[0].lastName === 'ใจดีมาก', 'Examinee CRUD: แก้ไขข้อมูลผู้เข้าสอบสำเร็จ');
 
-  // Test 4: Mock Generation & Building 17 Seat Range Allocation
-  testState.generateMockExaminees(20, 's1');
+  // Test 4: Mock Generation & Building 17 Seat Range Allocation + Project Isolation
+  testState.generateMockExaminees(20, 'S01', { examProject: 'OCSC_69' });
   const mockItems = testState.examinees.filter(e => e.isMock);
-  assert(mockItems.length === 20, 'Examinee Mock: สร้างข้อมูลจำลองตามจำนวนที่ระบุ (20 คน) สำเร็จ');
+  assert(mockItems.length === 20 && mockItems.every(e => e.examProject === 'OCSC_69' && !e.major && /^10[1-4]\d{6}$/.test(e.id)), 'Examinee Mock: สร้างข้อมูล ก.พ. แยกโครงการ รหัส 9 หลัก (10[1-4]XXXXXX) ไม่มีสาขาวิชาสำเร็จ');
+  const blockedMixedMock = testState.generateMockExaminees(5, 'S01', { examProject: 'KSP_69' });
+  const blockedEmptyWrongSession = testState.saveExaminee({
+    id: '201000999',
+    firstName: 'ทดลอง',
+    lastName: 'คุรุสภา',
+    examProject: 'KSP_69',
+    faculty: 'สอบคุรุสภา (วิชาชีพครู)',
+    major: 'กลุ่มวิชาภาษาไทย',
+    sessionId: 'S02',
+    roomCode: '17108',
+    seatNumber: 1
+  });
+  const okKspInS05 = testState.saveExaminee({
+    id: '201000999',
+    firstName: 'ทดลอง',
+    lastName: 'คุรุสภา',
+    examProject: 'KSP_69',
+    faculty: 'สอบคุรุสภา (วิชาชีพครู)',
+    major: 'กลุ่มวิชาภาษาไทย',
+    sessionId: 'S05',
+    roomCode: '17108',
+    seatNumber: 1
+  });
+  assert(blockedMixedMock.length === 0 && Boolean(blockedEmptyWrongSession?.error) && okKspInS05 && !okKspInS05.error, 'Examinee Project Isolation: แยกรอบสอบ ก.พ. (S01-S04) และ คุรุสภา (S05-S06) ออกจากกันตั้งแต่แรก ไม่ปะปนรอบ/ห้องเดียวกัน');
+  if (okKspInS05 && !okKspInS05.error) testState.deleteExaminee('201000999');
   const seatsValid = mockItems.every(e => e.seatNumber >= 1 && e.seatNumber <= 520 && e.roomCode);
   assert(seatsValid, 'Examinee Mock Allocation: ที่นั่งกระจายลงห้อง CBT อาคาร 17 ในช่วง 1-520 ถูกต้อง');
 
   // Test 5: Clear Mock Leaves Real Records
   const clearedMockCount = testState.clearMockExaminees();
-  assert(clearedMockCount === 20 && testState.examinees.length === 1 && testState.examinees[0].id === '69099999001', 'Examinee Mock Cleanup: ลบเฉพาะข้อมูลจำลอง โดยคงข้อมูลจริงไว้ 100%');
+  assert(clearedMockCount === 20 && testState.examinees.length === 1 && testState.examinees[0].id === '102000102', 'Examinee Mock Cleanup: ลบเฉพาะข้อมูลจำลอง โดยคงข้อมูลจริงไว้ 100%');
 
   // Test 6: Auto Allocation
   testState.saveExaminee({
-    id: '69099999002',
+    id: '102000103',
     firstName: 'สมหญิง',
     lastName: 'รักเรียน',
-    sessionId: 's1',
+    examProject: 'OCSC_69',
+    faculty: 'สอบ ก.พ. (ระดับปริญญาตรี)',
+    sessionId: 'S01',
     seatNumber: null // unseated
   });
-  const allocatedCount = testState.autoAllocateSeats('s1');
-  const unseatedEx = testState.examinees.find(e => e.id === '69099999002');
+  const allocatedCount = testState.autoAllocateSeats('S01', 'OCSC_69');
+  const unseatedEx = testState.examinees.find(e => e.id === '102000103');
   assert(allocatedCount === 1 && unseatedEx.seatNumber !== null && unseatedEx.roomCode, 'Examinee Auto Allocation: จัดที่นั่งว่างให้อัตโนมัติสำเร็จ');
 
-  // Test 7: Clear All Examinees
+  // Test 7: Repair corrupted Thai names & idempotency
+  const fixed1 = repairCorruptedThaiText('กิตติศักดิณณณณณณณณ์');
+  const fixed2 = repairCorruptedThaiText('กัญญารัตนณณณณณณณ์');
+  const fixed3 = repairCorruptedThaiText('ภูมินทรณณณณณณณ์');
+  const fixed4 = repairCorruptedThaiText('รัตนาภรณ์์');
+  const idem1 = repairCorruptedThaiText(fixed1);
+  assert(
+    fixed1 === 'กิตติศักดิ์' && fixed2 === 'กัญญารัตน์' && fixed3 === 'ภูมินทร์' && fixed4 === 'รัตนาภรณ์' && idem1 === 'กิตติศักดิ์',
+    'Examinee Name Repair: แก้ชื่อที่ผิดเพี้ยน (ณณณณ์ / ณ์์) กลับเป็นชื่อปกติและไม่เพี้ยนซ้ำ'
+  );
+
+  // Test 8: Clear All Examinees
   const clearedAllCount = testState.clearAllExaminees();
   assert(clearedAllCount >= 1 && testState.examinees.length === 0, 'Examinee Clear All: ล้างข้อมูลผู้เข้าสอบทั้งหมดสำเร็จ');
+
+  // Test 9: Unique Mock Names (520 Examinees & Migration Deduplication)
+  testState.generateMockExaminees(520, 'S01', { examProject: 'OCSC_69' });
+  const gen520Names = testState.examinees.map(e => `${e.firstName} ${e.lastName}`);
+  const unique520Set = new Set(gen520Names);
+  assert(testState.examinees.length === 520 && unique520Set.size === 520, `Examinee Unique Names (520): ชื่อ-สกุลจำลอง 520 คนไม่ซ้ำกันเลย (${unique520Set.size}/520)`);
+
+  // Simulate legacy duplicate mock names then run migrateExamineesStructure()
+  testState.examinees[1].firstName = testState.examinees[0].firstName;
+  testState.examinees[1].lastName = testState.examinees[0].lastName;
+  testState.examinees[2].firstName = testState.examinees[0].firstName;
+  testState.examinees[2].lastName = testState.examinees[0].lastName;
+  const dedupChanged = testState.migrateExamineesStructure();
+  const afterMigUniqueSet = new Set(testState.examinees.map(e => `${e.firstName} ${e.lastName}`));
+  assert(dedupChanged && afterMigUniqueSet.size === 520, 'Examinee Migration Deduplication: ปรับชื่อจำลองที่เคยซ้ำให้ไม่ซ้ำกันอัตโนมัติ');
+
+  // Test 10: Visitor Portal Citizen ID Lookup & Strict Privacy Masking
+  const targetEx = testState.examinees[0];
+  const rawCidDigits = String(targetEx.citizenId).replace(/\D/g, '');
+  const foundNoDash = findExamineesForVisitor(testState.examinees, rawCidDigits);
+  const foundWithDash = findExamineesForVisitor(testState.examinees, targetEx.citizenId);
+  const blockedPartialCid = findExamineesForVisitor(testState.examinees, rawCidDigits.slice(0, 10));
+  const foundRoomSeat = findExamineesForVisitor(testState.examinees, `${targetEx.roomCode} ${targetEx.seatNumber}`);
+  const passHtml = renderExamineePassCard(foundNoDash.matches[0], testState);
+  const expectedMaskedCid = maskCitizenIdForVisitor(targetEx.citizenId);
+  assert(
+    foundNoDash.matches.length === 1 &&
+    foundNoDash.matches[0].id === targetEx.id &&
+    foundWithDash.matches.length === 1 &&
+    blockedPartialCid.matches.length === 0 &&
+    foundRoomSeat.matches.some(m => m.id === targetEx.id) &&
+    passHtml.includes(targetEx.firstName) &&
+    passHtml.includes(expectedMaskedCid) &&
+    !passHtml.includes(rawCidDigits) &&
+    !passHtml.includes(targetEx.citizenId),
+    'Visitor Portal Citizen ID Finder: ค้นด้วยเลขบัตร 13 หลัก (มี/ไม่มีขีด) แสดงชื่อเจ้าของบัตรและปิดบังเลขบัตรบนหน้าเว็บเสมอ'
+  );
+
+  // Test 11: Standalone New-Window HTML for Registration Desk & Attendance Sign-in Sheets
+  const regWindowHtml = buildExamineeOfficialSheetsStandaloneHtml({ mode: 'examinee-reg', appState: testState, sessionId: 'S01', roomCode: '17108', maskPDPA: false });
+  const roomWindowHtml = buildExamineeOfficialSheetsStandaloneHtml({ mode: 'examinee-room', appState: testState, sessionId: 'S01', roomCode: '17108', maskPDPA: true });
+  assert(
+    regWindowHtml.startsWith('<!DOCTYPE html>') &&
+    regWindowHtml.includes('ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ') &&
+    regWindowHtml.includes('data-mode="examinee-reg"') &&
+    roomWindowHtml.includes('ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ') &&
+    roomWindowHtml.includes('data-mode="examinee-room"') &&
+    roomWindowHtml.includes('data-cid-masked=') &&
+    !roomWindowHtml.includes('ชุดข้อมูลจำลอง'),
+    'Examinee Standalone Print Window: สร้างหน้าต่างใหม่สำหรับใบรับบัตรและใบเซ็นชื่อเข้าสอบ A4 ครบถ้วน'
+  );
+  testState.clearAllExaminees();
 
   // ==========================================
   // 11.4 Benchmark Matrix (3 ขนาด x Seeds)

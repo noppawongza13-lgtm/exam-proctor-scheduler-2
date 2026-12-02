@@ -21,13 +21,16 @@ files = [
     "src/ui/icons.js",
     "src/io/excel-export.js",
     "src/io/pdf-export.js",
+    "src/config/org-units.js",
+    "src/features/examinees.js",
     "src/store/state.js",
     "tests/run-tests.js",
     "src/agent/proctor-agent.js",
     "src/ui/building-floor-plan.js",
     "src/ui/kpi-modals.js",
     "src/ui/visitor-portal.js",
-    "src/features/examinees.js",
+    "src/features/pull-staff-modal.js",
+    "src/features/login-modal.js",
     "src/ui/app-view.js",
     "src/main.js"
 ]
@@ -74,23 +77,42 @@ if Path("public/styles").exists():
 if Path("public/features").exists():
     Path("public/features/examinees.css").write_text(css_examinees, encoding="utf-8")
 
-# 1. Clean, concise, modular index.html (under 30 lines)
+# 1. Clean, concise, modular index.html (under 45 lines)
 clean_html = """<!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ระบบจัดห้องคุมสอบ กพ. และคุรุสภา มหาวิทยาลัยราชภัฏบุรีรัมย์ และระบบจัดตารางผู้คุมสอบอัตโนมัติ ตรวจสอบที่นั่งสอบและผังห้องสอบ">
-  <title>ระบบจัดห้องคุมสอบ กพ. และคุรุสภา</title>
+  <meta name="description" content="ระบบบริหารจัดการศูนย์สอบ ETMS มหาวิทยาลัยราชภัฏบุรีรัมย์ จัดตารางผู้คุมสอบอัตโนมัติ ตรวจสอบที่นั่งสอบและผังห้องสอบ">
+  <title>ระบบบริหารจัดการศูนย์สอบ ETMS — มหาวิทยาลัยราชภัฏบุรีรัมย์</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles/app.css">
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('bru_ui_theme');
+        if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else if (t === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else if (t === 'system') {
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', sysDark ? 'dark' : 'light');
+        }
+        var a = localStorage.getItem('bru_sidebar_animation');
+        if (a === 'disabled' || (!a && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          document.documentElement.setAttribute('data-sidebar-animation', 'disabled');
+        }
+      } catch(e){}
+    })();
+  </script>
 </head>
 <body>
   <div id="app">
     <div style="display: flex; height: 100vh; align-items: center; justify-content: center; font-size: 18px; color: var(--text-muted);">
-      กำลังโหลดระบบจัดห้องคุมสอบ กพ. และคุรุสภา...
+      กำลังโหลดระบบบริหารจัดการศูนย์สอบ ETMS...
     </div>
   </div>
   <script src="bundle.js?v=5.2"></script>

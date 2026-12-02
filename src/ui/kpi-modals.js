@@ -367,8 +367,10 @@ export function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlo
                 ${sessions.map(s => {
                   const sAllocs = appState.allocations.filter(a => a.sessionId === s.id);
                   const sAssigns = appState.assignments.filter(a => a.sessionId === s.id);
-                  const sNeeded = sAllocs.reduce((sum, al) => sum + (al.examineesInRoom > appState.settings.hardConstraints.h5_examinee_threshold_for_two_proctors ? 2 : 1), 0)
-                    + appState.settings.hardConstraints.h8_reserve_proctors_per_session;
+                  const sNeeded = sAllocs.reduce((sum, al) => {
+                    const ex = al.examineesInRoom || 0;
+                    return sum + (ex >= threshold3 ? 3 : (ex > threshold2 ? 2 : 1));
+                  }, 0) + (appState.settings.hardConstraints.h8_reserve_proctors_per_session || 0);
                   const sDone = sAssigns.length >= sNeeded;
 
                   return `
@@ -501,7 +503,7 @@ export function renderKpiRulesAuditModal(appState, valResult) {
               แก้ไขอัตโนมัติตามกฎ (Auto-Solve)
             </button>
             <button class="btn btn-secondary btn-sm" data-action="nav-settings">
-              ตั้งค่ากฎ & โควต้า
+              ตั้งค่าระบบ
             </button>
           </div>
           <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>

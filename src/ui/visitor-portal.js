@@ -15,21 +15,23 @@ import { formatThaiDate, formatThaiTimeRange } from '../utils/thai-date.js';
 import { icon } from './icons.js';
 import { BRU_LOGO_DATA_URI } from '../data/branding.js';
 
-// ข้อมูลจำลองผู้เข้าสอบตัวอย่างสำหรับทดสอบค้นหา (ศูนย์สอบ ก.พ. และ คุรุสภา CBT อาคาร 17)
+// ข้อมูลจำลองผู้เข้าสอบตัวอย่างสำหรับทดสอบค้นหา (แยกรอบสอบและห้องสอบระหว่างโครงการ ก.พ. และ คุรุสภา ออกจากกันโดยสมบูรณ์)
 export const SAMPLE_EXAMINEES = [
   {
-    id: '69011234001',
+    id: '102000001',
+    citizenId: '1-3199-10000-43-1',
     title: 'นาย',
     firstName: 'กิตติศักดิ์',
     lastName: 'เจริญผล',
+    examProject: 'OCSC_69',
     faculty: 'สอบ ก.พ. (ระดับปริญญาตรี)',
-    major: 'สาขาวิชาวิทยาการคอมพิวเตอร์',
-    sessionId: 's1',
-    sessionName: 'รอบที่ 1: เสาร์เช้า (09:00 - 12:00)',
+    major: '',
+    sessionId: 'S01',
+    sessionName: 'วันที่ 1 - รอบเช้า (ก.พ. ภาค ก.)',
     subjectCode: 'OCSC-CBT',
     subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)',
-    date: '2026-10-31',
-    time: '09:00 - 12:00 น.',
+    date: '2026-03-27',
+    time: '08:00 - 12:30 น.',
     building: 'อาคาร 17 (ศูนย์สอบ CBT)',
     floor: 1,
     roomCode: '17108',
@@ -40,84 +42,44 @@ export const SAMPLE_EXAMINEES = [
     status: 'ยืนยันสิทธิ์สอบแล้ว'
   },
   {
-    id: '69011234002',
-    title: 'นางสาว',
-    firstName: 'ชุติมา',
-    lastName: 'สายชล',
-    faculty: 'สอบคุรุสภา (วิชาชีพครู)',
-    major: 'กลุ่มวิชาคอมพิวเตอร์ศึกษา',
-    sessionId: 's1',
-    sessionName: 'รอบที่ 1: เสาร์เช้า (09:00 - 12:00)',
-    subjectCode: 'KSP-CBT',
-    subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)',
-    date: '2026-10-31',
-    time: '09:00 - 12:00 น.',
-    building: 'อาคาร 17 (ศูนย์สอบ CBT)',
-    floor: 2,
-    roomCode: '17201',
-    roomName: 'ห้อง 17201 (ห้องประชุมหงส์พันธ์)',
-    seatNumber: '5',
-    seatBlock: 'แถวที่ 1 ที่นั่ง 5',
-    seatIndex: 5,
-    status: 'ยืนยันสิทธิ์สอบแล้ว'
-  },
-  {
-    id: '69011234003',
+    id: '103000002',
+    citizenId: '1-3199-10000-46-3',
     title: 'นาย',
     firstName: 'ณัฐภัทร',
     lastName: 'วัฒนสุนทร',
-    faculty: 'สอบ ก.พ. (ระดับปริญญาตรี)',
-    major: 'สาขาวิชานิติศาสตร์',
-    sessionId: 's1',
-    sessionName: 'รอบที่ 1: เสาร์เช้า (09:00 - 12:00)',
+    examProject: 'OCSC_69',
+    faculty: 'สอบ ก.พ. (ระดับปริญญาโท)',
+    major: '',
+    sessionId: 'S01',
+    sessionName: 'วันที่ 1 - รอบเช้า (ก.พ. ภาค ก.)',
     subjectCode: 'OCSC-CBT',
     subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)',
-    date: '2026-10-31',
-    time: '09:00 - 12:00 น.',
+    date: '2026-03-27',
+    time: '08:00 - 12:30 น.',
     building: 'อาคาร 17 (ศูนย์สอบ CBT)',
     floor: 1,
-    roomCode: '17109',
-    roomName: 'ห้อง 17109 (วินิตปัญญา 6)',
-    seatNumber: '42',
-    seatBlock: 'บล็อกกลาง แถวที่ 2',
-    seatIndex: 42,
+    roomCode: '17108',
+    roomName: 'ห้อง 17108 (วินิตปัญญา 5)',
+    seatNumber: '2',
+    seatBlock: 'บล็อกซ้าย แถวที่ 1',
+    seatIndex: 2,
     status: 'ยืนยันสิทธิ์สอบแล้ว'
   },
   {
-    id: '69011234004',
-    title: 'นางสาว',
-    firstName: 'ลลิตา',
-    lastName: 'ศิริโภคิน',
-    faculty: 'สอบคุรุสภา (วิชาชีพครู)',
-    major: 'กลุ่มวิชาภาษาอังกฤษ',
-    sessionId: 's2',
-    sessionName: 'รอบที่ 2: เสาร์บ่าย (13:00 - 16:30)',
-    subjectCode: 'KSP-CBT',
-    subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)',
-    date: '2026-10-31',
-    time: '13:00 - 16:30 น.',
-    building: 'อาคาร 17 (ศูนย์สอบ CBT)',
-    floor: 2,
-    roomCode: '17205',
-    roomName: 'ห้อง 17205',
-    seatNumber: '11',
-    seatBlock: 'บล็อกซ้าย แถวที่ 2',
-    seatIndex: 11,
-    status: 'ยืนยันสิทธิ์สอบแล้ว'
-  },
-  {
-    id: '69011234005',
+    id: '101000003',
+    citizenId: '1-3199-10000-48-4',
     title: 'นาย',
     firstName: 'พงศกร',
     lastName: 'ประเสริฐผล',
-    faculty: 'สอบ ก.พ. (ระดับปริญญาโท)',
-    major: 'สาขาวิชารัฐประศาสนศาสตร์',
-    sessionId: 's2',
-    sessionName: 'รอบที่ 2: เสาร์บ่าย (13:00 - 16:30)',
+    examProject: 'OCSC_69',
+    faculty: 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)',
+    major: '',
+    sessionId: 'S02',
+    sessionName: 'วันที่ 1 - รอบบ่าย (ก.พ. ภาค ก.)',
     subjectCode: 'OCSC-CBT',
     subjectName: 'การสอบวัดความรู้ความสามารถทั่วไป (ก.พ. ภาค ก CBT)',
-    date: '2026-10-31',
-    time: '13:00 - 16:30 น.',
+    date: '2026-03-27',
+    time: '12:30 - 17:30 น.',
     building: 'อาคาร 17 (ศูนย์สอบ CBT)',
     floor: 2,
     roomCode: '17211',
@@ -128,18 +90,68 @@ export const SAMPLE_EXAMINEES = [
     status: 'ยืนยันสิทธิ์สอบแล้ว'
   },
   {
-    id: '69011234006',
+    id: '201000001',
+    citizenId: '1-3199-20001-11-2',
+    title: 'นางสาว',
+    firstName: 'ชุติมา',
+    lastName: 'สายชล',
+    examProject: 'KSP_69',
+    faculty: 'สอบคุรุสภา (วิชาชีพครู)',
+    major: 'กลุ่มวิชาคอมพิวเตอร์ศึกษา',
+    sessionId: 'S05',
+    sessionName: 'วันที่ 3 - รอบเช้า (คุรุสภา วิชาชีพครู)',
+    subjectCode: 'KSP-CBT',
+    subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)',
+    date: '2026-03-29',
+    time: '08:00 - 12:30 น.',
+    building: 'อาคาร 17 (ศูนย์สอบ CBT)',
+    floor: 2,
+    roomCode: '17201',
+    roomName: 'ห้อง 17201 (ห้องประชุมหงส์พันธ์)',
+    seatNumber: '5',
+    seatBlock: 'แถวที่ 1 ที่นั่ง 5',
+    seatIndex: 5,
+    status: 'ยืนยันสิทธิ์สอบแล้ว'
+  },
+  {
+    id: '203000002',
+    citizenId: '1-3199-20001-22-4',
+    title: 'นางสาว',
+    firstName: 'ลลิตา',
+    lastName: 'ศิริโภคิน',
+    examProject: 'KSP_69',
+    faculty: 'สอบคุรุสภา (วิชาชีพครู)',
+    major: 'กลุ่มวิชาภาษาอังกฤษ',
+    sessionId: 'S05',
+    sessionName: 'วันที่ 3 - รอบเช้า (คุรุสภา วิชาชีพครู)',
+    subjectCode: 'KSP-CBT',
+    subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)',
+    date: '2026-03-29',
+    time: '08:00 - 12:30 น.',
+    building: 'อาคาร 17 (ศูนย์สอบ CBT)',
+    floor: 2,
+    roomCode: '17205',
+    roomName: 'ห้อง 17205',
+    seatNumber: '11',
+    seatBlock: 'บล็อกซ้าย แถวที่ 2',
+    seatIndex: 11,
+    status: 'ยืนยันสิทธิ์สอบแล้ว'
+  },
+  {
+    id: '205000003',
+    citizenId: '1-3199-20001-33-6',
     title: 'นางสาว',
     firstName: 'นภัสสร',
     lastName: 'รุ่งเรืองกิจ',
+    examProject: 'KSP_69',
     faculty: 'สอบคุรุสภา (วิชาชีพครู)',
     major: 'กลุ่มวิชาการศึกษาปฐมวัย',
-    sessionId: 's1',
-    sessionName: 'รอบที่ 1: เสาร์เช้า (09:00 - 12:00)',
+    sessionId: 'S06',
+    sessionName: 'วันที่ 3 - รอบบ่าย (คุรุสภา กลุ่มวิชาเฉพาะ)',
     subjectCode: 'KSP-CBT',
     subjectName: 'การทดสอบและประเมินสมรรถนะทางวิชาชีพครู (คุรุสภา CBT)',
-    date: '2026-11-01',
-    time: '09:00 - 12:00 น.',
+    date: '2026-03-29',
+    time: '12:30 - 17:30 น.',
     building: 'อาคาร 17 (ศูนย์สอบ CBT)',
     floor: 1,
     roomCode: '17108',
@@ -150,6 +162,132 @@ export const SAMPLE_EXAMINEES = [
     status: 'ยืนยันสิทธิ์สอบแล้ว'
   }
 ];
+
+/**
+ * ปิดบังเลขประจำตัวประชาชนสำหรับหน้าผู้เข้าชม (PDPA-Safe เสมอ)
+ * แสดงเฉพาะหลักแรก + 4 หลักถัดไป และ 3 หลักท้าย เช่น 1-3199-XXXXX-43-1
+ */
+export function maskCitizenIdForVisitor(cid) {
+  if (!cid) return '-';
+  const clean = String(cid).replace(/\D/g, '');
+  if (clean.length === 13) {
+    return `${clean.slice(0, 1)}-${clean.slice(1, 5)}-XXXXX-${clean.slice(10, 12)}-${clean.slice(12)}`;
+  }
+  if (clean.length >= 6) {
+    return `${clean.slice(0, 2)}${'X'.repeat(Math.max(4, clean.length - 4))}${clean.slice(-2)}`;
+  }
+  return '•••••••••••••';
+}
+
+/**
+ * ค้นหาผู้เข้าสอบในหน้าผู้เข้าชม (CBT Exam Seat Finder)
+ * รองรับ: เลขบัตรประชาชน 13 หลัก (มีหรือไม่มีขีด -), เลขประจำตัวสอบ, ชื่อ-สกุล, ห้อง+ที่นั่ง, เลขที่นั่ง
+ * หมายเหตุความปลอดภัย: อนุญาตให้ค้นด้วยเลขบัตรประชาชนได้เฉพาะเมื่อกรอกครบ 13 หลักตรงกันเท่านั้น เพื่อป้องกันการสุ่มดูข้อมูลผู้อื่น
+ */
+export function findExamineesForVisitor(examinees = [], rawQuery = '') {
+  const trimmed = String(rawQuery || '').replace(/\s+/g, ' ').trim();
+  if (!trimmed) {
+    return { matches: [], mode: 'empty', hint: '' };
+  }
+
+  const list = Array.isArray(examinees) ? examinees : [];
+  const qLower = trimmed.toLowerCase();
+  const digitsOnly = trimmed.replace(/\D/g, '');
+  const isNumericOrDashed = /^[\d\s-]+$/.test(trimmed);
+
+  // 1. ค้นหาด้วยเลขประจำตัวประชาชน 13 หลักตรงกัน (ทำงานได้เสมอแม้แอดมินเปิดโหมด PDPA Masking อยู่)
+  if (isNumericOrDashed && digitsOnly.length === 13) {
+    const cidMatches = list.filter(ex => String(ex.citizenId || '').replace(/\D/g, '') === digitsOnly);
+    return {
+      matches: cidMatches,
+      mode: 'citizenId',
+      hint: cidMatches.length === 0 ? 'ไม่พบเลขประจำตัวประชาชน 13 หลักนี้ในรายชื่อผู้เข้าสอบ โปรดตรวจสอบความถูกต้องอีกครั้ง' : ''
+    };
+  }
+
+  // 2. ป้องกันการสุ่มค้นหาด้วยเลขบัตรประชาชนที่ไม่ครบ 13 หลัก (จะไม่ค้นจาก citizenId เด็ดขาด)
+  if (isNumericOrDashed && digitsOnly.length >= 10 && digitsOnly.length !== 13) {
+    const idMatches = list.filter(ex => String(ex.id || '').toLowerCase() === qLower || String(ex.id || '').replace(/\D/g, '') === digitsOnly);
+    return {
+      matches: idMatches,
+      mode: idMatches.length > 0 ? 'examId' : 'incompleteCitizenId',
+      hint: idMatches.length > 0 ? '' : 'หากต้องการค้นหาด้วยเลขบัตรประชาชน กรุณากรอกให้ครบทั้ง 13 หลัก (ใส่ขีด - หรือพิมพ์ติดกันได้)'
+    };
+  }
+
+  // 3. ค้นหาแบบระบุ "ห้อง + ที่นั่ง" เช่น "17108 15" หรือ "17108 #15"
+  const roomSeatMatch = trimmed.match(/^(?:ห้อง\s*)?(\d{5})\s*[#\/\-]?\s*(\d{1,3})$/i);
+  if (roomSeatMatch) {
+    const targetRoom = roomSeatMatch[1];
+    const targetSeat = String(parseInt(roomSeatMatch[2], 10));
+    const matches = list.filter(ex =>
+      String(ex.roomCode || '') === targetRoom &&
+      String(parseInt(ex.seatNumber, 10) || ex.seatNumber || '') === targetSeat
+    );
+    return { matches, mode: 'roomSeat', hint: '' };
+  }
+
+  // 4. เตรียมจัดอันดับคะแนนการค้นหา (เลขประจำตัวสอบ, ชื่อ-สกุล, เลขที่นั่ง, ห้องสอบ, โครงการ/สาขา)
+  const seatTokenMatch = trimmed.match(/^(?:#|ที่นั่ง\s*)?(\d{1,3})$/i);
+  const targetSeatStr = seatTokenMatch ? String(parseInt(seatTokenMatch[1], 10)) : null;
+  const queryTokens = qLower.split(/\s+/).filter(Boolean);
+
+  const scored = [];
+  const seenKeys = new Set();
+
+  for (const ex of list) {
+    const idStr = String(ex.id || '').toLowerCase();
+    const roomStr = String(ex.roomCode || '').toLowerCase();
+    const seatStr = ex.seatNumber != null && ex.seatNumber !== '' ? String(ex.seatNumber).trim() : '';
+    const firstLower = String(ex.firstName || '').trim().toLowerCase();
+    const lastLower = String(ex.lastName || '').trim().toLowerCase();
+    const fullName = `${firstLower} ${lastLower}`.trim();
+    const fullWithTitle = `${String(ex.title || '').trim().toLowerCase()}${fullName}`.trim();
+    const fullWithSpacedTitle = `${String(ex.title || '').trim().toLowerCase()} ${fullName}`.trim();
+    const facultyLower = String(ex.faculty || '').toLowerCase();
+    const majorLower = String(ex.major || '').toLowerCase();
+
+    let score = 0;
+    if (idStr && idStr === qLower) {
+      score = 100;
+    } else if (fullName && (fullName === qLower || fullWithTitle === qLower || fullWithSpacedTitle === qLower)) {
+      score = 95;
+    } else if (targetSeatStr && seatStr === targetSeatStr) {
+      score = 90;
+    } else if (idStr && idStr.startsWith(qLower)) {
+      score = 80;
+    } else if (roomStr && roomStr === qLower) {
+      score = 75;
+    } else if (queryTokens.length > 0 && queryTokens.every(tok => fullWithTitle.includes(tok) || fullName.includes(tok))) {
+      score = fullName.startsWith(qLower) || firstLower.startsWith(qLower) ? 72 : 65;
+    } else if (!isNumericOrDashed && (facultyLower.includes(qLower) || majorLower.includes(qLower))) {
+      score = 45;
+    } else if (idStr && qLower.length >= 4 && idStr.includes(qLower)) {
+      score = 40;
+    }
+
+    if (score > 0) {
+      const uniqKey = `${ex.id || ''}::${ex.sessionId || ''}::${ex.roomCode || ''}::${seatStr}`;
+      if (!seenKeys.has(uniqKey)) {
+        seenKeys.add(uniqKey);
+        scored.push({ ex, score });
+      }
+    }
+  }
+
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const sCmp = String(a.ex.sessionId || '').localeCompare(String(b.ex.sessionId || ''));
+    if (sCmp !== 0) return sCmp;
+    return (Number(a.ex.seatNumber) || 9999) - (Number(b.ex.seatNumber) || 9999);
+  });
+
+  return {
+    matches: scored.map(s => s.ex),
+    mode: 'general',
+    hint: ''
+  };
+}
 
 /**
  * แสดงตราสัญลักษณ์ทางการ มหาวิทยาลัยราชภัฏบุรีรัมย์ (จากไฟล์ภาพที่ได้รับ)
@@ -180,7 +318,7 @@ export function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
               <span class="uni-title-en">BURIRAM RAJABHAT UNIVERSITY</span>
             </div>
             <div class="uni-cbt-tag">
-              <span class="cbt-badge">ระบบจัดห้องคุมสอบ กพ. และคุรุสภา</span>
+              <span class="cbt-badge">ศูนย์สอบ ETMS (กพ. และคุรุสภา)</span>
             </div>
           </div>
 
@@ -257,12 +395,10 @@ export function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
               </li>
             </ul>
 
-            <!-- Action Switcher CTA Button (ปุ่มสีเหลืองทองแบบแคปซูล ตามภาพต้นแบบเว็บมหาลัย) -->
+            <!-- Action Switcher Login Button (ปุ่มเข้าสู่ระบบแบบตัวหนังสือสีขาวและมีเส้นใต้เมื่อ hover ตามที่ผู้ใช้ระบุ) -->
             <div class="uni-navbar-right">
-              <button class="uni-cta-pill" id="btn-enter-staff-system" title="เข้าสู่ระบบจัดการและจัดตารางคุมสอบสำหรับเจ้าหน้าที่ / อาจารย์">
-                <span class="icon">${icon('shield', 16)}</span>
-                <span>เข้าสู่ระบบจัดตาราง (Staff)</span>
-                <span class="arrow">${icon('chevron-right', 14)}</span>
+              <button class="uni-nav-login-link" id="btn-enter-staff-system" type="button" title="เข้าสู่ระบบศูนย์สอบ ETMS">
+                <span>เข้าสู่ระบบ</span>
               </button>
             </div>
           </div>
@@ -286,7 +422,9 @@ export function renderVisitorPortal(appState) {
     ...SAMPLE_EXAMINEES.filter(s => !(appState.examinees || []).some(e => String(e.id) === String(s.id)))
   ];
   const initialExaminee = null; // เริ่มต้นปิดบัตรไว้ เพื่อไม่ให้เปิดค้างตลอดเวลา
-  const demoExaminees = allExaminees.slice(0, 5);
+  const ocscDemos = allExaminees.filter(e => e.examProject !== 'KSP_69').slice(0, 3);
+  const kspDemos = allExaminees.filter(e => e.examProject === 'KSP_69').slice(0, 2);
+  const demoExaminees = [...ocscDemos, ...kspDemos].slice(0, 5);
 
   return `
     <div class="visitor-portal-view" id="visitor-portal-root">
@@ -374,23 +512,29 @@ export function renderVisitorPortal(appState) {
             <div class="examinee-search-bar">
               <div class="input-with-icon">
                 <span class="search-icon">${icon('search', 16)}</span>
-                <input type="text" class="examinee-input" id="input-examinee-search" placeholder="พิมพ์เลขประจำตัวผู้เข้าสอบ, เลขบัตรประชาชน, ชื่อ-สกุล หรือเลขที่นั่งสอบ..." autocomplete="off">
+                <input type="text" class="examinee-input" id="input-examinee-search" placeholder="พิมพ์เลขบัตรประชาชน 13 หลัก, เลขประจำตัวสอบ, ชื่อ-สกุล หรือ ห้อง ที่นั่ง (เช่น 17108 15)..." autocomplete="off">
                 <button type="button" class="clear-search-btn" id="btn-clear-examinee-search" style="display: none;" title="ล้างคำค้นหา" aria-label="ล้างการค้นหา">${icon('close', 14)}</button>
               </div>
               <button type="button" class="btn btn-primary btn-search-go" id="btn-submit-examinee-search">
                 ค้นหาข้อมูล
               </button>
             </div>
+            <div style="font-size: 12px; color: #64748B; margin: -6px 0 12px 2px; line-height: 1.5;">
+              ผู้เข้าสอบสามารถกรอก<strong>เลขบัตรประชาชน 13 หลัก</strong>ของตนเองเพื่อแสดงชื่อและบัตรที่นั่งสอบได้ (แม้ระบบหลังบ้านจะเปิดปิดบังเลขอยู่) โดยหน้าจอจะ<strong>ปิดบังเลขบัตรบางส่วนเสมอ</strong>เพื่อป้องกันไม่ให้ผู้อื่นเห็น
+            </div>
 
             <!-- Quick Demo Chips -->
             <div class="quick-demo-chips">
               <span class="chip-label">ตัวอย่างค้นหาด่วน (คลิกเลือกรายชื่อเพื่อทดสอบค้นหาทันที):</span>
               <div class="chip-list">
-                ${demoExaminees.map(ex => `
+                ${demoExaminees.map(ex => {
+                  const pLabel = ex.examProject === 'KSP_69' ? 'คุรุสภา' : 'ก.พ.';
+                  return `
                   <button type="button" class="demo-chip" data-search-id="${ex.id || ex.firstName}">
-                    ${ex.title || ''}${ex.firstName} ${ex.lastName} (${ex.id}) • ที่นั่ง #${ex.seatNumber || '-'}
+                    [${pLabel}] ${ex.title || ''}${ex.firstName} ${ex.lastName} (${ex.id}) • ที่นั่ง #${ex.seatNumber || '-'}
                   </button>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
             </div>
 
@@ -598,7 +742,7 @@ export function renderVisitorPortal(appState) {
 
           <div class="footer-bottom">
             <span>© 2026 มหาวิทยาลัยราชภัฏบุรีรัมย์ (Buriram Rajabhat University) - สงวนลิขสิทธิ์</span>
-            <span>ระบบจัดห้องคุมสอบ กพ. และคุรุสภา</span>
+            <span>ระบบบริหารจัดการศูนย์สอบ ETMS</span>
           </div>
         </div>
       </footer>
@@ -609,14 +753,70 @@ export function renderVisitorPortal(appState) {
 /**
  * เรนเดอร์การ์ดบัตรประจำตัวผู้เข้าสอบ (Electronic Exam Pass Ticket)
  */
-export function renderExamineePassCard(examinee, appState, isNotFound = false) {
+export function renderVisitorSearchResults(matches = [], appState, options = {}) {
+  const { isSearched = false, selectedKey = null, hint = '' } = options;
+  if (!isSearched) {
+    return renderExamineePassCard(null, appState, false);
+  }
+  if (!Array.isArray(matches) || matches.length === 0) {
+    return renderExamineePassCard(null, appState, true, hint);
+  }
+  if (matches.length === 1) {
+    return renderExamineePassCard(matches[0], appState, false);
+  }
+
+  const getMatchKey = (ex) => `${ex.id || ''}::${ex.sessionId || ''}::${ex.roomCode || ''}::${ex.seatNumber || ''}`;
+  const selectedExaminee = (selectedKey && matches.find(m => getMatchKey(m) === selectedKey)) || matches[0];
+  const previewLimit = 12;
+  const visibleMatches = matches.slice(0, previewLimit);
+
+  return `
+    <div class="visitor-multi-results" style="margin-bottom: 14px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+        <div style="font-size: 13px; font-weight: 700; color: var(--brand-purple, #3B1F54);">
+          พบรายชื่อผู้เข้าสอบที่ตรงกัน ${matches.length} รายการ ${matches.length > previewLimit ? `(แสดง ${previewLimit} รายการแรก — พิมพ์เพิ่มเติมเพื่อกรองให้แคบลง)` : ''}
+        </div>
+        <span style="font-size: 11.5px; color: #64748B;">คลิกเลือกรายการเพื่อสลับดูบัตรที่นั่งสอบ • เลขบัตรประชาชนถูกปิดบังเพื่อความปลอดภัย</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px;">
+        ${visibleMatches.map(ex => {
+          const mKey = getMatchKey(ex);
+          const isSelected = getMatchKey(selectedExaminee) === mKey;
+          const projShort = ex.examProject === 'KSP_69' ? 'คุรุสภา' : 'ก.พ.';
+          const projBadgeStyle = ex.examProject === 'KSP_69'
+            ? 'background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;'
+            : 'background: #F3E8FF; color: #5B21B6; border: 1px solid #D8B4FE;';
+          return `
+            <button type="button" class="visitor-match-item" data-match-key="${mKey}"
+              style="text-align: left; padding: 9px 11px; border-radius: 6px; border: ${isSelected ? '2px solid #3B1F54' : '1px solid #E2E8F0'}; background: ${isSelected ? '#FAF5FF' : '#F8FAFC'}; cursor: pointer; display: flex; flex-direction: column; gap: 3px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <span style="font-weight: 700; font-size: 13px; color: #0F172A;">${ex.title || ''}${ex.firstName} ${ex.lastName}</span>
+                <span style="${projBadgeStyle} font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px;">${projShort}</span>
+              </div>
+              <div style="font-size: 11.5px; color: #475569; display: flex; gap: 6px; flex-wrap: wrap;">
+                <span>เลขสอบ: <strong>${ex.id}</strong></span>
+                <span>•</span>
+                <span>ห้อง <strong>${ex.roomCode || '-'}</strong> ที่นั่ง <strong>#${ex.seatNumber || '-'}</strong></span>
+                ${ex.sessionId ? `<span>• รอบ ${ex.sessionId}</span>` : ''}
+              </div>
+              ${ex.citizenId ? `<div style="font-size: 11px; color: #64748B;">ปชช: ${maskCitizenIdForVisitor(ex.citizenId)}</div>` : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+    ${renderExamineePassCard(selectedExaminee, appState, false)}
+  `;
+}
+
+export function renderExamineePassCard(examinee, appState, isNotFound = false, notFoundHint = '') {
   if (!examinee && !isNotFound) {
     return `
       <div class="pass-prompt-card" style="text-align: center; padding: 48px 24px; background: #FFFFFF; border-radius: 12px; border: 2px dashed #CBD5E1; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
         <div style="font-size: 48px; margin-bottom: 12px;">${icon('id-card', 24)}</div>
         <h3 style="font-size: 17px; font-weight: 700; color: #1E293B; margin-bottom: 8px;">ค้นหาผังที่นั่งสอบและข้อมูลผู้เข้าสอบรายบุคคล</h3>
-        <p style="font-size: 14px; color: #64748B; max-width: 520px; margin: 0 auto 16px; line-height: 1.6;">
-          กรุณากรอก<strong>รหัสประจำตัวผู้เข้าสอบ</strong>, <strong>เลขบัตรประชาชน</strong> หรือ<strong>ชื่อ-นามสกุล</strong> ในช่องค้นหาด้านบน หรือคลิกเลือกรายชื่อตัวอย่างเพื่อเปิดแสดงบัตรและตำแหน่งที่นั่งสอบ
+        <p style="font-size: 14px; color: #64748B; max-width: 560px; margin: 0 auto 16px; line-height: 1.6;">
+          กรุณากรอก<strong>เลขประจำตัวประชาชน 13 หลัก</strong>, <strong>เลขประจำตัวผู้เข้าสอบ</strong>, <strong>ชื่อ-นามสกุล</strong> หรือ<strong>ห้อง/เลขที่นั่งสอบ</strong> เพื่อแสดงบัตรประจำตัวผู้เข้าสอบและตำแหน่งที่นั่งจริง
         </p>
         <div style="display: inline-flex; align-items: center; gap: 8px; background: #F1F5F9; padding: 8px 16px; border-radius: 20px; font-size: 12px; color: #475569; font-weight: 600;">
           <span>แตะปุ่มรายชื่อตัวอย่างด้านบนเพื่อดูตัวอย่างทันที</span>
@@ -630,22 +830,13 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
       <div class="no-result-box" style="text-align: center; padding: 40px 20px; background: #FFFBEB; border-radius: 12px; border: 1.5px dashed #F59E0B;">
         <div style="display: flex; justify-content: center; margin-bottom: 10px; color: var(--text-muted);">${icon('search', 36)}</div>
         <h3 style="font-size: 16px; font-weight: 700; color: #92400E; margin-bottom: 6px;">ไม่พบข้อมูลผู้เข้าสอบตามคำค้นหา</h3>
-        <p style="font-size: 13px; color: #B45309; margin-bottom: 16px;">กรุณาตรวจสอบชื่อ-นามสกุล, รหัสประจำตัว, เลขบัตรประชาชน หรือเลขที่นั่งสอบอีกครั้ง หรือคลิกเลือกตัวอย่างรายชื่อด้านบน</p>
+        <p style="font-size: 13px; color: #B45309; margin-bottom: 16px;">${notFoundHint || 'กรุณาตรวจสอบชื่อ-นามสกุล, เลขประจำตัวผู้เข้าสอบ, เลขบัตรประชาชน 13 หลัก หรือเลขที่นั่งสอบอีกครั้ง'}</p>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-no-result" style="font-size: 12px; font-weight: 600;">
           ปิดข้อความ
         </button>
       </div>
     `;
   }
-
-  const maskCitizenId = (cid) => {
-    if (!cid) return null;
-    const clean = String(cid).replace(/[^0-9]/g, '');
-    if (clean.length === 13) {
-      return `${clean.slice(0, 1)}-${clean.slice(1, 5)}-XXXXX-${clean.slice(10, 12)}-${clean.slice(12)}`;
-    }
-    return cid;
-  };
 
   // หาข้อมูลรอบการสอบ
   const session = (appState.sessions || []).find(s => s.id === examinee.sessionId) || {};
@@ -685,7 +876,7 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
       <div class="pass-header">
         <div class="pass-header-left">
           <span class="pass-tag">บัตรประจำตัวผู้เข้าสอบอิเล็กทรอนิกส์ (E-Exam Pass)</span>
-          <h3 class="pass-university">มหาวิทยาลัยราชภัฏบุรีรัมย์ • ระบบจัดห้องคุมสอบ กพ. และคุรุสภา</h3>
+          <h3 class="pass-university">มหาวิทยาลัยราชภัฏบุรีรัมย์ • ศูนย์สอบ ETMS</h3>
           <div class="pass-subject">${subjectName} (${subjectCode})</div>
         </div>
       </div>
@@ -704,28 +895,29 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
           ${examinee.citizenId ? `
             <div class="info-row">
               <span class="lbl">เลขประจำตัว ปชช:</span>
-              <span class="val" style="letter-spacing: 0.5px;">${maskCitizenId(examinee.citizenId)}</span>
+              <span class="val" style="letter-spacing: 0.5px;">
+                ${maskCitizenIdForVisitor(examinee.citizenId)}
+                <span style="display: inline-block; margin-left: 6px; font-size: 10.5px; color: #64748B; background: #F1F5F9; padding: 1px 6px; border-radius: 4px; font-weight: 600;">ปิดบังเลขเพื่อความเป็นส่วนตัว</span>
+              </span>
+            </div>
+          ` : ''}
+          ${session.name || examinee.sessionName ? `
+            <div class="info-row">
+              <span class="lbl">รอบการสอบ:</span>
+              <span class="val">${session.name || examinee.sessionName}</span>
             </div>
           ` : ''}
           <div class="info-row">
-            <span class="lbl">ประเภทการสอบ / กลุ่มวิชา:</span>
+            <span class="lbl">ประเภทการสอบ / ระดับวุฒิ:</span>
             <span class="val">${(() => {
               let t = examinee.faculty || '-';
-              let m = examinee.major ? `(${examinee.major})` : '';
-              if (!examinee.faculty || examinee.faculty.includes('คณะ')) {
-                const isTeacher = (examinee.faculty && examinee.faculty.includes('ครุศาสตร์')) || (examinee.major && examinee.major.includes('ศึกษา'));
-                t = isTeacher ? 'สอบคุรุสภา (วิชาชีพครู)' : 'สอบ ก.พ. (ระดับปริญญาตรี)';
-                if (!examinee.major || examinee.major.includes('วิทยาการ') || examinee.major.includes('คอม')) {
-                  m = isTeacher ? '(กลุ่มวิชาคอมพิวเตอร์ศึกษา)' : '(สาขาวิชาวิทยาการคอมพิวเตอร์)';
-                } else if (examinee.major.includes('คณิต')) {
-                  m = isTeacher ? '(กลุ่มวิชาคณิตศาสตร์)' : '(สาขาวิชาคณิตศาสตร์และสถิติ)';
-                } else if (examinee.major.includes('ภาษาไทย')) {
-                  m = isTeacher ? '(กลุ่มวิชาภาษาไทย)' : '(สาขาวิชาภาษาไทย)';
-                } else if (examinee.major.includes('ภาษาอังกฤษ')) {
-                  m = isTeacher ? '(กลุ่มวิชาภาษาอังกฤษ)' : '(สาขาวิชาภาษาอังกฤษ)';
-                }
+              const isKsp = examinee.examProject === 'KSP_69' || t.includes('คุรุสภา') || (t.includes('ครุศาสตร์'));
+              if (isKsp) {
+                const m = examinee.major ? `(${examinee.major})` : '';
+                return `สอบคุรุสภา (วิชาชีพครู) ${m}`.trim();
               }
-              return `${t} ${m}`.trim();
+              if (!t || t.includes('คณะ')) t = 'สอบ ก.พ. (ระดับปริญญาตรี)';
+              return t;
             })()}</span>
           </div>
           ${examinee.specialNeeds ? `
@@ -770,6 +962,9 @@ export function renderExamineePassCard(examinee, appState, isNotFound = false) {
       <div class="pass-actions">
         <button class="btn btn-primary btn-sm btn-view-examinee-blueprint" data-room-code="${rCode}" data-seat-number="${examinee.seatNumber || ''}">
           เปิดดูผังที่นั่งห้อง ${rCode} (ตำแหน่งเครื่อง ${seatDisplay})
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-print-examinee-pass">
+          พิมพ์บัตรประจำตัวสอบ
         </button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-close-exam-pass-action">
           ปิดการแสดงบัตร

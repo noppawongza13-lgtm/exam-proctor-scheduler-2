@@ -35,13 +35,18 @@
  * @property {string[]} [availableDates] - วันที่ระบุสะดวกเฉพาะเจาะจง (ถ้าไม่ระบุคือได้ทุกวัน)
  * @property {boolean} [keepSameRoom] - ประสงค์คุมห้องเดิมตลอดวัน
  * @property {ProctorType} proctorType - อาจารย์ (faculty) หรือ เจ้าหน้าที่ (staff)
- * @property {string} department - คณะ/สำนัก/สังกัด
+ * @property {string} [position] - ตำแหน่งในการทำงาน (เช่น อาจารย์, ครู, นักวิชาการศึกษา)
+ * @property {string} [unit] - คณะ/สำนัก (หน่วยงานหลัก)
+ * @property {string} [subUnit] - สาขาวิชา/หน่วยงานย่อย
+ * @property {boolean} [unitNeedsReview] - รอตรวจสอบการจับคู่หน่วยงาน
+ * @property {string} department - คณะ/สำนัก/สังกัด (legacy field สอดคล้องกับ unit)
  * @property {string} email - อีเมลติดต่อ
  * @property {string} phone - เบอร์โทรศัพท์
  * @property {number} dailyQuota - โควต้ารอบสูงสุดต่อวัน
  * @property {number} projectQuota - โควต้ารอบสูงสุดต่อทั้งโครงการ
  * @property {number} maxHours - ชั่วโมงสะสมสูงสุด
- * @property {boolean} isActive - สถานะการใช้งาน
+ * @property {boolean} isActive - สถานะการใช้งาน (เปิด/ปิดใช้งาน)
+ * @property {string} [systemRole] - สิทธิ์ในระบบ ('proctor' ผู้คุมสอบ | 'admin' ผู้ดูแลระบบ)
  * @property {ProctorLevel} level - chief (หัวหน้าห้องได้) หรือ assistant (ผู้ช่วย)
  */
 

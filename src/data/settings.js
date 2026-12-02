@@ -6,7 +6,7 @@
 export const DEFAULT_SETTINGS = {
   // ข้อมูลทั่วไปของโครงการสอบ
   project: {
-    name: 'ระบบจัดห้องคุมสอบ กพ. และคุรุสภา',
+    name: 'ระบบบริหารจัดการศูนย์สอบ ETMS',
     universityName: 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
     universityNameEn: 'Buriram Rajabhat University',
     campusLocation: 'ศูนย์สอบคอมพิวเตอร์ อาคาร 17 มหาวิทยาลัยราชภัฏบุรีรัมย์',

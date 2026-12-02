@@ -165,7 +165,16 @@ export function openPrintableSignoffSheets({ assignments, sessions, proctors, ro
   // สร้างใบลงนามแยกตามรอบสอบและห้อง
   for (const session of sessions) {
     const duty = getSessionDutyTime(session);
-    const sessionAllocs = allocations.filter(al => al.sessionId === session.id);
+    const sessionAllocs = allocations
+      .filter(al => al.sessionId === session.id)
+      .slice()
+      .sort((a, b) => {
+        const ra = roomMap.get(a.roomId);
+        const rb = roomMap.get(b.roomId);
+        const na = ra?.roomNumber != null ? Number(ra.roomNumber) : 9999;
+        const nb = rb?.roomNumber != null ? Number(rb.roomNumber) : 9999;
+        return na !== nb ? na - nb : String(a.roomId || '').localeCompare(String(b.roomId || ''));
+      });
 
     for (const alloc of sessionAllocs) {
       const room = roomMap.get(alloc.roomId);
@@ -583,7 +592,7 @@ function printViaHiddenIframe(html) {
  * @param {import('../data/models.js').Room} room
  * @returns {string}
  */
-export function renderSeatingPlanInnerDiagram(room) {
+export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
   const isFrontBoth = room.doorPosition === 'front-both';
   const isRightSide = room.doorPosition === 'right-side-two' || room.doorPosition === 'right-side';
   const isLeftSide = room.doorPosition === 'left-side-two' || room.doorPosition === 'left-side';
@@ -621,9 +630,14 @@ export function renderSeatingPlanInnerDiagram(room) {
     let title = isDisabled ? `โต๊ะตัวที่ ${s} (ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${s}) • คลิกเพื่อดูรายละเอียดผู้เข้าสอบ`;
     let extraStyle = 'position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; font-size: 12px; font-weight: 700; border-radius: 4px; box-sizing: border-box; cursor: pointer; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease;';
 
+    const isTargetSeat = highlightSeat !== null && highlightSeat !== undefined && String(highlightSeat) !== '' && !isDisabled && String(assignedSeat) === String(highlightSeat);
     if (isDisabled) {
       cls += ' seat-cell-disabled';
       extraStyle += ' background: #FEE2E2 !important; border-color: #EF4444 !important; color: #DC2626 !important; font-weight: 800;';
+    } else if (isTargetSeat) {
+      cls += ' seat-cell-highlighted';
+      title = `ตำแหน่งที่นั่งสอบของท่าน: #${assignedSeat} (โต๊ะที่ ${s})`;
+      extraStyle += ' background: #FEF3C7 !important; border: 2px solid #D97706 !important; color: #92400E !important; font-weight: 800; box-shadow: 0 0 0 3px rgba(229, 168, 35, 0.38); transform: scale(1.06); z-index: 2;';
     } else if (isAcc) {
       cls += ' seat-cell-accessible';
       title += ' (ที่นั่งสำหรับคนพิการ)';
@@ -1203,10 +1217,22 @@ export function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings
 }
 
 /**
- * สร้างเนื้อหาเอกสารบันทึกข้อความขออนุมัติเปลี่ยนตัว / สลับหน้าที่กรรมการกำกับการสอบ
- * ออกเอกสารในนาม: ผศ.ดร.ณัฐพล แสนคำ (ผู้ช่วยศาสตราจารย์ ดร.ณัฐพล แสนคำ)
+ * สร้างเนื้อหาเอกสารบันทึกข้อความขอแจ้งเปลี่ยนแปลงผู้ปฏิบัติหน้าที่กรรมการกำกับการสอบ
+ * อ้างอิงตามแบบฟอร์มทางการบันทึกข้อความ (ฉบับตราครุฑ) ของ มหาวิทยาลัยราชภัฏบุรีรัมย์
  */
-export function renderSwapMemoDocumentHtml({ swaps = [], docNumber = 'บส. 001/2569', issuedDate = null, note = '', settings = null } = {}) {
+export function renderSwapMemoDocumentHtml(options = {}) {
+  const {
+    swaps = [],
+    docNumber = 'อว 0624.๘/752',
+    issuedDate = null,
+    note = '',
+    settings = null,
+    reason = '',
+    originalProctorName = ''
+  } = (options && (options.assignments || options.settings))
+    ? { settings: options.settings, swaps: [] }
+    : (options || {});
+
   const escHtml = (val) => String(val ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -1214,185 +1240,134 @@ export function renderSwapMemoDocumentHtml({ swaps = [], docNumber = 'บส. 00
     .replace(/"/g, '&quot;');
 
   const uniName = settings?.project?.universityName || 'มหาวิทยาลัยราชภัฏบุรีรัมย์';
-  const campusLoc = settings?.project?.campusLocation || 'ศูนย์ทดสอบด้วยระบบคอมพิวเตอร์ (CBT) อาคาร 17 มหาวิทยาลัยราชภัฏบุรีรัมย์';
+  const examName = settings?.project?.examName || 'สอบ ก.พ. (e-Exam) 1/2570';
+  const campusLoc = settings?.project?.campusLocation || 'อาคารนวัตปัญญา มหาวิทยาลัยราชภัฏบุรีรัมย์';
+  const orderNumber = settings?.project?.orderNumber || '520/2569';
   const dateIso = issuedDate ? String(issuedDate).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  const thaiDateStr = formatThaiDate(dateIso, true);
-  const roleLabel = (role) => role === 'chief' ? 'หัวหน้าห้องสอบ' : (role === 'reserve' ? 'ผู้คุมสอบสำรอง' : 'กรรมการกำกับการสอบ');
-  const typeLabel = (t) => t === 'SWAP' ? 'สลับตัว' : (t === 'MOVE' ? 'ย้ายตำแหน่ง' : 'เปลี่ยนตัว');
+  const thaiDateStr = issuedDate ? formatThaiDate(dateIso, true) : '27 มีนาคม 2570';
 
-  const involvedNames = [];
-  const seenNames = new Set();
-  const addInvolved = (name) => {
-    const clean = (name || '').trim();
-    if (clean && !seenNames.has(clean)) {
-      seenNames.add(clean);
-      involvedNames.push(clean);
-    }
-  };
-  for (const sw of swaps) {
-    addInvolved(sw.fromProctorName);
-    addInvolved(sw.toProctorName);
+  // Determine original proctors who cannot perform duties
+  let unableProctorText = '';
+  if (originalProctorName) {
+    unableProctorText = originalProctorName;
+  } else if (swaps && swaps.length > 0) {
+    const fromNames = Array.from(new Set(swaps.map(s => s.fromProctorName).filter(Boolean)));
+    unableProctorText = fromNames.join(', ');
+  }
+  if (!unableProctorText) {
+    unableProctorText = 'อาจารย์ ดร. ชาติวุฒิ ธนาจิรันธร';
   }
 
-  const rowsHtml = swaps.map((sw, idx) => {
-    const sessionDateText = sw.sessionDate ? formatThaiDate(sw.sessionDate) : '-';
-    const sessionTimeText = (sw.sessionStartTime && sw.sessionEndTime)
-      ? formatThaiTimeRange(sw.sessionStartTime, sw.sessionEndTime)
-      : '';
-    const sessionBlock = `
-      <div style="font-weight: 700; color: #1e293b;">${escHtml(sw.sessionId || '')}${sw.sessionName ? ': ' + escHtml(sw.sessionName) : ''}</div>
-      <div style="font-size: 11px; color: #475569;">${escHtml(sessionDateText)}${sessionTimeText ? ' (' + escHtml(sessionTimeText) + ')' : ''}</div>
-    `;
+  let reasonText = reason;
+  if (!reasonText && swaps && swaps.length > 0) {
+    const reasons = Array.from(new Set(swaps.map(s => s.reason).filter(Boolean)));
+    if (reasons.length > 0) reasonText = reasons.join(', ');
+  }
+  if (!reasonText) {
+    reasonText = 'มีอาการปวดศีรษะและเป็นไข้หวัด แพทย์ให้พักผ่อนรักษาตัว';
+  }
 
-    let detailHtml = '';
-    if (sw.type === 'SWAP') {
-      const targetSessionDiff = sw.targetSessionId && sw.targetSessionId !== sw.sessionId;
-      detailHtml = `
-        <div style="line-height: 1.55;">
-          <div><strong>1) ${escHtml(sw.fromProctorName)}</strong> <span style="color:#475569;">(${escHtml(sw.fromRoomLabel)} • ${escHtml(roleLabel(sw.fromRole))})</span></div>
-          <div style="color: #3B1F54; font-weight: 700; margin: 2px 0;">⇄ สลับหน้าที่กับ</div>
-          <div><strong>2) ${escHtml(sw.toProctorName)}</strong> <span style="color:#475569;">(${targetSessionDiff ? escHtml(sw.targetSessionId) + ' • ' : ''}${escHtml(sw.toRoomLabel)} • ${escHtml(roleLabel(sw.toRole))})</span></div>
-        </div>
-      `;
-    } else if (sw.type === 'MOVE') {
-      const targetSessionDiff = sw.targetSessionId && sw.targetSessionId !== sw.sessionId;
-      detailHtml = `
-        <div style="line-height: 1.55;">
-          <div><strong>${escHtml(sw.fromProctorName)}</strong></div>
-          <div style="font-size: 12px; color: #475569;">
-            เดิม: ${escHtml(sw.fromRoomLabel)} (${escHtml(roleLabel(sw.fromRole))})<br>
-            <strong style="color: #3B1F54;">ย้ายไป:</strong> ${targetSessionDiff ? escHtml(sw.targetSessionId) + ' • ' : ''}${escHtml(sw.toRoomLabel)} (${escHtml(roleLabel(sw.toRole))})
-          </div>
-        </div>
-      `;
-    } else {
-      detailHtml = `
-        <div style="line-height: 1.55;">
-          <div><span style="color:#64748b;">ผู้คุมเดิม:</span> ${escHtml(sw.fromProctorName || '-')}</div>
-          <div><strong style="color: #3B1F54;">ผู้ปฏิบัติหน้าที่แทน:</strong> <strong>${escHtml(sw.toProctorName || '-')}</strong></div>
-          <div style="font-size: 11.5px; color: #475569;">${escHtml(sw.toRoomLabel || sw.fromRoomLabel || '-')} • ${escHtml(roleLabel(sw.toRole || sw.fromRole))}</div>
-        </div>
-      `;
-    }
+  // 4-column Table rows: ชื่อผู้ปฏิบัติหน้าที่แทน | ตำแหน่ง/สังกัด | วันที่ปฏิบัติงาน | รอบสอบ
+  let tableRowsHtml = '';
+  if (swaps && swaps.length > 0) {
+    tableRowsHtml = swaps.map(sw => {
+      const repName = sw.toProctorName || sw.replacementName || 'นายชานนท์ การวิชา';
+      const repPos = sw.toProctorPosition || sw.replacementPosition || 'เจ้าหน้าที่บริหารงานทั่วไป (สำนักวิทยบริการและเทคโนโลยีสารสนเทศ)';
+      const repDate = sw.sessionDate ? formatThaiDate(sw.sessionDate, true) : thaiDateStr;
+      const repRound = sw.sessionName || (sw.sessionStartTime ? `รอบที่ ${sw.sessionId || 1} (${formatThaiTimeRange(sw.sessionStartTime, sw.sessionEndTime)})` : 'รอบที่ 2 (รอบบ่าย)');
 
-    return `
+      return `
+        <tr>
+          <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center; white-space: nowrap;">${escHtml(repName)}</td>
+          <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center;">${escHtml(repPos)}</td>
+          <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center; white-space: nowrap;">${escHtml(repDate)}</td>
+          <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center; white-space: nowrap;">${escHtml(repRound)}</td>
+        </tr>
+      `;
+    }).join('');
+  } else {
+    // Default template row matching docx:
+    tableRowsHtml = `
       <tr>
-        <td style="text-align: center; vertical-align: top; font-weight: 600;">${idx + 1}</td>
-        <td style="text-align: center; vertical-align: top;">
-          <span style="display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 700; background: #f3eff7; color: #3B1F54; border: 1px solid #d9cce8;">
-            ${escHtml(typeLabel(sw.type))}
-          </span>
-        </td>
-        <td style="vertical-align: top;">${sessionBlock}</td>
-        <td style="vertical-align: top;">${detailHtml}</td>
-        <td style="vertical-align: top; font-size: 12px; color: #334155;">${escHtml(sw.reason || 'ปรับเปลี่ยนเพื่อความเหมาะสม')}</td>
+        <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center; white-space: nowrap;">นายชานนท์ การวิชา</td>
+        <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center;">เจ้าหน้าที่บริหารงานทั่วไป (สำนักวิทยบริการและเทคโนโลยีสารสนเทศ)</td>
+        <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center; white-space: nowrap;">27 มีนาคม 2570</td>
+        <td style="border: 1px solid #000000; padding: 7px 10px; text-align: center; white-space: nowrap;">รอบที่ 2 (รอบบ่าย)</td>
       </tr>
     `;
-  }).join('');
+  }
 
-  const logoHtml = (typeof BRU_LOGO_DATA_URI !== 'undefined' && BRU_LOGO_DATA_URI)
-    ? `<img src="${BRU_LOGO_DATA_URI}" alt="ตราประจำมหาวิทยาลัยราชภัฏบุรีรัมย์" style="height: 58px; width: auto; object-fit: contain; flex-shrink: 0;" />`
-    : `<div style="width: 48px; height: 48px; border-radius: 50%; background: #3B1F54; color: #E5A823; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: 2px solid #E5A823; flex-shrink: 0;">BRU</div>`;
+  const garudaUri = (typeof THAI_GARUDA_LOGO_DATA_URI !== 'undefined' && THAI_GARUDA_LOGO_DATA_URI)
+    ? THAI_GARUDA_LOGO_DATA_URI
+    : '';
+
+  const garudaImg = garudaUri
+    ? `<img src="${garudaUri}" alt="ตราครุฑ" style="height: 68px; width: auto; object-fit: contain; position: absolute; left: 0; top: 0;" />`
+    : '';
 
   return `
-    <div class="swap-memo-sheet" style="font-family: 'Sarabun', sans-serif; color: #0f172a; background: #ffffff; padding: 28px 32px; border: 1px solid #cbd5e1; border-radius: 4px; line-height: 1.65; font-size: 14px;">
-      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2.5px solid #3B1F54; padding-bottom: 12px; margin-bottom: 16px;">
-        <div style="display: flex; align-items: center; gap: 14px;">
-          ${logoHtml}
-          <div>
-            <div style="font-size: 20px; font-weight: 800; color: #3B1F54; letter-spacing: 0.5px;">บันทึกข้อความ</div>
-            <div style="font-size: 12px; color: #475569;">${escHtml(uniName)} &bull; ศูนย์สอบคอมพิวเตอร์ (CBT) อาคาร 17</div>
-          </div>
-        </div>
-        <div style="text-align: right; font-size: 12px; color: #475569;">
-          <div><strong>เลขที่เอกสาร:</strong> <span style="color: #3B1F54; font-weight: 700;">${escHtml(docNumber)}</span></div>
-          <div>แบบฟอร์มขอเปลี่ยนตัว/สลับหน้าที่ผู้คุมสอบ</div>
-        </div>
+    <div class="swap-memo-sheet" style="font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif; color: #000000; background: #ffffff; padding: 24mm 20mm 24mm 25mm; line-height: 1.6; font-size: 16px; position: relative; box-sizing: border-box;">
+      <!-- Header with Garuda and Title -->
+      <div style="position: relative; min-height: 75px; margin-bottom: 18px; text-align: center;">
+        ${garudaImg}
+        <div style="font-size: 29px; font-weight: 700; letter-spacing: 1px; padding-top: 14px;">บันทึกข้อความ</div>
       </div>
 
-      <div style="display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; font-size: 14px; border-bottom: 1px solid #cbd5e1; padding-bottom: 12px;">
-        <div><strong>ส่วนราชการ</strong>&nbsp;&nbsp;${escHtml(campusLoc)}</div>
-        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-          <div><strong>ที่</strong>&nbsp;&nbsp;${escHtml(docNumber)}</div>
-          <div><strong>วันที่</strong>&nbsp;&nbsp;${escHtml(thaiDateStr)}</div>
+      <!-- Government Metadata Block -->
+      <div style="font-size: 16px; line-height: 1.8; margin-bottom: 16px;">
+        <div><strong>ส่วนราชการ:</strong> สำนักวิทยบริการและเทคโนโลยีสารสนเทศ &nbsp;&nbsp;โทร. 7901</div>
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+          <div><strong>ที่:</strong> ${escHtml(docNumber || 'อว 0624.๘/752')}</div>
+          <div style="margin-right: 15%;"><strong>วันที่:</strong> ${escHtml(thaiDateStr)}</div>
         </div>
-        <div><strong>เรื่อง</strong>&nbsp;&nbsp;ขออนุมัติเปลี่ยนตัว / สลับหน้าที่กรรมการกำกับการสอบด้วยระบบคอมพิวเตอร์ (CBT)</div>
-        <div><strong>เรียน</strong>&nbsp;&nbsp;<strong>ผศ.ดร.ณัฐพล แสนคำ</strong> <span style="color: #475569;">(ผู้ช่วยศาสตราจารย์ ดร.ณัฐพล แสนคำ — ผู้อนุมัติ)</span></div>
-        <div><strong>จาก</strong>&nbsp;&nbsp;เจ้าหน้าที่ผู้รับผิดชอบจัดตารางกรรมการกำกับการสอบ ศูนย์สอบคอมพิวเตอร์ (CBT) อาคาร 17</div>
+        <div><strong>เรื่อง:</strong> ขอแจ้งเปลี่ยนแปลงผู้ปฏิบัติหน้าที่กรรมการกำกับการสอบ</div>
+        <div><strong>เรียน:</strong> อธิการบดีมหาวิทยาลัยราชภัฏบุรีรัมย์</div>
       </div>
 
-      <p style="text-indent: 36px; margin: 0 0 14px 0; text-align: justify;">
-        ตามที่ศูนย์ทดสอบด้วยระบบคอมพิวเตอร์ (CBT) ${escHtml(uniName)} ได้ดำเนินการจัดตารางกรรมการกำกับการสอบประจำห้องสอบนั้น
-        เพื่อให้การปฏิบัติหน้าที่กำกับการสอบเป็นไปด้วยความเรียบร้อย ครบถ้วน และเป็นไปตามกฎเกณฑ์ของศูนย์สอบ
-        จึงขอเสนอขออนุมัติเปลี่ยนตัว / สลับหน้าที่กรรมการกำกับการสอบ จำนวน <strong>${swaps.length}</strong> รายการ
-        ดังรายละเอียดปรากฏตามตารางด้านล่างนี้
-      </p>
+      <!-- Body Paragraphs -->
+      <div style="line-height: 1.85; font-size: 16px; word-break: break-word;">
+        <p style="text-indent: 2.5cm; margin: 0 0 10px 0;">
+          ตามคำสั่งมหาวิทยาลัยราชภัฏบุรีรัมย์ ที่ ${escHtml(orderNumber)} เรื่อง แต่งตั้งคณะกรรมการกำกับการสอบ ${escHtml(examName)} ซึ่งกำหนดจัดสอบระหว่างวันที่ ${escHtml(thaiDateStr)} ณ <span style="white-space: nowrap;">${escHtml(campusLoc)}</span> นั้น
+        </p>
+        <p style="text-indent: 2.5cm; margin: 0 0 10px 0;">
+          เนื่องด้วย ${escHtml(unableProctorText)} ซึ่งได้รับการแต่งตั้งให้ปฏิบัติหน้าที่กรรมการกำกับการสอบ ไม่สามารถปฏิบัติหน้าที่ได้เนื่องจาก ${escHtml(reasonText)}
+        </p>
+        <p style="text-indent: 2.5cm; margin: 0 0 14px 0;">
+          ในการนี้ เพื่อให้การดำเนินงานเป็นไปด้วยความเรียบร้อย จึงขอแจ้งเปลี่ยนแปลงผู้ปฏิบัติหน้าที่กำกับการสอบ โดยมอบหมายให้บุคลากรปฏิบัติหน้าที่แทน ดังรายละเอียดต่อไปนี้:
+        </p>
+      </div>
 
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px;">
+      <!-- 4-column Table -->
+      <table style="width: 100%; border-collapse: collapse; margin: 16px 0 18px 0; font-size: 15px;">
         <thead>
-          <tr style="background: #f3eff7; color: #3B1F54;">
-            <th style="border: 1px solid #94a3b8; padding: 7px 6px; width: 44px; text-align: center;">ลำดับ</th>
-            <th style="border: 1px solid #94a3b8; padding: 7px 6px; width: 82px; text-align: center;">ประเภท</th>
-            <th style="border: 1px solid #94a3b8; padding: 7px 8px; width: 175px; text-align: left;">รอบสอบและวันเวลา</th>
-            <th style="border: 1px solid #94a3b8; padding: 7px 8px; text-align: left;">รายละเอียดการเปลี่ยนตัว / สลับหน้าที่</th>
-            <th style="border: 1px solid #94a3b8; padding: 7px 8px; width: 150px; text-align: left;">หมายเหตุ / เหตุผล</th>
+          <tr style="background: #f8fafc;">
+            <th style="border: 1px solid #000000; padding: 7px 8px; text-align: center; font-weight: 700; width: 26%; white-space: nowrap;">ชื่อผู้ปฏิบัติหน้าที่แทน</th>
+            <th style="border: 1px solid #000000; padding: 7px 8px; text-align: center; font-weight: 700; width: 36%;">ตำแหน่ง/สังกัด</th>
+            <th style="border: 1px solid #000000; padding: 7px 8px; text-align: center; font-weight: 700; width: 19%; white-space: nowrap;">วันที่ปฏิบัติงาน</th>
+            <th style="border: 1px solid #000000; padding: 7px 8px; text-align: center; font-weight: 700; width: 19%; white-space: nowrap;">รอบสอบ</th>
           </tr>
         </thead>
         <tbody>
-          ${rowsHtml || `
-            <tr>
-              <td colspan="5" style="border: 1px solid #94a3b8; padding: 14px; text-align: center; color: #64748b;">
-                ไม่มีรายการเปลี่ยนตัว / สลับหน้าที่
-              </td>
-            </tr>
-          `}
+          ${tableRowsHtml}
         </tbody>
       </table>
 
       ${note ? `
-        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #3B1F54; padding: 8px 12px; margin-bottom: 14px; font-size: 13px;">
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #3B1F54; padding: 8px 12px; margin-bottom: 14px; font-size: 13.5px;">
           <strong>หมายเหตุเพิ่มเติม:</strong> ${escHtml(note)}
         </div>
       ` : ''}
 
-      <p style="text-indent: 36px; margin: 0 0 18px 0;">
-        จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ และขอให้กรรมการกำกับการสอบผู้เกี่ยวข้องลงลายมือชื่อรับทราบการเปลี่ยนแปลงหน้าที่ดังกล่าว
+      <!-- Closing Paragraph -->
+      <p style="text-indent: 2.5cm; margin: 16px 0 28px 0; font-size: 16px; line-height: 1.85;">
+        จึงเรียนมาเพื่อโปรดทราบและพิจารณาให้ความเห็นชอบ
       </p>
 
-      ${involvedNames.length > 0 ? `
-        <div style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 12px 16px; margin-bottom: 22px; background: #fafafa;">
-          <div style="font-weight: 700; color: #3B1F54; font-size: 13px; margin-bottom: 10px;">
-            ส่วนที่ 1: ลงนามรับทราบและยินยอมการเปลี่ยนตัว / สลับหน้าที่ (กรรมการกำกับการสอบ)
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px;">
-            ${involvedNames.slice(0, 8).map((name, i) => `
-              <div style="font-size: 12.5px; text-align: center; padding-top: 8px;">
-                <div>(ลงชื่อ) ..................................................</div>
-                <div style="margin-top: 3px; font-weight: 600;">(${escHtml(name)})</div>
-                <div style="font-size: 11px; color: #64748b;">กรรมการผู้เกี่ยวข้องลำดับที่ ${i + 1} &nbsp; วันที่ ......./......./.......</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      ` : ''}
-
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 12px;">
-        <div style="text-align: center; padding: 12px 10px; border: 1px dashed #cbd5e1; border-radius: 4px;">
-          <div style="font-weight: 700; font-size: 13px; color: #3B1F54; margin-bottom: 18px;">ส่วนที่ 2: ผู้เสนอขอเปลี่ยนตัว / สลับหน้าที่</div>
-          <div>(ลงชื่อ) ........................................................</div>
-          <div style="margin-top: 4px;">(........................................................)</div>
-          <div style="font-size: 12px; color: #475569;">ผู้รับผิดชอบจัดตารางกรรมการกำกับการสอบ</div>
-          <div style="font-size: 11.5px; color: #64748b; margin-top: 4px;">วันที่ ${escHtml(thaiDateStr)}</div>
-        </div>
-
-        <div style="text-align: center; padding: 12px 10px; border: 1px dashed #cbd5e1; border-radius: 4px;">
-          <div style="font-weight: 700; font-size: 13px; color: #3B1F54; margin-bottom: 6px;">ส่วนที่ 3: ความเห็นผู้อนุมัติ</div>
-          <div style="font-size: 12.5px; margin-bottom: 12px;">&#9744; อนุมัติ &nbsp;&nbsp;&nbsp;&nbsp; &#9744; ไม่อนุมัติ</div>
-          <div>(ลงชื่อ) ........................................................</div>
-          <div style="font-weight: 700; margin-top: 4px;">(ผู้ช่วยศาสตราจารย์ ดร.ณัฐพล แสนคำ)</div>
-          <div style="font-size: 12px; color: #475569;">ผศ.ดร.ณัฐพล แสนคำ &bull; ผู้อนุมัติ</div>
-          <div style="font-size: 11.5px; color: #64748b; margin-top: 4px;">วันที่ ......./......./.............</div>
-        </div>
+      <!-- Signer Block -->
+      <div style="margin-left: auto; width: 420px; text-align: center; line-height: 1.75; font-size: 16px; margin-top: 36px;">
+        <div>ลงชื่อ......................................................</div>
+        <div style="margin-top: 4px;">( อาจารย์ ดร.ณัฐพล แสนคำ )</div>
+        <div style="white-space: nowrap;">ผู้อำนวยการสำนักวิทยบริการและเทคโนโลยีสารสนเทศ</div>
       </div>
     </div>
   `;
@@ -1401,21 +1376,52 @@ export function renderSwapMemoDocumentHtml({ swaps = [], docNumber = 'บส. 00
 /**
  * เปิดหน้าต่างพิมพ์ / บันทึก PDF เอกสารบันทึกข้อความเปลี่ยนตัว-สลับหน้าที่ผู้คุมสอบ
  */
-export function openPrintableSwapMemo({ swaps = [], docNumber = 'บส. 001/2569', issuedDate = null, note = '', settings = null } = {}) {
-  const innerHtml = renderSwapMemoDocumentHtml({ swaps, docNumber, issuedDate, note, settings });
+export function openPrintableSwapMemo(firstArg = {}, secondArg = null, thirdArg = null) {
+  let opts = {};
+  if (firstArg && (firstArg.assignments || firstArg.rooms || firstArg.settings)) {
+    // Positional call: openPrintableSwapMemo(appState, swaps, docNumber)
+    opts = {
+      settings: firstArg.settings,
+      swaps: Array.isArray(secondArg) ? secondArg : (firstArg.pendingSwaps || []),
+      docNumber: thirdArg || 'อว 0624.๘/752'
+    };
+  } else if (typeof firstArg === 'object' && firstArg !== null) {
+    opts = { ...firstArg };
+  }
+
+  const docNumber = opts.docNumber || 'อว 0624.๘/752';
+  const innerHtml = renderSwapMemoDocumentHtml(opts);
   const html = `<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>บันทึกข้อความขอเปลี่ยนตัว/สลับหน้าที่ผู้คุมสอบ (${docNumber})</title>
+  <title>บันทึกข้อความขอแจ้งเปลี่ยนแปลงผู้ปฏิบัติหน้าที่กรรมการกำกับการสอบ (${docNumber})</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <style>
-    @page { size: A4 portrait; margin: 14mm; }
-    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
-    body { margin: 0; background: #f1f5f9; padding: 16px; color: #0f172a; }
-    .print-wrap { max-width: 210mm; margin: 0 auto; }
+    @page {
+      size: A4 portrait;
+      margin: 15mm 20mm;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Sarabun', sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      padding: 16px;
+      color: #000000;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-wrap {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    }
     .no-print-bar {
       max-width: 210mm;
       margin: 0 auto 12px auto;
@@ -1424,9 +1430,20 @@ export function openPrintableSwapMemo({ swaps = [], docNumber = 'บส. 001/256
       align-items: center;
       background: #3B1F54;
       color: #ffffff;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 13.5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .no-print-bar .bar-title {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .no-print-bar .bar-actions {
+      display: flex;
+      gap: 8px;
     }
     .no-print-bar button {
       background: #E5A823;
@@ -1437,18 +1454,47 @@ export function openPrintableSwapMemo({ swaps = [], docNumber = 'บส. 001/256
       font-weight: 700;
       font-family: 'Sarabun', sans-serif;
       cursor: pointer;
+      transition: background 0.15s;
+    }
+    .no-print-bar button:hover {
+      background: #f0b537;
+    }
+    .no-print-bar .btn-close {
+      background: #475569;
+      color: #ffffff;
+    }
+    .no-print-bar .btn-close:hover {
+      background: #64748b;
     }
     @media print {
-      body { background: #ffffff; padding: 0; }
-      .no-print-bar { display: none !important; }
-      .swap-memo-sheet { border: none !important; padding: 0 !important; }
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .no-print-bar {
+        display: none !important;
+      }
+      .print-wrap {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .swap-memo-sheet {
+        border: none !important;
+        padding: 0 !important;
+      }
     }
   </style>
 </head>
 <body>
   <div class="no-print-bar">
-    <span>เอกสารบันทึกข้อความขอเปลี่ยนตัว / สลับหน้าที่ผู้คุมสอบ — เลขที่ ${docNumber} (ผู้อนุมัติ: ผศ.ดร.ณัฐพล แสนคำ)</span>
-    <button onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+    <div class="bar-title">
+      <span>📄 บันทึกข้อความขอแจ้งเปลี่ยนแปลงผู้ปฏิบัติหน้าที่กรรมการกำกับการสอบ — เลขที่ ${docNumber}</span>
+    </div>
+    <div class="bar-actions">
+      <button onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+      <button class="btn-close" onclick="window.close()">ปิดหน้าต่าง</button>
+    </div>
   </div>
   <div class="print-wrap">
     ${innerHtml}

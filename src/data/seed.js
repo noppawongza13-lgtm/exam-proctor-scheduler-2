@@ -544,7 +544,8 @@ export function generateSeedData(options = {}) {
   const sessions = [
     {
       id: 'S01',
-      name: 'วันที่ 1 - รอบเช้า (วิชาความรู้ทั่วไป)',
+      examProject: 'OCSC_69',
+      name: 'วันที่ 1 - รอบเช้า (ก.พ. ภาค ก.)',
       date: '2026-03-27',
       startTime: toBangkokISO('2026-03-27', '08:00'),
       endTime: toBangkokISO('2026-03-27', '12:30'),
@@ -555,7 +556,8 @@ export function generateSeedData(options = {}) {
     },
     {
       id: 'S02',
-      name: 'วันที่ 1 - รอบบ่าย (วิชาเฉพาะตำแหน่ง)',
+      examProject: 'OCSC_69',
+      name: 'วันที่ 1 - รอบบ่าย (ก.พ. ภาค ก.)',
       date: '2026-03-27',
       startTime: toBangkokISO('2026-03-27', '12:30'),
       endTime: toBangkokISO('2026-03-27', '17:30'),
@@ -566,7 +568,8 @@ export function generateSeedData(options = {}) {
     },
     {
       id: 'S03',
-      name: 'วันที่ 2 - รอบเช้า (วิชาความรู้ทั่วไป)',
+      examProject: 'OCSC_69',
+      name: 'วันที่ 2 - รอบเช้า (ก.พ. ภาค ก.)',
       date: '2026-03-28',
       startTime: toBangkokISO('2026-03-28', '08:00'),
       endTime: toBangkokISO('2026-03-28', '12:30'),
@@ -577,7 +580,8 @@ export function generateSeedData(options = {}) {
     },
     {
       id: 'S04',
-      name: 'วันที่ 2 - รอบบ่าย (วิชาเฉพาะตำแหน่ง)',
+      examProject: 'OCSC_69',
+      name: 'วันที่ 2 - รอบบ่าย (ก.พ. ภาค ก.)',
       date: '2026-03-28',
       startTime: toBangkokISO('2026-03-28', '12:30'),
       endTime: toBangkokISO('2026-03-28', '17:30'),
@@ -588,25 +592,27 @@ export function generateSeedData(options = {}) {
     },
     {
       id: 'S05',
-      name: 'วันที่ 3 - รอบเช้า (วิชาความรู้ทั่วไป)',
+      examProject: 'KSP_69',
+      name: 'วันที่ 3 - รอบเช้า (คุรุสภา วิชาชีพครู)',
       date: '2026-03-29',
       startTime: toBangkokISO('2026-03-29', '08:00'),
       endTime: toBangkokISO('2026-03-29', '12:30'),
       totalExaminees: 520,
       prepMinutes: 0,
       wrapMinutes: 0,
-      organization: 'สำนักงาน ก.พ. / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์',
+      organization: 'สำนักงานเลขาธิการคุรุสภา / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์',
     },
     {
       id: 'S06',
-      name: 'วันที่ 3 - รอบบ่าย (วิชาเฉพาะตำแหน่ง)',
+      examProject: 'KSP_69',
+      name: 'วันที่ 3 - รอบบ่าย (คุรุสภา กลุ่มวิชาเฉพาะ)',
       date: '2026-03-29',
       startTime: toBangkokISO('2026-03-29', '12:30'),
       endTime: toBangkokISO('2026-03-29', '17:30'),
       totalExaminees: 520,
       prepMinutes: 0,
       wrapMinutes: 0,
-      organization: 'สำนักงาน ก.พ. / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์',
+      organization: 'สำนักงานเลขาธิการคุรุสภา / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์',
     }
   ];
 

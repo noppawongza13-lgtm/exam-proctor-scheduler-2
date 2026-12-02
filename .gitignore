@@ -1,0 +1,20 @@
+# Environment secrets (NEVER commit real .env)
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Temporary development scripts & backup artifacts
+scratch/
+*.zip
+preview-memo.html
+generate_memo.mjs
+data/shared_state.backup.*.json
+src/**/*.backup*.js
+src/**/*.backup.*.js
+
+# OS & Editor files
+.DS_Store
+Thumbs.db

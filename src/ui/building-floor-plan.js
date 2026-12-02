@@ -342,7 +342,7 @@ export function renderBuildingDirectoryTable(appState) {
  * @param {boolean} [params.maskPDPA=false]
  * @returns {string}
  */
-export function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = false, isVisitor = false }) {
+export function renderRoomDetailModal({ room, subTab = 'seating', appState, maskPDPA = false, isVisitor = false, highlightSeatNumber = null }) {
   if (!room) return '';
 
   // ดึง allocations ทั้งหมดที่ตรงกับห้องนี้ (รองรับทั้ง room.id เช่น 'R01', room.roomCode เช่น '17108', หรือ room.code)
@@ -357,18 +357,18 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
   let tabContentHtml = '';
 
   if (subTab === 'seating') {
+    const hasHighlight = highlightSeatNumber !== null && highlightSeatNumber !== undefined && String(highlightSeatNumber).trim() !== '';
     tabContentHtml = `
       <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
-        <div id="room-modal-seat-detail-box" style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; transition: all 0.2s ease;">
-          <div style="font-size: 12.5px; color: #475569; display: flex; align-items: center; gap: 8px;">
-            
-            <span>คลิกที่นั่งสอบในผังเพื่อดูรายละเอียดชื่อผู้เข้าสอบ หรือสถานะของที่นั่ง</span>
+        <div id="room-modal-seat-detail-box" style="background: ${hasHighlight ? '#FFFBEB' : '#F8FAFC'}; border: 1.5px solid ${hasHighlight ? '#F59E0B' : '#CBD5E1'}; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; transition: all 0.2s ease;">
+          <div style="font-size: 12.5px; color: ${hasHighlight ? '#92400E' : '#475569'}; display: flex; align-items: center; gap: 8px; font-weight: ${hasHighlight ? '700' : '400'};">
+            <span>${hasHighlight ? `กำลังเน้นตำแหน่งเครื่องสอบของท่าน: ที่นั่ง #${highlightSeatNumber} (กรอบสีทอง) • คลิกที่นั่งอื่นเพื่อดูสถานะได้` : 'คลิกที่นั่งสอบในผังเพื่อดูรายละเอียดชื่อผู้เข้าสอบ หรือสถานะของที่นั่ง'}</span>
           </div>
           <div style="font-size: 11.5px; color: #64748B;">
             ความจุห้อง: <strong>${room.usableCapacity || room.capacity}</strong> ที่นั่ง
           </div>
         </div>
-        ${renderSeatingPlanInnerDiagram(room)}
+        ${renderSeatingPlanInnerDiagram(room, highlightSeatNumber)}
       </div>
     `;
   } else if (subTab === 'specs') {
