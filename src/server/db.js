@@ -47,6 +47,8 @@ const VERIFIED_BRU_MASTER_DEPTS = {
   '76': 'สำนักงานส่งเสริมวิชาการและงานทะเบียน'
 };
 
+const HEAD_ADMIN_IDS = new Set(['500284', '100114', '660112230048']);
+
 const VERIFIED_BRU_SUB_DEPTS = {
   '12': 'กองการบริหารงานบุคคล',
   '66': 'ศูนย์คอมพิวเตอร์และอินเทอร์เน็ต',
@@ -102,7 +104,7 @@ export function mapMasterPersonnelRow(r) {
     proctorType,
     level,
     seniorityRank: Number(raw.seniorityRank) || (proctorType === 'faculty' ? 7 : 4),
-    systemRole: raw.systemRole || 'proctor',
+    systemRole: HEAD_ADMIN_IDS.has(String(r.id)) ? 'head_admin' : (raw.systemRole || 'proctor'),
     isActive: raw.isActive !== undefined ? Boolean(raw.isActive) : true,
     projectQuota: raw.projectQuota !== undefined ? Number(raw.projectQuota) : 6,
     dailyQuota: raw.dailyQuota !== undefined ? Number(raw.dailyQuota) : 2,
@@ -116,8 +118,10 @@ export function mapMasterPersonnelRow(r) {
  */
 export async function upsertMasterPersonnel(staff) {
   if (!isPostgresHealthy || !staff || !staff.id) return false;
+  const resolvedRole = HEAD_ADMIN_IDS.has(String(staff.id)) ? 'head_admin' : (staff.systemRole || 'proctor');
   const mergedRaw = {
     ...staff,
+    systemRole: resolvedRole,
     _manualRoleEdited: true
   };
   await pool.query(

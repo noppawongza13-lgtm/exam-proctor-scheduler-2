@@ -810,6 +810,30 @@ export class AppState {
     return this.currentUser?.role === 'admin';
   }
 
+  isHeadAdminId(id) {
+    return ['500284', '100114', '660112230048'].includes(String(id || '').trim());
+  }
+
+  isHeadAdmin() {
+    return this.isAdmin() && (
+      this.currentUser?.systemRole === 'head_admin' ||
+      this.isHeadAdminId(this.currentUser?.id)
+    );
+  }
+
+  canManageAdminRoles() {
+    return this.isHeadAdmin();
+  }
+
+  resolveSystemRole(targetId, requestedRole, existingRole = 'proctor') {
+    if (this.isHeadAdminId(targetId)) return 'head_admin';
+    if (!this.canManageAdminRoles()) return existingRole || 'proctor';
+    if (requestedRole === 'head_admin' || requestedRole === 'admin' || requestedRole === 'proctor') {
+      return requestedRole;
+    }
+    return existingRole || 'proctor';
+  }
+
   isTeacher() {
     return this.currentUser?.role === 'teacher';
   }
@@ -1983,7 +2007,7 @@ export class AppState {
       subUnit: data.subUnit !== undefined ? data.subUnit : (existing?.subUnit || ''),
       email: data.email !== undefined ? data.email : (existing?.email || ''),
       phone: data.phone !== undefined ? data.phone : (existing?.phone || ''),
-      systemRole: data.systemRole || existing?.systemRole || 'proctor',
+      systemRole: this.resolveSystemRole(id, data.systemRole, existing?.systemRole || 'proctor'),
       isActive: data.isActive !== undefined ? Boolean(data.isActive) : (existing?.isActive !== false),
       dailyQuota: data.dailyQuota !== undefined ? Number(data.dailyQuota) : (existing?.dailyQuota ?? 2),
       projectQuota: data.projectQuota !== undefined ? Number(data.projectQuota) : (existing?.projectQuota ?? 6),
@@ -2035,6 +2059,7 @@ export class AppState {
   }
 
   deleteMasterStaff(staffId) {
+    if (this.isHeadAdminId(staffId)) return false;
     if (!Array.isArray(this.masterStaff)) return false;
     const idx = this.masterStaff.findIndex(p => String(p.id) === String(staffId));
     if (idx >= 0) {
@@ -2082,18 +2107,18 @@ export class AppState {
     const proctorObj = {
       id,
       academicTitle: data.academicTitle !== undefined ? data.academicTitle : (existing?.academicTitle || ''),
-      firstName: data.firstName || existing?.firstName || 'ไม่ระบุชื่อ',
-      lastName: data.lastName || existing?.lastName || '',
-      position: data.position !== undefined ? data.position : (existing?.position || (data.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่')),
-      proctorType: isSelfEdit ? (existing?.proctorType || 'faculty') : (data.proctorType || 'faculty'),
-      level: isSelfEdit ? (existing?.level || 'assistant') : (data.level || 'assistant'),
-      seniorityRank: isSelfEdit ? (existing?.seniorityRank || 4) : (data.seniorityRank !== undefined ? Number(data.seniorityRank) : (existing?.seniorityRank || (data.proctorType === 'faculty' ? 7 : 4))),
+      firstName: data.firstName !== undefined ? (data.firstName || existing?.firstName || 'ไม่ระบุชื่อ') : (existing?.firstName || 'ไม่ระบุชื่อ'),
+      lastName: data.lastName !== undefined ? data.lastName : (existing?.lastName || ''),
+      position: data.position !== undefined ? data.position : (existing?.position || ((data.proctorType || existing?.proctorType) === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่')),
+      proctorType: isSelfEdit ? (existing?.proctorType || 'faculty') : (data.proctorType || existing?.proctorType || 'faculty'),
+      level: isSelfEdit ? (existing?.level || 'assistant') : (data.level || existing?.level || 'assistant'),
+      seniorityRank: isSelfEdit ? (existing?.seniorityRank || 4) : (data.seniorityRank !== undefined ? Number(data.seniorityRank) : (existing?.seniorityRank || ((data.proctorType || existing?.proctorType) === 'faculty' ? 7 : 4))),
       unit: unitVal,
       subUnit: data.subUnit !== undefined ? data.subUnit : (existing?.subUnit || ''),
       unitNeedsReview: data.unitNeedsReview !== undefined ? Boolean(data.unitNeedsReview) : (existing?.unitNeedsReview || false),
       department: unitVal,
-      email: data.email || existing?.email || `${id.toLowerCase()}@bru.ac.th`,
-      phone: data.phone || existing?.phone || '081-000-0000',
+      email: data.email !== undefined ? (data.email || existing?.email || `${id.toLowerCase()}@bru.ac.th`) : (existing?.email || `${id.toLowerCase()}@bru.ac.th`),
+      phone: data.phone !== undefined ? (data.phone || existing?.phone || '081-000-0000') : (existing?.phone || '081-000-0000'),
       dailyQuota: data.dailyQuota !== undefined ? Number(data.dailyQuota) : (existing?.dailyQuota ?? 2),
       projectQuota: data.projectQuota !== undefined ? Number(data.projectQuota) : (existing?.projectQuota ?? 6),
       maxHours: data.maxHours !== undefined ? Number(data.maxHours) : (existing?.maxHours ?? 18),
@@ -2102,7 +2127,9 @@ export class AppState {
       keepSameRoom: data.keepSameRoom !== undefined ? Boolean(data.keepSameRoom) : (existing?.keepSameRoom !== undefined ? existing.keepSameRoom : true),
       pool: isSelfEdit ? (existing?.pool || 'core') : (data.pool || existing?.pool || 'core'),
       isActive: data.isActive !== undefined ? Boolean(data.isActive) : (existing?.isActive !== false),
-      systemRole: isSelfEdit ? (existing?.systemRole || 'proctor') : (data.systemRole || existing?.systemRole || 'proctor')
+      systemRole: isSelfEdit
+        ? (existing?.systemRole || 'proctor')
+        : this.resolveSystemRole(id, data.systemRole !== undefined ? data.systemRole : existing?.systemRole, existing?.systemRole || 'proctor')
     };
 
     if (idx >= 0) {

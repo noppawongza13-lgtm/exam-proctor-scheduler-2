@@ -1,119 +1,136 @@
 import { icon } from '../ui/icons.js';
+import { getUniversityEmblem } from '../ui/visitor-portal.js';
 
 /**
  * หน้าต่างเข้าสู่ระบบหลัก (BRU SSO สำหรับอาจารย์/บุคลากร + สลับเข้าหน้าแอดมิน)
+ * ดีไซน์มินิมอลเรียบหรูตามธีม มหาวิทยาลัยราชภัฏบุรีรัมย์ (ม่วง-ทอง)
  */
-export function renderLoginModal(appState, view) {
+export function renderLoginModal(appState, view, options = {}) {
   const isAdminMode = view.loginMode === 'admin';
+  const standalone = Boolean(options.standalone);
+
+  const formCardHtml = `
+    <div class="login-card-clean" style="max-width: 440px; width: 100%; border-radius: 20px; background: #FFFFFF; box-shadow: 0 28px 60px -15px rgba(13, 5, 24, 0.55); overflow: hidden; animation: modalFadeIn 0.22s ease-out; padding: 24px 30px 22px; box-sizing: border-box; position: relative;">
+      ${!standalone ? `
+        <button type="button" id="btn-close-login-modal" aria-label="ปิดหน้าต่าง" style="position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 999px; border: 1px solid #E5E1EE; background: #F8F7FC; color: #4A3F62; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+          ${icon('close', 16)}
+        </button>
+      ` : ''}
+
+      <!-- Clean Left-Aligned Header Typography -->
+      <div style="margin-bottom: 14px;">
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 8px; ${isAdminMode ? 'background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B;' : 'background: #F3EFFA; color: #3B1F54; border: 1px solid #DDD3EE;'}">
+          <span style="display: inline-flex;">${icon(isAdminMode ? 'shield' : 'lock', 11)}</span>
+          <span>${isAdminMode ? 'ADMINISTRATOR ACCESS • ETMS' : 'BRU SSO AUTHENTICATION'}</span>
+        </div>
+        <h2 style="margin: 0 0 4px 0; font-size: 21px; font-weight: 800; color: #1E1330; line-height: 1.25; letter-spacing: -0.2px;">
+          ${isAdminMode ? 'เข้าสู่ระบบผู้ดูแลศูนย์สอบ' : 'เข้าสู่ระบบอาจารย์ / บุคลากร'}
+        </h2>
+        <p style="margin: 0; font-size: 13px; color: #5C5470; line-height: 1.45;">
+          ${isAdminMode
+            ? 'สำหรับ Head Admin และ Admin เพื่อจัดการตารางสอบ ข้อมูลบุคลากร และตรวจสอบกฎระบบ'
+            : 'เข้าสู่ระบบด้วยบัญชี BRU SSO ของมหาวิทยาลัย เพื่อตรวจสอบตารางคุมสอบและห้องสอบของท่าน'}
+        </p>
+      </div>
+
+      <!-- Form Body -->
+      <form id="form-bru-login" style="display: flex; flex-direction: column; gap: 11px;">
+        <!-- Error Alert -->
+        <div id="login-error-alert" style="display: none; padding: 9px 12px; border-radius: 10px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-size: 12.5px; font-weight: 600; align-items: center; gap: 8px;">
+          <span style="display: inline-flex; flex-shrink: 0;">${icon('alert-circle', 15)}</span>
+          <span id="login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
+        </div>
+
+        <!-- Username -->
+        <div class="form-group" style="margin: 0;">
+          <label for="input-login-username" style="display: block; font-size: 12.5px; font-weight: 700; color: #2D2242; margin-bottom: 5px;">
+            ${isAdminMode ? 'รหัสพนักงาน / บัญชี Admin (BRU SSO)' : 'รหัสพนักงาน / ชื่อผู้ใช้งาน (BRU SSO)'}
+          </label>
+          <div style="position: relative;">
+            <span style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #7B7192; display: inline-flex;">
+              ${icon(isAdminMode ? 'shield' : 'user', 15)}
+            </span>
+            <input type="text" id="input-login-username" name="username" autocomplete="username" required
+              placeholder="${isAdminMode ? 'เช่น 500284 หรือ 100114' : 'เช่น 100114 หรือ teacher'}"
+              style="width: 100%; box-sizing: border-box; padding: 10px 14px 10px 40px; border: 1.5px solid #E3DFEC; background: #FAF9FC; border-radius: 11px; font-size: 14px; color: #1E1330; outline: none; font-family: inherit; transition: border-color 0.15s, background-color 0.15s;">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group" style="margin: 0;">
+          <label for="input-login-password" style="display: block; font-size: 12.5px; font-weight: 700; color: #2D2242; margin-bottom: 5px;">
+            รหัสผ่าน (Password)
+          </label>
+          <div style="position: relative;">
+            <span style="position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #7B7192; display: inline-flex;">
+              ${icon('lock', 15)}
+            </span>
+            <input type="password" id="input-login-password" name="password" autocomplete="current-password" required
+              placeholder="กรอกรหัสผ่าน BRU SSO"
+              style="width: 100%; box-sizing: border-box; padding: 10px 42px 10px 40px; border: 1.5px solid #E3DFEC; background: #FAF9FC; border-radius: 11px; font-size: 14px; color: #1E1330; outline: none; font-family: inherit; transition: border-color 0.15s, background-color 0.15s;">
+            <button type="button" id="btn-toggle-login-password" aria-label="แสดง/ซ่อนรหัสผ่าน" style="position: absolute; right: 11px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #7B7192; cursor: pointer; padding: 4px; display: inline-flex;">
+              ${icon('eye', 15)}
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Pill Submit CTA -->
+        <button type="submit" id="btn-submit-login" class="login-pill-btn" style="width: 100%; margin-top: 4px; padding: 11px 18px; border-radius: 999px; border: none; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s; ${isAdminMode ? 'background: linear-gradient(135deg, #E5A823 0%, #D49312 100%); color: #1A0D2E; box-shadow: 0 8px 20px -4px rgba(212, 147, 18, 0.45);' : 'background: #3B1F54; color: #FFFFFF; box-shadow: 0 8px 20px -4px rgba(59, 31, 84, 0.4);'}">
+          ${icon(isAdminMode ? 'shield' : 'lock', 15)}
+          <span id="btn-submit-login-text">${isAdminMode ? 'เข้าสู่ระบบแอดมิน (Admin)' : 'เข้าสู่ระบบด้วย BRU SSO'}</span>
+        </button>
+
+        <!-- Secondary Pill Role Switch Button -->
+        <button type="button" id="btn-switch-login-mode" class="login-pill-outline" style="width: 100%; padding: 9px 16px; border-radius: 999px; border: 1.5px solid #DDD8E8; background: #FFFFFF; color: #3B1F54; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 0.15s, border-color 0.15s;">
+          ${isAdminMode
+            ? `${icon('chevron-left', 14)}<span>สลับไปหน้าเข้าสู่ระบบอาจารย์ / บุคลากร</span>`
+            : `${icon('shield', 14)}<span>สำหรับผู้ดูแลระบบ (Admin Login)</span>`}
+        </button>
+
+        ${!isAdminMode ? `
+          <!-- Subtle Demo Teacher Box -->
+          <div style="margin-top: 2px; background: #F7F5FB; border: 1px dashed #D9CEE9; border-radius: 11px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <div style="font-size: 11.5px; color: #5B5370; line-height: 1.35;">
+              <div style="font-weight: 700; color: #3B1F54;">บัญชีทดลองหน้าอาจารย์</div>
+              <div>Username: <strong>teacher</strong> &bull; Password: <strong>1234</strong></div>
+            </div>
+            <button type="button" id="btn-fill-demo-teacher" style="background: #FFFFFF; color: #3B1F54; border: 1px solid #D5C7E6; border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+              กรอกอัตโนมัติ
+            </button>
+          </div>
+        ` : ''}
+      </form>
+    </div>
+  `;
+
+  if (standalone) {
+    return `
+      <div id="login-modal-overlay" data-standalone="true" style="width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
+        <!-- Single Centered BRU Crest & System Title Floating Above Card (No Circle Frame) -->
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 14px; color: #FFFFFF;">
+          <div style="display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.38));">
+            ${getUniversityEmblem(64, 'login-stage-seal')}
+          </div>
+          <div style="font-size: 16.5px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.2px; line-height: 1.25; text-align: center;">
+            มหาวิทยาลัยราชภัฏบุรีรัมย์
+          </div>
+          <div style="margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: rgba(229, 168, 35, 0.16); border: 1px solid rgba(229, 168, 35, 0.45); color: #FDE68A; font-size: 11.5px; font-weight: 600;">
+            ศูนย์สอบ ETMS • ก.พ. และคุรุสภา (อาคาร 17)
+          </div>
+        </div>
+
+        ${formCardHtml}
+
+        <div style="width: 100%; margin-top: 12px; text-align: center; font-size: 11.5px; color: rgba(255, 255, 255, 0.65); line-height: 1.4;">
+          ระบบภายในสำหรับอาจารย์ เจ้าหน้าที่คุมสอบ และผู้ดูแลระบบศูนย์สอบเท่านั้น
+        </div>
+      </div>
+    `;
+  }
 
   return `
-    <div class="modal-overlay" id="login-modal-overlay" style="position: fixed; inset: 0; background: rgba(26, 13, 46, 0.62); display: flex; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(4px); padding: 16px;">
-      <div class="modal-content" style="max-width: 440px; width: 100%; border-radius: 16px; background: #ffffff; box-shadow: 0 25px 50px -12px rgba(26, 13, 46, 0.35); overflow: hidden; animation: modalFadeIn 0.2s ease-out;">
-
-        <!-- Top Brand Banner -->
-        <div style="background: linear-gradient(135deg, #2D1445 0%, #3B1F54 60%, #4A2868 100%); padding: 22px 24px 20px; position: relative; color: #ffffff; border-bottom: 3px solid ${isAdminMode ? '#E5A823' : '#6E4990'};">
-          <button type="button" id="btn-close-login-modal" aria-label="ปิดหน้าต่าง" style="position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
-            ${icon('close', 16)}
-          </button>
-
-          <div style="display: flex; align-items: center; gap: 14px;">
-            <div style="width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ${isAdminMode ? 'background: #E5A823; color: #1A0D2E;' : 'background: rgba(255,255,255,0.14); color: #E5A823; border: 1px solid rgba(229,168,35,0.45);'}">
-              ${icon(isAdminMode ? 'shield' : 'user', 24)}
-            </div>
-            <div>
-              <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #FDE047; margin-bottom: 2px;">
-                ${isAdminMode ? 'ADMINISTRATOR PORTAL' : 'BURIRAM RAJABHAT UNIVERSITY • BRU SSO'}
-              </div>
-              <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; line-height: 1.25;">
-                ${isAdminMode ? 'เข้าสู่ระบบผู้ดูแลระบบ (Admin)' : 'เข้าสู่ระบบอาจารย์ / บุคลากร'}
-              </h3>
-              <p style="margin: 3px 0 0; font-size: 12.5px; color: rgba(255,255,255,0.82);">
-                ${isAdminMode ? 'สำหรับผู้ดูแลระบบศูนย์สอบ ETMS เพื่อจัดการข้อมูลและตารางสอบ' : 'เข้าสู่ระบบด้วยบัญชี BRU SSO เพื่อตรวจสอบตารางคุมสอบและแจ้งวันสะดวก'}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Form Body -->
-        <form id="form-bru-login" style="padding: 22px 24px 18px; display: flex; flex-direction: column; gap: 15px;">
-          <!-- Error Alert -->
-          <div id="login-error-alert" style="display: none; padding: 10px 12px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; font-size: 13px; font-weight: 600; align-items: center; gap: 8px;">
-            <span style="display: inline-flex; flex-shrink: 0;">${icon('alert-circle', 16)}</span>
-            <span id="login-error-text">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</span>
-          </div>
-
-          <!-- Top Field: Username -->
-          <div class="form-group" style="margin: 0;">
-            <label for="input-login-username" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--text-main, #1E1B4B); margin-bottom: 6px;">
-              ${isAdminMode ? 'รหัสผู้ดูแลระบบ (Admin ID)' : 'รหัสพนักงาน / ชื่อผู้ใช้งาน BRU SSO'}
-            </label>
-            <div style="position: relative;">
-              <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted, #5B5370); display: inline-flex;">
-                ${icon(isAdminMode ? 'shield' : 'user', 16)}
-              </span>
-              <input type="text" id="input-login-username" name="username" autocomplete="username" required
-                placeholder="${isAdminMode ? 'กรอกรหัสผู้ดูแลระบบ' : 'เช่น 100199 หรือ teacher'}"
-                style="width: 100%; box-sizing: border-box; padding: 10px 12px 10px 38px; border: 1.5px solid var(--border-subtle, #E3E0EB); border-radius: 9px; font-size: 14px; outline: none; font-family: inherit; transition: border-color 0.15s;">
-            </div>
-          </div>
-
-          <!-- Bottom Field: Password -->
-          <div class="form-group" style="margin: 0;">
-            <label for="input-login-password" style="display: block; font-size: 13.5px; font-weight: 700; color: var(--text-main, #1E1B4B); margin-bottom: 6px;">
-              รหัสผ่าน (Password)
-            </label>
-            <div style="position: relative;">
-              <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted, #5B5370); display: inline-flex;">
-                ${icon('lock', 16)}
-              </span>
-              <input type="password" id="input-login-password" name="password" autocomplete="current-password" required
-                placeholder="${isAdminMode ? 'กรอกรหัสผ่านผู้ดูแลระบบ' : 'กรอกรหัสผ่าน BRU SSO'}"
-                style="width: 100%; box-sizing: border-box; padding: 10px 42px 10px 38px; border: 1.5px solid var(--border-subtle, #E3E0EB); border-radius: 9px; font-size: 14px; outline: none; font-family: inherit; transition: border-color 0.15s;">
-              <button type="button" id="btn-toggle-login-password" aria-label="แสดง/ซ่อนรหัสผ่าน" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted, #5B5370); cursor: pointer; padding: 4px; display: inline-flex;">
-                ${icon('eye', 16)}
-              </button>
-            </div>
-          </div>
-
-          <!-- Submit Button -->
-          <button type="submit" id="btn-submit-login" style="width: 100%; padding: 11px 16px; border-radius: 9px; border: none; font-size: 14.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; ${isAdminMode ? 'background: #E5A823; color: #1A0D2E; box-shadow: 0 3px 10px rgba(229, 168, 35, 0.3);' : 'background: #3B1F54; color: #ffffff; box-shadow: 0 3px 10px rgba(59, 31, 84, 0.25);'}">
-            ${icon(isAdminMode ? 'shield' : 'lock', 16)}
-            <span id="btn-submit-login-text">${isAdminMode ? 'เข้าสู่ระบบผู้ดูแลระบบ (Admin)' : 'เข้าสู่ระบบอาจารย์ / บุคลากร'}</span>
-          </button>
-
-          ${!isAdminMode ? `
-            <!-- Test Teacher Account Helper Box -->
-            <div style="background: #F5F2F9; border: 1px dashed #D5C7E6; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-              <div style="font-size: 12px; color: #3B1F54; line-height: 1.4;">
-                <div style="font-weight: 700;">บัญชีทดลองสำหรับดูหน้าอาจารย์:</div>
-                <div style="color: #5B5370;">Username: <strong style="color: #3B1F54;">teacher</strong> &bull; Password: <strong style="color: #3B1F54;">1234</strong></div>
-              </div>
-              <button type="button" id="btn-fill-demo-teacher" style="background: #ffffff; color: #3B1F54; border: 1px solid #D5C7E6; border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;">
-                กรอกทดลองอาจารย์
-              </button>
-            </div>
-          ` : ''}
-        </form>
-
-        <!-- Bottom Switch Link -->
-        <div style="padding: 13px 24px 16px; background: #F9F8FC; border-top: 1px solid #E3E0EB; text-align: center;">
-          ${isAdminMode ? `
-            <button type="button" id="btn-switch-login-mode" style="background: transparent; border: none; color: #3B1F54; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px;">
-              ${icon('chevron-left', 14)}
-              <span>กลับไปหน้าเข้าสู่ระบบสำหรับอาจารย์ / บุคลากร</span>
-            </button>
-          ` : `
-            <div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #5B5370;">
-              <span>สำหรับผู้ดูแลระบบศูนย์สอบ:</span>
-              <button type="button" id="btn-switch-login-mode" style="background: transparent; border: none; color: #3B1F54; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-decoration: underline; padding: 2px 4px;">
-                <span>เข้าสู่ระบบแอดมิน (Admin Login)</span>
-                ${icon('chevron-right', 14)}
-              </button>
-            </div>
-          `}
-        </div>
-
-      </div>
+    <div class="modal-overlay" id="login-modal-overlay" style="position: fixed; inset: 0; background: rgba(20, 8, 34, 0.68); display: flex; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(5px); padding: 16px;">
+      ${formCardHtml}
     </div>
   `;
 }
@@ -126,6 +143,7 @@ export function attachLoginModalEvents(root, appState, view) {
   if (!overlay) return;
 
   const closeModal = () => {
+    if (overlay.getAttribute('data-standalone') === 'true') return;
     view.activeModal = null;
     view.loginMode = 'teacher';
     view.render();
@@ -134,7 +152,7 @@ export function attachLoginModalEvents(root, appState, view) {
   const closeBtn = root.querySelector('#btn-close-login-modal');
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeModal();
+    if (e.target === overlay && overlay.getAttribute('data-standalone') !== 'true') closeModal();
   });
 
   // Focus input on mount
@@ -169,6 +187,11 @@ export function attachLoginModalEvents(root, appState, view) {
   if (switchBtn) {
     switchBtn.addEventListener('click', () => {
       view.loginMode = view.loginMode === 'admin' ? 'teacher' : 'admin';
+      const isStandalone = overlay.getAttribute('data-standalone') === 'true';
+      if (isStandalone) {
+        view.render();
+        return;
+      }
       const modalRoot = root.querySelector('#modal-root');
       if (modalRoot) {
         modalRoot.innerHTML = renderLoginModal(appState, view);

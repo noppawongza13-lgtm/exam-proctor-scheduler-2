@@ -307,12 +307,12 @@ export function getUniversityEmblemSvg(size = 50) {
 export function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
   return `
     <header class="uni-header-container" id="uni-main-header">
-      <!-- 1. Top Utility Bar (สีขาว มีตรามหาลัย + ลิงก์ด่วนบุคลากร/นักศึกษา) -->
+      <!-- 1. Top Utility Bar (สีขาว มีตรามหาลัย + ลิงก์ภายในบุคลากร) -->
       <div class="uni-top-utility-bar">
         <div class="uni-utility-inner">
           <!-- Logo & University Title (มุมซ้ายบน) -->
-          <div class="uni-brand-wrapper" id="btn-uni-home" style="cursor: pointer;" title="คลิกเพื่อกลับหน้าหลักมหาวิทยาลัย / ศูนย์สอบ">
-            ${getUniversityEmblem(52, 'uni-seal-img-left')}
+          <div class="uni-brand-wrapper" id="btn-uni-home" style="cursor: pointer;" title="หน้าหลักระบบศูนย์สอบ ETMS">
+            ${getUniversityEmblem(48, 'uni-seal-img-left')}
             <div class="uni-title-box">
               <span class="uni-title-th">มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
               <span class="uni-title-en">BURIRAM RAJABHAT UNIVERSITY</span>
@@ -321,89 +321,8 @@ export function renderUniversityHeader({ currentTab, onVisitorMode = false }) {
               <span class="cbt-badge">ศูนย์สอบ ETMS (กพ. และคุรุสภา)</span>
             </div>
           </div>
-
-          <!-- Quick Utility Links + ตราประจำมหาวิทยาลัยมุมขวาบน -->
-          <div class="uni-utility-right">
-            <nav class="uni-quick-links" aria-label="ลิงก์ด่วนมหาวิทยาลัย">
-              <a href="#visitor-search" class="uni-quick-link" id="link-student-view">ผู้เข้าสอบ ก.พ. / คุรุสภา</a>
-              <span class="uni-pipe">|</span>
-              <a href="#quick-staff" class="uni-quick-link" id="link-staff-view">บุคลากร</a>
-              <span class="uni-pipe">|</span>
-              <a href="#quick-alumni" class="uni-quick-link">ศิษย์เก่า</a>
-              <span class="uni-pipe">|</span>
-              <a href="#quick-reg" class="uni-quick-link">ระบบบริการการศึกษา</a>
-              <span class="uni-pipe">|</span>
-              <a href="#quick-edoc" class="uni-quick-link">E-DOC</a>
-            </nav>
-
-            <!-- Social Media Icons (ตามภาพเว็บมหาวิทยาลัย) -->
-            <div class="uni-social-group">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="uni-social-btn" title="Facebook มหาวิทยาลัย">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H7v-3h3V9.5C10 6.46 11.82 5 14.5 5c1.28 0 2.62.23 2.62.23v2.89h-1.48c-1.5 0-1.97.93-1.97 1.88V12h3.25l-.52 3h-2.73v6.8c4.56-.93 8-4.96 8-9.8z"/></svg>
-              </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="uni-social-btn" title="Twitter / X">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              </a>
-              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="uni-social-btn" title="YouTube BRU Channel">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.377.55a3.016 3.016 0 0 0-2.122 2.136C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.55 9.376.55 9.376.55s7.505 0 9.377-.55a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-              </a>
-            </div>
-
-            ${!onVisitorMode ? `
-              <!-- ปุ่มสลับกลับไปหน้าหลักผู้เข้าชม (แสดงเฉพาะโหมด Admin / Staff) -->
-              <button class="btn btn-secondary btn-sm btn-switch-to-visitor" id="btn-back-to-visitor" title="กลับสู่หน้าหลักสำหรับผู้เข้าชมและผู้เข้าสอบ" style="margin-left: 12px; font-size: 12px; padding: 5px 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; background: #FFFFFF; border: 1px solid var(--border-subtle); cursor: pointer;">
-                ${icon('external-link', 14)}
-                <span>หน้าหลักผู้เข้าชม</span>
-              </button>
-            ` : ''}
-
-            <!-- ตราประจำมหาวิทยาลัยมุมขวาบน (Official BRU Crest) -->
-            <div class="uni-top-right-crest" title="ตราประจำมหาวิทยาลัยราชภัฏบุรีรัมย์">
-              ${getUniversityEmblem(46, 'uni-seal-img-right')}
-            </div>
-          </div>
         </div>
       </div>
-
-      ${onVisitorMode ? `
-        <!-- 2. Main University Navigation Bar (แถบสีม่วงราชภัฏบุรีรัมย์ #3B1F54 พร้อมปุ่มสีเหลืองทอง - แสดงเฉพาะหน้าผู้ชม) -->
-        <div class="uni-primary-navbar">
-          <div class="uni-navbar-inner">
-            <ul class="uni-nav-links">
-              <li class="uni-nav-item">
-                <a href="#visitor-news" class="uni-nav-link active" data-scroll="visitor-news">หน้าแรกศูนย์สอบ CBT</a>
-              </li>
-              <li class="uni-nav-divider">|</li>
-              <li class="uni-nav-item">
-                <a href="#visitor-search" class="uni-nav-link" data-scroll="visitor-search">ค้นหาที่นั่งสอบ</a>
-              </li>
-              <li class="uni-nav-divider">|</li>
-              <li class="uni-nav-item">
-                <a href="#visitor-rooms" class="uni-nav-link" data-scroll="visitor-rooms">อาคาร 17 & ห้องสอบ (10 ห้อง)</a>
-              </li>
-              <li class="uni-nav-divider">|</li>
-              <li class="uni-nav-item">
-                <a href="#visitor-rules" class="uni-nav-link" data-scroll="visitor-rules">ระเบียบการเข้าสอบ</a>
-              </li>
-              <li class="uni-nav-divider">|</li>
-              <li class="uni-nav-item">
-                <a href="#visitor-schedule" class="uni-nav-link" data-scroll="visitor-schedule">ตารางสอบ</a>
-              </li>
-              <li class="uni-nav-divider">|</li>
-              <li class="uni-nav-item">
-                <a href="#visitor-contact" class="uni-nav-link" data-scroll="visitor-contact">ติดต่อศูนย์สอบ</a>
-              </li>
-            </ul>
-
-            <!-- Action Switcher Login Button (ปุ่มเข้าสู่ระบบแบบตัวหนังสือสีขาวและมีเส้นใต้เมื่อ hover ตามที่ผู้ใช้ระบุ) -->
-            <div class="uni-navbar-right">
-              <button class="uni-nav-login-link" id="btn-enter-staff-system" type="button" title="เข้าสู่ระบบศูนย์สอบ ETMS">
-                <span>เข้าสู่ระบบ</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      ` : ''}
     </header>
   `;
 }

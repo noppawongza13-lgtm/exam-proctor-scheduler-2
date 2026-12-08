@@ -12,6 +12,13 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 8080;
 
+// บัญชี Head Admin (สามารถเข้าถึงทุกอย่างและแต่งตั้ง/ถอดถอน Admin ธรรมดาได้)
+const HEAD_ADMIN_IDS = new Set(['500284', '100114', '660112230048']);
+
+function isHeadAdminId(id) {
+  return HEAD_ADMIN_IDS.has(String(id || '').trim());
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -69,6 +76,9 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
       try {
         const staff = JSON.parse(body || '{}');
+        if (isHeadAdminId(staff.id)) {
+          staff.systemRole = 'head_admin';
+        }
         await upsertMasterPersonnel(staff);
         res.end(JSON.stringify({ ok: true }));
       } catch (e) {
@@ -124,34 +134,7 @@ const server = http.createServer(async (req, res) => {
 
           const stateFile = path.join(__dirname, 'data', 'shared_state.json');
 
-          // 1. บัญชีผู้ดูแลระบบ (Admin Credentials: 500284 / 100114)
-          if (cleanUser === '500284' && cleanPass === '100114') {
-            let adminName = 'ผู้ดูแลระบบ (Admin)';
-            try {
-              const masterRes = await pool.query('SELECT * FROM master_personnel WHERE id = $1', ['500284']);
-              if (masterRes.rows.length > 0) {
-                const m = mapMasterPersonnelRow(masterRes.rows[0]);
-                adminName = `${m.fullName} (Admin)`;
-              }
-            } catch (e) {}
-
-            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-            res.end(JSON.stringify({
-              ok: true,
-              userlogin: '500284',
-              user: {
-                id: '500284',
-                role: 'admin',
-                name: adminName,
-                proctorId: null,
-                systemRole: 'admin'
-              }
-            }));
-            return;
-          }
-
-          // ถ้าเข้าจากหน้า Admin ด้วยบัญชีที่ไม่ใช่ Admin หลัก ให้ตรวจต่อผ่าน SSO + เช็กสิทธิ์ admin ด้านล่าง
-          // 2. บัญชีทดลองอาจารย์ (Test Teacher Account: teacher / 1234)
+          // 1. บัญชีทดลองอาจารย์ (Test Teacher Account: teacher / 1234)
           if (loginType !== 'admin' && cleanUser.toLowerCase() === 'teacher' && cleanPass === '1234') {
             let demoTeacher = null;
             try {
@@ -191,8 +174,8 @@ const server = http.createServer(async (req, res) => {
             return;
           }
 
-          // ป้องกันบัญชีนักศึกษาเบื้องต้น (รหัสนักศึกษามักเป็นตัวเลขล้วน 10-13 หลัก)
-          if (/^\d{10,13}$/.test(cleanUser)) {
+          // ป้องกันบัญชีนักศึกษาเบื้องต้น (ยกเว้นบัญชี Head Admin ที่ระบุไว้ในระบบ)
+          if (/^\d{10,13}$/.test(cleanUser) && !isHeadAdminId(cleanUser)) {
             res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
             res.end(JSON.stringify({
               ok: false,
@@ -201,7 +184,7 @@ const server = http.createServer(async (req, res) => {
             return;
           }
 
-          // 3. ตรวจสอบตัวตนจริงผ่าน BRU SSO API (https://sso.bru.ac.th/api/login)
+          // 2. ตรวจสอบตัวตนจริงผ่าน BRU SSO API (https://sso.bru.ac.th/api/login)
           const ssoApiKey = process.env.BRU_SSO_API_KEY || 'bru_qpBjMoQw8n8_wIBgDPUzp7zW3ks0Wyz6QoRZTGWxUlg';
           const ssoRes = await fetch('https://sso.bru.ac.th/api/login', {
             method: 'POST',
@@ -247,6 +230,27 @@ const server = http.createServer(async (req, res) => {
             ? (poolProfile ? { ...masterProfile, ...poolProfile, systemRole: masterProfile.systemRole || poolProfile.systemRole, isActive: masterProfile.isActive !== false } : masterProfile)
             : poolProfile;
 
+          const isHeadAdmin = isHeadAdminId(ssoId) || matchedProfile?.systemRole === 'head_admin';
+
+          // กรณีบัญชี Head Admin เฉพาะระบบที่ไม่ได้อยู่ในรายชื่อบุคลากรคุมสอบ (เช่น ผู้พัฒนาระบบ 660112230048)
+          if (!matchedProfile && isHeadAdmin) {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({
+              ok: true,
+              userlogin: ssoId,
+              token: ssoData.token,
+              user: {
+                id: ssoId,
+                role: 'admin',
+                name: `Head Admin (${ssoId})`,
+                proctorId: null,
+                systemRole: 'head_admin'
+              },
+              profile: null
+            }));
+            return;
+          }
+
           if (!matchedProfile) {
             res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
             res.end(JSON.stringify({
@@ -265,7 +269,8 @@ const server = http.createServer(async (req, res) => {
             return;
           }
 
-          const isSystemAdmin = matchedProfile.systemRole === 'admin';
+          const effectiveSystemRole = isHeadAdmin ? 'head_admin' : (matchedProfile.systemRole || 'proctor');
+          const isSystemAdmin = effectiveSystemRole === 'admin' || effectiveSystemRole === 'head_admin';
 
           if (loginType === 'admin' && !isSystemAdmin) {
             res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
@@ -289,7 +294,7 @@ const server = http.createServer(async (req, res) => {
               role: assignedRole,
               name: displayName || ssoId,
               proctorId: assignedRole === 'admin' ? null : (matchedProfile.id || ssoId),
-              systemRole: matchedProfile.systemRole || 'proctor'
+              systemRole: effectiveSystemRole
             },
             profile: matchedProfile
           }));

@@ -360,12 +360,12 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
     const hasHighlight = highlightSeatNumber !== null && highlightSeatNumber !== undefined && String(highlightSeatNumber).trim() !== '';
     tabContentHtml = `
       <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
-        <div id="room-modal-seat-detail-box" style="background: ${hasHighlight ? '#FFFBEB' : '#F8FAFC'}; border: 1.5px solid ${hasHighlight ? '#F59E0B' : '#CBD5E1'}; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; transition: all 0.2s ease;">
-          <div style="font-size: 12.5px; color: ${hasHighlight ? '#92400E' : '#475569'}; display: flex; align-items: center; gap: 8px; font-weight: ${hasHighlight ? '700' : '400'};">
-            <span>${hasHighlight ? `กำลังเน้นตำแหน่งเครื่องสอบของท่าน: ที่นั่ง #${highlightSeatNumber} (กรอบสีทอง) • คลิกที่นั่งอื่นเพื่อดูสถานะได้` : 'คลิกที่นั่งสอบในผังเพื่อดูรายละเอียดชื่อผู้เข้าสอบ หรือสถานะของที่นั่ง'}</span>
+        <div id="room-modal-seat-detail-box" class="room-seat-detail-banner ${hasHighlight ? 'is-highlighted' : ''}" style="background: ${hasHighlight ? '#FFFBEB' : '#F8FAFC'}; border: 1.5px solid ${hasHighlight ? '#F59E0B' : '#CBD5E1'}; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; transition: all 0.2s ease;">
+          <div style="font-size: 12px; color: ${hasHighlight ? '#92400E' : '#475569'}; display: flex; align-items: center; gap: 6px; font-weight: ${hasHighlight ? '700' : '500'}; line-height: 1.4;">
+            <span>${hasHighlight ? `กำลังเน้นตำแหน่งที่นั่ง #${highlightSeatNumber} (กรอบสีทอง) • แตะที่นั่งอื่นเพื่อดูสถานะ` : 'แตะเลขที่นั่งในผังเพื่อดูชื่อผู้เข้าสอบ หรือสถานะโต๊ะ'}</span>
           </div>
-          <div style="font-size: 11.5px; color: #64748B;">
-            ความจุห้อง: <strong>${room.usableCapacity || room.capacity}</strong> ที่นั่ง
+          <div style="font-size: 11.5px; color: #64748B; white-space: nowrap;">
+            ความจุ: <strong>${room.usableCapacity || room.capacity}</strong> ที่
           </div>
         </div>
         ${renderSeatingPlanInnerDiagram(room, highlightSeatNumber)}
@@ -452,9 +452,11 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
               แสดงรอบการสอบทั้งหมดที่จัดขึ้นในห้อง ${room.roomCode || room.id} (${roomAllocs.length} รอบ)
             </div>
           </div>
-          <button class="btn btn-primary btn-sm" id="btn-modal-goto-scheduler">
-            ไปยังหน้าจัดตารางผู้คุม
-          </button>
+          ${appState.isAdmin() ? `
+            <button class="btn btn-primary btn-sm" id="btn-modal-goto-scheduler">
+              ไปยังหน้าจัดตารางผู้คุม
+            </button>
+          ` : ''}
         </div>
 
         ${roomAllocs.length === 0 ? `
@@ -501,7 +503,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
                     <!-- หัวหน้าห้องสอบ -->
                     <div style="background: var(--bg-surface-elevated); padding: 10px 12px; border-radius: 6px; border-left: 3px solid var(--primary-500);">
                       <div style="font-size: 11px; font-weight: 700; color: var(--primary-700); margin-bottom: 4px;">
-                        หัวหน้าห้องสอบ (Chief Proctor)
+                        หัวหน้าห้องสอบ
                       </div>
                       ${chiefP ? `
                         <div style="font-weight: 700; font-size: 13px; color: var(--text-main);">
@@ -560,50 +562,72 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
     `;
   }
 
+  const usableCap = (room.capacity || 0) - (room.disabledSeats || []).length;
+  const quickChipsHtml = `
+    <div class="room-quick-chips">
+      <div class="room-quick-chip">
+        <span class="chip-label">ความจุ</span>
+        <strong class="chip-value" style="color: var(--primary-700);">${usableCap} / ${room.capacity} ที่</strong>
+      </div>
+      <div class="room-quick-chip">
+        <span class="chip-label">เลขที่นั่ง</span>
+        <strong class="chip-value">${room.seatStart || 1} – ${room.seatEnd || room.capacity}</strong>
+      </div>
+      <div class="room-quick-chip">
+        <span class="chip-label">ประเภท</span>
+        <strong class="chip-value">${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'ห้องบรรยาย'}</strong>
+      </div>
+      <div class="room-quick-chip">
+        <span class="chip-label">ประตู</span>
+        <strong class="chip-value">${room.doors || '2 บาน'}</strong>
+      </div>
+      ${(room.disabledSeats || []).length > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 11px; padding: 3px 8px;">ปิด ${room.disabledSeats.length} ที่</span>` : ''}
+      ${(room.accessibleSeats || []).length > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 11px; padding: 3px 8px;">ที่นั่งพิเศษ ${room.accessibleSeats.length} ที่</span>` : ''}
+    </div>
+  `;
+
   return `
     <div class="modal-overlay">
-      <div class="modal-content modal-room-detail-content" style="max-width: 980px; width: 95vw; max-height: calc(100vh - 48px); overflow: hidden; display: flex; flex-direction: column; margin: 0 auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+      <div class="modal-content modal-room-detail-content" style="max-width: 1100px; width: 95vw; max-height: calc(100vh - 36px); overflow: hidden; display: flex; flex-direction: column; margin: 0 auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
         <!-- Modal Header -->
-        <div class="modal-header" style="align-items: center; flex-shrink: 0; background: var(--bg-surface); padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); z-index: 10;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span class="badge badge-primary" style="font-size: 12px; font-weight: 700;">ห้องสอบที่ ${room.roomNumber || room.id.replace('R','')}</span>
-              <span class="card-title" style="margin: 0; font-size: 18px;">
-                ห้อง ${room.roomCode || room.id} : ${room.officialName || room.name}
-              </span>
-              <span class="badge badge-normal" style="color: #16a34a; font-weight: 700;">พร้อมใช้งาน</span>
+        <div class="modal-header room-detail-modal-header" style="align-items: flex-start; flex-shrink: 0; background: var(--bg-surface); padding: 14px 18px 10px 18px; border-bottom: 1px solid var(--border-subtle); z-index: 10; gap: 10px;">
+          <div style="min-width: 0; flex: 1;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px;">
+              <span class="badge badge-primary" style="font-size: 11.5px; font-weight: 700;">ห้องสอบที่ ${room.roomNumber || room.id.replace('R','')}</span>
+              <span class="badge badge-normal" style="color: #16a34a; font-weight: 700; font-size: 11.5px;">พร้อมใช้งาน</span>
             </div>
-            <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            <div class="card-title room-detail-title" style="margin: 0; font-size: 17px; line-height: 1.3; word-break: break-word;">
+              ห้อง ${room.roomCode || room.id} : ${room.officialName || room.name}
+            </div>
+            <div class="room-detail-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.35;">
               ${room.building} (ชั้น ${room.floor}) • ${room.wing || 'อาคาร 17'}
             </div>
           </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด" style="flex-shrink: 0;">${icon('close', 14)}</button>
         </div>
 
-        <!-- Specs Bar & Subnav Tabs (ปรับลดขนาดเพื่อให้ผังห้องเด่นชัด เต็มตา ไม่ต้องเลื่อนดู) -->
-        <div style="padding: 8px 16px 0 16px; flex-shrink: 0;">
-          ${subTab === 'seating' ? `
-            <!-- แถบสเปกแบบ Slim ประหยัดพื้นที่ในหน้าผังที่นั่ง -->
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; padding: 5px 12px; background: var(--bg-surface-elevated, #F8FAFC); border-radius: 6px; border: 1px solid var(--border-subtle);">
-              <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #475569; flex-wrap: wrap;">
-                <span>ความจุ: <strong style="color: var(--primary-700);">${(room.capacity || 0) - (room.disabledSeats || []).length} / ${room.capacity} ที่</strong></span>
-                <span style="color: #CBD5E1;">•</span>
-                <span>ช่วงเลขที่นั่ง: <strong style="color: var(--text-main);">${room.seatStart || 1} - ${room.seatEnd || room.capacity}</strong></span>
-                <span style="color: #CBD5E1;">•</span>
-                <span>${room.roomType === 'computer' ? 'CBT คอมพิวเตอร์' : 'บรรยาย'}</span>
-                <span style="color: #CBD5E1;">•</span>
-                <span>ประตู: ${room.doors || '2 บาน'}</span>
-              </div>
-              <div style="display: flex; gap: 4px; align-items: center;">
-                ${(room.disabledSeats || []).length > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">ปิด ${room.disabledSeats.length} ที่</span>` : ''}
-                ${(room.accessibleSeats || []).length > 0 ? `<span class="badge" style="background: #DBEAFE; color: #1E40AF; font-weight: 700; font-size: 10.5px; padding: 2px 6px;">คนพิการ ${room.accessibleSeats.length} ที่</span>` : ''}
-              </div>
-            </div>
-          ` : `
-            <div class="room-metrics-grid" style="margin-bottom: 12px;">
+        <!-- Subnav Tabs (Pinned & Compact Single Row) -->
+        <div class="room-detail-subnav-wrap" style="padding: 8px 16px; flex-shrink: 0; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);">
+          <div class="room-detail-subnav" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+            <button class="room-detail-subnav-btn ${subTab === 'seating' ? 'active' : ''}" data-room-detail-tab="seating">
+              ผังที่นั่งสอบ
+            </button>
+            <button class="room-detail-subnav-btn ${subTab === 'specs' ? 'active' : ''}" data-room-detail-tab="specs">
+              ข้อมูล & อุปกรณ์
+            </button>
+            <button class="room-detail-subnav-btn ${subTab === 'proctors' ? 'active' : ''}" data-room-detail-tab="proctors">
+              รอบสอบ & ผู้คุม (${roomAllocs.length})
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal Body (Scrollable Main Area) -->
+        <div class="modal-body room-detail-modal-body" style="padding: 12px 16px 16px 16px; flex: 1 1 auto; min-height: 0; overflow-y: auto;">
+          ${subTab === 'seating' ? quickChipsHtml : `
+            <div class="room-metrics-grid" style="margin-bottom: 14px;">
               <div class="room-metric-box">
                 <span class="label">ความจุที่นั่งสอบ</span>
-                <span class="value" style="color: var(--primary-700);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #15803D;">${(room.capacity || 0) - room.disabledSeats.length}</span> / ${room.capacity} ที่` : `${room.capacity} ที่นั่ง`}</span>
+                <span class="value" style="color: var(--primary-700);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #15803D;">${usableCap}</span> / ${room.capacity} ที่` : `${room.capacity} ที่นั่ง`}</span>
                 <span style="font-size: 11px; color: var(--text-muted);">${(room.disabledSeats || []).length > 0 ? `<span style="color: #DC2626; font-weight: 700;">(ปิด ${room.disabledSeats.length} ที่) • </span>` : ''}${room.seatStart && room.seatEnd ? `เลขที่ ${room.seatStart} - ${room.seatEnd}` : ''}</span>
               </div>
               <div class="room-metric-box">
@@ -623,46 +647,15 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
               </div>
             </div>
           `}
-
-          <!-- Subnav Tabs (กะทัดรัด สบายตา) -->
-          <div class="room-detail-subnav" style="margin-bottom: 8px; padding-bottom: 6px;">
-            <button class="room-detail-subnav-btn ${subTab === 'seating' ? 'active' : ''}" data-room-detail-tab="seating" style="padding: 5px 12px; font-size: 12px;">
-              แผนผังที่นั่งสอบจริง (Seating Plan)
-            </button>
-            <button class="room-detail-subnav-btn ${subTab === 'specs' ? 'active' : ''}" data-room-detail-tab="specs" style="padding: 5px 12px; font-size: 12px;">
-              ข้อมูลห้อง & อุปกรณ์ (Facilities & Specs)
-            </button>
-            <button class="room-detail-subnav-btn ${subTab === 'proctors' ? 'active' : ''}" data-room-detail-tab="proctors" style="padding: 5px 12px; font-size: 12px;">
-              รอบการสอบ & ผู้คุมสอบ (${roomAllocs.length} รอบ)
-            </button>
-          </div>
-        </div>
-
-        <!-- Modal Body -->
-        <div class="modal-body" style="padding: 0 16px 16px 16px; flex: 1 1 auto; min-height: 0; overflow-y: auto;">
           ${tabContentHtml}
         </div>
 
-        <!-- Modal Footer -->
-        <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0; background: var(--bg-surface); padding: 12px 16px; border-top: 1px solid var(--border-subtle); z-index: 10;">
-          ${!isVisitor ? `
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-secondary btn-sm" data-action="print-room-sign" data-id="${room.id}" style="font-weight: 700;">
-              ${icon('print', 14)} พิมพ์ชุดป้ายหน้าห้อง & ผังที่นั่ง (PDF 4 แผ่น)
-            </button>
-            <button class="btn btn-primary btn-sm" data-action="print-room-seat-slips" data-id="${room.id}" style="background-color: var(--brand-purple, #3B1F54) !important; color: #FFFFFF !important; font-weight: 700; border: 1px solid var(--brand-purple, #3B1F54) !important;">
-              ${icon('print', 14)} พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้ (8 ที่นั่ง/A4)
-            </button>
-            <button class="btn btn-secondary btn-sm" id="btn-print-room-signoff" data-id="${room.id}">
-              ใบเซ็นชื่อผู้คุมห้องนี้
-            </button>
+        <!-- Modal Footer (Clean Close Only - No Cluttered Print Buttons) -->
+        <div class="modal-footer room-detail-modal-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; background: var(--bg-surface); padding: 10px 16px; border-top: 1px solid var(--border-subtle); z-index: 10;">
+          <div class="modal-room-footer-note" style="font-size: 12.5px; color: var(--text-muted);">
+            อาคาร 17 ศูนย์ทดสอบคอมพิวเตอร์ CBT • มหาวิทยาลัยราชภัฏบุรีรัมย์
           </div>
-          ` : `
-          <div style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
-            <span>อาคาร 17 ศูนย์ทดสอบคอมพิวเตอร์ CBT • มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
-          </div>
-          `}
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal">ปิดหน้าต่าง</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-modal" style="min-width: 110px;">ปิดหน้าต่าง</button>
         </div>
       </div>
     </div>

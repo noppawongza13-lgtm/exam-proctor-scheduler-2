@@ -1784,6 +1784,31 @@ export function renderExamineeOfficialSheetsPreview({ mode = 'examinee-room', ap
       };
     });
 
+    const defaultReq = rm.requiredProctors || (Number(rm.capacity || 40) >= 70 ? 3 : 2);
+    const sigCount = Math.min(3, Math.max(2, proctorsInRoom.length > 0 ? proctorsInRoom.length : defaultReq));
+    const footerHtml = `
+      <footer class="a4-doc-footer a4-footer-split">
+        <div class="a4-summary-box">
+          <div class="a4-summary-line">จำนวนผู้มีสิทธิเข้าสอบ: <strong>${totalEligible}</strong> คน</div>
+          <div class="a4-summary-line">จำนวนผู้เข้าสอบ: <span class="a4-blank-dots">......................</span> คน</div>
+          <div class="a4-summary-line">จำนวนผู้ขาดสอบ: <span class="a4-blank-dots">......................</span> คน</div>
+        </div>
+        <div class="a4-signatures-grid cols-${sigCount}">
+          ${Array.from({ length: sigCount }).map((_, idx) => {
+            const pr = proctorsInRoom[idx];
+            const nameText = pr ? pr.fullName : '...........................................';
+            return `
+              <div class="a4-sig-block">
+                <div class="a4-sig-line">ลงชื่อ........................................</div>
+                <div class="a4-sig-name">(${nameText})</div>
+                <div class="a4-sig-role">อาจารย์ผู้คุมสอบ คนที่ ${idx + 1}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </footer>
+    `;
+
     if (isRegMode) {
       return `
         <article class="export-a4-page" data-room="${rmCode}" data-session="${targetSess.id}" data-mode="examinee-reg">
@@ -1832,11 +1857,12 @@ export function renderExamineeOfficialSheetsPreview({ mode = 'examinee-room', ap
               `).join('')}
             </tbody>
           </table>
+
+          ${footerHtml}
         </article>
       `;
     }
 
-    const sigCount = proctorsInRoom.length > 0 ? proctorsInRoom.length : 2;
     return `
       <article class="export-a4-page" data-room="${rmCode}" data-session="${targetSess.id}" data-mode="examinee-room">
         <header class="a4-doc-header">
@@ -1903,26 +1929,7 @@ export function renderExamineeOfficialSheetsPreview({ mode = 'examinee-room', ap
           </tbody>
         </table>
 
-        <footer class="a4-doc-footer">
-          <div class="a4-summary-bar">
-            <span>จำนวนผู้มีสิทธิเข้าสอบ: <strong>${totalEligible}</strong> คน</span>
-            <span>จำนวนผู้เข้าสอบ: <strong>${presentCount}</strong> คน</span>
-            <span>จำนวนผู้ขาดสอบ: <strong>${absentCount}</strong> คน</span>
-          </div>
-          <div class="a4-signatures-grid cols-${Math.min(3, Math.max(2, sigCount))}">
-            ${Array.from({ length: sigCount }).map((_, idx) => {
-              const pr = proctorsInRoom[idx];
-              const nameText = pr ? pr.fullName : '...........................................';
-              return `
-                <div class="a4-sig-block">
-                  <div class="a4-sig-line">ลงชื่อ..................................................</div>
-                  <div class="a4-sig-name">(${nameText})</div>
-                  <div class="a4-sig-role">กรรมการคุมสอบคนที่ ${idx + 1}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </footer>
+        ${footerHtml}
       </article>
     `;
   };
@@ -2153,14 +2160,17 @@ export function buildExamineeOfficialSheetsStandaloneHtml({ mode = 'examinee-roo
     .a4-doc-table td.seat-bold { font-weight: 700; font-size: 13px; }
     .a4-absent-text { color: #dc2626; font-weight: 700; }
     .a4-empty-cell { text-align: center; padding: 20px !important; color: #64748b; }
-    .a4-doc-footer { margin-top: 12px; page-break-inside: avoid; break-inside: avoid; }
-    .a4-summary-bar { display: flex; justify-content: space-around; align-items: center; background: #f8fafc; border-top: 1.5px solid #cbd5e1; border-bottom: 1.5px solid #cbd5e1; padding: 7px 10px; font-size: 12.5px; color: #0f172a; }
-    .a4-signatures-grid { display: grid; gap: 18px; margin-top: 22px; text-align: center; font-size: 12px; color: #111827; }
+    .a4-doc-footer { margin-top: 14px; page-break-inside: avoid; break-inside: avoid; }
+    .a4-footer-split { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; border-top: 1.5px solid #cbd5e1; padding-top: 12px; }
+    .a4-summary-box { flex: 0 0 auto; background: transparent; border: none; border-radius: 0; padding: 2px 0; font-size: 12px; color: #0f172a; line-height: 1.75; min-width: 210px; }
+    .a4-summary-line { white-space: nowrap; }
+    .a4-blank-dots { letter-spacing: 0.5px; color: #334155; }
+    .a4-signatures-grid { flex: 1; display: grid; gap: 12px; text-align: center; font-size: 11.5px; color: #111827; align-items: end; }
     .a4-signatures-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .a4-signatures-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .a4-sig-line { margin-bottom: 4px; }
-    .a4-sig-name { font-weight: 600; }
-    .a4-sig-role { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .a4-signatures-grid.cols-3 { grid-template-columns: repeat(3, 1fr); font-size: 11px; gap: 8px; }
+    .a4-sig-line { margin-bottom: 4px; white-space: nowrap; }
+    .a4-sig-name { font-weight: 600; line-height: 1.3; }
+    .a4-sig-role { font-size: 11px; color: #475569; margin-top: 2px; font-weight: 600; }
     .empty-hint-box { display: none; background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 32px 24px; text-align: center; color: #64748b; max-width: 600px; }
     @page { size: A4 portrait; margin: 8mm 10mm; }
     @media print {

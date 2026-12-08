@@ -628,7 +628,10 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
     const assignedSeat = isDisabled ? '—' : (deskToExamineeMap.get(s) || s);
     let cls = compact ? 'seat-cell seat-cell-compact' : 'seat-cell';
     let title = isDisabled ? `โต๊ะตัวที่ ${s} (ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${s}) • คลิกเพื่อดูรายละเอียดผู้เข้าสอบ`;
-    let extraStyle = 'position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; font-size: 12px; font-weight: 700; border-radius: 4px; box-sizing: border-box; cursor: pointer; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease;';
+    const baseSizeStyle = compact
+      ? 'min-width: 44px; height: 32px; font-size: 13px; border-radius: 5px; padding: 0 4px;'
+      : 'min-width: 72px; height: 38px; font-size: 15px; border-radius: 6px; padding: 0 8px;';
+    let extraStyle = `position: relative; display: inline-flex; align-items: center; justify-content: center; ${baseSizeStyle} font-weight: 700; box-sizing: border-box; cursor: pointer; user-select: none; transition: transform 0.15s ease, box-shadow 0.15s ease;`;
 
     const isTargetSeat = highlightSeat !== null && highlightSeat !== undefined && String(highlightSeat) !== '' && !isDisabled && String(assignedSeat) === String(highlightSeat);
     if (isDisabled) {
@@ -640,13 +643,13 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
       extraStyle += ' background: #FEF3C7 !important; border: 2px solid #D97706 !important; color: #92400E !important; font-weight: 800; box-shadow: 0 0 0 3px rgba(229, 168, 35, 0.38); transform: scale(1.06); z-index: 2;';
     } else if (isAcc) {
       cls += ' seat-cell-accessible';
-      title += ' (ที่นั่งสำหรับคนพิการ)';
+      title += ' • ที่นั่งพิเศษ (Priority seat)';
       extraStyle += ' background: #EFF6FF !important; border-color: #3B82F6 !important; color: #1E40AF !important; font-weight: 800;';
     }
 
     const badge = isDisabled
       ? `<span style="position: absolute; top: -5px; right: -5px; background: #EF4444; color: white; border-radius: 50%; width: 11px; height: 11px; font-size: 7.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; line-height: 1;">${icon('close', 8)}</span>`
-      : (isAcc ? `<span style="position: absolute; top: -6px; right: -5px; font-size: 9px; line-height: 1; color: #2563EB;">${icon('accessible', 10)}</span>` : '');
+      : (isAcc ? `<span style="position: absolute; top: -6px; right: -5px; font-size: 9px; line-height: 1; color: #2563EB;">${icon('star', 10)}</span>` : '');
 
     const rCode = room.roomCode || room.code || room.id;
     return `<div class="${cls}" data-seat="${assignedSeat}" data-desk="${s}" data-room="${rCode}" title="${title}" style="${extraStyle}">${assignedSeat}${badge}</div>`;
@@ -657,15 +660,15 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
   if (room.layoutType === 'trapezoid-rows' && room.rows) {
     // ห้องสโลปใหญ่ 80 ที่นั่ง (ห้อง 17201 - ห้องประชุมหงส์พันธ์)
     desksHtml = `
-      <div class="trapezoid-rows-wrapper" style="display: flex; flex-direction: column; gap: 7px; align-items: center; width: 100%; margin-top: 12px;">
+      <div class="trapezoid-rows-wrapper" style="display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; margin-top: 12px;">
         ${room.rows.map(r => `
-          <div class="trapezoid-row" style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;">
-            <div class="trapezoid-row-label" style="font-size: 11px; color: #64748b; width: 44px; text-align: right; font-weight: 600; white-space: nowrap;">แถวที่ ${r.rowNum}</div>
-            <div style="display: flex; gap: 3px;">
+          <div class="trapezoid-row" style="display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%;">
+            <div class="trapezoid-row-label" style="font-size: 12px; color: #64748b; width: 50px; text-align: right; font-weight: 700; white-space: nowrap;">แถวที่ ${r.rowNum}</div>
+            <div style="display: flex; gap: 5px;">
               ${r.left.map(s => renderCell(s, true)).join('')}
             </div>
-            <div class="trapezoid-aisle" style="font-size: 10.5px; color: #94a3b8; padding: 0 4px; font-weight: 500; white-space: nowrap;">ทางเดิน</div>
-            <div style="display: flex; gap: 3px;">
+            <div class="trapezoid-aisle" style="font-size: 11px; color: #94a3b8; padding: 0 6px; font-weight: 600; white-space: nowrap;">ทางเดิน</div>
+            <div style="display: flex; gap: 5px;">
               ${r.right.map(s => renderCell(s, true)).join('')}
             </div>
           </div>
@@ -675,29 +678,29 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
   } else if ((room.layoutType === 'grid-rows' || room.layoutType === 'staggered-rows') && room.rows) {
     // ห้องแถวแนวนอน เช่น ห้อง 6 (สับหว่าง 40 ที่นั่ง) หรือ ห้อง 7 (5 แถว 40 ที่นั่ง)
     desksHtml = `
-      <div style="display: flex; flex-direction: column; gap: 9px; align-items: center; width: 100%; margin-top: 14px;">
+      <div style="display: flex; flex-direction: column; gap: 12px; align-items: center; width: 100%; margin-top: 14px;">
         ${room.rows.map(r => `
-          <div style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;">
-            <div style="font-size: 11px; color: #64748b; width: 55px; text-align: right; font-weight: 600;">แถวที่ ${r.rowNum} →</div>
+          <div style="display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%;">
+            <div style="font-size: 12.5px; color: #64748b; width: 64px; text-align: right; font-weight: 700;">แถวที่ ${r.rowNum} →</div>
             ${r.left ? `
-              <div style="display: flex; gap: 4px;">
+              <div style="display: flex; gap: 7px;">
                 ${r.left.map(s => renderCell(s)).join('')}
               </div>
             ` : `
-              <div style="display: flex; gap: 4px; visibility: hidden;" aria-hidden="true">
+              <div style="display: flex; gap: 7px; visibility: hidden;" aria-hidden="true">
                 <div class="seat-cell">000</div>
                 <div class="seat-cell">000</div>
                 <div class="seat-cell">000</div>
                 <div class="seat-cell">000</div>
               </div>
             `}
-            <div style="font-size: 12px; color: #94a3b8; padding: 0 4px;">→</div>
+            <div style="font-size: 14px; color: #94a3b8; padding: 0 6px;">→</div>
             ${r.right ? `
-              <div style="display: flex; gap: 4px;">
+              <div style="display: flex; gap: 7px;">
                 ${r.right.map(s => renderCell(s)).join('')}
               </div>
             ` : `
-              <div style="display: flex; gap: 4px; visibility: hidden;" aria-hidden="true">
+              <div style="display: flex; gap: 7px; visibility: hidden;" aria-hidden="true">
                 <div class="seat-cell">000</div>
                 <div class="seat-cell">000</div>
                 <div class="seat-cell">000</div>
@@ -711,14 +714,14 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
   } else if (room.blocks) {
     // คอลัมน์บล็อก (ห้อง 1, 2, 3, 4, 6, 8, 9)
     desksHtml = `
-      <div style="display: flex; justify-content: center; gap: 28px; width: 100%; margin-top: 10px; flex-wrap: wrap;">
+      <div style="display: flex; justify-content: center; gap: 44px; width: 100%; margin-top: 10px; flex-wrap: wrap;">
         ${room.blocks.map(block => `
-          <div style="display: flex; flex-direction: column; align-items: center; border: 1.5px dashed #CBD5E1; padding: 10px 14px; border-radius: 8px; background: #F8FAFC; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
-            <div style="font-size: 11.5px; color: #475569; margin-bottom: 6px; font-weight: 700;">${block.name}</div>
-            <div style="display: flex; gap: 6px;">
+          <div style="display: flex; flex-direction: column; align-items: center; border: 1.5px dashed #CBD5E1; padding: 16px 24px; border-radius: 12px; background: #F8FAFC; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
+            <div style="font-size: 13px; color: #475569; margin-bottom: 10px; font-weight: 700;">${block.name}</div>
+            <div style="display: flex; gap: 14px;">
               ${block.columns.map((col, cIdx) => `
-                <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                  <span style="display:inline-flex; align-items:center; color: #94A3B8; line-height: 1;">${icon('chevron-down', 11)}</span>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 7px;">
+                  <span style="display:inline-flex; align-items:center; color: #94A3B8; line-height: 1;">${icon('chevron-down', 13)}</span>
                   ${col.map(s => renderCell(s)).join('')}
                 </div>
               `).join('')}
@@ -734,38 +737,43 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
     const seatsArr = [];
     for (let s = sStart; s <= sEnd; s++) seatsArr.push(s);
     desksHtml = `
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; padding: 10px; max-width: 500px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; padding: 14px; max-width: 720px; margin: 0 auto;">
         ${seatsArr.map(s => renderCell(s)).join('')}
       </div>
     `;
   }
 
   return `
-    <div class="seating-plan-room-box" style="width: 100%; box-sizing: border-box; border: 1.5px solid var(--border-subtle, #E2E8F0); border-radius: 10px; background: var(--bg-surface, #FFFFFF); box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
-      <!-- Front Wall (จอโปรเจคเตอร์ & ประตูทางเข้า/ออก จัดวาง 3 ส่วน สวยงาม ไม่ซ้อนทับกันเด็ดขาด) -->
-      <div class="room-wall-front" style="display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 42px; padding: 6px 16px; border-bottom: 2px solid var(--border-subtle, #E2E8F0); background: var(--bg-surface-elevated, #F8FAFC); gap: 12px; box-sizing: border-box;">
+    <div class="seating-plan-room-box" style="width: 100%; box-sizing: border-box; border: 1.5px solid var(--border-subtle, #E2E8F0); border-radius: 12px; background: var(--bg-surface, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.05); overflow: hidden;">
+      <!-- Front Wall (จอโปรเจคเตอร์ & ประตูทางเข้า/ออก จัดวางสมดุลและไม่อัดกันบนมือถือ) -->
+      <div class="room-wall-front" style="display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 50px; padding: 10px 18px; border-bottom: 2px solid var(--border-subtle, #E2E8F0); background: var(--bg-surface-elevated, #F8FAFC); gap: 10px; box-sizing: border-box; flex-wrap: wrap;">
         <!-- ประตูซ้าย -->
-        <div style="flex: 1 1 0%; display: flex; justify-content: flex-start; align-items: center; min-width: 0;">
-          ${(isFrontBoth || isLeftSide) ? `<div class="door-badge door-left" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตูทางเข้า/ออก (${isLeftSide ? 'ฝั่งซ้าย' : 'ซ้าย'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
+        <div class="door-slot ${(isFrontBoth || isLeftSide) ? '' : 'door-placeholder-empty'}" style="flex: 1 1 0%; display: flex; justify-content: flex-start; align-items: center; min-width: 0;">
+          ${(isFrontBoth || isLeftSide) ? `<div class="door-badge door-left" style="white-space: nowrap; font-size: 12px; padding: 4px 12px; border-radius: 6px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตู (${isLeftSide ? 'ฝั่งซ้าย' : 'ซ้าย'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
         </div>
 
         <!-- จอโปรเจคเตอร์ตรงกลาง -->
-        <div style="flex: 2 1 auto; display: flex; justify-content: center; align-items: center; min-width: 0;">
-          <div class="projector-screen-badge" style="white-space: nowrap; font-size: 12.5px; font-weight: 800; background: #EDE9FE; border: 1.5px solid #7C3AED; color: #5B21B6; padding: 5px 18px; border-radius: 6px; box-shadow: 0 1px 3px rgba(124,58,237,0.18);">
-            จอโปรเจคเตอร์ & บอร์ดหน้าห้องสอบ
+        <div class="projector-slot" style="flex: 2 1 auto; display: flex; justify-content: center; align-items: center; min-width: 0;">
+          <div class="projector-screen-badge" style="white-space: nowrap; font-size: 13.5px; font-weight: 800; background: #EDE9FE; border: 1.5px solid #7C3AED; color: #5B21B6; padding: 6px 24px; border-radius: 7px; box-shadow: 0 1px 3px rgba(124,58,237,0.18);">
+            จอโปรเจคเตอร์หน้าห้อง
           </div>
         </div>
 
         <!-- ประตูขวา -->
-        <div style="flex: 1 1 0%; display: flex; justify-content: flex-end; align-items: center; min-width: 0;">
-          ${(isFrontBoth || isRightSide) ? `<div class="door-badge door-right" style="white-space: nowrap; font-size: 11.5px; padding: 4px 10px; border-radius: 5px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตูทางเข้า/ออก (${isRightSide ? 'ฝั่งขวา' : 'ขวา'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
+        <div class="door-slot ${(isFrontBoth || isRightSide) ? '' : 'door-placeholder-empty'}" style="flex: 1 1 0%; display: flex; justify-content: flex-end; align-items: center; min-width: 0;">
+          ${(isFrontBoth || isRightSide) ? `<div class="door-badge door-right" style="white-space: nowrap; font-size: 12px; padding: 4px 12px; border-radius: 6px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: 700;">ประตู (${isRightSide ? 'ฝั่งขวา' : 'ขวา'})</div>` : '<div style="visibility: hidden;">ประตู</div>'}
         </div>
       </div>
 
-      <!-- Main Room Area with Full-Width Desks Container -->
-      <div class="room-main-area" style="padding: 18px 16px; width: 100%; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; background: var(--bg-surface, #FFFFFF);">
-        <div class="room-desks-container" style="width: 100%; overflow-x: auto; display: flex; justify-content: center; padding: 4px 0;">
-          ${desksHtml}
+      <!-- Main Room Area with Non-Clipping Horizontal Scroll Container -->
+      <div class="room-main-area" style="padding: 20px 18px; width: 100%; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; background: var(--bg-surface, #FFFFFF);">
+        <div class="mobile-scroll-hint" style="display: none; font-size: 11px; color: #64748B; background: #F1F5F9; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; font-weight: 600;">
+          ↔ เลื่อนซ้าย-ขวา เพื่อดูที่นั่งทั้งห้อง
+        </div>
+        <div class="room-desks-container" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 4px 0;">
+          <div class="room-desks-inner" style="margin: 0 auto; width: max-content; min-width: 100%; display: flex; justify-content: center;">
+            ${desksHtml}
+          </div>
         </div>
         ${(disabledSet.size > 0 || accessibleSet.size > 0) ? `
           <div style="display: flex; justify-content: center; gap: 18px; margin-top: 14px; font-size: 11.5px; color: #64748B; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed #E2E8F0; width: 100%;">
@@ -779,7 +787,7 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
             ` : ''}
             ${accessibleSet.size > 0 ? `
               <span style="display: flex; align-items: center; gap: 5px;">
-                <span style="width: 14px; height: 12px; border: 1.5px solid #3B82F6; border-radius: 2px; display: inline-block; background: #EFF6FF;"></span> คนพิการ (${accessibleSet.size} ที่)
+                <span style="width: 14px; height: 12px; border: 1.5px solid #3B82F6; border-radius: 2px; display: inline-block; background: #EFF6FF;"></span> ที่นั่งพิเศษ (${accessibleSet.size} ที่)
               </span>
             ` : ''}
           </div>
@@ -970,22 +978,22 @@ export function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings
       align-items: center;
     }
     .seat-cell {
-      width: 32px;
-      height: 22px;
-      border: 1px solid #1e293b;
+      min-width: 56px !important;
+      height: 36px !important;
+      border: 1.5px solid #1e293b;
       background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 9.5pt;
+      font-size: 11.5pt !important;
       font-weight: 700;
       color: #0f172a;
-      border-radius: 2px;
+      border-radius: 4px !important;
     }
     .seat-cell.seat-cell-compact {
-      width: 25px;
-      height: 20px;
-      font-size: 8.5pt;
+      min-width: 34px !important;
+      height: 26px !important;
+      font-size: 9.5pt !important;
     }
 
     /* แผ่นที่ 3 & 4: ป้ายระเบียบ ก.พ. (ห้ามนำเข้า / สิ่งที่อนุญาต) */
@@ -2164,7 +2172,7 @@ export function openPrintableSeatSlips(appState, filterRoomId = null) {
         seatNum: assignedSeatNum,
         roomCode,
         floor,
-        building: isAcc ? `${buildingFull} • ♿ ที่นั่งสำหรับคนพิการ` : buildingFull
+        building: isAcc ? `${buildingFull} • ★ ที่นั่งพิเศษ (Priority seat)` : buildingFull
       });
     }
   }
@@ -2186,6 +2194,7 @@ export function openPrintableSeatSlips(appState, filterRoomId = null) {
         <div class="slip-label">เลขที่นั่ง</div>
         <div class="slip-seat-num">${card.seatNum}</div>
         <div class="slip-footer">ห้อง ${card.roomCode} ชั้น ${card.floor} ${card.building}</div>
+        <div class="slip-uni-corner">มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
       </div>
     `).join('');
 
@@ -2293,7 +2302,7 @@ export function openPrintableSeatSlips(appState, filterRoomId = null) {
     .seat-slip-card {
       border: 1.5px dashed #475569;
       border-radius: 6px;
-      padding: 12px 14px;
+      padding: 10px 14px 22px 14px;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
@@ -2302,29 +2311,38 @@ export function openPrintableSeatSlips(appState, filterRoomId = null) {
       text-align: center;
       background: #ffffff;
       position: relative;
-      gap: 6px;
+      gap: 4px;
     }
     .slip-label {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       color: #334155;
       letter-spacing: 0.5px;
     }
     .slip-seat-num {
-      font-size: 52px;
+      font-size: 82px;
       font-weight: 900;
       color: #000000;
-      line-height: 1;
-      margin: 4px 0;
+      line-height: 0.95;
+      margin: 2px 0;
       font-family: 'Inter', 'Sarabun', sans-serif;
-      letter-spacing: -1px;
+      letter-spacing: -1.5px;
     }
     .slip-footer {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #1e293b;
       font-weight: 600;
       line-height: 1.3;
-      margin-top: 4px;
+      margin-top: 2px;
+    }
+    .slip-uni-corner {
+      position: absolute;
+      bottom: 6px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.1px;
     }
     .page-footer {
       text-align: center;

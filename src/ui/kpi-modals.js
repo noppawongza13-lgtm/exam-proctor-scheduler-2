@@ -147,12 +147,12 @@ export function renderKpiProctorsModal(appState) {
               <div style="font-size: 11px; color: var(--text-muted);">เจ้าหน้าที่สนับสนุนวิชาการ</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">หัวหน้าห้อง (Chief)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">หัวหน้าห้อง</div>
               <div style="font-size: 20px; font-weight: 700; color: #d97706;">${chiefCount} คน</div>
               <div style="font-size: 11px; color: var(--text-muted);">รับผิดชอบคุมภาพรวมห้อง</div>
             </div>
             <div style="background: var(--bg-surface-elevated); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle);">
-              <div style="font-size: 11px; color: var(--text-muted);">ผู้ช่วย (Assistant)</div>
+              <div style="font-size: 11px; color: var(--text-muted);">ผู้ช่วยคุมสอบ</div>
               <div style="font-size: 20px; font-weight: 700; color: #16a34a;">${assistantCount} คน</div>
               <div style="font-size: 11px; color: var(--text-muted);">ผู้ช่วยตรวจเอกสารและดูแล</div>
             </div>
@@ -309,7 +309,7 @@ export function renderKpiScheduleStatusModal(appState, { totalSlots, assignedSlo
           <!-- 4 Role & Quality Metric Boxes -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px;">
             <div style="border: 1px solid var(--border-subtle); padding: 12px; border-radius: 8px; background: var(--bg-surface);">
-              <div style="font-size: 12px; color: var(--text-muted);">หัวหน้าห้องสอบ (Chief)</div>
+              <div style="font-size: 12px; color: var(--text-muted);">หัวหน้าห้องสอบ</div>
               <div style="font-size: 22px; font-weight: 700; color: #d97706; margin-top: 4px;">
                 ${chiefAssigned} / ${chiefSlots}
               </div>

@@ -12,6 +12,7 @@ const SSO_BASE_URL = 'https://sso.bru.ac.th';
 const SSO_API_KEY = process.env.BRU_SSO_API_KEY || 'bru_qpBjMoQw8n8_wIBgDPUzp7zW3ks0Wyz6QoRZTGWxUlg';
 const SSO_AUTH_USER = process.env.BRU_SSO_USER || '660112230048';
 const SSO_AUTH_PASS = process.env.BRU_SSO_PASS || 'udkn#bA1';
+const HEAD_ADMIN_IDS = new Set(['500284', '100114', '660112230048']);
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
@@ -105,7 +106,7 @@ function loadBruReferenceCsvMap() {
   return map;
 }
 
-function parseThaiName(fullName) {
+export function parseThaiName(fullName) {
   if (!fullName) return { title: '', firstName: '', lastName: '' };
   const raw = cleanText(fullName);
 
@@ -115,7 +116,9 @@ function parseThaiName(fullName) {
     'ผู้ช่วยศาสตราจารย์ ดร.', 'ผู้ช่วยศาสตราจารย์',
     'อาจารย์ ดร.', 'อาจารย์',
     'ผศ.ดร.', 'รศ.ดร.', 'ศ.ดร.', 'ผศ.', 'รศ.', 'ศ.',
-    'ดร.', 'ว่าที่ ร.ต.', 'ว่าที่ร้อยตรี',
+    'ว่าที่ร้อยตรีหญิง', 'ว่าที่ร้อยตรี', 'ว่าที่ ร.ต.หญิง', 'ว่าที่ร.ต.หญิง', 'ว่าที่ ร.ต.', 'ว่าที่ร.ต.',
+    'จ.ส.ต.', 'ส.อ.',
+    'นาย ดร.', 'นางสาว ดร.', 'นาง ดร.', 'ดร.',
     'นาย', 'นางสาว', 'น.ส.', 'นาง',
     'MISS', 'MRS.', 'MR.', 'Miss', 'Mrs.', 'Mr.', 'Ms.'
   ];
@@ -135,6 +138,28 @@ function parseThaiName(fullName) {
   const firstName = parts[0] || '';
   const lastName = parts.slice(1).join(' ') || '';
 
+  return { title, firstName, lastName };
+}
+
+export function isRankOrAcademicTitle(title) {
+  return /ศาสตราจารย์|รองศาสตราจารย์|ผู้ช่วยศาสตราจารย์|ผศ\.|รศ\.|ศ\.|อาจารย์|ดร\.|ว่าที่|จ\.ส\.ต\.|ส\.อ\./.test(String(title || ''));
+}
+
+export function resolvePersonNameParts(ssoFullName, csvFullName) {
+  const ssoParsed = parseThaiName(ssoFullName);
+  const csvParsed = csvFullName ? parseThaiName(csvFullName) : { title: '', firstName: '', lastName: '' };
+
+  let title = '';
+  if (isRankOrAcademicTitle(ssoParsed.title)) {
+    title = ssoParsed.title;
+  } else if (isRankOrAcademicTitle(csvParsed.title)) {
+    title = csvParsed.title;
+  } else {
+    title = ssoParsed.title || csvParsed.title || '';
+  }
+
+  const firstName = ssoParsed.firstName || csvParsed.firstName || '';
+  const lastName = ssoParsed.lastName || csvParsed.lastName || '';
   return { title, firstName, lastName };
 }
 
@@ -162,10 +187,24 @@ function classifyPerson(p, title, explicitPos = '') {
   const hasAcademicTitle = academicRegex.test(title);
   const isAcademicStaffType = [1, 4, 6, 8, 9].includes(staffTypeNum);
 
-  const isFaculty = hasExplicitStaffPos ? false : (hasAcademicPos || hasAcademicTitle || isAcademicStaffType);
+  const isFaculty = (hasExplicitStaffPos && !hasAcademicTitle)
+    ? false
+    : (hasAcademicPos || hasAcademicTitle || isAcademicStaffType);
   const proctorType = isFaculty ? 'faculty' : 'staff';
   const level = isFaculty ? 'chief' : 'assistant';
-  const finalPosition = pos || (isFaculty ? 'อาจารย์' : 'เจ้าหน้าที่');
+
+  // Prefer higher/more specific academic rank from SSO title when available
+  let finalPosition = pos || (isFaculty ? 'อาจารย์' : 'เจ้าหน้าที่');
+  if (/รองศาสตราจารย์|รศ\./.test(title)) {
+    finalPosition = 'รองศาสตราจารย์';
+  } else if (/ผู้ช่วยศาสตราจารย์|ผศ\./.test(title)) {
+    finalPosition = 'ผู้ช่วยศาสตราจารย์';
+  } else if (/ศาสตราจารย์|ศ\./.test(title)) {
+    finalPosition = 'ศาสตราจารย์';
+  } else if (/อาจารย์/.test(title) && (!pos || pos === 'ไม่ระบุ' || hasExplicitStaffPos)) {
+    finalPosition = 'อาจารย์';
+  }
+
   let seniorityRank = 4;
   if (/ศ\.|รศ\.|ผศ\.|ศาสตราจารย์|รองศาสตราจารย์|ผู้ช่วยศาสตราจารย์/.test(finalPosition) || /ศ\.|รศ\.|ผศ\.|ศาสตราจารย์|รองศาสตราจารย์|ผู้ช่วยศาสตราจารย์/.test(title)) {
     seniorityRank = 8;
@@ -313,8 +352,7 @@ export async function syncAllPersonnel() {
       if (!id) continue;
 
       const csv = csvMap.get(id) || null;
-      const sourceName = (csv && csv.fullName) ? csv.fullName : p.full_name;
-      const { title, firstName, lastName } = parseThaiName(sourceName);
+      const { title, firstName, lastName } = resolvePersonNameParts(p.full_name, csv ? csv.fullName : '');
       const { proctorType, level, position: classifiedPos, seniorityRank } = classifyPerson(p, title, csv ? csv.position : '');
       const existing = existingMap.get(id);
       const existingRaw = (existing && existing.raw_data && typeof existing.raw_data === 'object') ? existing.raw_data : {};
@@ -361,7 +399,7 @@ export async function syncAllPersonnel() {
         level: (isManualEdit && (existingRaw.level === 'chief' || existingRaw.level === 'assistant')) ? existingRaw.level : level,
         seniorityRank,
         position: finalPosition,
-        systemRole: existingRaw.systemRole || (csv && csv.systemRole) || 'proctor',
+        systemRole: HEAD_ADMIN_IDS.has(id) ? 'head_admin' : (existingRaw.systemRole || (csv && csv.systemRole) || 'proctor'),
         isActive: isManualEdit
           ? (existingRaw.isActive !== undefined ? Boolean(existingRaw.isActive) : true)
           : (csv ? csv.isActive : (existingRaw.isActive !== undefined ? Boolean(existingRaw.isActive) : true))
@@ -408,45 +446,7 @@ export async function syncAllPersonnel() {
     await client.query('COMMIT');
     console.log(`✅ Master Personnel Sync Complete! Unique SSO: ${uniquePersonnel.length}, Newly Added: ${inserted}, Updated: ${updated}, Removed Non-SSO: ${removedNonSso}`);
 
-    // Update app_state.masterStaff and shared_state.json (keeping proctors intact!)
-    const allMasterRes = await client.query('SELECT * FROM master_personnel ORDER BY id ASC');
-    const mappedMaster = allMasterRes.rows.map(r => {
-      const raw = (r.raw_data && typeof r.raw_data === 'object') ? r.raw_data : {};
-      const isFaculty = raw.proctorType === 'faculty';
-      return {
-        id: r.id,
-        nationalId: raw.nationalId || '',
-        academicTitle: r.academic_title || '',
-        firstName: r.first_name || '',
-        lastName: r.last_name || '',
-        fullName: `${r.academic_title ? r.academic_title + ' ' : ''}${r.first_name || ''} ${r.last_name || ''}`.trim(),
-        proctorType: isFaculty ? 'faculty' : 'staff',
-        level: raw.level || (isFaculty ? 'chief' : 'assistant'),
-        seniorityRank: Number(raw.seniorityRank) || (isFaculty ? 7 : 4),
-        department: r.unit || r.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
-        unit: r.unit || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
-        subUnit: r.sub_unit || '',
-        email: r.email || '',
-        phone: r.phone || '',
-        position: r.position || (isFaculty ? 'อาจารย์' : 'เจ้าหน้าที่'),
-        systemRole: raw.systemRole || 'proctor',
-        isActive: raw.isActive !== undefined ? Boolean(raw.isActive) : true
-      };
-    });
-
-    const stateRes = await client.query("SELECT state_data FROM app_state WHERE id = 'current'");
-    if (stateRes.rows.length > 0) {
-      const stateObj = stateRes.rows[0].state_data;
-      stateObj.masterStaff = mappedMaster;
-      stateObj.updatedAt = Date.now();
-      await client.query("UPDATE app_state SET state_data = $1, updated_at = $2 WHERE id = 'current'", [
-        JSON.stringify(stateObj),
-        stateObj.updatedAt
-      ]);
-      const statePath = path.join(__dirname, '..', 'data', 'shared_state.json');
-      fs.writeFileSync(statePath, JSON.stringify(stateObj, null, 2), 'utf8');
-      console.log(`✅ Synced ${mappedMaster.length} masterStaff (kept ${stateObj.proctors?.length || 0} active proctors intact)!`);
-    }
+    const totalMasterInDb = await syncMasterStaffIntoAppState(client);
 
     return {
       totalFetched: allPersonnel.length,
@@ -454,8 +454,123 @@ export async function syncAllPersonnel() {
       inserted,
       updated,
       removedNonSso,
-      totalMasterInDb: allMasterRes.rowCount
+      totalMasterInDb
     };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function syncMasterStaffIntoAppState(client) {
+  const allMasterRes = await client.query('SELECT * FROM master_personnel ORDER BY id ASC');
+  const mappedMaster = allMasterRes.rows.map(r => {
+    const raw = (r.raw_data && typeof r.raw_data === 'object') ? r.raw_data : {};
+    const isFaculty = raw.proctorType === 'faculty';
+    return {
+      id: r.id,
+      nationalId: raw.nationalId || '',
+      academicTitle: r.academic_title || '',
+      firstName: r.first_name || '',
+      lastName: r.last_name || '',
+      fullName: `${r.academic_title ? r.academic_title + ' ' : ''}${r.first_name || ''} ${r.last_name || ''}`.trim(),
+      proctorType: isFaculty ? 'faculty' : 'staff',
+      level: raw.level || (isFaculty ? 'chief' : 'assistant'),
+      seniorityRank: Number(raw.seniorityRank) || (isFaculty ? 7 : 4),
+      department: r.unit || r.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+      unit: r.unit || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+      subUnit: r.sub_unit || '',
+      email: r.email || '',
+      phone: r.phone || '',
+      position: r.position || (isFaculty ? 'อาจารย์' : 'เจ้าหน้าที่'),
+      systemRole: HEAD_ADMIN_IDS.has(String(r.id)) ? 'head_admin' : (raw.systemRole || 'proctor'),
+      isActive: raw.isActive !== undefined ? Boolean(raw.isActive) : true
+    };
+  });
+
+  const stateRes = await client.query("SELECT state_data FROM app_state WHERE id = 'current'");
+  if (stateRes.rows.length > 0) {
+    const stateObj = stateRes.rows[0].state_data;
+    stateObj.masterStaff = mappedMaster;
+    stateObj.updatedAt = Date.now();
+    await client.query("UPDATE app_state SET state_data = $1, updated_at = $2 WHERE id = 'current'", [
+      JSON.stringify(stateObj),
+      stateObj.updatedAt
+    ]);
+    const statePath = path.join(__dirname, '..', 'data', 'shared_state.json');
+    fs.writeFileSync(statePath, JSON.stringify(stateObj, null, 2), 'utf8');
+    console.log(`✅ Synced ${mappedMaster.length} masterStaff (kept ${stateObj.proctors?.length || 0} active proctors intact)!`);
+  }
+  return allMasterRes.rowCount;
+}
+
+/**
+ * Restore academic titles/ranks & doctorates directly from stored SSO `raw_data.full_name`
+ * across `master_personnel`, `app_state.masterStaff`, and `data/shared_state.json`.
+ */
+export async function restoreTitlesFromStoredSso() {
+  const csvMap = loadBruReferenceCsvMap();
+  const client = await pool.connect();
+  let updated = 0;
+
+  try {
+    await client.query('BEGIN');
+    const res = await client.query('SELECT * FROM master_personnel ORDER BY id ASC');
+
+    for (const row of res.rows) {
+      const raw = (row.raw_data && typeof row.raw_data === 'object') ? row.raw_data : {};
+      const csv = csvMap.get(row.id) || null;
+      const ssoFullName = raw.full_name || `${row.academic_title ? row.academic_title + ' ' : ''}${row.first_name || ''} ${row.last_name || ''}`.trim();
+      const { title, firstName, lastName } = resolvePersonNameParts(ssoFullName, csv ? csv.fullName : '');
+      const { proctorType, level, position: classifiedPos, seniorityRank } = classifyPerson(raw, title, csv ? csv.position : (row.position || ''));
+
+      const isManualEdit = Boolean(raw._manualRoleEdited);
+      const nextPos = (isManualEdit && row.position) ? row.position : classifiedPos;
+      const nextProctorType = (isManualEdit && (raw.proctorType === 'faculty' || raw.proctorType === 'staff')) ? raw.proctorType : proctorType;
+      const nextLevel = (isManualEdit && (raw.level === 'chief' || raw.level === 'assistant')) ? raw.level : level;
+      const nextFullName = `${title ? title + ' ' : ''}${firstName} ${lastName}`.trim();
+
+      const nextRaw = {
+        ...raw,
+        academicTitle: title,
+        firstName,
+        lastName,
+        fullName: nextFullName,
+        proctorType: nextProctorType,
+        level: nextLevel,
+        seniorityRank,
+        position: nextPos,
+        systemRole: HEAD_ADMIN_IDS.has(String(row.id)) ? 'head_admin' : (raw.systemRole || 'proctor')
+      };
+
+      const changed = (row.academic_title || '') !== title ||
+        (row.first_name || '') !== firstName ||
+        (row.last_name || '') !== lastName ||
+        (row.position || '') !== nextPos ||
+        raw.academicTitle !== title ||
+        raw.systemRole !== nextRaw.systemRole;
+
+      if (changed) {
+        await client.query(
+          `UPDATE master_personnel
+           SET academic_title = $2,
+               first_name = $3,
+               last_name = $4,
+               position = $5,
+               raw_data = $6,
+               updated_at = NOW()
+           WHERE id = $1`,
+          [row.id, title, firstName, lastName, nextPos, JSON.stringify(nextRaw)]
+        );
+        updated++;
+      }
+    }
+
+    await client.query('COMMIT');
+    const totalMasterInDb = await syncMasterStaffIntoAppState(client);
+    return { totalMasterInDb, updatedTitlesCount: updated };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -466,7 +581,9 @@ export async function syncAllPersonnel() {
 
 // Run directly if called from CLI
 if (process.argv[1] && process.argv[1].endsWith('sync-sso.js')) {
-  syncAllPersonnel()
+  const restoreOnly = process.argv.includes('--restore-titles');
+  const task = restoreOnly ? restoreTitlesFromStoredSso() : syncAllPersonnel();
+  task
     .then(res => {
       console.log('Result:', res);
       pool.end();
