@@ -366,6 +366,19 @@ export function checkH5_RequiredProctorsAndChief(allocations, assignments, proct
 
     // 2. ตรวจว่าต้องมีหัวหน้าห้อง (chief / academic lead) 1 คน
     if (settings.hardConstraints.h5_require_chief_proctor && assigned.length > 0) {
+      const chiefSlot = assigned.find(a => a.role === 'chief');
+      const chiefProctor = chiefSlot ? proctorMap.get(chiefSlot.proctorId) : null;
+      if (chiefSlot && chiefProctor && chiefProctor.level !== 'chief' && chiefProctor.proctorType !== 'faculty') {
+        violations.push({
+          ruleCode: 'H5',
+          ruleName: 'ผู้คุมตำแหน่งหัวหน้าห้องไม่มีคุณสมบัติ Chief',
+          severity: 'error',
+          message: `ห้องสอบ (รหัส ${alloc.roomId}) ตำแหน่ง "หัวหน้าห้อง" ถูกจัดเป็น ${chiefProctor.firstName} ${chiefProctor.lastName} (ระดับผู้ช่วย/เจ้าหน้าที่) ซึ่งต้องเป็นอาจารย์หรือระดับ Chief`,
+          suggestion: `กรุณาสลับให้อาจารย์หรือผู้คุมระดับ Chief ประจำห้องนี้เป็นหัวหน้าห้องแทน`,
+          details: { allocationId: alloc.id, roomId: alloc.roomId, assignmentId: chiefSlot.id, proctorId: chiefSlot.proctorId }
+        });
+      }
+
       const chiefAssignments = assigned.filter(a => {
         const p = proctorMap.get(a.proctorId);
         return p && (p.level === 'chief' || p.proctorType === 'faculty');

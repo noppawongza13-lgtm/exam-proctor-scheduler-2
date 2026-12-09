@@ -126,6 +126,17 @@ export async function runAllTests(logger = console.log) {
   ];
   assert(checkH5_RequiredProctorsAndChief(h5AllocNeed3, h5AssignsFull3, proctorMap, settings).length === 0, 'H5 ผ่าน: ห้องสอบ 80 คนจัดผู้คุม 3 คนครบถ้วนตามเกณฑ์ ELMS');
 
+  const pStaffAssistant = { ...baseData.proctors[0], id: 'P_STAFF_ASST', firstName: 'สมชาย', lastName: 'ผู้ช่วย', proctorType: 'staff', level: 'assistant' };
+  const pFacultyLead = { ...baseData.proctors[0], id: 'P_FAC_LEAD', firstName: 'วิชัย', lastName: 'อาจารย์', proctorType: 'faculty', level: 'chief' };
+  const proctorMapH5Role = new Map(proctorMap);
+  proctorMapH5Role.set(pStaffAssistant.id, pStaffAssistant);
+  proctorMapH5Role.set(pFacultyLead.id, pFacultyLead);
+  const h5StaffInChiefAssigns = [
+    { id: 'a_bad_chief', allocationId: 'al_h5', sessionId: 'S01', proctorId: 'P_STAFF_ASST', role: 'chief' },
+    { id: 'a_fac_asst', allocationId: 'al_h5', sessionId: 'S01', proctorId: 'P_FAC_LEAD', role: 'proctor' }
+  ];
+  assert(checkH5_RequiredProctorsAndChief(h5AllocNeed2, h5StaffInChiefAssigns, proctorMapH5Role, settings).length > 0, 'H5 ตรวจจับได้: ผู้ช่วย/เจ้าหน้าที่อยู่ในตำแหน่งหัวหน้าห้อง (chief) ไม่ได้ แม้มีอาจารย์เป็นผู้ช่วยในห้อง');
+
   // H6: เวลาพักระหว่างรอบ
   // แก้ไขให้ session 0 และ session 1 ติดกันโดยพักน้อยกว่า 30 นาที (พักเพียง 15 นาที)
   const h6Settings = cloneSettings(settings);

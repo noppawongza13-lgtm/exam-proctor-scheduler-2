@@ -1873,6 +1873,19 @@ function checkH5_RequiredProctorsAndChief(allocations, assignments, proctorMap, 
 
     // 2. ตรวจว่าต้องมีหัวหน้าห้อง (chief / academic lead) 1 คน
     if (settings.hardConstraints.h5_require_chief_proctor && assigned.length > 0) {
+      const chiefSlot = assigned.find(a => a.role === 'chief');
+      const chiefProctor = chiefSlot ? proctorMap.get(chiefSlot.proctorId) : null;
+      if (chiefSlot && chiefProctor && chiefProctor.level !== 'chief' && chiefProctor.proctorType !== 'faculty') {
+        violations.push({
+          ruleCode: 'H5',
+          ruleName: 'ผู้คุมตำแหน่งหัวหน้าห้องไม่มีคุณสมบัติ Chief',
+          severity: 'error',
+          message: `ห้องสอบ (รหัส ${alloc.roomId}) ตำแหน่ง "หัวหน้าห้อง" ถูกจัดเป็น ${chiefProctor.firstName} ${chiefProctor.lastName} (ระดับผู้ช่วย/เจ้าหน้าที่) ซึ่งต้องเป็นอาจารย์หรือระดับ Chief`,
+          suggestion: `กรุณาสลับให้อาจารย์หรือผู้คุมระดับ Chief ประจำห้องนี้เป็นหัวหน้าห้องแทน`,
+          details: { allocationId: alloc.id, roomId: alloc.roomId, assignmentId: chiefSlot.id, proctorId: chiefSlot.proctorId }
+        });
+      }
+
       const chiefAssignments = assigned.filter(a => {
         const p = proctorMap.get(a.proctorId);
         return p && (p.level === 'chief' || p.proctorType === 'faculty');
@@ -12652,6 +12665,24 @@ class AppState {
       target.source = 'manual';
       target.reason = `เข้าปฏิบัติหน้าที่แทน ${proctorId} เนื่องจากลากะทันหัน (${reason || 'เหตุจำเป็น'})`;
 
+      // หากตำแหน่งเดิมเป็นหัวหน้าห้อง (chief) แต่ตัวแทนไม่ใช่ระดับ Chief/อาจารย์ ให้เลื่อนอาจารย์ร่วมห้องขึ้นมาเป็นหัวหน้าห้องแทนอัตโนมัติ
+      const repProctor = this.proctors.find(p => p.id === replacementProctorId);
+      const repIsChief = repProctor && (repProctor.level === 'chief' || repProctor.proctorType === 'faculty');
+      if (target.role === 'chief' && !repIsChief && target.allocationId) {
+        const qualifiedPartner = this.assignments.find(a => {
+          if (a.id === target.id || a.allocationId !== target.allocationId || a.role === 'reserve') return false;
+          const pp = this.proctors.find(p => p.id === a.proctorId);
+          return pp && (pp.level === 'chief' || pp.proctorType === 'faculty');
+        });
+        if (qualifiedPartner) {
+          const origPartnerOrder = qualifiedPartner.orderIndex || 2;
+          qualifiedPartner.role = 'chief';
+          qualifiedPartner.orderIndex = 1;
+          target.role = 'proctor';
+          target.orderIndex = origPartnerOrder;
+        }
+      }
+
       this.recordPendingSwap({
         type: 'REPLACE',
         sessionId,
@@ -12988,6 +13019,17 @@ async function runAllTests(logger = console.log) {
     { id: 'a3', allocationId: 'al_h5_3', sessionId: 'S01', proctorId: 'P003', role: 'proctor' }
   ];
   assert(checkH5_RequiredProctorsAndChief(h5AllocNeed3, h5AssignsFull3, proctorMap, settings).length === 0, 'H5 ผ่าน: ห้องสอบ 80 คนจัดผู้คุม 3 คนครบถ้วนตามเกณฑ์ ELMS');
+
+  const pStaffAssistant = { ...baseData.proctors[0], id: 'P_STAFF_ASST', firstName: 'สมชาย', lastName: 'ผู้ช่วย', proctorType: 'staff', level: 'assistant' };
+  const pFacultyLead = { ...baseData.proctors[0], id: 'P_FAC_LEAD', firstName: 'วิชัย', lastName: 'อาจารย์', proctorType: 'faculty', level: 'chief' };
+  const proctorMapH5Role = new Map(proctorMap);
+  proctorMapH5Role.set(pStaffAssistant.id, pStaffAssistant);
+  proctorMapH5Role.set(pFacultyLead.id, pFacultyLead);
+  const h5StaffInChiefAssigns = [
+    { id: 'a_bad_chief', allocationId: 'al_h5', sessionId: 'S01', proctorId: 'P_STAFF_ASST', role: 'chief' },
+    { id: 'a_fac_asst', allocationId: 'al_h5', sessionId: 'S01', proctorId: 'P_FAC_LEAD', role: 'proctor' }
+  ];
+  assert(checkH5_RequiredProctorsAndChief(h5AllocNeed2, h5StaffInChiefAssigns, proctorMapH5Role, settings).length > 0, 'H5 ตรวจจับได้: ผู้ช่วย/เจ้าหน้าที่อยู่ในตำแหน่งหัวหน้าห้อง (chief) ไม่ได้ แม้มีอาจารย์เป็นผู้ช่วยในห้อง');
 
   // H6: เวลาพักระหว่างรอบ
   // แก้ไขให้ session 0 และ session 1 ติดกันโดยพักน้อยกว่า 30 นาที (พักเพียง 15 นาที)
@@ -31682,9 +31724,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const box = this.root.querySelector('#substitute-candidates-box');
     if (!sId || !pId || !box) return;
 
-    const candidates = appState.getRecommendedSubstitutes(sId, null, 'proctor', pId);
+    const targetAssign = appState.assignments.find(a => a.sessionId === sId && a.proctorId === pId);
+    const targetRole = targetAssign?.role || 'proctor';
+    const targetAllocId = targetAssign?.allocationId || null;
+    const candidates = appState.getRecommendedSubstitutes(sId, targetAllocId, targetRole, pId).filter(c => c.allowed);
     if (candidates.length === 0) {
-      box.innerHTML = '<div style="color: var(--danger-500); font-size: 13px;">ไม่มีผู้คุมสำรองหรือผู้คุมที่ว่างในรอบนี้</div>';
+      box.innerHTML = `<div style="color: var(--danger-500); font-size: 13px;">ไม่มี${targetRole === 'chief' ? 'หัวหน้าห้อง (อาจารย์/Chief) ' : 'ผู้คุมสำรองหรือผู้คุม'}ที่ว่างตรงเกณฑ์ในรอบนี้</div>`;
       return;
     }
 

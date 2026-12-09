@@ -15263,9 +15263,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const box = this.root.querySelector('#substitute-candidates-box');
     if (!sId || !pId || !box) return;
 
-    const candidates = appState.getRecommendedSubstitutes(sId, null, 'proctor', pId);
+    const targetAssign = appState.assignments.find(a => a.sessionId === sId && a.proctorId === pId);
+    const targetRole = targetAssign?.role || 'proctor';
+    const targetAllocId = targetAssign?.allocationId || null;
+    const candidates = appState.getRecommendedSubstitutes(sId, targetAllocId, targetRole, pId).filter(c => c.allowed);
     if (candidates.length === 0) {
-      box.innerHTML = '<div style="color: var(--danger-500); font-size: 13px;">ไม่มีผู้คุมสำรองหรือผู้คุมที่ว่างในรอบนี้</div>';
+      box.innerHTML = `<div style="color: var(--danger-500); font-size: 13px;">ไม่มี${targetRole === 'chief' ? 'หัวหน้าห้อง (อาจารย์/Chief) ' : 'ผู้คุมสำรองหรือผู้คุม'}ที่ว่างตรงเกณฑ์ในรอบนี้</div>`;
       return;
     }
 

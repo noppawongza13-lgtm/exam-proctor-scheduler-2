@@ -3450,6 +3450,24 @@ export class AppState {
       target.source = 'manual';
       target.reason = `เข้าปฏิบัติหน้าที่แทน ${proctorId} เนื่องจากลากะทันหัน (${reason || 'เหตุจำเป็น'})`;
 
+      // หากตำแหน่งเดิมเป็นหัวหน้าห้อง (chief) แต่ตัวแทนไม่ใช่ระดับ Chief/อาจารย์ ให้เลื่อนอาจารย์ร่วมห้องขึ้นมาเป็นหัวหน้าห้องแทนอัตโนมัติ
+      const repProctor = this.proctors.find(p => p.id === replacementProctorId);
+      const repIsChief = repProctor && (repProctor.level === 'chief' || repProctor.proctorType === 'faculty');
+      if (target.role === 'chief' && !repIsChief && target.allocationId) {
+        const qualifiedPartner = this.assignments.find(a => {
+          if (a.id === target.id || a.allocationId !== target.allocationId || a.role === 'reserve') return false;
+          const pp = this.proctors.find(p => p.id === a.proctorId);
+          return pp && (pp.level === 'chief' || pp.proctorType === 'faculty');
+        });
+        if (qualifiedPartner) {
+          const origPartnerOrder = qualifiedPartner.orderIndex || 2;
+          qualifiedPartner.role = 'chief';
+          qualifiedPartner.orderIndex = 1;
+          target.role = 'proctor';
+          target.orderIndex = origPartnerOrder;
+        }
+      }
+
       this.recordPendingSwap({
         type: 'REPLACE',
         sessionId,
