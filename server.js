@@ -33,6 +33,36 @@ const MIME_TYPES = {
   '.pdf': 'application/pdf'
 };
 
+function readRequestUtf8Body(req, maxBytes = 25 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let totalBytes = 0;
+    let settled = false;
+    req.on('data', chunk => {
+      if (settled) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > maxBytes) {
+        settled = true;
+        req.destroy();
+        reject(new Error('Request body too large'));
+        return;
+      }
+      chunks.push(buf);
+    });
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      resolve(Buffer.concat(chunks).toString('utf8'));
+    });
+    req.on('error', err => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   let reqPath = req.url.split('?')[0];
 
@@ -70,38 +100,32 @@ const server = http.createServer(async (req, res) => {
 
   // API Route to save/upsert a Master Staff record into PostgreSQL
   if (reqPath === '/api/master-staff/save' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', async () => {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-      try {
-        const staff = JSON.parse(body || '{}');
-        if (isHeadAdminId(staff.id)) {
-          staff.systemRole = 'head_admin';
-        }
-        await upsertMasterPersonnel(staff);
-        res.end(JSON.stringify({ ok: true }));
-      } catch (e) {
-        res.end(JSON.stringify({ ok: false, error: e.message }));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const staff = JSON.parse(body || '{}');
+      if (isHeadAdminId(staff.id)) {
+        staff.systemRole = 'head_admin';
       }
-    });
+      await upsertMasterPersonnel(staff);
+      res.end(JSON.stringify({ ok: true }));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
     return;
   }
 
   // API Route to delete a Master Staff record from PostgreSQL
   if (reqPath === '/api/master-staff/delete' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', async () => {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
-      try {
-        const { id } = JSON.parse(body || '{}');
-        await deleteMasterPersonnel(id);
-        res.end(JSON.stringify({ ok: true }));
-      } catch (e) {
-        res.end(JSON.stringify({ ok: false, error: e.message }));
-      }
-    });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { id } = JSON.parse(body || '{}');
+      await deleteMasterPersonnel(id);
+      res.end(JSON.stringify({ ok: true }));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
     return;
   }
 
@@ -118,11 +142,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST') {
-      let body = '';
-      req.on('data', chunk => { body += chunk; });
-      req.on('end', async () => {
-        try {
-          const { username, password, loginType } = JSON.parse(body || '{}');
+      try {
+        const body = await readRequestUtf8Body(req);
+        const { username, password, loginType } = JSON.parse(body || '{}');
           const cleanUser = String(username || '').trim();
           const cleanPass = String(password || '');
 
@@ -302,7 +324,6 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
           res.end(JSON.stringify({ ok: false, error: err.message }));
         }
-      });
       return;
     }
   }
@@ -389,33 +410,25 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST') {
-      let body = '';
-      req.on('data', chunk => {
-        body += chunk;
-        if (body.length > 25 * 1024 * 1024) { // 25MB limit
-          req.destroy();
+      try {
+        const body = await readRequestUtf8Body(req, 25 * 1024 * 1024);
+        const parsed = JSON.parse(body);
+        if (!fs.existsSync(dataDir)) {
+          fs.mkdirSync(dataDir, { recursive: true });
         }
-      });
-      req.on('end', async () => {
-        try {
-          const parsed = JSON.parse(body);
-          if (!fs.existsSync(dataDir)) {
-            fs.mkdirSync(dataDir, { recursive: true });
-          }
-          const saveResult = await saveAppState(parsed, stateFile);
-          res.writeHead(200, {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Access-Control-Allow-Origin': '*'
-          });
-          res.end(JSON.stringify({ success: true, updatedAt: parsed.updatedAt, ...saveResult }));
-        } catch (e) {
-          res.writeHead(400, {
-            'Content-Type': 'application/json; charset=utf-8',
-            'Access-Control-Allow-Origin': '*'
-          });
-          res.end(JSON.stringify({ error: 'Invalid JSON state' }));
-        }
-      });
+        const saveResult = await saveAppState(parsed, stateFile);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*'
+        });
+        res.end(JSON.stringify({ success: true, updatedAt: parsed.updatedAt, ...saveResult }));
+      } catch (e) {
+        res.writeHead(400, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*'
+        });
+        res.end(JSON.stringify({ error: 'Invalid JSON state' }));
+      }
       return;
     }
   }

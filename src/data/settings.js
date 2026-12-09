@@ -54,6 +54,18 @@ export const DEFAULT_SETTINGS = {
     // กฎ ELMS ข้อ 5: นโยบาย Fallback และการป้องกันการวนซ้ำเกินโควต้า
     h5_fallback_to_senior_support: true,          // หากอาจารย์ไม่พอ อนุญาตให้สายสนับสนุนอาวุโสสูงทำหน้าที่แทน
     h5_prevent_forced_over_quota: true,           // ห้ามจัดเกินโควต้าเด็ดขาด ถ้าคนไม่พอให้ปล่อย Unfilled Slots พร้อมแจ้งเตือน
+
+    // H10: กฎคู่บุคลากรที่ห้ามปฏิบัติหน้าที่ชนกัน (เช่น ห้ามอยู่รอบเดียวกัน หรือวันเดียวกัน)
+    h10_enforce_mutually_exclusive_pairs: true,
+    h10_mutually_exclusive_pairs: [
+      {
+        id: 'EX_660071_660072',
+        proctorId1: '660071',
+        proctorId2: '660072',
+        scope: 'same_session',
+        reason: 'ห้ามลงคุมสอบรอบเดียวกัน (ต้องสลับกันปฏิบัติหน้าที่)'
+      }
+    ],
   },
 
   // กฎความพึงพอใจและน้ำหนักคะแนน (Soft Constraints S1-S7)

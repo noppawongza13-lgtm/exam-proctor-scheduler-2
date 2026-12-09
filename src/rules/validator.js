@@ -13,7 +13,8 @@ import {
   checkH5_RequiredProctorsAndChief,
   checkH6_RestPeriodBetweenSessions,
   checkH7_SpecialRoomNeeds,
-  checkH8_ReserveProctors
+  checkH8_ReserveProctors,
+  checkH10_MutuallyExclusiveProctors
 } from './hard-constraints.js';
 
 /**
@@ -60,10 +61,11 @@ export function validateSchedule({
   const h6 = checkH6_RestPeriodBetweenSessions(assignments, sessionMap, proctorMap, settings);
   const h7 = checkH7_SpecialRoomNeeds(allocations, roomMap, settings);
   const h8 = checkH8_ReserveProctors(assignments, sessionMap, proctorMap, settings);
+  const h10 = checkH10_MutuallyExclusiveProctors(assignments, sessionMap, proctorMap, settings);
 
   const allViolations = [
     ...h1, ...h2, ...h3, ...h4,
-    ...h5, ...h6, ...h7, ...h8
+    ...h5, ...h6, ...h7, ...h8, ...h10
   ];
 
   const errorCount = allViolations.filter(v => v.severity === 'error').length;
@@ -86,6 +88,9 @@ export function validateSchedule({
       }
       if (v.details.proctorId) {
         addMapItem(proctorViolations, v.details.proctorId, v.message);
+      }
+      if (v.details.proctorId2) {
+        addMapItem(proctorViolations, v.details.proctorId2, v.message);
       }
     }
   }
@@ -234,6 +239,13 @@ export function canProctorTakeSlot({
   const h8Violated = h8.find(v => v.details && v.details.proctorId === proctorId && v.details.sessionId === sessionId);
   if (h8Violated) {
     return { allowed: false, reason: h8Violated.message };
+  }
+
+  // 6. ตรวจ H10 คู่บุคลากรที่ห้ามปฏิบัติหน้าที่ชนกัน (เช่น รอบเดียวกัน / วันเดียวกัน)
+  const h10 = checkH10_MutuallyExclusiveProctors(testAssignments, sessionMap, proctorMap, settings);
+  const h10Violated = h10.find(v => v.details && (v.details.assignmentId1 === 'TEMP_TEST' || v.details.assignmentId2 === 'TEMP_TEST'));
+  if (h10Violated) {
+    return { allowed: false, reason: h10Violated.message };
   }
 
   return { allowed: true };

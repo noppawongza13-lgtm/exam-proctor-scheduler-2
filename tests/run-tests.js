@@ -18,9 +18,10 @@ import {
   checkH6_RestPeriodBetweenSessions,
   checkH7_SpecialRoomNeeds,
   checkH8_ReserveProctors,
-  checkH9_ConflictOfInterest
+  checkH9_ConflictOfInterest,
+  checkH10_MutuallyExclusiveProctors
 } from '../src/rules/hard-constraints.js';
-import { validateSchedule } from '../src/rules/validator.js';
+import { validateSchedule, canProctorTakeSlot } from '../src/rules/validator.js';
 import { solveSchedule } from '../src/solver/greedy-solver.js';
 import { calculateMinimumProctors } from '../src/solver/min-proctor-calc.js';
 import { AppState } from '../src/store/state.js';
@@ -177,6 +178,35 @@ export async function runAllTests(logger = console.log) {
     { id: 'al_h9', sessionId: 'S01', roomId: 'R01', examineesInRoom: 30, specialNeeds: 'none', examineeIds: ['EX_888'] }
   ];
   assert(checkH9_ConflictOfInterest(h9AssignConflict, h9AllocNoConflict, proctorMapH9, h9Settings).length === 0, 'H9 ผ่าน: ผู้คุมไม่มีความเกี่ยวข้องกับผู้เข้าสอบในห้อง');
+
+  // H10: คู่บุคลากรห้ามจัดปฏิบัติหน้าที่รอบเดียวกัน (เช่น 660071 อาณัติ กับ 660072 ปณวัชร์)
+  const p660071 = { ...baseData.proctors[0], id: '660071', firstName: 'อาณัติ', lastName: 'กึมรัมย์', level: 'assistant', proctorType: 'staff', isActive: true };
+  const p660072 = { ...baseData.proctors[1] || baseData.proctors[0], id: '660072', firstName: 'ปณวัชร์', lastName: 'อะโรคา', level: 'assistant', proctorType: 'staff', isActive: true };
+  const proctorMapH10 = new Map(proctorMap);
+  proctorMapH10.set('660071', p660071);
+  proctorMapH10.set('660072', p660072);
+  const h10AssignSameSession = [
+    { id: 'h10_a1', allocationId: 'al1', roomId: 'R01', sessionId: 'S02', proctorId: '660071', role: 'proctor' },
+    { id: 'h10_a2', allocationId: 'al2', roomId: 'R02', sessionId: 'S02', proctorId: '660072', role: 'proctor' }
+  ];
+  assert(checkH10_MutuallyExclusiveProctors(h10AssignSameSession, sessionMap, proctorMapH10, settings).length > 0, 'H10 ตรวจจับได้: 660071 และ 660072 ถูกจัดในรอบเดียวกัน (S02)');
+  const h10AssignDiffSessionSameDay = [
+    { id: 'h10_a3', allocationId: 'al1', roomId: 'R01', sessionId: 'S01', proctorId: '660072', role: 'proctor' },
+    { id: 'h10_a4', allocationId: 'al2', roomId: 'R02', sessionId: 'S02', proctorId: '660071', role: 'proctor' }
+  ];
+  assert(checkH10_MutuallyExclusiveProctors(h10AssignDiffSessionSameDay, sessionMap, proctorMapH10, settings).length === 0, 'H10 ผ่าน: 660071 และ 660072 อยู่คนละรอบในวันเดียวกัน (S01 กับ S02)');
+  const h10SlotCheck = canProctorTakeSlot({
+    proctorId: '660071',
+    sessionId: 'S01',
+    allocationId: 'al_test',
+    role: 'proctor',
+    currentAssignments: [h10AssignDiffSessionSameDay[0]],
+    sessionMap,
+    proctorMap: proctorMapH10,
+    unavailabilities: [],
+    settings
+  });
+  assert(!h10SlotCheck.allowed, 'H10 ตรวจจับได้ใน canProctorTakeSlot: บล็อกการจัด 660071 ลงรอบเดียวกับ 660072');
 
   // ==========================================
   // 11.2 Edge Cases (กรณีขอบ)

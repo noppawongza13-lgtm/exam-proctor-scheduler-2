@@ -288,11 +288,12 @@ export class AppState {
 
         // ปรับปรุงโครงสร้างข้อมูลผู้เข้าสอบ (แยกโครงการ ก.พ. / คุรุสภา ลบสาขาจาก ก.พ. และซ่อมข้อความที่เพี้ยน)
         const examineeMigrated = this.migrateExamineesStructure();
+        const rulesMigrated = this.ensureDefaultRuleSettings();
 
         // ปรับปรุงโครงสร้างข้อมูลบุคลากรเดิมให้รองรับโมเดลองค์กรใหม่ (Staff Directory Migration)
-        this.migrateProctorsStructure();
+        const proctorInitMigrated = this.migrateProctorsStructure();
         const allocSorted = this.sortRoomAllocations();
-        if (examineeMigrated || allocSorted) {
+        if (examineeMigrated || rulesMigrated || proctorInitMigrated || allocSorted) {
           this.persist({ skipConflictCheck: true });
         }
         return;
@@ -486,6 +487,7 @@ export class AppState {
       if (Array.isArray(parsed.auditLogs)) this.auditLogs = parsed.auditLogs;
       if (Array.isArray(parsed.examinees)) this.examinees = parsed.examinees;
       this.migrateExamineesStructure();
+      this.ensureDefaultRuleSettings();
       this.migrateProctorsStructure();
       this.sortRoomAllocations();
 
@@ -692,8 +694,9 @@ export class AppState {
       if (Array.isArray(serverState.versions)) this.versions = serverState.versions;
       if (Array.isArray(serverState.examinees)) this.examinees = serverState.examinees;
       if (Array.isArray(serverState.masterStaff)) this.masterStaff = serverState.masterStaff;
-      this.migrateExamineesStructure();
-      this.migrateProctorsStructure();
+      const serverMigrated = this.migrateExamineesStructure();
+      const rulesMigrated = this.ensureDefaultRuleSettings();
+      const proctorMigrated = this.migrateProctorsStructure();
       this.sortRoomAllocations();
 
       const isNewerFromServer = resolvedServerUpdatedAt > localUpdatedAt || localUpdatedAt === 0;
@@ -740,7 +743,9 @@ export class AppState {
         } catch (e) {}
       }
 
-      if (isNewerFromServer) {
+      if (serverMigrated || rulesMigrated || proctorMigrated) {
+        this.persist();
+      } else if (isNewerFromServer) {
         this.broadcastRevisionSignal(this.dataRevision, this.updatedAt);
       }
 
@@ -2118,7 +2123,9 @@ export class AppState {
       unitNeedsReview: data.unitNeedsReview !== undefined ? Boolean(data.unitNeedsReview) : (existing?.unitNeedsReview || false),
       department: unitVal,
       email: data.email !== undefined ? (data.email || existing?.email || `${id.toLowerCase()}@bru.ac.th`) : (existing?.email || `${id.toLowerCase()}@bru.ac.th`),
-      phone: data.phone !== undefined ? (data.phone || existing?.phone || '081-000-0000') : (existing?.phone || '081-000-0000'),
+      phone: data.phone !== undefined
+        ? (data.phone === '081-000-0000' ? '' : (data.phone || ''))
+        : (existing?.phone === '081-000-0000' ? '' : (existing?.phone || '')),
       dailyQuota: data.dailyQuota !== undefined ? Number(data.dailyQuota) : (existing?.dailyQuota ?? 2),
       projectQuota: data.projectQuota !== undefined ? Number(data.projectQuota) : (existing?.projectQuota ?? 6),
       maxHours: data.maxHours !== undefined ? Number(data.maxHours) : (existing?.maxHours ?? 18),
@@ -2143,11 +2150,129 @@ export class AppState {
 
     // อัปเดตชื่อใน currentUser ทันทีหากเป็นการแก้ไขโปรไฟล์ตัวเอง
     if (this.currentUser?.proctorId === id) {
-      this.currentUser.name = `${proctorObj.proctorType === 'faculty' ? 'อ.' : ''}${proctorObj.firstName} ${proctorObj.lastName}`;
+      this.currentUser.name = this.formatProctorDisplayName(proctorObj) || `${proctorObj.firstName} ${proctorObj.lastName}`.trim();
     }
 
     this.notify();
     return proctorObj;
+  }
+
+  // --- อัปเดตข้อมูลส่วนตัวโดยอาจารย์/ผู้คุมสอบ และซิงค์ไปยังข้อมูลบุคลากร (Master Staff Directory) ของ Admin ---
+  updateSelfProfile(data = {}) {
+    const targetId = String(data.id || this.currentUser?.proctorId || '').trim();
+    if (!targetId) return null;
+
+    if (!Array.isArray(this.masterStaff)) this.masterStaff = [];
+    const mIdx = this.masterStaff.findIndex(p => String(p.id) === targetId);
+    const pIdx = this.proctors.findIndex(p => String(p.id) === targetId);
+    const existingMaster = mIdx >= 0 ? this.masterStaff[mIdx] : null;
+    const existingProctor = pIdx >= 0 ? this.proctors[pIdx] : null;
+    const base = existingMaster || existingProctor || this.currentUser?.profile || {};
+
+    const cleanStr = (val, fallback = '') => (val !== undefined && val !== null ? String(val).trim() : String(fallback || '').trim());
+    const academicTitle = cleanStr(data.academicTitle, base.academicTitle || '');
+    const firstName = cleanStr(data.firstName, base.firstName || 'ไม่ระบุชื่อ') || base.firstName || 'ไม่ระบุชื่อ';
+    const lastName = cleanStr(data.lastName, base.lastName || '');
+    const fullName = `${academicTitle ? academicTitle + ' ' : ''}${firstName} ${lastName}`.trim();
+    const proctorType = base.proctorType || (this.isTeacher() ? 'faculty' : 'staff');
+    const level = base.level || (proctorType === 'faculty' ? 'chief' : 'assistant');
+    const unitVal = cleanStr(data.unit !== undefined ? data.unit : data.department, base.unit || base.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์')
+      || 'มหาวิทยาลัยราชภัฏบุรีรัมย์';
+    const subUnitVal = cleanStr(data.subUnit, base.subUnit || '');
+    const positionVal = cleanStr(data.position, base.position || (proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่'))
+      || (proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่');
+    const phoneVal = cleanStr(data.phone, base.phone || '');
+    const emailVal = cleanStr(data.email, base.email || '');
+    const nationalIdVal = cleanStr(data.nationalId, base.nationalId || '');
+
+    if (typeof this.addOrgUnit === 'function') {
+      if (unitVal) this.addOrgUnit('main', unitVal);
+      if (subUnitVal) this.addOrgUnit('sub', subUnitVal);
+    }
+
+    const masterObj = {
+      ...(existingMaster || base || {}),
+      id: targetId,
+      nationalId: nationalIdVal,
+      academicTitle,
+      firstName,
+      lastName,
+      fullName,
+      position: positionVal,
+      proctorType,
+      level,
+      seniorityRank: base.seniorityRank || (proctorType === 'faculty' ? 7 : 4),
+      unit: unitVal,
+      department: unitVal,
+      subUnit: subUnitVal,
+      email: emailVal,
+      phone: phoneVal,
+      systemRole: this.resolveSystemRole(targetId, base.systemRole, base.systemRole || 'proctor'),
+      isActive: base.isActive !== false,
+      dailyQuota: base.dailyQuota ?? 2,
+      projectQuota: base.projectQuota ?? 6,
+      maxHours: base.maxHours ?? 18,
+      availableDates: Array.isArray(base.availableDates) ? base.availableDates : ['2026-03-27', '2026-03-28', '2026-03-29']
+    };
+
+    if (mIdx >= 0) {
+      this.masterStaff[mIdx] = masterObj;
+    } else {
+      this.masterStaff.unshift(masterObj);
+    }
+
+    if (pIdx >= 0) {
+      this.proctors[pIdx] = {
+        ...this.proctors[pIdx],
+        nationalId: nationalIdVal,
+        academicTitle,
+        firstName,
+        lastName,
+        position: positionVal,
+        unit: unitVal,
+        department: unitVal,
+        subUnit: subUnitVal,
+        phone: phoneVal,
+        email: emailVal || this.proctors[pIdx].email
+      };
+    }
+
+    if (this.currentUser && String(this.currentUser.proctorId) === targetId) {
+      this.currentUser.name = this.formatProctorDisplayName(masterObj) || fullName;
+      if (this.currentUser.profile) {
+        this.currentUser.profile = {
+          ...this.currentUser.profile,
+          nationalId: nationalIdVal,
+          academicTitle,
+          firstName,
+          lastName,
+          fullName,
+          position: positionVal,
+          unit: unitVal,
+          department: unitVal,
+          subUnit: subUnitVal,
+          phone: phoneVal,
+          email: emailVal
+        };
+      }
+      if (typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
+        } catch (e) {}
+      }
+    }
+
+    if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      fetch('/api/master-staff/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(masterObj)
+      }).catch(err => console.warn('Sync self profile to master staff failed:', err));
+    }
+
+    this.logAudit(this.currentUser?.name || targetId, 'UPDATE', 'MASTER_STAFF', targetId, existingMaster || existingProctor || null, masterObj, 'อาจารย์/ผู้คุมสอบอัปเดตข้อมูลส่วนตัวให้ตรงกับทะเบียนบุคลากร');
+    this.notify();
+    return masterObj;
   }
 
   deleteProctor(proctorId) {
@@ -2196,11 +2321,25 @@ export class AppState {
     let changed = false;
     const mainUnits = (this.orgUnits && Array.isArray(this.orgUnits.mainUnits)) ? this.orgUnits.mainUnits : ORG_MAIN_UNITS;
     const subUnits = (this.orgUnits && Array.isArray(this.orgUnits.subUnits)) ? this.orgUnits.subUnits : ORG_SUB_UNITS;
+    const masterById = new Map((this.masterStaff || []).map(m => [String(m.id), m]));
+    const seedById = new Map((REAL_BRU_PERSONNEL || []).map(b => [String(b.id), b]));
 
     for (const p of this.proctors) {
+      const m = masterById.get(String(p.id)) || seedById.get(String(p.id));
+      if (m) {
+        ['academicTitle', 'firstName', 'lastName', 'position', 'unit', 'department', 'subUnit', 'email'].forEach(f => {
+          const pv = String(p[f] || '');
+          const mv = String(m[f] || '');
+          if (pv.includes('\uFFFD') && mv && !mv.includes('\uFFFD')) {
+            p[f] = mv;
+            changed = true;
+          }
+        });
+      }
+
       // 1. ตำแหน่ง (position)
       if (p.position === undefined) {
-        p.position = p.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่';
+        p.position = (m && m.position) ? m.position : (p.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่');
         changed = true;
       }
       // 2. สถานะการใช้งาน (isActive)
@@ -2210,13 +2349,16 @@ export class AppState {
       }
       // 3. สิทธิ์ในระบบ (systemRole: 'proctor' | 'admin')
       if (p.systemRole === undefined) {
-        p.systemRole = (p.id === 'admin' || p.role === 'admin') ? 'admin' : 'proctor';
+        p.systemRole = (m && m.systemRole) ? m.systemRole : ((p.id === 'admin' || p.role === 'admin') ? 'admin' : 'proctor');
         changed = true;
       }
-      // 4. เบอร์โทรศัพท์ (phone)
-      if (!p.phone) {
-        p.phone = '081-000-0000';
-        changed = true;
+      // 4. เบอร์โทรศัพท์ (phone) — ไม่สร้างเบอร์ปลอม '081-000-0000' และซิงค์จาก masterStaff
+      if (p.phone === '081-000-0000' || p.phone === undefined || String(p.phone || '').includes('\uFFFD')) {
+        const cleanPhone = (m && m.phone && m.phone !== '081-000-0000') ? String(m.phone).trim() : '';
+        if (p.phone !== cleanPhone) {
+          p.phone = cleanPhone;
+          changed = true;
+        }
       }
       // 5. จับคู่ คณะ/สำนัก (unit) และ สาขาวิชา/หน่วยงานย่อย (subUnit)
       if (p.unit === undefined) {
@@ -2248,6 +2390,7 @@ export class AppState {
     if (changed) {
       this.persist();
     }
+    return changed;
   }
 
   getProctorActiveAssignmentsCount(proctorId) {
@@ -2538,7 +2681,15 @@ export class AppState {
   migrateExamineesStructure() {
     let changed = false;
 
-    // 1. แยกโครงการสอบของรอบสอบ (S01-S04 = ก.พ., S05-S06 = คุรุสภา) ตั้งแต่แรก
+    // 1. แยกโครงการสอบของรอบสอบ (S01-S04 = ก.พ., S05-S06 = คุรุสภา) และซ่อมข้อความ UTF-8 ที่เพี้ยน
+    const canonicalSessionNames = {
+      S01: 'วันที่ 1 - รอบเช้า (ก.พ. ภาค ก.)',
+      S02: 'วันที่ 1 - รอบบ่าย (ก.พ. ภาค ก.)',
+      S03: 'วันที่ 2 - รอบเช้า (ก.พ. ภาค ก.)',
+      S04: 'วันที่ 2 - รอบบ่าย (ก.พ. ภาค ก.)',
+      S05: 'วันที่ 3 - รอบเช้า (คุรุสภา วิชาชีพครู)',
+      S06: 'วันที่ 3 - รอบบ่าย (คุรุสภา กลุ่มวิชาเฉพาะ)'
+    };
     if (Array.isArray(this.sessions)) {
       this.sessions.forEach(s => {
         const expectedProj = this.inferSessionExamProject(s);
@@ -2547,6 +2698,23 @@ export class AppState {
           changed = true;
         }
         const sid = String(s.id || '').toUpperCase();
+        const curName = String(s.name || '');
+        if ((curName.includes('\uFFFD') || /รอบบ่า(?!ย)/.test(curName)) && canonicalSessionNames[sid]) {
+          s.name = canonicalSessionNames[sid];
+          changed = true;
+        } else if (curName.includes('\uFFFD')) {
+          s.name = curName
+            .replace(/รอบบ่า\uFFFD*/g, 'รอบบ่าย')
+            .replace(/รอบเช้\uFFFD*/g, 'รอบเช้า')
+            .replace(/\uFFFD+/g, '');
+          changed = true;
+        }
+        if (String(s.organization || '').includes('\uFFFD')) {
+          s.organization = expectedProj === 'KSP_69'
+            ? 'สำนักงานเลขาธิการคุรุสภา / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์'
+            : 'สำนักงาน ก.พ. / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์';
+          changed = true;
+        }
         if (expectedProj === 'KSP_69' && (sid === 'S05' || sid === 'S06') && String(s.organization || '').includes('สำนักงาน ก.พ.')) {
           s.organization = 'สำนักงานเลขาธิการคุรุสภา / ศูนย์สอบมหาวิทยาลัยราชภัฏบุรีรัมย์';
           s.name = sid === 'S05' ? 'วันที่ 3 - รอบเช้า (คุรุสภา วิชาชีพครู)' : 'วันที่ 3 - รอบบ่าย (คุรุสภา กลุ่มวิชาเฉพาะ)';
@@ -2561,8 +2729,76 @@ export class AppState {
       });
     }
 
+    // 1.1 ซ่อมข้อความที่ติด \uFFFD ใน rooms, proctors, orgUnits, unavailabilities จากข้อมูลต้นฉบับที่สะอาด
+    if (Array.isArray(this.rooms) && Array.isArray(REAL_EXAM_ROOM_CONFIGS)) {
+      const cfgByCode = new Map(REAL_EXAM_ROOM_CONFIGS.map(rc => [String(rc.code), rc]));
+      this.rooms.forEach(r => {
+        const rc = cfgByCode.get(String(r.roomCode || r.code || ''));
+        if (!rc) return;
+        ['location', 'notes', 'description', 'accessibilityNote', 'doorDescription', 'officialName', 'name', 'roomType', 'wing', 'building'].forEach(field => {
+          if (String(r[field] || '').includes('\uFFFD') && rc[field]) {
+            r[field] = rc[field];
+            changed = true;
+          }
+        });
+        if (Array.isArray(r.nearby) && r.nearby.some(n => String(n).includes('\uFFFD')) && Array.isArray(rc.nearby)) {
+          r.nearby = rc.nearby.slice();
+          changed = true;
+        }
+      });
+    }
+
+    if (Array.isArray(this.proctors)) {
+      const masterById = new Map((this.masterStaff || []).map(m => [String(m.id), m]));
+      const seedById = new Map((REAL_BRU_PERSONNEL || []).map(b => [String(b.id), b]));
+      this.proctors.forEach(p => {
+        const cleanSrc = masterById.get(String(p.id)) || seedById.get(String(p.id));
+        ['academicTitle', 'firstName', 'lastName', 'position', 'unit', 'department', 'subUnit', 'phone', 'email'].forEach(field => {
+          if (String(p[field] || '').includes('\uFFFD')) {
+            if (cleanSrc && cleanSrc[field] !== undefined && !String(cleanSrc[field] || '').includes('\uFFFD')) {
+              p[field] = cleanSrc[field];
+              changed = true;
+            } else if (field === 'position') {
+              p[field] = p.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่';
+              changed = true;
+            }
+          }
+        });
+      });
+    }
+
+    if (this.orgUnits) {
+      if (Array.isArray(this.orgUnits.mainUnits) && this.orgUnits.mainUnits.some(u => String(u).includes('\uFFFD'))) {
+        this.orgUnits.mainUnits = Array.from(new Set([
+          ...(ORG_MAIN_UNITS || []),
+          ...this.orgUnits.mainUnits.filter(u => !String(u).includes('\uFFFD'))
+        ]));
+        changed = true;
+      }
+      if (Array.isArray(this.orgUnits.subUnits) && this.orgUnits.subUnits.some(u => String(u).includes('\uFFFD'))) {
+        this.orgUnits.subUnits = Array.from(new Set([
+          ...(ORG_SUB_UNITS || []),
+          ...this.orgUnits.subUnits.filter(u => !String(u).includes('\uFFFD'))
+        ]));
+        changed = true;
+      }
+    }
+
+    if (Array.isArray(this.unavailabilities)) {
+      this.unavailabilities.forEach(u => {
+        if (String(u.reason || '').includes('\uFFFD')) {
+          u.reason = String(u.reason)
+            .replace(/ฉุกเ\uFFFD*ิน/g, 'ฉุกเฉิน')
+            .replace(/\uFFFD+/g, '');
+          changed = true;
+        }
+      });
+    }
+
     if (!Array.isArray(this.examinees) || this.examinees.length === 0) return changed;
 
+    const sessMapClean = new Map((this.sessions || []).map(s => [String(s.id || '').toUpperCase(), s]));
+    const roomMapClean = new Map((this.rooms || []).map(r => [String(r.id || ''), r]));
     const seqByProject = { OCSC_69: 0, KSP_69: 0 };
     this.examinees.forEach(e => {
       const idStr = String(e.id || '');
@@ -2600,9 +2836,29 @@ export class AppState {
       ) {
         changed = true;
       }
-      if (e.subjectCode !== projMeta.subjectCode) {
+      if (e.subjectCode !== projMeta.subjectCode || String(e.subjectName || '').includes('\uFFFD')) {
         e.subjectCode = projMeta.subjectCode;
         e.subjectName = projMeta.subjectName;
+        changed = true;
+      }
+      if (String(e.sessionName || '').includes('\uFFFD')) {
+        const cleanS = sessMapClean.get(String(e.sessionId || '').toUpperCase());
+        if (cleanS?.name) {
+          e.sessionName = cleanS.name;
+          changed = true;
+        }
+      }
+      if (String(e.roomName || '').includes('\uFFFD')) {
+        const cleanR = roomMapClean.get(String(e.roomId || ''));
+        if (cleanR) {
+          e.roomName = cleanR.officialName
+            ? `ห้อง ${cleanR.roomCode || e.roomCode} (${cleanR.officialName})`
+            : (cleanR.name || e.roomName);
+          changed = true;
+        }
+      }
+      if (String(e.seatLabel || '').includes('\uFFFD') && e.seatNumber !== null && e.seatNumber !== undefined) {
+        e.seatLabel = `ที่นั่ง ${e.seatNumber}`;
         changed = true;
       }
       const idStr = String(e.id || '');
@@ -3335,6 +3591,70 @@ export class AppState {
 
     this.logAudit('ADMIN', 'LOAD_PRESET', 'DATA', presetKey, null, `โหลดชุดข้อมูล: ${preset.label}`);
     this.notify();
+  }
+
+  // --- กฎคู่บุคลากรที่ห้ามปฏิบัติหน้าที่ชนกัน (H10: Mutual Exclusion Pairs) ---
+  ensureDefaultRuleSettings() {
+    if (!this.settings) this.settings = cloneSettings(DEFAULT_SETTINGS);
+    if (!this.settings.hardConstraints) this.settings.hardConstraints = cloneSettings(DEFAULT_SETTINGS).hardConstraints;
+    const hc = this.settings.hardConstraints;
+    let changed = false;
+
+    if (hc.h10_enforce_mutually_exclusive_pairs === undefined) {
+      hc.h10_enforce_mutually_exclusive_pairs = true;
+      changed = true;
+    }
+    if (!Array.isArray(hc.h10_mutually_exclusive_pairs)) {
+      hc.h10_mutually_exclusive_pairs = JSON.parse(
+        JSON.stringify(DEFAULT_SETTINGS.hardConstraints.h10_mutually_exclusive_pairs || [])
+      );
+      changed = true;
+    }
+    return changed;
+  }
+
+  saveMutuallyExclusivePair({ id = '', proctorId1, proctorId2, scope = 'same_session', reason = '' } = {}) {
+    this.ensureDefaultRuleSettings();
+    const id1 = String(proctorId1 || '').trim();
+    const id2 = String(proctorId2 || '').trim();
+    if (!id1 || !id2 || id1 === id2) return null;
+
+    const pairs = this.settings.hardConstraints.h10_mutually_exclusive_pairs;
+    const normalizedScope = scope === 'same_day' ? 'same_day' : 'same_session';
+    const existingIdx = pairs.findIndex(p =>
+      (id && p.id === id) ||
+      (String(p.proctorId1) === id1 && String(p.proctorId2) === id2) ||
+      (String(p.proctorId1) === id2 && String(p.proctorId2) === id1)
+    );
+
+    const record = {
+      id: id || `EX_${[id1, id2].sort().join('_')}`,
+      proctorId1: id1,
+      proctorId2: id2,
+      scope: normalizedScope,
+      reason: String(reason || '').trim() || (normalizedScope === 'same_day' ? 'ห้ามลงคุมสอบวันเดียวกัน' : 'ห้ามลงคุมสอบรอบเดียวกัน')
+    };
+
+    if (existingIdx >= 0) {
+      pairs[existingIdx] = record;
+    } else {
+      pairs.push(record);
+    }
+    this.settings.hardConstraints.h10_enforce_mutually_exclusive_pairs = true;
+    this.logAudit('ADMIN', 'UPDATE', 'RULE_H10', record.id, null, record, `บันทึกกฎห้ามจัดคู่ผู้คุมสอบ: ${id1} ↔ ${id2} (${normalizedScope})`);
+    this.notify();
+    return record;
+  }
+
+  removeMutuallyExclusivePair(pairId) {
+    this.ensureDefaultRuleSettings();
+    const pairs = this.settings.hardConstraints.h10_mutually_exclusive_pairs;
+    const idx = pairs.findIndex(p => p.id === pairId);
+    if (idx < 0) return false;
+    const removed = pairs.splice(idx, 1)[0];
+    this.logAudit('ADMIN', 'DELETE', 'RULE_H10', pairId, removed, null, `ลบกฎห้ามจัดคู่ผู้คุมสอบ: ${removed.proctorId1} ↔ ${removed.proctorId2}`);
+    this.notify();
+    return true;
   }
 
   // รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้น

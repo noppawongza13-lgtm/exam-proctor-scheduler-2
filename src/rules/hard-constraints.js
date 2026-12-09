@@ -871,6 +871,91 @@ export function checkH6MinimumRestBreak(assignments = [], sessions = [], quotaSe
   return violations;
 }
 
+/**
+ * ตรวจสอบกฎ H10: คู่บุคลากรที่ห้ามปฏิบัติหน้าที่ชนกัน (รอบเดียวกัน หรือ วันเดียวกัน)
+ * @param {import('../data/models.js').ProctorAssignment[]} assignments
+ * @param {Map<string, import('../data/models.js').ExamSession>} sessionMap
+ * @param {Map<string, import('../data/models.js').Proctor>} proctorMap
+ * @param {typeof import('../data/settings.js').DEFAULT_SETTINGS} settings
+ * @returns {RuleViolation[]}
+ */
+export function checkH10_MutuallyExclusiveProctors(assignments = [], sessionMap, proctorMap, settings) {
+  const violations = [];
+  const hc = settings?.hardConstraints || {};
+  if (hc.h10_enforce_mutually_exclusive_pairs === false) return violations;
+
+  const pairs = Array.isArray(hc.h10_mutually_exclusive_pairs) ? hc.h10_mutually_exclusive_pairs : [];
+  if (pairs.length === 0) return violations;
+
+  const byProctor = new Map();
+  for (const a of assignments || []) {
+    if (!a || !a.proctorId) continue;
+    const pid = String(a.proctorId).trim();
+    if (!byProctor.has(pid)) byProctor.set(pid, []);
+    byProctor.get(pid).push(a);
+  }
+
+  for (const pair of pairs) {
+    if (!pair) continue;
+    const id1 = String(pair.proctorId1 || '').trim();
+    const id2 = String(pair.proctorId2 || '').trim();
+    if (!id1 || !id2 || id1 === id2) continue;
+
+    const assigns1 = byProctor.get(id1) || [];
+    const assigns2 = byProctor.get(id2) || [];
+    if (assigns1.length === 0 || assigns2.length === 0) continue;
+
+    const scope = pair.scope === 'same_day' ? 'same_day' : 'same_session';
+    const scopeLabel = scope === 'same_day' ? 'วันเดียวกัน' : 'รอบเดียวกัน';
+    const p1 = proctorMap.get(id1);
+    const p2 = proctorMap.get(id2);
+    const name1 = p1 ? `${p1.firstName} ${p1.lastName}` : id1;
+    const name2 = p2 ? `${p2.firstName} ${p2.lastName}` : id2;
+
+    for (const a1 of assigns1) {
+      for (const a2 of assigns2) {
+        const s1 = sessionMap.get(a1.sessionId);
+        const s2 = sessionMap.get(a2.sessionId);
+
+        let isConflict = false;
+        if (scope === 'same_day') {
+          isConflict = Boolean((s1 && s2 && s1.date && s1.date === s2.date) || a1.sessionId === a2.sessionId);
+        } else {
+          if (a1.sessionId === a2.sessionId) {
+            isConflict = true;
+          } else if (s1 && s2) {
+            const d1 = getSessionDutyTime(s1);
+            const d2 = getSessionDutyTime(s2);
+            isConflict = isOverlapping(d1.dutyStart, d1.dutyEnd, d2.dutyStart, d2.dutyEnd);
+          }
+        }
+
+        if (isConflict) {
+          const reasonDetail = pair.reason ? ` (${pair.reason})` : '';
+          violations.push({
+            ruleCode: 'H10',
+            ruleName: `คู่บุคลากรที่ห้ามจัด${scopeLabel}`,
+            severity: 'error',
+            message: `${name1} และ ${name2} ถูกจัดใน${scope === 'same_day' ? `วันที่ ${s1?.date || a1.sessionId}` : `รอบ "${s1?.name || a1.sessionId}"`} พร้อมกัน${reasonDetail}`,
+            suggestion: `กรุณาเปลี่ยนตัว ${name1} หรือ ${name2} ออกจาก${scope === 'same_day' ? 'วัน' : 'รอบ'}นี้ 1 ท่าน เพื่อให้สามารถสลับปฏิบัติหน้าที่ได้`,
+            details: {
+              proctorId: id1,
+              proctorId1: id1,
+              proctorId2: id2,
+              assignmentId1: a1.id,
+              assignmentId2: a2.id,
+              sessionId: a1.sessionId,
+              scope
+            }
+          });
+        }
+      }
+    }
+  }
+
+  return violations;
+}
+
 /** H7: Special Requirements */
 export function checkH7SpecialRequirements(assignments = [], sessions = [], rooms = []) {
   const violations = [];
