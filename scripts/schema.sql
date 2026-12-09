@@ -8,6 +8,22 @@ CREATE TABLE IF NOT EXISTS app_state (
     updated_at BIGINT NOT NULL
 );
 
+-- 1.5 Master Personnel Table (ทะเบียนบุคลากรกลาง BRU SSO)
+CREATE TABLE IF NOT EXISTS master_personnel (
+    id VARCHAR(50) PRIMARY KEY,
+    academic_title VARCHAR(50),
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    department VARCHAR(255),
+    unit VARCHAR(255),
+    sub_unit VARCHAR(255),
+    email VARCHAR(255),
+    phone VARCHAR(50),
+    position VARCHAR(255),
+    raw_data JSONB,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 2. Proctors Table (Supports local staff + BRU SSO synced personnel)
 CREATE TABLE IF NOT EXISTS proctors (
     id VARCHAR(50) PRIMARY KEY,
@@ -105,6 +121,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 
 -- Indexes for performance
+CREATE INDEX IF NOT EXISTS idx_master_personnel_unit ON master_personnel(unit);
 CREATE INDEX IF NOT EXISTS idx_proctors_unit ON proctors(unit);
 CREATE INDEX IF NOT EXISTS idx_proctors_email ON proctors(email);
 CREATE INDEX IF NOT EXISTS idx_assignments_session ON assignments(session_id);

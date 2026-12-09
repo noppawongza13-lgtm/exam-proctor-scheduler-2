@@ -94,22 +94,26 @@
 ---
 
 ### แบบที่ 2: ใช้งานร่วมกับฐานข้อมูล PostgreSQL จริง
-*เหมาะสำหรับกรณีต้องการตรวจสอบฐานข้อมูล PostgreSQL, ตารางบุคลากรกลาง (`master_personnel`) และ `app_state`*
+*เหมาะสำหรับกรณีต้องการตรวจสอบฐานข้อมูล PostgreSQL, ตารางบุคลากรกลาง (`master_personnel`), ตารางผู้เข้าสอบ (`examinees`), ตารางจัดเวร (`assignments`) และ `app_state`*
 
 1. ตรวจสอบว่าเครื่องติดตั้ง PostgreSQL ไว้แล้ว (ค่าเริ่มต้นของระบบใน [`src/server/db.js`](src/server/db.js) คือ Host: `localhost`, Port: `5432`, User: `postgres`, Password: `1234`, Database: `etms`)
-2. สร้างฐานข้อมูลเปล่าชื่อ `etms` (ด้วย pgAdmin 4 หรือรัน `node scripts/test-postgres.js` หากตั้งรหัสเป็น `1234`)
-3. นำเข้าโครงสร้างและข้อมูลล่าสุดทั้งหมดจากไฟล์สำรอง PostgreSQL:
+2. **วิธีนำเข้าแบบ 1 คำสั่ง (แนะนำ — ไม่ต้องสร้าง DB เองและไม่ต้องใช้คำสั่ง `psql`):**
+   ```powershell
+   npm run db:setup
+   ```
+   *(คำสั่งนี้จะรัน [`scripts/migrate-to-postgres.js`](scripts/migrate-to-postgres.js) เพื่อสร้างฐานข้อมูล `etms` อัตโนมัติ, สร้างตารางทั้งหมดตาม [`scripts/schema.sql`](scripts/schema.sql), และนำเข้าข้อมูลล่าสุดครบทุกตาราง ได้แก่ `app_state`, `master_personnel` 801 คน, `proctors`, `rooms`, `sessions`, `assignments`, `examinees` 520 คน และ `audit_logs`)*
+3. **หรือเลือกนำเข้าจากไฟล์ Backup SQL โดยตรง (ผ่าน `psql` / pgAdmin 4):**
+   สร้างฐานข้อมูลชื่อ `etms` แล้วนำเข้าจากไฟล์สำรองล่าสุด:
    ```powershell
    psql -h localhost -p 5432 -U postgres -d etms -f scripts/etms_backup.sql
    ```
-   *(หมายเหตุ: บน Windows สามารถใช้ `pgAdmin 4` หรือเรียก `psql.exe` ใน `C:\Program Files\PostgreSQL\<version>\bin\psql.exe` — และอีกทางเลือกหนึ่งสามารถรัน `node scripts/migrate-to-postgres.js` เพื่อนำเข้าข้อมูลจาก `data/shared_state.json` ได้เช่นกัน)*
-4. เริ่มเซิร์ฟเวอร์ (ถ้าเปลี่ยนรหัสผ่าน PostgreSQL ให้สร้างไฟล์ `.env` ตามหัวข้อที่ 4 ก่อน):
+4. เริ่มเซิร์ฟเวอร์ (ถ้าเปลี่ยนรหัสผ่าน PostgreSQL ให้สร้างไฟล์ `.env` ตามหัวข้อที่ 4 แล้วรันด้วย `node --env-file=.env` ก่อน):
    ```powershell
    node server.js
    ```
    หากเชื่อมต่อสำเร็จ คอนโซลจะแสดงข้อความ:  
    `[PostgreSQL] Connected to database "etms" successfully!`
-5. ตรวจสอบสถานะฐานข้อมูลและข้อมูลผ่าน API ได้ที่:
+5. ตรวจสอบสถานะฐานข้อมูลและข้อมูลผ่าน API หรือ pgAdmin 4 ได้ที่:
    * สถานะ DB: `http://localhost:8080/api/db-status`
    * ข้อมูลทั้งหมด (`app_state`): `http://localhost:8080/api/state`
    * บุคลากรกลาง (`master_personnel`): `http://localhost:8080/api/master-staff`
@@ -203,3 +207,4 @@
   * เปลี่ยนปุ่มสลับธีมด้านบนเป็น **ปุ่มตั้งค่า (`⚙️`)** ให้อาจารย์แก้ไขข้อมูลส่วนตัวที่ไม่ตรงได้ พร้อมซิงค์เชื่อมโยงตรงไปยังทะเบียน **ข้อมูลบุคลากร (`master_personnel`)** ในหน้า Admin อัตโนมัติ
 * **แก้ไขบั๊ก UTF-8 และซิงค์ฐานข้อมูล 100%:** แก้ปัญหาอักขระไทยเพี้ยน (`\uFFFD`) จากการต่อสตริง TCP chunk ใน [`server.js`](server.js) (`readRequestUtf8Body`), ยกเลิกเบอร์จำลอง `'081-000-0000'`, และซิงค์ `proctors` ↔ `master_personnel` จนตรงกัน 100% (`Orphans = 0`, `Mismatches = 0`, `\uFFFD = 0`)
 * **เพิ่มกฎ H10 (คู่บุคลากรห้ามจัดชนกัน):** เพิ่มกฎห้ามจัดคู่ **นาย อาณัติ กึมรัมย์ (`660071`)** ↔ **นาย ปณวัชร์ อะโรคา (`660072`)** อยู่รอบเดียวกัน (คนละรอบในวันเดียวกันได้) พร้อมหน้าจัดการกฎ H10 ในตั้งค่าระบบ, ปรับสลับตารางปัจจุบัน (`S02`, `S03`, `S04`) จนปลอดข้อผิดพลาด (`0 errors`), และผ่านชุดทดสอบครบ **39/39** ข้อ
+* **ปรับปรุงไฟล์สำรองและสคริปต์ PostgreSQL สำหรับตรวจรับระบบ:** อัปเดต [`scripts/schema.sql`](scripts/schema.sql) และ [`scripts/migrate-to-postgres.js`](scripts/migrate-to-postgres.js) (`npm run db:setup`) ให้สร้างฐานข้อมูลและนำเข้าข้อมูลครบทุกตาราง (`app_state`, `master_personnel` 801, `proctors` 55, `rooms` 10, `sessions` 6, `assignments` 126, `examinees` 520, `audit_logs` 89) ในคำสั่งเดียว พร้อมอัปเดตไฟล์ [`scripts/etms_backup.sql`](scripts/etms_backup.sql) เป็นข้อมูลล่าสุดวันที่ 9 ธ.ค. 2569 แล้ว
