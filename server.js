@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
-import { getAppState, saveAppState, getDbStatus, syncSsoPersonnel, mapMasterPersonnelRow, upsertMasterPersonnel, deleteMasterPersonnel, pool } from './src/server/db.js';
+import { getAppState, getAppStateUpdatedAt, saveAppState, getDbStatus, syncSsoPersonnel, mapMasterPersonnelRow, upsertMasterPersonnel, deleteMasterPersonnel, pool } from './src/server/db.js';
 import { syncAllPersonnel } from './scripts/sync-sso.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -144,7 +144,15 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST') {
       try {
         const body = await readRequestUtf8Body(req);
-        const { username, password, loginType } = JSON.parse(body || '{}');
+        let parsedBody = {};
+        try {
+          parsedBody = JSON.parse(body || '{}');
+        } catch (parseErr) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+          res.end(JSON.stringify({ ok: false, error: 'รูปแบบข้อมูล JSON ไม่ถูกต้อง' }));
+          return;
+        }
+        const { username, password, loginType } = parsedBody || {};
           const cleanUser = String(username || '').trim();
           const cleanPass = String(password || '');
 
@@ -369,7 +377,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET') {
       const urlQuery = req.url.split('?')[1] || '';
-      // เช็คการเปลี่ยนแปลงแบบ lightweight (เฉพาะ timestamp)
+      // เช็คการเปลี่ยนแปลงแบบ lightweight (เฉพาะ timestamp จากทั้งไฟล์และ PostgreSQL)
       if (urlQuery.includes('check=1')) {
         let updatedAt = 0;
         if (fs.existsSync(stateFile)) {
@@ -378,6 +386,10 @@ const server = http.createServer(async (req, res) => {
             updatedAt = Math.round(stat.mtimeMs);
           } catch (e) {}
         }
+        try {
+          const dbTs = await getAppStateUpdatedAt();
+          if (dbTs > updatedAt) updatedAt = dbTs;
+        } catch (e) {}
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
           'Access-Control-Allow-Origin': '*',
@@ -437,14 +449,27 @@ const server = http.createServer(async (req, res) => {
     reqPath = '/index.html';
   }
 
-  // ป้องกัน Directory Traversal
-  const safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, '');
-  const filePath = path.join(__dirname, safePath);
+  // ป้องกัน Directory Traversal และ Escape HTML ในหน้า 404
+  const escapeHtml = (val) => String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const resolvedRoot = path.resolve(__dirname);
+  const relPath = String(reqPath || '/').replace(/^[/\\]+/, '');
+  const filePath = path.resolve(resolvedRoot, relPath);
+  if (filePath !== resolvedRoot && !filePath.startsWith(resolvedRoot + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('403 Forbidden');
+    return;
+  }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(`<h3>404 Not Found: ${reqPath}</h3><p><a href="/">กลับหน้าระบบจัดห้องคุมสอบ กพ. และคุรุสภา</a></p>`);
+      res.end(`<h3>404 Not Found: ${escapeHtml(reqPath)}</h3><p><a href="/">กลับหน้าระบบจัดห้องคุมสอบ กพ. และคุรุสภา</a></p>`);
       return;
     }
 

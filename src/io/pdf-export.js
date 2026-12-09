@@ -20,7 +20,7 @@ import { icon } from '../ui/icons.js';
  * @param {import('../data/models.js').RoomAllocation[]} params.allocations
  * @param {typeof import('../data/settings.js').DEFAULT_SETTINGS} params.settings
  */
-export function openPrintableSignoffSheets({ assignments, sessions, proctors, rooms, allocations, settings }) {
+export function openPrintableSignoffSheets({ assignments = [], sessions = [], proctors = [], rooms = [], allocations = [], settings }) {
   const sessionMap = new Map(sessions.map(s => [s.id, s]));
   const proctorMap = new Map(proctors.map(p => [p.id, p]));
   const roomMap = new Map(rooms.map(r => [r.id, r]));
@@ -456,7 +456,7 @@ export function openPersonalDutySheet({ proctor, assignments, sessions, rooms, s
       <div><strong>ชื่อ - สกุล:</strong> ${proctor.firstName} ${proctor.lastName}</div>
       <div><strong>รหัสผู้คุมสอบ:</strong> ${proctor.id}</div>
       <div><strong>สังกัด / ส่วนงาน:</strong> ${proctor.department || '-'}</div>
-      <div><strong>ประเภท:</strong> ${proctor.role === 'teacher' ? 'อาจารย์ / ผู้คุมหลัก' : 'เจ้าหน้าที่ / ผู้คุมสอบ'}</div>
+      <div><strong>ประเภท:</strong> ${(proctor.proctorType === 'faculty' || proctor.role === 'teacher') ? 'อาจารย์ / ผู้คุมหลัก' : 'เจ้าหน้าที่ / ผู้คุมสอบ'}</div>
       <div><strong>เบอร์โทรศัพท์:</strong> ${proctor.phone || '-'}</div>
       <div><strong>อีเมล:</strong> ${proctor.email || '-'}</div>
     </div>
@@ -1237,9 +1237,7 @@ export function renderSwapMemoDocumentHtml(options = {}) {
     settings = null,
     reason = '',
     originalProctorName = ''
-  } = (options && (options.assignments || options.settings))
-    ? { settings: options.settings, swaps: [] }
-    : (options || {});
+  } = options || {};
 
   const escHtml = (val) => String(val ?? '')
     .replace(/&/g, '&amp;')
@@ -1386,7 +1384,12 @@ export function renderSwapMemoDocumentHtml(options = {}) {
  */
 export function openPrintableSwapMemo(firstArg = {}, secondArg = null, thirdArg = null) {
   let opts = {};
-  if (firstArg && (firstArg.assignments || firstArg.rooms || firstArg.settings)) {
+  const isPositional = Boolean(
+    firstArg
+    && (firstArg.assignments || firstArg.rooms)
+    && !Object.prototype.hasOwnProperty.call(firstArg, 'swaps')
+  );
+  if (isPositional) {
     // Positional call: openPrintableSwapMemo(appState, swaps, docNumber)
     opts = {
       settings: firstArg.settings,
@@ -2162,12 +2165,27 @@ export function openPrintableSeatSlips(appState, filterRoomId = null) {
     const floor = r.floor || 1;
     const building = r.building || 'อาคาร 17';
     const buildingFull = building.includes('อาคาร') ? (building.includes('นวัตปัญญา') ? building : `อาคารนวัตปัญญา (${building})`) : `อาคารนวัตปัญญา (อาคาร ${building})`;
-    const accCount = (r.accessibleSeats || []).length;
+    const disabledSet = new Set(r.disabledSeats || []);
+    const accessibleSet = new Set(r.accessibleSeats || []);
+    const orderedUsableDesks = [];
+    if ((r.layoutType === 'trapezoid-rows' || r.layoutType === 'grid-rows' || r.layoutType === 'staggered-rows') && r.rows) {
+      r.rows.forEach(row => {
+        (row.left || []).forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });
+        (row.right || []).forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });
+      });
+    } else if (r.blocks) {
+      r.blocks.forEach(b => {
+        (b.columns || []).forEach(col => {
+          col.forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });
+        });
+      });
+    }
 
     // รันเลขที่นั่งต่อเนื่องบนโต๊ะที่พร้อมใช้จริง เริ่มต้นที่ 1 (หรือเลขเริ่มต้นของห้องนั้น)
     for (let i = 0; i < usableCount; i++) {
       const assignedSeatNum = curStartSeat + i;
-      const isAcc = i < accCount;
+      const deskNum = orderedUsableDesks.length > 0 ? orderedUsableDesks[i] : (i + 1);
+      const isAcc = accessibleSet.has(deskNum) || accessibleSet.has(assignedSeatNum);
       allCards.push({
         seatNum: assignedSeatNum,
         roomCode,

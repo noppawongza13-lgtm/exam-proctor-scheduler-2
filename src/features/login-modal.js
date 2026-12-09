@@ -248,10 +248,10 @@ export function attachLoginModalEvents(root, appState, view) {
           ...data.user,
           profile: data.profile || null
         };
-        appState.setCurrentUser(userSession);
         view.activeModal = null;
         view.loginMode = 'teacher';
         view.currentTab = userSession.role === 'admin' ? 'dashboard' : 'my-profile';
+        appState.setCurrentUser(userSession);
         view.showToast(`ยินดีต้อนรับ ${userSession.name}`, 'success');
         view.render();
       } catch (err) {

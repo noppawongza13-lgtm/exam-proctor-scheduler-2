@@ -54,7 +54,7 @@
 1. **หมวดที่ 1 เอกสารสำหรับกรรมการคุมสอบ:** คำสั่งแต่งตั้งคณะกรรมการฯ ฉบับตราครุฑ (PDF), ใบลงนามปฏิบัติหน้าที่, ตารางคุมสอบส่วนบุคคล และบันทึกขอเปลี่ยนตัว/สลับหน้าที่
 2. **หมวดที่ 2 เอกสารสำหรับผู้เข้าสอบ:** ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (โต๊ะ 1–10) และใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ (ดึงกรรมการคุมสอบประจำห้อง 1–3 คนอัตโนมัติ พร้อมช่องให้ผู้คุมสอบกรอกจำนวนผู้เข้าสอบ/ขาดสอบเอง) **เปิดพิมพ์เป็นหน้าต่าง A4 ใหม่** พร้อมบัตรติดโต๊ะที่ขยายเลขที่นั่งชัดเจนและมีชื่อมหาวิทยาลัยราชภัฏบุรีรัมย์ที่มุมขวาล่าง
 3. **หมวดที่ 3 ป้ายหน้าห้องสอบและผังที่นั่ง:** ชุดป้ายติดบอร์ดหน้าห้องสอบทั้ง 10 ห้อง และผังที่นั่งสอบมาตรฐาน A4
-4. **หมวดที่ 4 ส่งออกไฟล์ข้อมูลดิจิทัล:** ตารางคุมสอบรวม Excel (`.xlsx`) และไฟล์ CSV (รายชื่อผู้คุมสอบ / รายชื่อผู้เข้าสอบ)
+4. **หมวดที่ 4 ส่งออกไฟล์ข้อมูลดิจิทัล:** ตารางคุมสอบรวม Excel (`.xls`) และไฟล์ CSV (รายชื่อผู้คุมสอบ / รายชื่อผู้เข้าสอบ)
 
 ---
 
@@ -136,7 +136,11 @@
 
 ## 5. การรันชุดทดสอบและสร้างไฟล์บันเดิล
 
-* **รันชุดทดสอบอัตโนมัติ (39 กรณีทดสอบ: กฎ H1–H10, Edge Cases, Property Test, จัดการผู้เข้าสอบ และเอกสาร A4):**
+* **รันชุดทดสอบอัตโนมัติครบทั้งระบบ M1–M10 และ E2E API (67 กรณีทดสอบ):**
+  ```powershell
+  npm test
+  ```
+* **รันชุดทดสอบกฎและ Solver แบบเจาะลึก (40 กรณีทดสอบ: กฎ H1–H10, Edge Cases, Property Test, จัดการผู้เข้าสอบ และเอกสาร A4):**
   ```powershell
   node tests/run-tests.js
   ```
@@ -171,7 +175,7 @@
 │   ├── config/                # โครงสร้างหน่วยงาน มรภ.บุรีรัมย์ (org-units.js)
 │   ├── data/                  # โมเดล, ข้อมูลตั้งต้น (seed.js), การตั้งค่า, CSV IO
 │   ├── features/              # โมดูลจัดการผู้เข้าสอบ, ล็อกอิน, ดึงบุคลากร
-│   ├── io/                    # ส่งออก PDF/Print เอกสารราชการ และ Excel (.xlsx)
+│   ├── io/                    # ส่งออก PDF/Print เอกสารราชการ และ Excel (.xls)
 │   ├── rules/                 # ตัวตรวจสอบกฎบังคับ H1–H10 (validator.js, hard-constraints.js)
 │   ├── server/                # ตัวจัดการเชื่อมต่อ PostgreSQL และ Fallback (db.js)
 │   ├── solver/                # อัลกอริทึมจัดตารางคุมสอบอัตโนมัติ (greedy-solver.js)
@@ -179,7 +183,8 @@
 │   ├── styles/                # ไฟล์ออกแบบ UI (app.css)
 │   └── ui/                    # ส่วนติดต่อผู้ใช้หลัก (app-view.js), ผังอาคาร 17
 └── tests/
-    └── run-tests.js           # ชุดทดสอบหลัก 39 รายการ + Benchmark Matrix
+    ├── run-tests.js           # ชุดทดสอบหลัก 40 รายการ + Benchmark Matrix
+    └── m1..m5-*.test.js       # ชุดทดสอบรายโมดูล & E2E API (`npm test` 67 กรณี)
 ```
 
 ---
@@ -208,3 +213,9 @@
 * **แก้ไขบั๊ก UTF-8 และซิงค์ฐานข้อมูล 100%:** แก้ปัญหาอักขระไทยเพี้ยน (`\uFFFD`) จากการต่อสตริง TCP chunk ใน [`server.js`](server.js) (`readRequestUtf8Body`), ยกเลิกเบอร์จำลอง `'081-000-0000'`, และซิงค์ `proctors` ↔ `master_personnel` จนตรงกัน 100% (`Orphans = 0`, `Mismatches = 0`, `\uFFFD = 0`)
 * **เพิ่มกฎ H10 (คู่บุคลากรห้ามจัดชนกัน):** เพิ่มกฎห้ามจัดคู่ **นาย อาณัติ กึมรัมย์ (`660071`)** ↔ **นาย ปณวัชร์ อะโรคา (`660072`)** อยู่รอบเดียวกัน (คนละรอบในวันเดียวกันได้) พร้อมหน้าจัดการกฎ H10 ในตั้งค่าระบบ, ปรับสลับตารางปัจจุบัน (`S02`, `S03`, `S04`) จนปลอดข้อผิดพลาด (`0 errors`), และผ่านชุดทดสอบครบ **39/39** ข้อ
 * **ปรับปรุงไฟล์สำรองและสคริปต์ PostgreSQL สำหรับตรวจรับระบบ:** อัปเดต [`scripts/schema.sql`](scripts/schema.sql) และ [`scripts/migrate-to-postgres.js`](scripts/migrate-to-postgres.js) (`npm run db:setup`) ให้สร้างฐานข้อมูลและนำเข้าข้อมูลครบทุกตาราง (`app_state`, `master_personnel` 801, `proctors` 55, `rooms` 10, `sessions` 6, `assignments` 126, `examinees` 520, `audit_logs` 89) ในคำสั่งเดียว พร้อมอัปเดตไฟล์ [`scripts/etms_backup.sql`](scripts/etms_backup.sql) เป็นข้อมูลล่าสุดวันที่ 9 ธ.ค. 2569 แล้ว
+* **ตรวจสอบและแก้ไขบั๊กทั้งระบบ (Full-System Audit & Fixes — 9 ธ.ค. 2569 ฉบับล่าสุด):**
+  * **Rule Engine & Test Suite (`67/67` Pass):** แก้ `ReferenceError` ใน `evaluateS1Fairness()` ([`soft-constraints.js`](src/rules/soft-constraints.js)), แก้กฎ H8 (`checkH8ReservePoolRestriction`) ให้รองรับทั้ง `'RESERVE'`/`'reserve'` ([`hard-constraints.js`](src/rules/hard-constraints.js)), แก้ `checkH5` ให้แจ้งเตือนหากไม่มีตำแหน่ง `'chief'`, และปรับ `checkFeasibility()` ให้รองรับ `proctorType === 'faculty'` กับโควตา `0` ([`feasibility.js`](src/rules/feasibility.js))
+  * **ปุ่ม UI & เอกสารพิมพ์/ส่งออก:** แก้ปุ่มนำเข้าบุคลากร SSO (`appState.notify()`), ผูกปุ่ม `"ดูการจัดตารางคุมสอบ →"` (`#btn-go-scheduler-full`) บนแดชบอร์ด, เชื่อมหน้าตัวอย่าง/ประวัติบันทึกข้อความสลับตัวเข้ากับ modal `swap-document`, แก้ `openPrintableSwapMemo`/`renderSwapMemoDocumentHtml` ไม่ให้ล้างรายการสลับ, ส่ง `allocations` เข้าใบลงนามผู้คุม, แก้ค้นหาผู้ช่วย (`role === 'proctor'`) ในใบเซ็นชื่อผู้เข้าสอบ ([`examinees.js`](src/features/examinees.js)), และตรวจเลขที่นั่งพิเศษจาก `r.accessibleSeats` ในบัตรติดโต๊ะ ([`pdf-export.js`](src/io/pdf-export.js))
+  * **Solver & State Edge Cases:** ย้อนคืน `proctorWorkedDates`/`proctorDateRooms` ตอน backtrack, รองรับล็อกช่องสำรองและแยกคีย์ด้วย `orderIndex` ([`greedy-solver.js`](src/solver/greedy-solver.js)), และเพิ่มการตรวจสอบสิทธิ์ก่อนสลับ/ลากะทันหัน/เปรียบเทียบเวอร์ชัน ([`state.js`](src/store/state.js))
+  * **Layout ตาราง & Modal:** ขยายคอลัมน์ชื่อในตารางกำหนดกลุ่มผู้คุมสอบเป็น `260px` ไม่ให้ซ้อนทับ, ป้องกัน Topbar `"ออกจากระบบ"` ล้นขอบบนจอ `1280×800` ([`app.css`](src/styles/app.css)), Escape ช่องค้นหา/ปรับ Select-All ใน [`pull-staff-modal.js`](src/features/pull-staff-modal.js), และจัดลำดับปิด modal ก่อน render ใน [`login-modal.js`](src/features/login-modal.js)
+  * **Backend & PostgreSQL Sync:** อัปเดต `/api/state?check=1` ให้ตรวจเวลาล่าสุดจาก PostgreSQL ร่วมด้วย, ตอบ `400` เมื่อ JSON `/api/auth/login` ผิดรูปแบบ, ป้องกัน Path Traversal & Escape HTML 404 ([`server.js`](server.js)), ขยาย `assignments.id` เป็น `VARCHAR(100)` ([`scripts/schema.sql`](scripts/schema.sql)), และซิงค์ตาราง `proctors`/`rooms`/`sessions`/`assignments` ครบใน [`db.js`](src/server/db.js) พร้อม rebuild `bundle.js` ใหม่ทั้งหมดแล้ว

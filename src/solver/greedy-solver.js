@@ -170,6 +170,9 @@ export function solveSchedule({
   // ผู้คุมสำรองต่อรอบ (Reserve slots)
   const reserveCount = settings.hardConstraints.h8_reserve_proctors_per_session;
   for (const session of sessions) {
+    const lockedReserves = lockedAssignments.filter(
+      la => la.status === 'locked' && la.role === 'reserve' && la.sessionId === session.id
+    );
     for (let rIdx = 0; rIdx < reserveCount; rIdx++) {
       slots.push({
         slotId: `slot_reserve_${session.id}_${rIdx + 1}`,
@@ -177,8 +180,9 @@ export function solveSchedule({
         allocationId: `RESERVE_${session.id}`,
         roomId: undefined,
         role: 'reserve',
+        orderIndex: rIdx + 1,
         difficultyScore: 5, // จัดสำรองทีหลัง main
-        lockedAssignment: undefined
+        lockedAssignment: lockedReserves[rIdx]
       });
     }
   }
@@ -387,13 +391,17 @@ export function solveSchedule({
         roomId: currentSlot.roomId,
         proctorId: p.id,
         role: currentSlot.role,
-        orderIndex: currentSlot.orderIndex || (currentSlot.role === 'chief' ? 1 : 2),
+        orderIndex: currentSlot.orderIndex || (currentSlot.role === 'chief' ? 1 : (currentSlot.role === 'reserve' ? 1 : 2)),
         status: 'draft',
         source: 'auto',
         reason
       };
 
-      // Push state
+      // Push state (จำ state เดิมไว้เผื่อย้อนกลับเมื่อ backtrack)
+      const hadWorkedDate = proctorWorkedDates.get(p.id)?.has(session.date) || false;
+      const hadDateRoom = currentSlot.roomId ? (proctorDateRooms.get(p.id)?.has(session.date) || false) : false;
+      const prevDateRoom = hadDateRoom ? proctorDateRooms.get(p.id).get(session.date) : undefined;
+
       assignedList.push(newAssignment);
       proctorCounts.set(p.id, (proctorCounts.get(p.id) || 0) + 1);
 
@@ -409,9 +417,19 @@ export function solveSchedule({
       const solved = backtrack(slotIndex + 1);
       if (solved) return true;
 
-      // ถ้าไม่สำเร็จ ย้อน state คืน (undo / pop state)
+      // ถ้าไม่สำเร็จ ย้อน state คืนทั้งหมด (undo / pop state)
       assignedList.pop();
       proctorCounts.set(p.id, (proctorCounts.get(p.id) || 1) - 1);
+      if (!hadWorkedDate) {
+        proctorWorkedDates.get(p.id)?.delete(session.date);
+      }
+      if (currentSlot.roomId) {
+        if (hadDateRoom) {
+          proctorDateRooms.get(p.id)?.set(session.date, prevDateRoom);
+        } else {
+          proctorDateRooms.get(p.id)?.delete(session.date);
+        }
+      }
       if (backtrackCount > maxBacktrack) return false;
     }
 
@@ -443,10 +461,10 @@ export function solveSchedule({
   const leadFacultyRatio = chiefAssignments.length > 0 ? Number((facultyChiefCount / chiefAssignments.length).toFixed(3)) : 1.0;
 
   // รายการตำแหน่งที่ขาดแคลน (Unfilled Slots)
-  const filledSlotKeys = new Set(assignedList.map(a => `${a.sessionId}_${a.allocationId}_${a.role}`));
+  const slotKeyOf = (s) => `${s.sessionId}_${s.allocationId}_${s.role}_${s.orderIndex || (s.role === 'chief' ? 1 : (s.role === 'reserve' ? 1 : 2))}`;
+  const filledSlotKeys = new Set(assignedList.map(slotKeyOf));
   const unfilledSlots = slots.filter(s => {
-    const key = `${s.sessionId}_${s.allocationId}_${s.role}`;
-    return !filledSlotKeys.has(key);
+    return !filledSlotKeys.has(slotKeyOf(s));
   }).map(s => {
     const sess = sessionMap.get(s.sessionId);
     const rm = roomMap.get(s.roomId);

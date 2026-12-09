@@ -116,7 +116,7 @@ export function exportExcelWorkbook({ assignments, sessions, proctors, rooms, al
       }
     }
     const totalHours = (totalMinutes / 60).toFixed(1);
-    const quota = p.projectQuota || 6;
+    const quota = p.projectQuota ?? 6;
     let loadStatus = 'ปกติ';
     if (pAssigns.length === 0) loadStatus = 'ไม่มีงาน';
     else if (pAssigns.length >= quota) loadStatus = 'เต็มโควต้า';
@@ -127,7 +127,7 @@ export function exportExcelWorkbook({ assignments, sessions, proctors, rooms, al
       `${p.firstName} ${p.lastName}`,
       p.department,
       p.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่',
-      p.level === 'chief' ? 'หัวหน้าห้องได้' : 'ผู้ช่วย',
+      (p.level === 'chief' || p.proctorType === 'faculty') ? 'หัวหน้าห้องได้' : 'ผู้ช่วย',
       pAssigns.length,
       quota,
       totalHours,

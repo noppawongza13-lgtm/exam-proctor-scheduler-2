@@ -481,7 +481,9 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
         const cp = (appState.proctors || []).find(p => p.id === chiefAssign.proctorId);
         if (cp) chiefProctor = `${cp.academicTitle || ''} ${cp.firstName} ${cp.lastName}`.trim();
       }
-      const asstAssigns = assigns.filter(a => a.role === 'assistant');
+      const asstAssigns = assigns
+        .filter(a => a.role === 'proctor' || a.role === 'assistant')
+        .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
       if (asstAssigns.length > 0) {
         asstProctors = asstAssigns.map(aa => {
           const ap = (appState.proctors || []).find(p => p.id === aa.proctorId);

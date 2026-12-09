@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 -- 5. Proctor Assignments Table
 CREATE TABLE IF NOT EXISTS assignments (
-    id VARCHAR(50) PRIMARY KEY,
+    id VARCHAR(100) PRIMARY KEY,
     allocation_id VARCHAR(50),
     session_id VARCHAR(50) REFERENCES sessions(id) ON DELETE CASCADE,
     room_id VARCHAR(50) REFERENCES rooms(id) ON DELETE CASCADE,

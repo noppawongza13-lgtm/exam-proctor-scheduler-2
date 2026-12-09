@@ -368,7 +368,16 @@ export function checkH5_RequiredProctorsAndChief(allocations, assignments, proct
     if (settings.hardConstraints.h5_require_chief_proctor && assigned.length > 0) {
       const chiefSlot = assigned.find(a => a.role === 'chief');
       const chiefProctor = chiefSlot ? proctorMap.get(chiefSlot.proctorId) : null;
-      if (chiefSlot && chiefProctor && chiefProctor.level !== 'chief' && chiefProctor.proctorType !== 'faculty') {
+      if (!chiefSlot) {
+        violations.push({
+          ruleCode: 'H5',
+          ruleName: 'ไม่มีผู้คุมตำแหน่งหัวหน้าห้อง (Chief)',
+          severity: 'error',
+          message: `ห้องสอบ (รหัส ${alloc.roomId}) ยังไม่มีการกำหนดตำแหน่ง "หัวหน้าห้อง" (ต้องกำหนดอาจารย์หรือระดับ Chief อย่างน้อย 1 ท่านในตำแหน่งหัวหน้าห้อง)`,
+          suggestion: `กรุณากำหนดผู้คุมที่เป็นอาจารย์หรือระดับ Chief ให้อยู่ในตำแหน่ง "หัวหน้าห้อง"`,
+          details: { allocationId: alloc.id, roomId: alloc.roomId }
+        });
+      } else if (chiefProctor && chiefProctor.level !== 'chief' && chiefProctor.proctorType !== 'faculty') {
         violations.push({
           ruleCode: 'H5',
           ruleName: 'ผู้คุมตำแหน่งหัวหน้าห้องไม่มีคุณสมบัติ Chief',
@@ -1005,7 +1014,8 @@ export function checkH8ReservePoolRestriction(assignments = [], proctors = []) {
     const p = proctorMap.get(a.proctorId);
     if (!p) continue;
 
-    const isReserve = p.poolType === 'RESERVE' || p.isReserve === true || p.pool === 'reserve';
+    const poolVal = String(p.poolType || p.pool || '').toUpperCase();
+    const isReserve = poolVal === 'RESERVE' || p.isReserve === true;
     const isCalled = a.isSubstitute || a.isReserveCalled;
 
     if (isReserve && !isCalled) {

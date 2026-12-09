@@ -1875,7 +1875,16 @@ function checkH5_RequiredProctorsAndChief(allocations, assignments, proctorMap, 
     if (settings.hardConstraints.h5_require_chief_proctor && assigned.length > 0) {
       const chiefSlot = assigned.find(a => a.role === 'chief');
       const chiefProctor = chiefSlot ? proctorMap.get(chiefSlot.proctorId) : null;
-      if (chiefSlot && chiefProctor && chiefProctor.level !== 'chief' && chiefProctor.proctorType !== 'faculty') {
+      if (!chiefSlot) {
+        violations.push({
+          ruleCode: 'H5',
+          ruleName: 'ไม่มีผู้คุมตำแหน่งหัวหน้าห้อง (Chief)',
+          severity: 'error',
+          message: `ห้องสอบ (รหัส ${alloc.roomId}) ยังไม่มีการกำหนดตำแหน่ง "หัวหน้าห้อง" (ต้องกำหนดอาจารย์หรือระดับ Chief อย่างน้อย 1 ท่านในตำแหน่งหัวหน้าห้อง)`,
+          suggestion: `กรุณากำหนดผู้คุมที่เป็นอาจารย์หรือระดับ Chief ให้อยู่ในตำแหน่ง "หัวหน้าห้อง"`,
+          details: { allocationId: alloc.id, roomId: alloc.roomId }
+        });
+      } else if (chiefProctor && chiefProctor.level !== 'chief' && chiefProctor.proctorType !== 'faculty') {
         violations.push({
           ruleCode: 'H5',
           ruleName: 'ผู้คุมตำแหน่งหัวหน้าห้องไม่มีคุณสมบัติ Chief',
@@ -2512,7 +2521,8 @@ function checkH8ReservePoolRestriction(assignments = [], proctors = []) {
     const p = proctorMap.get(a.proctorId);
     if (!p) continue;
 
-    const isReserve = p.poolType === 'RESERVE' || p.isReserve === true || p.pool === 'reserve';
+    const poolVal = String(p.poolType || p.pool || '').toUpperCase();
+    const isReserve = poolVal === 'RESERVE' || p.isReserve === true;
     const isCalled = a.isSubstitute || a.isReserveCalled;
 
     if (isReserve && !isCalled) {
@@ -2693,6 +2703,7 @@ function scoreS6_CrossDayFairness(proctorId, historicalWorkload) {
   // ยิ่งภาระงานสะสมต่ำ ยิ่งได้คะแนนสูง
   return Math.max(0.1, 1.0 / (1.0 + load * 0.4));
 }
+
 
 
 
@@ -3065,7 +3076,7 @@ function checkFeasibility({
   settings
 }) {
   const activeProctors = proctors.filter(p => p.isActive);
-  const chiefProctors = activeProctors.filter(p => p.level === 'chief');
+  const chiefProctors = activeProctors.filter(p => p.level === 'chief' || p.proctorType === 'faculty');
 
   // 1. คำนวณความต้องการผู้คุมรวม (Slots Needed) ตามเกณฑ์ศูนย์สอบ ELMS อาคาร 17
   const threshold3 = settings.hardConstraints.h5_examinee_threshold_for_three_proctors ?? 70;
@@ -3089,9 +3100,9 @@ function checkFeasibility({
   let totalChiefCapacity = 0;
 
   for (const p of activeProctors) {
-    const quota = p.projectQuota || settings.hardConstraints.h3_project_quota_default;
+    const quota = p.projectQuota ?? settings.hardConstraints.h3_project_quota_default;
     totalProctorCapacity += quota;
-    if (p.level === 'chief') {
+    if (p.level === 'chief' || p.proctorType === 'faculty') {
       totalChiefCapacity += quota;
     }
   }
@@ -3135,7 +3146,7 @@ function checkFeasibility({
     // คำนวณความจุในวันนี้ (คำนึงถึง daily quota)
     let dayCapacity = 0;
     for (const p of activeProctors) {
-      dayCapacity += (p.dailyQuota || settings.hardConstraints.h3_daily_quota_default);
+      dayCapacity += (p.dailyQuota ?? settings.hardConstraints.h3_daily_quota_default);
     }
 
     if (dayCapacity < daySlotsNeeded) {
@@ -3488,6 +3499,9 @@ function solveSchedule({
   // ผู้คุมสำรองต่อรอบ (Reserve slots)
   const reserveCount = settings.hardConstraints.h8_reserve_proctors_per_session;
   for (const session of sessions) {
+    const lockedReserves = lockedAssignments.filter(
+      la => la.status === 'locked' && la.role === 'reserve' && la.sessionId === session.id
+    );
     for (let rIdx = 0; rIdx < reserveCount; rIdx++) {
       slots.push({
         slotId: `slot_reserve_${session.id}_${rIdx + 1}`,
@@ -3495,8 +3509,9 @@ function solveSchedule({
         allocationId: `RESERVE_${session.id}`,
         roomId: undefined,
         role: 'reserve',
+        orderIndex: rIdx + 1,
         difficultyScore: 5, // จัดสำรองทีหลัง main
-        lockedAssignment: undefined
+        lockedAssignment: lockedReserves[rIdx]
       });
     }
   }
@@ -3705,13 +3720,17 @@ function solveSchedule({
         roomId: currentSlot.roomId,
         proctorId: p.id,
         role: currentSlot.role,
-        orderIndex: currentSlot.orderIndex || (currentSlot.role === 'chief' ? 1 : 2),
+        orderIndex: currentSlot.orderIndex || (currentSlot.role === 'chief' ? 1 : (currentSlot.role === 'reserve' ? 1 : 2)),
         status: 'draft',
         source: 'auto',
         reason
       };
 
-      // Push state
+      // Push state (จำ state เดิมไว้เผื่อย้อนกลับเมื่อ backtrack)
+      const hadWorkedDate = proctorWorkedDates.get(p.id)?.has(session.date) || false;
+      const hadDateRoom = currentSlot.roomId ? (proctorDateRooms.get(p.id)?.has(session.date) || false) : false;
+      const prevDateRoom = hadDateRoom ? proctorDateRooms.get(p.id).get(session.date) : undefined;
+
       assignedList.push(newAssignment);
       proctorCounts.set(p.id, (proctorCounts.get(p.id) || 0) + 1);
 
@@ -3727,9 +3746,19 @@ function solveSchedule({
       const solved = backtrack(slotIndex + 1);
       if (solved) return true;
 
-      // ถ้าไม่สำเร็จ ย้อน state คืน (undo / pop state)
+      // ถ้าไม่สำเร็จ ย้อน state คืนทั้งหมด (undo / pop state)
       assignedList.pop();
       proctorCounts.set(p.id, (proctorCounts.get(p.id) || 1) - 1);
+      if (!hadWorkedDate) {
+        proctorWorkedDates.get(p.id)?.delete(session.date);
+      }
+      if (currentSlot.roomId) {
+        if (hadDateRoom) {
+          proctorDateRooms.get(p.id)?.set(session.date, prevDateRoom);
+        } else {
+          proctorDateRooms.get(p.id)?.delete(session.date);
+        }
+      }
       if (backtrackCount > maxBacktrack) return false;
     }
 
@@ -3761,10 +3790,10 @@ function solveSchedule({
   const leadFacultyRatio = chiefAssignments.length > 0 ? Number((facultyChiefCount / chiefAssignments.length).toFixed(3)) : 1.0;
 
   // รายการตำแหน่งที่ขาดแคลน (Unfilled Slots)
-  const filledSlotKeys = new Set(assignedList.map(a => `${a.sessionId}_${a.allocationId}_${a.role}`));
+  const slotKeyOf = (s) => `${s.sessionId}_${s.allocationId}_${s.role}_${s.orderIndex || (s.role === 'chief' ? 1 : (s.role === 'reserve' ? 1 : 2))}`;
+  const filledSlotKeys = new Set(assignedList.map(slotKeyOf));
   const unfilledSlots = slots.filter(s => {
-    const key = `${s.sessionId}_${s.allocationId}_${s.role}`;
-    return !filledSlotKeys.has(key);
+    return !filledSlotKeys.has(slotKeyOf(s));
   }).map(s => {
     const sess = sessionMap.get(s.sessionId);
     const rm = roomMap.get(s.roomId);
@@ -4232,7 +4261,7 @@ function exportExcelWorkbook({ assignments, sessions, proctors, rooms, allocatio
       }
     }
     const totalHours = (totalMinutes / 60).toFixed(1);
-    const quota = p.projectQuota || 6;
+    const quota = p.projectQuota ?? 6;
     let loadStatus = 'ปกติ';
     if (pAssigns.length === 0) loadStatus = 'ไม่มีงาน';
     else if (pAssigns.length >= quota) loadStatus = 'เต็มโควต้า';
@@ -4243,7 +4272,7 @@ function exportExcelWorkbook({ assignments, sessions, proctors, rooms, allocatio
       `${p.firstName} ${p.lastName}`,
       p.department,
       p.proctorType === 'faculty' ? 'อาจารย์' : 'เจ้าหน้าที่',
-      p.level === 'chief' ? 'หัวหน้าห้องได้' : 'ผู้ช่วย',
+      (p.level === 'chief' || p.proctorType === 'faculty') ? 'หัวหน้าห้องได้' : 'ผู้ช่วย',
       pAssigns.length,
       quota,
       totalHours,
@@ -4355,7 +4384,7 @@ function downloadFile(content, filename, contentType) {
  * @param {import('../data/models.js').RoomAllocation[]} params.allocations
  * @param {typeof import('../data/settings.js').DEFAULT_SETTINGS} params.settings
  */
-function openPrintableSignoffSheets({ assignments, sessions, proctors, rooms, allocations, settings }) {
+function openPrintableSignoffSheets({ assignments = [], sessions = [], proctors = [], rooms = [], allocations = [], settings }) {
   const sessionMap = new Map(sessions.map(s => [s.id, s]));
   const proctorMap = new Map(proctors.map(p => [p.id, p]));
   const roomMap = new Map(rooms.map(r => [r.id, r]));
@@ -4791,7 +4820,7 @@ function openPersonalDutySheet({ proctor, assignments, sessions, rooms, settings
       <div><strong>ชื่อ - สกุล:</strong> ${proctor.firstName} ${proctor.lastName}</div>
       <div><strong>รหัสผู้คุมสอบ:</strong> ${proctor.id}</div>
       <div><strong>สังกัด / ส่วนงาน:</strong> ${proctor.department || '-'}</div>
-      <div><strong>ประเภท:</strong> ${proctor.role === 'teacher' ? 'อาจารย์ / ผู้คุมหลัก' : 'เจ้าหน้าที่ / ผู้คุมสอบ'}</div>
+      <div><strong>ประเภท:</strong> ${(proctor.proctorType === 'faculty' || proctor.role === 'teacher') ? 'อาจารย์ / ผู้คุมหลัก' : 'เจ้าหน้าที่ / ผู้คุมสอบ'}</div>
       <div><strong>เบอร์โทรศัพท์:</strong> ${proctor.phone || '-'}</div>
       <div><strong>อีเมล:</strong> ${proctor.email || '-'}</div>
     </div>
@@ -5572,9 +5601,7 @@ function renderSwapMemoDocumentHtml(options = {}) {
     settings = null,
     reason = '',
     originalProctorName = ''
-  } = (options && (options.assignments || options.settings))
-    ? { settings: options.settings, swaps: [] }
-    : (options || {});
+  } = options || {};
 
   const escHtml = (val) => String(val ?? '')
     .replace(/&/g, '&amp;')
@@ -5721,7 +5748,12 @@ function renderSwapMemoDocumentHtml(options = {}) {
  */
 function openPrintableSwapMemo(firstArg = {}, secondArg = null, thirdArg = null) {
   let opts = {};
-  if (firstArg && (firstArg.assignments || firstArg.rooms || firstArg.settings)) {
+  const isPositional = Boolean(
+    firstArg
+    && (firstArg.assignments || firstArg.rooms)
+    && !Object.prototype.hasOwnProperty.call(firstArg, 'swaps')
+  );
+  if (isPositional) {
     // Positional call: openPrintableSwapMemo(appState, swaps, docNumber)
     opts = {
       settings: firstArg.settings,
@@ -6497,12 +6529,27 @@ function openPrintableSeatSlips(appState, filterRoomId = null) {
     const floor = r.floor || 1;
     const building = r.building || 'อาคาร 17';
     const buildingFull = building.includes('อาคาร') ? (building.includes('นวัตปัญญา') ? building : `อาคารนวัตปัญญา (${building})`) : `อาคารนวัตปัญญา (อาคาร ${building})`;
-    const accCount = (r.accessibleSeats || []).length;
+    const disabledSet = new Set(r.disabledSeats || []);
+    const accessibleSet = new Set(r.accessibleSeats || []);
+    const orderedUsableDesks = [];
+    if ((r.layoutType === 'trapezoid-rows' || r.layoutType === 'grid-rows' || r.layoutType === 'staggered-rows') && r.rows) {
+      r.rows.forEach(row => {
+        (row.left || []).forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });
+        (row.right || []).forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });
+      });
+    } else if (r.blocks) {
+      r.blocks.forEach(b => {
+        (b.columns || []).forEach(col => {
+          col.forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });
+        });
+      });
+    }
 
     // รันเลขที่นั่งต่อเนื่องบนโต๊ะที่พร้อมใช้จริง เริ่มต้นที่ 1 (หรือเลขเริ่มต้นของห้องนั้น)
     for (let i = 0; i < usableCount; i++) {
       const assignedSeatNum = curStartSeat + i;
-      const isAcc = i < accCount;
+      const deskNum = orderedUsableDesks.length > 0 ? orderedUsableDesks[i] : (i + 1);
+      const isAcc = accessibleSet.has(deskNum) || accessibleSet.has(assignedSeatNum);
       allCards.push({
         seatNum: assignedSeatNum,
         roomCode,
@@ -7411,7 +7458,9 @@ function openPrintableExamineeAttendanceSheet({ appState, session, room = null, 
         const cp = (appState.proctors || []).find(p => p.id === chiefAssign.proctorId);
         if (cp) chiefProctor = `${cp.academicTitle || ''} ${cp.firstName} ${cp.lastName}`.trim();
       }
-      const asstAssigns = assigns.filter(a => a.role === 'assistant');
+      const asstAssigns = assigns
+        .filter(a => a.role === 'proctor' || a.role === 'assistant')
+        .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
       if (asstAssigns.length > 0) {
         asstProctors = asstAssigns.map(aa => {
           const ap = (appState.proctors || []).find(p => p.id === aa.proctorId);
@@ -10672,12 +10721,36 @@ class AppState {
     const otherSlotSnapshot = otherSlotIndex >= 0 ? { ...this.assignments[otherSlotIndex] } : null;
 
     if (otherSlotIndex >= 0) {
-      if (doSwap && previousProctorId) {
-        // สลับตัว! เอาคนเดิมไปใส่ตำแหน่งอื่นแทน
-        this.assignments[otherSlotIndex].proctorId = previousProctorId;
-        this.assignments[otherSlotIndex].status = 'confirmed';
-        this.assignments[otherSlotIndex].source = 'manual';
-        this.assignments[otherSlotIndex].reason = `สลับตัวกับ ${proctorId}`;
+      const otherSlot = this.assignments[otherSlotIndex];
+      const prevProctor = previousProctorId ? this.proctors.find(p => p.id === previousProctorId) : null;
+      const canPrevTakeOther = Boolean(
+        doSwap && previousProctorId && prevProctor && (
+          otherSlot.role !== 'chief' || prevProctor.level === 'chief' || prevProctor.proctorType === 'faculty'
+        )
+      );
+      if (canPrevTakeOther) {
+        const sessionMap = new Map(this.sessions.map(s => [s.id, s]));
+        const proctorMap = new Map(this.proctors.map(p => [p.id, p]));
+        const tempAssigns = this.assignments.filter((_, idx) => idx !== existingInSlotIndex && idx !== otherSlotIndex);
+        const swapCheck = canProctorTakeSlot({
+          proctorId: previousProctorId,
+          sessionId: otherSlot.sessionId,
+          allocationId: otherSlot.allocationId,
+          role: otherSlot.role,
+          currentAssignments: tempAssigns,
+          sessionMap,
+          proctorMap,
+          unavailabilities: this.unavailabilities,
+          settings: this.settings
+        });
+        if (swapCheck.allowed) {
+          this.assignments[otherSlotIndex].proctorId = previousProctorId;
+          this.assignments[otherSlotIndex].status = 'confirmed';
+          this.assignments[otherSlotIndex].source = 'manual';
+          this.assignments[otherSlotIndex].reason = `สลับตัวกับ ${proctorId}`;
+        } else {
+          this.assignments.splice(otherSlotIndex, 1);
+        }
       } else {
         // นำออกจากตำแหน่งเดิม
         this.assignments.splice(otherSlotIndex, 1);
@@ -10781,6 +10854,9 @@ class AppState {
     } else {
       targetAssign = this.assignments.find(a => {
         if (targetRole === 'reserve') {
+          if (targetOrderIndex != null) {
+            return a.sessionId === targetSessionId && a.role === 'reserve' && (a.orderIndex || 1) === targetOrderIndex;
+          }
           return a.sessionId === targetSessionId && a.allocationId === targetAllocId && a.role === 'reserve';
         }
         return a.allocationId === targetAllocId && a.role === targetRole && (a.orderIndex || (targetRole === 'chief' ? 1 : 2)) === targetOrderIndex;
@@ -11017,7 +11093,7 @@ class AppState {
             firstName: staff.firstName || '',
             lastName: staff.lastName || '',
             proctorType: staff.proctorType || (isFaculty ? 'faculty' : 'staff'),
-            level: staff.level || (staff.academicTitle?.includes('ศาสตราจารย์') ? 'ชำนาญการพิเศษ' : 'ปฏิบัติการ'),
+            level: (staff.level === 'chief' || staff.level === 'standard') ? staff.level : (isFaculty ? 'chief' : 'standard'),
             seniorityRank: staff.seniorityRank || (staff.academicTitle?.includes('ศ.') || staff.academicTitle?.includes('รศ.') ? 1 : staff.academicTitle?.includes('ผศ.') ? 2 : 3),
             department: staff.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
             unit: staff.unit || staff.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
@@ -12432,7 +12508,7 @@ class AppState {
       const citMid = String(100000000 + (citSeed * 179 + 4321)).slice(-9);
       const citizenId = `1-3199-${citMid.slice(0, 5)}-${citMid.slice(5, 7)}-${(citSeed % 9) + 1}`;
 
-      const slot = availableSlots[i] || seatSlots[i] || null;
+      const slot = availableSlots[i] || null;
 
       newExaminees.push({
         id,
@@ -12647,12 +12723,47 @@ class AppState {
     // หา assignments ทั้งหมดของคนนี้ในรอบดังกล่าว
     const targetAssigns = this.assignments.filter(a => a.sessionId === sessionId && a.proctorId === proctorId);
 
-    for (const target of targetAssigns) {
-      // บันทึก unavailability เพิ่มเติมอัตโนมัติ
-      const session = this.sessions.find(s => s.id === sessionId);
+    const sessionMap = new Map(this.sessions.map(s => [s.id, s]));
+    const proctorMap = new Map(this.proctors.map(p => [p.id, p]));
+
+    for (let tIdx = 0; tIdx < targetAssigns.length; tIdx++) {
+      const target = targetAssigns[tIdx];
+      const origRole = target.role;
+      const repProctor = proctorMap.get(replacementProctorId);
+      const repIsChief = Boolean(repProctor && (repProctor.level === 'chief' || repProctor.proctorType === 'faculty'));
+
+      // หาคู่ร่วมห้องที่เป็น Chief ได้ล่วงหน้า (สำหรับกรณีต้องสลับตำแหน่งแทน)
+      const qualifiedPartner = (target.role === 'chief' && !repIsChief && target.allocationId)
+        ? this.assignments.find(a => {
+            if (a.id === target.id || a.allocationId !== target.allocationId || a.role === 'reserve') return false;
+            const pp = proctorMap.get(a.proctorId);
+            return pp && (pp.level === 'chief' || pp.proctorType === 'faculty');
+          })
+        : null;
+
+      // ตรวจสอบสิทธิ์ผู้มาแทนด้วย canProctorTakeSlot ก่อนแทนที่จริง
+      const roleForCheck = (target.role === 'chief' && !repIsChief && qualifiedPartner) ? 'proctor' : target.role;
+      const otherAssigns = this.assignments.filter(a => a.id !== target.id);
+      const canTake = canProctorTakeSlot({
+        proctorId: replacementProctorId,
+        sessionId,
+        allocationId: target.allocationId,
+        role: roleForCheck,
+        currentAssignments: otherAssigns,
+        sessionMap,
+        proctorMap,
+        unavailabilities: this.unavailabilities,
+        settings: this.settings
+      });
+      if (!canTake.allowed) {
+        continue;
+      }
+
+      // บันทึก unavailability เพิ่มเติมอัตโนมัติ (สร้าง ID ไม่ซ้ำกันในลูป)
+      const session = sessionMap.get(sessionId);
       if (session) {
         this.unavailabilities.push({
-          id: `U_SUDDEN_${Date.now()}`,
+          id: `U_SUDDEN_${Date.now()}_${tIdx}_${Math.random().toString(36).slice(2, 6)}`,
           proctorId,
           startTime: session.startTime,
           endTime: session.endTime,
@@ -12666,21 +12777,12 @@ class AppState {
       target.reason = `เข้าปฏิบัติหน้าที่แทน ${proctorId} เนื่องจากลากะทันหัน (${reason || 'เหตุจำเป็น'})`;
 
       // หากตำแหน่งเดิมเป็นหัวหน้าห้อง (chief) แต่ตัวแทนไม่ใช่ระดับ Chief/อาจารย์ ให้เลื่อนอาจารย์ร่วมห้องขึ้นมาเป็นหัวหน้าห้องแทนอัตโนมัติ
-      const repProctor = this.proctors.find(p => p.id === replacementProctorId);
-      const repIsChief = repProctor && (repProctor.level === 'chief' || repProctor.proctorType === 'faculty');
-      if (target.role === 'chief' && !repIsChief && target.allocationId) {
-        const qualifiedPartner = this.assignments.find(a => {
-          if (a.id === target.id || a.allocationId !== target.allocationId || a.role === 'reserve') return false;
-          const pp = this.proctors.find(p => p.id === a.proctorId);
-          return pp && (pp.level === 'chief' || pp.proctorType === 'faculty');
-        });
-        if (qualifiedPartner) {
-          const origPartnerOrder = qualifiedPartner.orderIndex || 2;
-          qualifiedPartner.role = 'chief';
-          qualifiedPartner.orderIndex = 1;
-          target.role = 'proctor';
-          target.orderIndex = origPartnerOrder;
-        }
+      if (target.role === 'chief' && !repIsChief && qualifiedPartner) {
+        const origPartnerOrder = qualifiedPartner.orderIndex || 2;
+        qualifiedPartner.role = 'chief';
+        qualifiedPartner.orderIndex = 1;
+        target.role = 'proctor';
+        target.orderIndex = origPartnerOrder;
       }
 
       this.recordPendingSwap({
@@ -12690,7 +12792,7 @@ class AppState {
         toProctorId: replacementProctorId,
         fromRoomId: target.roomId,
         toRoomId: target.roomId,
-        fromRole: target.role,
+        fromRole: origRole,
         toRole: target.role,
         reason: `ลากะทันหัน: ${reason || 'เหตุจำเป็น'}`
       });
@@ -12744,16 +12846,15 @@ class AppState {
 
     if (!verA || !verB) return null;
 
+    const verKey = (a) => `${a.sessionId}_${a.roomId || 'reserve'}_${a.role}_${a.orderIndex || (a.role === 'chief' ? 1 : (a.role === 'reserve' ? 1 : 2))}`;
     const mapA = new Map();
     for (const a of verA.assignments) {
-      const key = `${a.sessionId}_${a.roomId || 'reserve'}_${a.role}`;
-      mapA.set(key, a);
+      mapA.set(verKey(a), a);
     }
 
     const mapB = new Map();
     for (const b of verB.assignments) {
-      const key = `${b.sessionId}_${b.roomId || 'reserve'}_${b.role}`;
-      mapB.set(key, b);
+      mapB.set(verKey(b), b);
     }
 
     const allKeys = new Set([...mapA.keys(), ...mapB.keys()]);
@@ -15877,8 +15978,16 @@ function renderPullStaffModal(appState, view) {
     currentProctorsMap.set(String(p.id), p.pool || 'core');
   });
 
+  const escapeAttr = (val) => String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const visibleStaff = filteredStaff.slice(0, 150);
   const selectedCount = view.pullStaffSelectedIds.size;
-  const isAllSelected = filteredStaff.length > 0 && filteredStaff.every(s => view.pullStaffSelectedIds.has(String(s.id)));
+  const isAllSelected = visibleStaff.length > 0 && visibleStaff.every(s => view.pullStaffSelectedIds.has(String(s.id)));
 
   return `
     <div class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(2px); padding: 16px;">
@@ -15906,7 +16015,7 @@ function renderPullStaffModal(appState, view) {
               <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; display: inline-flex;">
                 ${icon('search', 16)}
               </span>
-              <input type="text" id="pull-staff-search" value="${view.pullStaffSearchQuery || ''}" placeholder="ค้นหาชื่อ-สกุล, ตำแหน่ง, รหัสผู้ใช้, หรือสังกัด..." style="width: 100%; box-sizing: border-box; padding: 9px 12px 9px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13.5px; outline: none; font-family: inherit;">
+              <input type="text" id="pull-staff-search" value="${escapeAttr(view.pullStaffSearchQuery || '')}" placeholder="ค้นหาชื่อ-สกุล, ตำแหน่ง, รหัสผู้ใช้, หรือสังกัด..." style="width: 100%; box-sizing: border-box; padding: 9px 12px 9px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13.5px; outline: none; font-family: inherit;">
             </div>
             <button id="btn-pull-sso-sync" type="button" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;" title="ดึงข้อมูลอัปเดตล่าสุดจาก BRU SSO">
               <span id="sso-sync-icon" style="display: inline-flex;">${icon('refresh-cw', 14)}</span> ซิงค์ SSO
@@ -16475,10 +16584,10 @@ function attachLoginModalEvents(root, appState, view) {
           ...data.user,
           profile: data.profile || null
         };
-        appState.setCurrentUser(userSession);
         view.activeModal = null;
         view.loginMode = 'teacher';
         view.currentTab = userSession.role === 'admin' ? 'dashboard' : 'my-profile';
+        appState.setCurrentUser(userSession);
         view.showToast(`ยินดีต้อนรับ ${userSession.name}`, 'success');
         view.render();
       } catch (err) {
@@ -20000,15 +20109,15 @@ class AppView {
         <!-- Main Quota Table -->
         <div class="card" id="proctor-quota-table-card">
           <div class="card-body" style="padding: 0; overflow-x: auto;">
-            <table class="data-table pool-quota-table" style="width: 100%; min-width: 1060px; table-layout: fixed; border-collapse: collapse; font-size: 13px;">
+            <table class="data-table pool-quota-table" style="width: 100%; min-width: 1140px; table-layout: fixed; border-collapse: collapse; font-size: 13px;">
               <colgroup>
-                <col style="width: 58px;">
-                <col>
-                <col style="width: 170px;">
-                <col style="width: 152px;">
-                <col style="width: 280px;">
-                <col style="width: 205px;">
-                <col style="width: 124px;">
+                <col style="width: 56px;">
+                <col style="width: 260px;">
+                <col style="width: 138px;">
+                <col style="width: 132px;">
+                <col style="width: 260px;">
+                <col style="width: 184px;">
+                <col style="width: 110px;">
               </colgroup>
               <thead>
                 <tr style="background: var(--bg-surface-elevated, #f8fafc); border-bottom: 2px solid var(--border-subtle); text-align: left;">
@@ -26328,6 +26437,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           sessions: appState.sessions,
           proctors: appState.proctors,
           rooms: appState.rooms,
+          allocations: appState.allocations,
           settings: appState.settings
         });
       });
@@ -26336,10 +26446,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const hubPrintSwapMemo = this.root.querySelector('#btn-hub-print-swap-memo');
     if (hubPrintSwapMemo) {
       hubPrintSwapMemo.addEventListener('click', () => {
-        const latestDoc = appState.swapDocuments && appState.swapDocuments.length > 0
-          ? appState.swapDocuments[appState.swapDocuments.length - 1]
+        const latestDoc = appState.swapDocHistory && appState.swapDocHistory.length > 0
+          ? appState.swapDocHistory[0]
           : null;
-        openPrintableSwapMemo(appState, latestDoc?.swaps || appState.pendingSwaps, latestDoc?.docNumber || 'มอ.บร. 017/2569');
+        openPrintableSwapMemo({
+          swaps: latestDoc?.swaps || appState.pendingSwaps || [],
+          docNumber: latestDoc?.docNumber || appState.getNextSwapDocNumber?.() || 'อว 0624.๘/752',
+          issuedDate: latestDoc?.issuedAt || new Date().toISOString(),
+          note: latestDoc?.note || '',
+          settings: appState.settings
+        });
       });
     }
 
@@ -28068,6 +28184,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const gotoScheduler = this.root.querySelector('#btn-goto-scheduler');
     if (gotoScheduler) gotoScheduler.addEventListener('click', () => this.setTab('scheduler'));
 
+    const gotoSchedulerFull = this.root.querySelector('#btn-go-scheduler-full');
+    if (gotoSchedulerFull) gotoSchedulerFull.addEventListener('click', () => this.setTab('scheduler'));
+
     // คลิกที่ 4 การ์ดสถิติหน้าแดชบอร์ด (Dashboard KPI Cards)
     const cardKpiRooms = this.root.querySelector('[data-action="view-kpi-rooms"]');
     if (cardKpiRooms) {
@@ -28650,7 +28769,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const openSwapMemoSwapsBtn = this.root.querySelector('#btn-open-swap-memo-swaps, #btn-issue-swap-doc-swaps');
     if (openSwapMemoSwapsBtn) {
       openSwapMemoSwapsBtn.addEventListener('click', () => {
-        this.activeModal = { type: 'swap-memo-preview' };
+        this.activeModal = { type: 'swap-document', data: { mode: 'pending', note: '' } };
         this.render();
       });
     }
@@ -28667,14 +28786,28 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     if (printSwapMemoDocBtn) {
       printSwapMemoDocBtn.addEventListener('click', () => {
         const latestDoc = (appState.swapDocHistory && appState.swapDocHistory.length > 0) ? appState.swapDocHistory[0] : null;
-        openPrintableSwapMemo(appState, latestDoc?.swaps || appState.pendingSwaps, latestDoc?.docNumber || 'มอ.บร. 017/2569');
+        openPrintableSwapMemo({
+          swaps: latestDoc?.swaps || appState.pendingSwaps || [],
+          docNumber: latestDoc?.docNumber || appState.getNextSwapDocNumber?.() || 'อว 0624.๘/752',
+          issuedDate: latestDoc?.issuedAt || new Date().toISOString(),
+          note: latestDoc?.note || '',
+          settings: appState.settings
+        });
       });
     }
 
     const viewSwapHistoryDocBtn = this.root.querySelector('#btn-view-swap-history-doc');
     if (viewSwapHistoryDocBtn) {
       viewSwapHistoryDocBtn.addEventListener('click', () => {
-        this.activeModal = { type: 'swap-memo-history' };
+        const lastDoc = appState.swapDocHistory?.[0];
+        if (!lastDoc) {
+          this.showToast('ยังไม่มีประวัติการออกเอกสารบันทึกข้อความสลับตัว', 'info');
+          return;
+        }
+        this.activeModal = {
+          type: 'swap-document',
+          data: { mode: 'history', docId: lastDoc.id, doc: lastDoc }
+        };
         this.render();
       });
     }
@@ -30850,7 +30983,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           }
         });
 
-        appState.saveState();
+        appState.notify();
         this.activeModal = null;
         this.showToast(`นำเข้าข้อมูลบุคลากรสำเร็จ ${imported} ท่าน`, 'success');
         this.render();

@@ -3539,15 +3539,15 @@ export class AppView {
         <!-- Main Quota Table -->
         <div class="card" id="proctor-quota-table-card">
           <div class="card-body" style="padding: 0; overflow-x: auto;">
-            <table class="data-table pool-quota-table" style="width: 100%; min-width: 1060px; table-layout: fixed; border-collapse: collapse; font-size: 13px;">
+            <table class="data-table pool-quota-table" style="width: 100%; min-width: 1140px; table-layout: fixed; border-collapse: collapse; font-size: 13px;">
               <colgroup>
-                <col style="width: 58px;">
-                <col>
-                <col style="width: 170px;">
-                <col style="width: 152px;">
-                <col style="width: 280px;">
-                <col style="width: 205px;">
-                <col style="width: 124px;">
+                <col style="width: 56px;">
+                <col style="width: 260px;">
+                <col style="width: 138px;">
+                <col style="width: 132px;">
+                <col style="width: 260px;">
+                <col style="width: 184px;">
+                <col style="width: 110px;">
               </colgroup>
               <thead>
                 <tr style="background: var(--bg-surface-elevated, #f8fafc); border-bottom: 2px solid var(--border-subtle); text-align: left;">
@@ -9867,6 +9867,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           sessions: appState.sessions,
           proctors: appState.proctors,
           rooms: appState.rooms,
+          allocations: appState.allocations,
           settings: appState.settings
         });
       });
@@ -9875,10 +9876,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const hubPrintSwapMemo = this.root.querySelector('#btn-hub-print-swap-memo');
     if (hubPrintSwapMemo) {
       hubPrintSwapMemo.addEventListener('click', () => {
-        const latestDoc = appState.swapDocuments && appState.swapDocuments.length > 0
-          ? appState.swapDocuments[appState.swapDocuments.length - 1]
+        const latestDoc = appState.swapDocHistory && appState.swapDocHistory.length > 0
+          ? appState.swapDocHistory[0]
           : null;
-        openPrintableSwapMemo(appState, latestDoc?.swaps || appState.pendingSwaps, latestDoc?.docNumber || 'มอ.บร. 017/2569');
+        openPrintableSwapMemo({
+          swaps: latestDoc?.swaps || appState.pendingSwaps || [],
+          docNumber: latestDoc?.docNumber || appState.getNextSwapDocNumber?.() || 'อว 0624.๘/752',
+          issuedDate: latestDoc?.issuedAt || new Date().toISOString(),
+          note: latestDoc?.note || '',
+          settings: appState.settings
+        });
       });
     }
 
@@ -11607,6 +11614,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const gotoScheduler = this.root.querySelector('#btn-goto-scheduler');
     if (gotoScheduler) gotoScheduler.addEventListener('click', () => this.setTab('scheduler'));
 
+    const gotoSchedulerFull = this.root.querySelector('#btn-go-scheduler-full');
+    if (gotoSchedulerFull) gotoSchedulerFull.addEventListener('click', () => this.setTab('scheduler'));
+
     // คลิกที่ 4 การ์ดสถิติหน้าแดชบอร์ด (Dashboard KPI Cards)
     const cardKpiRooms = this.root.querySelector('[data-action="view-kpi-rooms"]');
     if (cardKpiRooms) {
@@ -12189,7 +12199,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const openSwapMemoSwapsBtn = this.root.querySelector('#btn-open-swap-memo-swaps, #btn-issue-swap-doc-swaps');
     if (openSwapMemoSwapsBtn) {
       openSwapMemoSwapsBtn.addEventListener('click', () => {
-        this.activeModal = { type: 'swap-memo-preview' };
+        this.activeModal = { type: 'swap-document', data: { mode: 'pending', note: '' } };
         this.render();
       });
     }
@@ -12206,14 +12216,28 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     if (printSwapMemoDocBtn) {
       printSwapMemoDocBtn.addEventListener('click', () => {
         const latestDoc = (appState.swapDocHistory && appState.swapDocHistory.length > 0) ? appState.swapDocHistory[0] : null;
-        openPrintableSwapMemo(appState, latestDoc?.swaps || appState.pendingSwaps, latestDoc?.docNumber || 'มอ.บร. 017/2569');
+        openPrintableSwapMemo({
+          swaps: latestDoc?.swaps || appState.pendingSwaps || [],
+          docNumber: latestDoc?.docNumber || appState.getNextSwapDocNumber?.() || 'อว 0624.๘/752',
+          issuedDate: latestDoc?.issuedAt || new Date().toISOString(),
+          note: latestDoc?.note || '',
+          settings: appState.settings
+        });
       });
     }
 
     const viewSwapHistoryDocBtn = this.root.querySelector('#btn-view-swap-history-doc');
     if (viewSwapHistoryDocBtn) {
       viewSwapHistoryDocBtn.addEventListener('click', () => {
-        this.activeModal = { type: 'swap-memo-history' };
+        const lastDoc = appState.swapDocHistory?.[0];
+        if (!lastDoc) {
+          this.showToast('ยังไม่มีประวัติการออกเอกสารบันทึกข้อความสลับตัว', 'info');
+          return;
+        }
+        this.activeModal = {
+          type: 'swap-document',
+          data: { mode: 'history', docId: lastDoc.id, doc: lastDoc }
+        };
         this.render();
       });
     }
@@ -14389,7 +14413,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           }
         });
 
-        appState.saveState();
+        appState.notify();
         this.activeModal = null;
         this.showToast(`นำเข้าข้อมูลบุคลากรสำเร็จ ${imported} ท่าน`, 'success');
         this.render();

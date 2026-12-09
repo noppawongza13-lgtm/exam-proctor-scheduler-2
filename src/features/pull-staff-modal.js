@@ -31,8 +31,16 @@ export function renderPullStaffModal(appState, view) {
     currentProctorsMap.set(String(p.id), p.pool || 'core');
   });
 
+  const escapeAttr = (val) => String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const visibleStaff = filteredStaff.slice(0, 150);
   const selectedCount = view.pullStaffSelectedIds.size;
-  const isAllSelected = filteredStaff.length > 0 && filteredStaff.every(s => view.pullStaffSelectedIds.has(String(s.id)));
+  const isAllSelected = visibleStaff.length > 0 && visibleStaff.every(s => view.pullStaffSelectedIds.has(String(s.id)));
 
   return `
     <div class="modal-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(2px); padding: 16px;">
@@ -60,7 +68,7 @@ export function renderPullStaffModal(appState, view) {
               <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; display: inline-flex;">
                 ${icon('search', 16)}
               </span>
-              <input type="text" id="pull-staff-search" value="${view.pullStaffSearchQuery || ''}" placeholder="ค้นหาชื่อ-สกุล, ตำแหน่ง, รหัสผู้ใช้, หรือสังกัด..." style="width: 100%; box-sizing: border-box; padding: 9px 12px 9px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13.5px; outline: none; font-family: inherit;">
+              <input type="text" id="pull-staff-search" value="${escapeAttr(view.pullStaffSearchQuery || '')}" placeholder="ค้นหาชื่อ-สกุล, ตำแหน่ง, รหัสผู้ใช้, หรือสังกัด..." style="width: 100%; box-sizing: border-box; padding: 9px 12px 9px 36px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13.5px; outline: none; font-family: inherit;">
             </div>
             <button id="btn-pull-sso-sync" type="button" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; font-weight: 600; color: #374151; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;" title="ดึงข้อมูลอัปเดตล่าสุดจาก BRU SSO">
               <span id="sso-sync-icon" style="display: inline-flex;">${icon('refresh-cw', 14)}</span> ซิงค์ SSO

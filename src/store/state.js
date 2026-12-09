@@ -1457,12 +1457,36 @@ export class AppState {
     const otherSlotSnapshot = otherSlotIndex >= 0 ? { ...this.assignments[otherSlotIndex] } : null;
 
     if (otherSlotIndex >= 0) {
-      if (doSwap && previousProctorId) {
-        // สลับตัว! เอาคนเดิมไปใส่ตำแหน่งอื่นแทน
-        this.assignments[otherSlotIndex].proctorId = previousProctorId;
-        this.assignments[otherSlotIndex].status = 'confirmed';
-        this.assignments[otherSlotIndex].source = 'manual';
-        this.assignments[otherSlotIndex].reason = `สลับตัวกับ ${proctorId}`;
+      const otherSlot = this.assignments[otherSlotIndex];
+      const prevProctor = previousProctorId ? this.proctors.find(p => p.id === previousProctorId) : null;
+      const canPrevTakeOther = Boolean(
+        doSwap && previousProctorId && prevProctor && (
+          otherSlot.role !== 'chief' || prevProctor.level === 'chief' || prevProctor.proctorType === 'faculty'
+        )
+      );
+      if (canPrevTakeOther) {
+        const sessionMap = new Map(this.sessions.map(s => [s.id, s]));
+        const proctorMap = new Map(this.proctors.map(p => [p.id, p]));
+        const tempAssigns = this.assignments.filter((_, idx) => idx !== existingInSlotIndex && idx !== otherSlotIndex);
+        const swapCheck = canProctorTakeSlot({
+          proctorId: previousProctorId,
+          sessionId: otherSlot.sessionId,
+          allocationId: otherSlot.allocationId,
+          role: otherSlot.role,
+          currentAssignments: tempAssigns,
+          sessionMap,
+          proctorMap,
+          unavailabilities: this.unavailabilities,
+          settings: this.settings
+        });
+        if (swapCheck.allowed) {
+          this.assignments[otherSlotIndex].proctorId = previousProctorId;
+          this.assignments[otherSlotIndex].status = 'confirmed';
+          this.assignments[otherSlotIndex].source = 'manual';
+          this.assignments[otherSlotIndex].reason = `สลับตัวกับ ${proctorId}`;
+        } else {
+          this.assignments.splice(otherSlotIndex, 1);
+        }
       } else {
         // นำออกจากตำแหน่งเดิม
         this.assignments.splice(otherSlotIndex, 1);
@@ -1566,6 +1590,9 @@ export class AppState {
     } else {
       targetAssign = this.assignments.find(a => {
         if (targetRole === 'reserve') {
+          if (targetOrderIndex != null) {
+            return a.sessionId === targetSessionId && a.role === 'reserve' && (a.orderIndex || 1) === targetOrderIndex;
+          }
           return a.sessionId === targetSessionId && a.allocationId === targetAllocId && a.role === 'reserve';
         }
         return a.allocationId === targetAllocId && a.role === targetRole && (a.orderIndex || (targetRole === 'chief' ? 1 : 2)) === targetOrderIndex;
@@ -1802,7 +1829,7 @@ export class AppState {
             firstName: staff.firstName || '',
             lastName: staff.lastName || '',
             proctorType: staff.proctorType || (isFaculty ? 'faculty' : 'staff'),
-            level: staff.level || (staff.academicTitle?.includes('ศาสตราจารย์') ? 'ชำนาญการพิเศษ' : 'ปฏิบัติการ'),
+            level: (staff.level === 'chief' || staff.level === 'standard') ? staff.level : (isFaculty ? 'chief' : 'standard'),
             seniorityRank: staff.seniorityRank || (staff.academicTitle?.includes('ศ.') || staff.academicTitle?.includes('รศ.') ? 1 : staff.academicTitle?.includes('ผศ.') ? 2 : 3),
             department: staff.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
             unit: staff.unit || staff.department || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
@@ -3217,7 +3244,7 @@ export class AppState {
       const citMid = String(100000000 + (citSeed * 179 + 4321)).slice(-9);
       const citizenId = `1-3199-${citMid.slice(0, 5)}-${citMid.slice(5, 7)}-${(citSeed % 9) + 1}`;
 
-      const slot = availableSlots[i] || seatSlots[i] || null;
+      const slot = availableSlots[i] || null;
 
       newExaminees.push({
         id,
@@ -3432,12 +3459,47 @@ export class AppState {
     // หา assignments ทั้งหมดของคนนี้ในรอบดังกล่าว
     const targetAssigns = this.assignments.filter(a => a.sessionId === sessionId && a.proctorId === proctorId);
 
-    for (const target of targetAssigns) {
-      // บันทึก unavailability เพิ่มเติมอัตโนมัติ
-      const session = this.sessions.find(s => s.id === sessionId);
+    const sessionMap = new Map(this.sessions.map(s => [s.id, s]));
+    const proctorMap = new Map(this.proctors.map(p => [p.id, p]));
+
+    for (let tIdx = 0; tIdx < targetAssigns.length; tIdx++) {
+      const target = targetAssigns[tIdx];
+      const origRole = target.role;
+      const repProctor = proctorMap.get(replacementProctorId);
+      const repIsChief = Boolean(repProctor && (repProctor.level === 'chief' || repProctor.proctorType === 'faculty'));
+
+      // หาคู่ร่วมห้องที่เป็น Chief ได้ล่วงหน้า (สำหรับกรณีต้องสลับตำแหน่งแทน)
+      const qualifiedPartner = (target.role === 'chief' && !repIsChief && target.allocationId)
+        ? this.assignments.find(a => {
+            if (a.id === target.id || a.allocationId !== target.allocationId || a.role === 'reserve') return false;
+            const pp = proctorMap.get(a.proctorId);
+            return pp && (pp.level === 'chief' || pp.proctorType === 'faculty');
+          })
+        : null;
+
+      // ตรวจสอบสิทธิ์ผู้มาแทนด้วย canProctorTakeSlot ก่อนแทนที่จริง
+      const roleForCheck = (target.role === 'chief' && !repIsChief && qualifiedPartner) ? 'proctor' : target.role;
+      const otherAssigns = this.assignments.filter(a => a.id !== target.id);
+      const canTake = canProctorTakeSlot({
+        proctorId: replacementProctorId,
+        sessionId,
+        allocationId: target.allocationId,
+        role: roleForCheck,
+        currentAssignments: otherAssigns,
+        sessionMap,
+        proctorMap,
+        unavailabilities: this.unavailabilities,
+        settings: this.settings
+      });
+      if (!canTake.allowed) {
+        continue;
+      }
+
+      // บันทึก unavailability เพิ่มเติมอัตโนมัติ (สร้าง ID ไม่ซ้ำกันในลูป)
+      const session = sessionMap.get(sessionId);
       if (session) {
         this.unavailabilities.push({
-          id: `U_SUDDEN_${Date.now()}`,
+          id: `U_SUDDEN_${Date.now()}_${tIdx}_${Math.random().toString(36).slice(2, 6)}`,
           proctorId,
           startTime: session.startTime,
           endTime: session.endTime,
@@ -3451,21 +3513,12 @@ export class AppState {
       target.reason = `เข้าปฏิบัติหน้าที่แทน ${proctorId} เนื่องจากลากะทันหัน (${reason || 'เหตุจำเป็น'})`;
 
       // หากตำแหน่งเดิมเป็นหัวหน้าห้อง (chief) แต่ตัวแทนไม่ใช่ระดับ Chief/อาจารย์ ให้เลื่อนอาจารย์ร่วมห้องขึ้นมาเป็นหัวหน้าห้องแทนอัตโนมัติ
-      const repProctor = this.proctors.find(p => p.id === replacementProctorId);
-      const repIsChief = repProctor && (repProctor.level === 'chief' || repProctor.proctorType === 'faculty');
-      if (target.role === 'chief' && !repIsChief && target.allocationId) {
-        const qualifiedPartner = this.assignments.find(a => {
-          if (a.id === target.id || a.allocationId !== target.allocationId || a.role === 'reserve') return false;
-          const pp = this.proctors.find(p => p.id === a.proctorId);
-          return pp && (pp.level === 'chief' || pp.proctorType === 'faculty');
-        });
-        if (qualifiedPartner) {
-          const origPartnerOrder = qualifiedPartner.orderIndex || 2;
-          qualifiedPartner.role = 'chief';
-          qualifiedPartner.orderIndex = 1;
-          target.role = 'proctor';
-          target.orderIndex = origPartnerOrder;
-        }
+      if (target.role === 'chief' && !repIsChief && qualifiedPartner) {
+        const origPartnerOrder = qualifiedPartner.orderIndex || 2;
+        qualifiedPartner.role = 'chief';
+        qualifiedPartner.orderIndex = 1;
+        target.role = 'proctor';
+        target.orderIndex = origPartnerOrder;
       }
 
       this.recordPendingSwap({
@@ -3475,7 +3528,7 @@ export class AppState {
         toProctorId: replacementProctorId,
         fromRoomId: target.roomId,
         toRoomId: target.roomId,
-        fromRole: target.role,
+        fromRole: origRole,
         toRole: target.role,
         reason: `ลากะทันหัน: ${reason || 'เหตุจำเป็น'}`
       });
@@ -3529,16 +3582,15 @@ export class AppState {
 
     if (!verA || !verB) return null;
 
+    const verKey = (a) => `${a.sessionId}_${a.roomId || 'reserve'}_${a.role}_${a.orderIndex || (a.role === 'chief' ? 1 : (a.role === 'reserve' ? 1 : 2))}`;
     const mapA = new Map();
     for (const a of verA.assignments) {
-      const key = `${a.sessionId}_${a.roomId || 'reserve'}_${a.role}`;
-      mapA.set(key, a);
+      mapA.set(verKey(a), a);
     }
 
     const mapB = new Map();
     for (const b of verB.assignments) {
-      const key = `${b.sessionId}_${b.roomId || 'reserve'}_${b.role}`;
-      mapB.set(key, b);
+      mapB.set(verKey(b), b);
     }
 
     const allKeys = new Set([...mapA.keys(), ...mapB.keys()]);

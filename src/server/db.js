@@ -167,6 +167,17 @@ export async function deleteMasterPersonnel(id) {
   return true;
 }
 
+export async function getAppStateUpdatedAt() {
+  if (!isPostgresHealthy) return 0;
+  try {
+    const res = await pool.query("SELECT updated_at FROM app_state WHERE id = 'current';");
+    if (res.rows.length > 0 && res.rows[0].updated_at != null) {
+      return Number(res.rows[0].updated_at) || 0;
+    }
+  } catch (e) {}
+  return 0;
+}
+
 /**
  * Get the current app state from PostgreSQL or fallback to file
  */
@@ -262,9 +273,12 @@ export async function saveAppState(stateObj, fallbackFilePath) {
 async function syncNormalizedEntities(state) {
   if (!isPostgresHealthy) return;
 
-  // Sync proctors
+  // 1. Sync proctors
   if (Array.isArray(state.proctors) && state.proctors.length > 0) {
+    const activeIds = [];
     for (const p of state.proctors) {
+      if (!p || !p.id) continue;
+      activeIds.push(String(p.id));
       await pool.query(
         `INSERT INTO proctors (
           id, academic_title, first_name, last_name, proctor_type, level,
@@ -275,6 +289,10 @@ async function syncNormalizedEntities(state) {
           academic_title = EXCLUDED.academic_title,
           first_name = EXCLUDED.first_name,
           last_name = EXCLUDED.last_name,
+          proctor_type = EXCLUDED.proctor_type,
+          level = EXCLUDED.level,
+          seniority_rank = EXCLUDED.seniority_rank,
+          department = EXCLUDED.department,
           unit = EXCLUDED.unit,
           sub_unit = EXCLUDED.sub_unit,
           email = EXCLUDED.email,
@@ -283,17 +301,114 @@ async function syncNormalizedEntities(state) {
           daily_quota = EXCLUDED.daily_quota,
           max_hours = EXCLUDED.max_hours,
           is_active = EXCLUDED.is_active,
-          proctor_type = EXCLUDED.proctor_type,
-          seniority_rank = EXCLUDED.seniority_rank,
+          position = EXCLUDED.position,
+          system_role = EXCLUDED.system_role,
           raw_data = EXCLUDED.raw_data,
           updated_at = NOW();`,
         [
-          p.id, p.academicTitle || '', p.firstName, p.lastName, p.proctorType || '', p.level || '',
-          p.seniorityRank || 99, p.department || '', p.unit || '', p.subUnit || '', p.email || '', p.phone || '',
-          p.projectQuota || 6, p.dailyQuota || 2, p.maxHours || 8, p.isActive !== false, p.position || '', p.systemRole || 'proctor',
+          p.id, p.academicTitle || '', p.firstName || '', p.lastName || '', p.proctorType || '', p.level || '',
+          p.seniorityRank ?? 99, p.department || '', p.unit || '', p.subUnit || '', p.email || '', p.phone || '',
+          p.projectQuota ?? 6, p.dailyQuota ?? 2, p.maxHours ?? 8, p.isActive !== false, p.position || '', p.systemRole || 'proctor',
           JSON.stringify(p)
         ]
       );
+    }
+    if (activeIds.length > 0) {
+      await pool.query('DELETE FROM proctors WHERE NOT (id = ANY($1::text[]))', [activeIds]);
+    }
+  }
+
+  // 2. Sync rooms
+  if (Array.isArray(state.rooms) && state.rooms.length > 0) {
+    for (const r of state.rooms) {
+      if (!r || !r.id) continue;
+      await pool.query(
+        `INSERT INTO rooms (
+          id, room_number, room_code, official_name, name, building, floor,
+          capacity, seat_start, seat_end, room_type, is_active, raw_data
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+        ON CONFLICT (id) DO UPDATE SET
+          room_number = EXCLUDED.room_number,
+          room_code = EXCLUDED.room_code,
+          official_name = EXCLUDED.official_name,
+          name = EXCLUDED.name,
+          building = EXCLUDED.building,
+          floor = EXCLUDED.floor,
+          capacity = EXCLUDED.capacity,
+          seat_start = EXCLUDED.seat_start,
+          seat_end = EXCLUDED.seat_end,
+          room_type = EXCLUDED.room_type,
+          is_active = EXCLUDED.is_active,
+          raw_data = EXCLUDED.raw_data;`,
+        [
+          r.id, r.roomNumber != null ? String(r.roomNumber) : '', r.roomCode || r.code || '',
+          r.officialName || '', r.name || '', r.building || '', r.floor ?? 1,
+          r.capacity ?? 0, r.seatStart ?? 1, r.seatEnd ?? (r.capacity ?? 0),
+          r.roomType || '', r.isActive !== false, JSON.stringify(r)
+        ]
+      );
+    }
+  }
+
+  // 3. Sync sessions
+  if (Array.isArray(state.sessions) && state.sessions.length > 0) {
+    for (const s of state.sessions) {
+      if (!s || !s.id) continue;
+      await pool.query(
+        `INSERT INTO sessions (
+          id, name, date, start_time, end_time, total_examinees, organization, raw_data
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        ON CONFLICT (id) DO UPDATE SET
+          name = EXCLUDED.name,
+          date = EXCLUDED.date,
+          start_time = EXCLUDED.start_time,
+          end_time = EXCLUDED.end_time,
+          total_examinees = EXCLUDED.total_examinees,
+          organization = EXCLUDED.organization,
+          raw_data = EXCLUDED.raw_data;`,
+        [
+          s.id, s.name || s.id, s.date || '', s.startTime || '', s.endTime || '',
+          s.totalExaminees ?? 0, s.organization || '', JSON.stringify(s)
+        ]
+      );
+    }
+  }
+
+  // 4. Sync assignments
+  if (Array.isArray(state.assignments)) {
+    const proctorSet = new Set((state.proctors || []).map(p => String(p.id)));
+    const sessionSet = new Set((state.sessions || []).map(s => String(s.id)));
+    const roomSet = new Set((state.rooms || []).map(r => String(r.id)));
+    const assignIds = [];
+    for (const a of state.assignments) {
+      if (!a || !a.id) continue;
+      const pid = a.proctorId && proctorSet.has(String(a.proctorId)) ? a.proctorId : null;
+      const sid = a.sessionId && sessionSet.has(String(a.sessionId)) ? a.sessionId : null;
+      const rid = a.roomId && roomSet.has(String(a.roomId)) ? a.roomId : null;
+      assignIds.push(String(a.id));
+      await pool.query(
+        `INSERT INTO assignments (
+          id, allocation_id, session_id, room_id, proctor_id, role, order_index, status, raw_data
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        ON CONFLICT (id) DO UPDATE SET
+          allocation_id = EXCLUDED.allocation_id,
+          session_id = EXCLUDED.session_id,
+          room_id = EXCLUDED.room_id,
+          proctor_id = EXCLUDED.proctor_id,
+          role = EXCLUDED.role,
+          order_index = EXCLUDED.order_index,
+          status = EXCLUDED.status,
+          raw_data = EXCLUDED.raw_data;`,
+        [
+          String(a.id), a.allocationId || '', sid, rid, pid,
+          a.role || '', a.orderIndex ?? 1, a.status || 'draft', JSON.stringify(a)
+        ]
+      );
+    }
+    if (assignIds.length > 0) {
+      await pool.query('DELETE FROM assignments WHERE NOT (id = ANY($1::text[]))', [assignIds]);
+    } else {
+      await pool.query('DELETE FROM assignments');
     }
   }
 }

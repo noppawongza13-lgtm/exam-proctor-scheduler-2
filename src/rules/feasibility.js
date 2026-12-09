@@ -36,7 +36,7 @@ export function checkFeasibility({
   settings
 }) {
   const activeProctors = proctors.filter(p => p.isActive);
-  const chiefProctors = activeProctors.filter(p => p.level === 'chief');
+  const chiefProctors = activeProctors.filter(p => p.level === 'chief' || p.proctorType === 'faculty');
 
   // 1. คำนวณความต้องการผู้คุมรวม (Slots Needed) ตามเกณฑ์ศูนย์สอบ ELMS อาคาร 17
   const threshold3 = settings.hardConstraints.h5_examinee_threshold_for_three_proctors ?? 70;
@@ -60,9 +60,9 @@ export function checkFeasibility({
   let totalChiefCapacity = 0;
 
   for (const p of activeProctors) {
-    const quota = p.projectQuota || settings.hardConstraints.h3_project_quota_default;
+    const quota = p.projectQuota ?? settings.hardConstraints.h3_project_quota_default;
     totalProctorCapacity += quota;
-    if (p.level === 'chief') {
+    if (p.level === 'chief' || p.proctorType === 'faculty') {
       totalChiefCapacity += quota;
     }
   }
@@ -106,7 +106,7 @@ export function checkFeasibility({
     // คำนวณความจุในวันนี้ (คำนึงถึง daily quota)
     let dayCapacity = 0;
     for (const p of activeProctors) {
-      dayCapacity += (p.dailyQuota || settings.hardConstraints.h3_daily_quota_default);
+      dayCapacity += (p.dailyQuota ?? settings.hardConstraints.h3_daily_quota_default);
     }
 
     if (dayCapacity < daySlotsNeeded) {

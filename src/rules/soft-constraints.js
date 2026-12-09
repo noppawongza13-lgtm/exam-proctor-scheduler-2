@@ -127,7 +127,8 @@ export function scoreS6_CrossDayFairness(proctorId, historicalWorkload) {
   return Math.max(0.1, 1.0 / (1.0 + load * 0.4));
 }
 
-export { calculateJainsFairnessIndex } from '../data/models.js';
+import { calculateJainsFairnessIndex } from '../data/models.js';
+export { calculateJainsFairnessIndex };
 
 /**
  * ประเมินคะแนน S1 ความเป็นธรรมในการกระจายงาน
