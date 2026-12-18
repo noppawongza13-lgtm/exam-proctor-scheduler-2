@@ -17916,12 +17916,15 @@ class AppView {
                           ${rq.reason ? ` • เหตุผล: ${this.escapeHtml(rq.reason)}` : ''}
                         </div>
                       </div>
-                      ${rq.status === 'PENDING_APPROVAL' ? `
-                        <div style="display: flex; gap: 6px;">
+                      <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                        <a href="/swap-doc?id=${encodeURIComponent(rq.id)}&role=view" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none;">
+                          ${icon('eye', 13)} ดูเอกสาร
+                        </a>
+                        ${rq.status === 'PENDING_APPROVAL' ? `
                           <button type="button" class="btn btn-primary btn-sm" data-swap-action="app_approve" data-swap-id="${this.escapeHtml(rq.id)}" style="background: #0F766E; border-color: #0F766E;">อนุมัติเปลี่ยนตัว</button>
                           <button type="button" class="btn btn-secondary btn-sm" data-swap-action="app_decline" data-swap-id="${this.escapeHtml(rq.id)}">ไม่อนุมัติ</button>
-                        </div>
-                      ` : ''}
+                        ` : ''}
+                      </div>
                     </div>
                   `;
                 }).join('')}
