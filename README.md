@@ -34,6 +34,14 @@
   2. **`เอกสารคำสั่งแต่งตั้ง`:** เปิดอ่านคำสั่งแต่งตั้งคณะกรรมการกำกับการสอบฉบับตราครุฑ **ภายในหน้าเดียวกันทันที** (ทั้งบนคอมพิวเตอร์และมือถือ) พร้อมปุ่มพิมพ์ / ดาวน์โหลด PDF
   3. **`ขอสลับตัว / แจ้งลา`:** ส่งคำขอสลับตัวหรือแจ้งลาฉุกเฉินเพื่อให้ผู้ดูแลระบบดำเนินการต่อ
 * **ปุ่มตั้งค่า (`⚙️`) ด้านขวาบน:** ให้อาจารย์/ผู้คุมสอบแก้ไขข้อมูลส่วนตัวที่ไม่ตรง (คำนำหน้า/ตำแหน่งวิชาการ, ชื่อ-สกุล, ตำแหน่งงาน, คณะ/สำนัก, สาขาวิชา/หน่วยงานย่อย, เบอร์โทร, อีเมล, เลขบัตรประชาชน) และสลับธีมสีหน้าจอ **โดยข้อมูลที่บันทึกจะซิงค์เชื่อมต่อไปยังทะเบียนข้อมูลบุคลากร (`master_personnel`) ในหน้า Admin อัตโนมัติ**
+* **ระบบแจ้งเตือนและขอสลับตัวผ่าน Telegram (`@bru_etms_test_bot`):**
+  * อาจารย์/ผู้คุมและ Admin เชื่อมต่อบัญชี Telegram ได้ผ่านลิงก์หรือรหัส 6 หลัก
+  * รองรับการขอเปลี่ยนตัว (ให้มาคุมแทน) และ **แลกเวร 2 ทาง (Mutual Swap)** พร้อมลงลายมือชื่อดิจิทัลทั้งผู้ขอและผู้รับแทน, สร้างเอกสารบันทึกข้อความราชการ (`/swap-doc`), และกดอนุมัติ/ไม่อนุมัติผ่าน Telegram หรือหน้า Admin
+  * Admin มีปุ่ม **ส่งแจ้งเตือนตาราง (Telegram)** สำหรับส่งกำหนดการคุมสอบไปยังผู้ที่เชื่อมต่อแล้ว พร้อมสรุปรายชื่อผู้ที่ยังไม่ได้เชื่อม Telegram
+
+### ง. บริการวิเคราะห์เชิงลึกด้วย Python (`Python Analytics Microservice`)
+* **วิเคราะห์ภาระงานและความยุติธรรม (`services/python_analytics/app.py`):** คำนวณ **ดัชนีความยุติธรรม (Jain's Fairness Index)**, ค่าเฉลี่ย ± ส่วนเบี่ยงเบนมาตรฐาน (Mean ± SD), ช่วงต่ำสุด–สูงสุด และจำนวนผู้คุมที่เกินโควต้า (พร้อม `Node.js Fallback` อัตโนมัติหากยังไม่เปิดบริการ Python)
+* แสดงผลบนหน้า **แดชบอร์ด → ภาระงาน & สถิติ** ในรูปแบบการ์ดที่สามารถกด **ซ่อน / เปิดดู** และ **คำนวณใหม่** ได้ทันที
 
 ### ค. ระบบจัดตารางผู้คุมสอบและตรวจสอบกฎ (Scheduler & Rule Validator)
 * **ตรวจสอบกฎบังคับ 10 ข้อ (H1–H10):**
@@ -101,17 +109,18 @@
    ```powershell
    npm run db:setup
    ```
-   *(คำสั่งนี้จะรัน [`scripts/migrate-to-postgres.js`](scripts/migrate-to-postgres.js) เพื่อสร้างฐานข้อมูล `etms` อัตโนมัติ, สร้างตารางทั้งหมดตาม [`scripts/schema.sql`](scripts/schema.sql), และนำเข้าข้อมูลล่าสุดครบทุกตาราง ได้แก่ `app_state`, `master_personnel` 801 คน, `proctors`, `rooms`, `sessions`, `assignments`, `examinees` 520 คน และ `audit_logs`)*
-3. **หรือเลือกนำเข้าจากไฟล์ Backup SQL โดยตรง (ผ่าน `psql` / pgAdmin 4):**
+   *(คำสั่งนี้จะรัน [`scripts/migrate-to-postgres.js`](scripts/migrate-to-postgres.js) เพื่อสร้างฐานข้อมูล `etms` อัตโนมัติ, สร้างตารางตาม [`scripts/schema.sql`](scripts/schema.sql), และนำเข้าข้อมูลหลัก ได้แก่ `app_state`, `master_personnel` 801 คน, `proctors`, `rooms`, `sessions`, `assignments`, `examinees` 520 คน และ `audit_logs` — ส่วนตารางระบบ Telegram 3 ตาราง ได้แก่ `telegram_links`, `telegram_link_tokens`, `swap_requests` จะถูกสร้างให้อัตโนมัติทันทีเมื่อเปิดเซิร์ฟเวอร์)*
+3. **หรือเลือกนำเข้าจากไฟล์ Backup SQL ล่าสุดโดยตรง (ครบทั้ง 11 ตาราง ผ่าน `psql` / pgAdmin 4):**
    สร้างฐานข้อมูลชื่อ `etms` แล้วนำเข้าจากไฟล์สำรองล่าสุด:
    ```powershell
    psql -h localhost -p 5432 -U postgres -d etms -f scripts/etms_backup.sql
    ```
-4. เริ่มเซิร์ฟเวอร์ (ถ้าเปลี่ยนรหัสผ่าน PostgreSQL ให้สร้างไฟล์ `.env` ตามหัวข้อที่ 4 แล้วรันด้วย `node --env-file=.env` ก่อน):
+4. เริ่มเซิร์ฟเวอร์ (ระบบจะโหลดค่าจากไฟล์ `.env` ให้อัตโนมัติผ่าน [`src/server/load-env.js`](src/server/load-env.js)):
    ```powershell
    node server.js
    ```
-   หากเชื่อมต่อสำเร็จ คอนโซลจะแสดงข้อความ:  
+   *(แนะนำ: เปิดอีกเทอร์มินัลเพื่อรันบริการ Python Analytics ควบคู่กันด้วยคำสั่ง `npm run py:analytics`)*
+   หากเชื่อมต่อ PostgreSQL สำเร็จ คอนโซลจะแสดงข้อความ:  
    `[PostgreSQL] Connected to database "etms" successfully!`
 5. ตรวจสอบสถานะฐานข้อมูลและข้อมูลผ่าน API หรือ pgAdmin 4 ได้ที่:
    * สถานะ DB: `http://localhost:8080/api/db-status`
@@ -124,19 +133,20 @@
 
 * ไฟล์ `.env` จริงจะไม่ถูกอัปขึ้น Git เพื่อความปลอดภัย (ดูแม่แบบใน [`.env.example`](.env.example))
 * **หากเครื่องที่ใช้เปิดตั้งค่า PostgreSQL เป็นค่าเริ่มต้น (`postgres` / `1234` / `etms`):** **ไม่ต้องสร้างไฟล์ `.env`** ก็สามารถเปิดใช้งานได้ทันที
-* **หากเครื่องที่ใช้เปิดตั้งรหัสผ่าน PostgreSQL หรือพอร์ตต่างออกไป:**
+* **หากเครื่องที่ใช้เปิดตั้งรหัสผ่าน PostgreSQL ต่างออกไป หรือต้องการเปิดใช้ Telegram Bot:**
   1. คัดลอก `.env.example` เป็น `.env`
   2. แก้ไขค่า `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (และ `PORT` หากต้องการเปลี่ยนพอร์ตเว็บ)
-  3. รันเซิร์ฟเวอร์ด้วยคำสั่ง (Node.js v20.6+):
+  3. ใส่ `TELEGRAM_BOT_TOKEN=...` หากต้องการเปิดใช้งานการแจ้งเตือนและขอสลับตัวผ่าน Telegram (หมายเหตุ: Bot 1 Token รัน Long Polling ได้ทีละ 1 เครื่องเท่านั้น)
+  4. รันเซิร์ฟเวอร์ด้วยคำสั่งปกติ (`load-env.js` จะอ่าน `.env` ให้อัตโนมัติ):
      ```powershell
-     node --env-file=.env server.js
+     node server.js
      ```
 
 ---
 
 ## 5. การรันชุดทดสอบและสร้างไฟล์บันเดิล
 
-* **รันชุดทดสอบอัตโนมัติครบทั้งระบบ M1–M10 และ E2E API (67 กรณีทดสอบ):**
+* **รันชุดทดสอบอัตโนมัติครบทั้งระบบ M1–M12 และ E2E API (70 กรณีทดสอบ):**
   ```powershell
   npm test
   ```
@@ -158,15 +168,18 @@
 ├── server.js                  # HTTP Server + REST API + Auth + Dual-write Sync
 ├── build-bundle.py            # สคริปต์รวมไฟล์ src/ เป็น bundle.js และ index.html
 ├── bundle.js / index.html     # ไฟล์หน้าเว็บที่ Build พร้อมรัน (และโฟลเดอร์ public/)
-├── package.json               # ข้อมูลโปรเจกต์และ Dependencies (express, pg)
-├── .env.example               # ตัวอย่างตัวแปรสภาพแวดล้อม (ไม่มีรหัสผ่านจริง)
+├── package.json               # ข้อมูลโปรเจกต์และ Scripts (start, py:analytics, db:setup, test)
+├── tsconfig.json              # การตั้งค่า TypeScript สำหรับตรวจ Type
+├── .env.example               # ตัวอย่างตัวแปรสภาพแวดล้อม (DB, Telegram Bot, Python URL)
 ├── .gitignore                 # กำหนดไฟล์ที่ไม่นำเข้า Git (.env, scratch/, backups)
 ├── data/
 │   ├── shared_state.json      # ไฟล์สถานะล่าสุดของระบบ (ใช้ร่วม/สำรองจาก PostgreSQL)
 │   └── bru_personnel_reference.csv
+├── services/
+│   └── python_analytics/      # บริการ Python วิเคราะห์ Jain's Fairness Index & สถิติภาระงาน
 ├── scripts/
 │   ├── schema.sql             # โครงสร้างตาราง PostgreSQL (etms)
-│   ├── etms_backup.sql        # ไฟล์สำรองฐานข้อมูล PostgreSQL ล่าสุด (pg_dump)
+│   ├── etms_backup.sql        # ไฟล์สำรองฐานข้อมูล PostgreSQL ล่าสุด (pg_dump ครบ 11 ตาราง)
 │   ├── migrate-to-postgres.js # สคริปต์นำเข้าข้อมูลจาก shared_state.json สู่ PostgreSQL
 │   ├── test-postgres.js       # สคริปต์ทดสอบเชื่อมต่อและสร้าง DB etms
 │   └── sync-sso.js            # สคริปต์ซิงค์บุคลากรจาก BRU SSO
@@ -177,14 +190,15 @@
 │   ├── features/              # โมดูลจัดการผู้เข้าสอบ, ล็อกอิน, ดึงบุคลากร
 │   ├── io/                    # ส่งออก PDF/Print เอกสารราชการ และ Excel (.xls)
 │   ├── rules/                 # ตัวตรวจสอบกฎบังคับ H1–H10 (validator.js, hard-constraints.js)
-│   ├── server/                # ตัวจัดการเชื่อมต่อ PostgreSQL และ Fallback (db.js)
+│   ├── server/                # PostgreSQL (db.js), Telegram Bot (telegram.js), บันทึกข้อความ (swap-doc-html.js), Python Bridge (analytics-bridge.js), Env Loader (load-env.js)
 │   ├── solver/                # อัลกอริทึมจัดตารางคุมสอบอัตโนมัติ (greedy-solver.js)
 │   ├── store/                 # จัดการ State, Undo/Redo, การซิงค์และ Migration
 │   ├── styles/                # ไฟล์ออกแบบ UI (app.css)
+│   ├── types/                 # ไฟล์ TypeScript Declarations (.d.ts)
 │   └── ui/                    # ส่วนติดต่อผู้ใช้หลัก (app-view.js), ผังอาคาร 17
 └── tests/
     ├── run-tests.js           # ชุดทดสอบหลัก 40 รายการ + Benchmark Matrix
-    └── m1..m5-*.test.js       # ชุดทดสอบรายโมดูล & E2E API (`npm test` 67 กรณี)
+    └── m1..m12-*.test.js      # ชุดทดสอบรายโมดูล, E2E API, Python Analytics และ Telegram Swap (`npm test` 70 กรณี)
 ```
 
 ---
@@ -219,3 +233,21 @@
   * **Solver & State Edge Cases:** ย้อนคืน `proctorWorkedDates`/`proctorDateRooms` ตอน backtrack, รองรับล็อกช่องสำรองและแยกคีย์ด้วย `orderIndex` ([`greedy-solver.js`](src/solver/greedy-solver.js)), และเพิ่มการตรวจสอบสิทธิ์ก่อนสลับ/ลากะทันหัน/เปรียบเทียบเวอร์ชัน ([`state.js`](src/store/state.js))
   * **Layout ตาราง & Modal:** ขยายคอลัมน์ชื่อในตารางกำหนดกลุ่มผู้คุมสอบเป็น `260px` ไม่ให้ซ้อนทับ, ป้องกัน Topbar `"ออกจากระบบ"` ล้นขอบบนจอ `1280×800` ([`app.css`](src/styles/app.css)), Escape ช่องค้นหา/ปรับ Select-All ใน [`pull-staff-modal.js`](src/features/pull-staff-modal.js), และจัดลำดับปิด modal ก่อน render ใน [`login-modal.js`](src/features/login-modal.js)
   * **Backend & PostgreSQL Sync:** อัปเดต `/api/state?check=1` ให้ตรวจเวลาล่าสุดจาก PostgreSQL ร่วมด้วย, ตอบ `400` เมื่อ JSON `/api/auth/login` ผิดรูปแบบ, ป้องกัน Path Traversal & Escape HTML 404 ([`server.js`](server.js)), ขยาย `assignments.id` เป็น `VARCHAR(100)` ([`scripts/schema.sql`](scripts/schema.sql)), และซิงค์ตาราง `proctors`/`rooms`/`sessions`/`assignments` ครบใน [`db.js`](src/server/db.js) พร้อม rebuild `bundle.js` ใหม่ทั้งหมดแล้ว
+
+### วันที่ 18 ธ.ค. 2569 (ต่อยอดหลัง Commit `388018a`)
+* **ปรับปรุง UI/UX, ธีมระบบ และการใช้งานบนมือถือ (Admin & Teacher):**
+  * เปลี่ยนชื่อระบบในหน้าแชทและเอกสารเป็น **ระบบจัดตารางสอบคุมสอบ ETMS** พร้อมปรับธีมพื้นหลัง **Ambient Gradient + Topbar กระจกฝ้า** ทั้งฝั่ง Admin และอาจารย์
+  * ปรับให้เมื่อ Admin เข้าสู่ระบบมาที่หน้า **ข้อมูลผู้ดูแลระบบ & คำขอเปลี่ยนตัว** เป็นหน้าแรก, แยกกล่องข้อมูลผู้ดูแลระบบไว้ด้านบนการตั้งค่า, เปลี่ยนตัวชี้กำลังดูเป็น **ไอคอนรูปตา** และเปิดดูรายละเอียดกล่องข้อมูลแบบ Preview ก่อนกดไปหน้าแก้ไขได้
+  * ปรับหน้าจัดการผู้คุมสอบ (Core & Reserve Pool) และหน้าจัดการผู้เข้าสอบให้สมมาตรกัน ย้ายปุ่มการทำงานชิดขวา ซ่อนปุ่มย่อยเป็นเมนู, ปรับปุ่มเลือกกลุ่มหลัก/สำรองให้กดเลือกง่ายขึ้น, เอาเมนูตั้งค่าสิทธิ์ Admin ออกจากหน้าบุคลากร, และปรับปุ่มเชื่อม Telegram เป็นลิงก์ข้อความสีแดงขีดเส้นใต้
+  * ปรับการแสดงผล **Admin และอาจารย์บนมือถือ (`390×844`)** ให้สมดุลและใช้งานง่าย (ย่อขนาดปุ่ม/ตัวเลข/ช่องค้นหาหน้าจัดตาราง, แก้กล่องข้อมูลห้อง, จัดเรียงเลขบัตรติดโต๊ะบรรทัดละ 2 ในหน้าพิมพ์, เพิ่มปุ่มปิดรายการค้นหาผู้รับแทน และปรับขนาดกล่องในมือถือให้เท่ากัน) พร้อมเพิ่มอนิเมชัน Hover การ์ด KPI ให้เป็นมาตรฐานเดียวกันทุกหน้า
+* **ระบบแจ้งเตือนและขอสลับตัวผ่าน Telegram (`@bru_etms_test_bot`):**
+  * เพิ่ม [`src/server/telegram.js`](src/server/telegram.js), [`src/server/swap-doc-html.js`](src/server/swap-doc-html.js) และ [`src/server/load-env.js`](src/server/load-env.js) พร้อมตาราง `telegram_links`, `telegram_link_tokens` และ `swap_requests` ใน PostgreSQL
+  * รองรับการเชื่อมบัญชีด้วย Deep Link / รหัส 6 หลัก, การขอเปลี่ยนตัวและ **แลกเวร 2 ทาง (Mutual Swap)** พร้อมลายมือชื่อดิจิทัลทั้งสองฝ่าย, เอกสารบันทึกข้อความราชการ (`/swap-doc`), และการอนุมัติผ่าน Telegram หรือหน้า Admin
+  * เพิ่มปุ่ม **ส่งแจ้งเตือนตาราง (Telegram)** (`POST /api/telegram/notify-schedule`) ในหน้า Admin เพื่อแจ้งกำหนดการคุมสอบเข้า Telegram พร้อมสรุปรายชื่อผู้ที่ยังไม่ได้เชื่อม Telegram
+  * ปรับข้อความแจ้งเตือนให้เป็นทางการ, ล้างประวัติคำขอสลับตัวอัตโนมัติเมื่อจัดตารางใหม่ และเพิ่มบัญชีทดลอง `Test Teacher 1–3` สำหรับทดสอบ
+* **บริการวิเคราะห์เชิงลึกด้วย Python (`Python Analytics Microservice`):**
+  * เพิ่ม [`services/python_analytics/app.py`](services/python_analytics/app.py) และ [`src/server/analytics-bridge.js`](src/server/analytics-bridge.js) (พอร์ต `8001` พร้อม `Node.js Fallback` อัตโนมัติ)
+  * แสดงการ์ด **ผลวิเคราะห์ความยุติธรรมและภาระงาน (Python Analytics)** (ดัชนี Jain's Fairness Index, Mean ± SD, เกินโควต้า) ในหน้า **แดชบอร์ด → ภาระงาน & สถิติ** พร้อมปุ่ม **คำนวณใหม่** และ **ซ่อน / เปิดดู**
+* **TypeScript & ชุดทดสอบเพิ่มเติม (`70/70` Pass):**
+  * เพิ่ม `src/types/` และ `tsconfig.json` พร้อมชุดทดสอบ [`tests/m11-polyglot-analytics.test.js`](tests/m11-polyglot-analytics.test.js) และ [`tests/m12-telegram-swap.test.js`](tests/m12-telegram-swap.test.js) (`npm test` ผ่านครบ 70/70 รายการ)
+  * อัปเดตไฟล์สำรองฐานข้อมูล [`scripts/etms_backup.sql`](scripts/etms_backup.sql) ครบทั้ง 11 ตารางล่าสุดแล้ว

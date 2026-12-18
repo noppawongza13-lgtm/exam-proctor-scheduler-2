@@ -59,6 +59,32 @@ export function openPrintableSignoffSheets({ assignments = [], sessions = [], pr
       box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
       page-break-after: always;
     }
+    .order-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .document-page-wrap {
+        padding: 16px 14px !important;
+      }
+      .order-divider {
+        letter-spacing: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+      }
+      .order-preamble {
+        text-align: left !important;
+        text-indent: 24px !important;
+        font-size: 14px !important;
+      }
+      table.order-table {
+        min-width: 560px;
+        font-size: 13px !important;
+      }
+    }
+
     @media print {
       body { background: white; }
       .page-sheet {
@@ -356,6 +382,32 @@ export function openPersonalDutySheet({ proctor, assignments, sessions, rooms, s
       min-height: 297mm;
       box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
     }
+    .order-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .document-page-wrap {
+        padding: 16px 14px !important;
+      }
+      .order-divider {
+        letter-spacing: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+      }
+      .order-preamble {
+        text-align: left !important;
+        text-indent: 24px !important;
+        font-size: 14px !important;
+      }
+      table.order-table {
+        min-width: 560px;
+        font-size: 13px !important;
+      }
+    }
+
     @media print {
       body { background: white; }
       .page-sheet {
@@ -856,6 +908,32 @@ export function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings
       flex-direction: column;
       position: relative;
     }
+    .order-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .document-page-wrap {
+        padding: 16px 14px !important;
+      }
+      .order-divider {
+        letter-spacing: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+      }
+      .order-preamble {
+        text-align: left !important;
+        text-indent: 24px !important;
+        font-size: 14px !important;
+      }
+      table.order-table {
+        min-width: 560px;
+        font-size: 13px !important;
+      }
+    }
+
     @media print {
       body { background: white; }
       .page-sheet {
@@ -1372,8 +1450,8 @@ export function renderSwapMemoDocumentHtml(options = {}) {
       <!-- Signer Block -->
       <div style="margin-left: auto; width: 420px; text-align: center; line-height: 1.75; font-size: 16px; margin-top: 36px;">
         <div>ลงชื่อ......................................................</div>
-        <div style="margin-top: 4px;">( อาจารย์ ดร.ณัฐพล แสนคำ )</div>
-        <div style="white-space: nowrap;">ผู้อำนวยการสำนักวิทยบริการและเทคโนโลยีสารสนเทศ</div>
+        <div style="margin-top: 4px;">( ${escHtml(settings?.approver?.primaryName || 'อาจารย์ ดร.ณัฐพล แสนคำ')} )</div>
+        <div style="white-space: nowrap;">${escHtml(settings?.approver?.primaryTitle || 'ผู้อำนวยการสำนักวิทยบริการและเทคโนโลยีสารสนเทศ')}</div>
       </div>
     </div>
   `;
@@ -1477,6 +1555,32 @@ export function openPrintableSwapMemo(firstArg = {}, secondArg = null, thirdArg 
     .no-print-bar .btn-close:hover {
       background: #64748b;
     }
+    .order-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .document-page-wrap {
+        padding: 16px 14px !important;
+      }
+      .order-divider {
+        letter-spacing: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+      }
+      .order-preamble {
+        text-align: left !important;
+        text-indent: 24px !important;
+        font-size: 14px !important;
+      }
+      table.order-table {
+        min-width: 560px;
+        font-size: 13px !important;
+      }
+    }
+
     @media print {
       body {
         background: #ffffff;
@@ -1995,6 +2099,32 @@ export function renderAppointmentOrderHtml({
       text-align: center;
     }
 
+    .order-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .document-page-wrap {
+        padding: 16px 14px !important;
+      }
+      .order-divider {
+        letter-spacing: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+      }
+      .order-preamble {
+        text-align: left !important;
+        text-indent: 24px !important;
+        font-size: 14px !important;
+      }
+      table.order-table {
+        min-width: 560px;
+        font-size: 13px !important;
+      }
+    }
+
     @media print {
       body {
         background: #ffffff !important;
@@ -2046,6 +2176,7 @@ export function renderAppointmentOrderHtml({
     </div>
 
     <!-- ตารางรายชื่ออาจารย์คุมสอบ -->
+    <div class="order-table-scroll">
     <table class="order-table">
       <thead>
         <tr>
@@ -2060,6 +2191,7 @@ export function renderAppointmentOrderHtml({
         ${tableRowsHtml}
       </tbody>
     </table>
+    </div>
 
     <!-- ส่วนท้าย: หน้าที่ความรับผิดชอบ -->
     <div class="order-duties-block">
@@ -2369,6 +2501,32 @@ export function openPrintableSeatSlips(appState, filterRoomId = null) {
       height: 4mm;
       line-height: 4mm;
     }
+    .order-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .document-page-wrap {
+        padding: 16px 14px !important;
+      }
+      .order-divider {
+        letter-spacing: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+      }
+      .order-preamble {
+        text-align: left !important;
+        text-indent: 24px !important;
+        font-size: 14px !important;
+      }
+      table.order-table {
+        min-width: 560px;
+        font-size: 13px !important;
+      }
+    }
+
     @media print {
       body {
         background: #ffffff;

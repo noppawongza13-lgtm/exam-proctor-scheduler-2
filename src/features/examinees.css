@@ -458,7 +458,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 14px;
-  border-radius: 6px;
+  border-radius: 7px;
   border: 1px solid var(--border-subtle, #cbd5e1);
   background: var(--bg-surface-elevated, #f8fafc);
   color: var(--text-main, #1e293b);
@@ -467,18 +467,32 @@
   font-weight: 700;
   line-height: 1.4;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  user-select: none;
 }
 
 .examinee-project-tab:hover {
+  transform: translateY(-1.5px);
   border-color: var(--brand-purple, #3B1F54);
-  background: #faf5ff;
+  background: rgba(59, 31, 84, 0.055);
+  box-shadow: 0 5px 14px rgba(59, 31, 84, 0.10);
+}
+
+.examinee-project-tab:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .examinee-project-tab.active {
   background: #3B1F54;
   border-color: #3B1F54;
   color: #ffffff;
+  box-shadow: 0 3px 10px rgba(59, 31, 84, 0.24);
+}
+
+.examinee-project-tab.active:hover {
+  background: var(--brand-purple-hover, #4B286B);
+  border-color: var(--brand-purple-hover, #4B286B);
+  box-shadow: 0 6px 16px rgba(59, 31, 84, 0.28);
 }
 
 .examinee-project-code {

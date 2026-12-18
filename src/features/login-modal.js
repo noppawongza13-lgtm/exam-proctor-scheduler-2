@@ -51,7 +51,7 @@ export function renderLoginModal(appState, view, options = {}) {
               ${icon(isAdminMode ? 'shield' : 'user', 15)}
             </span>
             <input type="text" id="input-login-username" name="username" autocomplete="username" required
-              placeholder="${isAdminMode ? 'เช่น 500284 หรือ 100114' : 'เช่น 100114 หรือ teacher'}"
+              placeholder="${isAdminMode ? 'เช่น 500284 หรือ 100114' : 'เช่น 100114 หรือ teacher1'}"
               style="width: 100%; box-sizing: border-box; padding: 10px 14px 10px 40px; border: 1.5px solid #E3DFEC; background: #FAF9FC; border-radius: 11px; font-size: 14px; color: #1E1330; outline: none; font-family: inherit; transition: border-color 0.15s, background-color 0.15s;">
           </div>
         </div>
@@ -91,12 +91,20 @@ export function renderLoginModal(appState, view, options = {}) {
           <!-- Subtle Demo Teacher Box -->
           <div style="margin-top: 2px; background: #F7F5FB; border: 1px dashed #D9CEE9; border-radius: 11px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
             <div style="font-size: 11.5px; color: #5B5370; line-height: 1.35;">
-              <div style="font-weight: 700; color: #3B1F54;">บัญชีทดลองหน้าอาจารย์</div>
-              <div>Username: <strong>teacher</strong> &bull; Password: <strong>1234</strong></div>
+              <div style="font-weight: 700; color: #3B1F54;">บัญชีทดลองหน้าอาจารย์ (รหัสผ่าน: 1234)</div>
+              <div>Username: <strong>teacher1</strong>, <strong>teacher2</strong>, <strong>teacher3</strong></div>
             </div>
-            <button type="button" id="btn-fill-demo-teacher" style="background: #FFFFFF; color: #3B1F54; border: 1px solid #D5C7E6; border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;">
-              กรอกอัตโนมัติ
-            </button>
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <button type="button" class="btn-fill-demo-teacher-item" data-demo-user="teacher1" style="background: #FFFFFF; color: #3B1F54; border: 1px solid #D5C7E6; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                Test 1
+              </button>
+              <button type="button" class="btn-fill-demo-teacher-item" data-demo-user="teacher2" style="background: #FFFFFF; color: #3B1F54; border: 1px solid #D5C7E6; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                Test 2
+              </button>
+              <button type="button" class="btn-fill-demo-teacher-item" data-demo-user="teacher3" style="background: #FFFFFF; color: #3B1F54; border: 1px solid #D5C7E6; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                Test 3
+              </button>
+            </div>
           </div>
         ` : ''}
       </form>
@@ -170,17 +178,18 @@ export function attachLoginModalEvents(root, appState, view) {
     });
   }
 
-  // Autofill Demo Teacher
-  const demoBtn = root.querySelector('#btn-fill-demo-teacher');
-  if (demoBtn && userInput && passInput) {
-    demoBtn.addEventListener('click', () => {
-      userInput.value = 'teacher';
-      passInput.value = '1234';
-      const errBox = root.querySelector('#login-error-alert');
-      if (errBox) errBox.style.display = 'none';
-      passInput.focus();
+  // Autofill Demo Teacher (Test Teacher 1, 2, 3)
+  root.querySelectorAll('.btn-fill-demo-teacher-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (userInput && passInput) {
+        userInput.value = btn.getAttribute('data-demo-user') || 'teacher1';
+        passInput.value = '1234';
+        const errBox = root.querySelector('#login-error-alert');
+        if (errBox) errBox.style.display = 'none';
+        passInput.focus();
+      }
     });
-  }
+  });
 
   // Switch between Teacher Mode and Admin Mode
   const switchBtn = root.querySelector('#btn-switch-login-mode');
@@ -250,7 +259,7 @@ export function attachLoginModalEvents(root, appState, view) {
         };
         view.activeModal = null;
         view.loginMode = 'teacher';
-        view.currentTab = userSession.role === 'admin' ? 'dashboard' : 'my-profile';
+        view.currentTab = 'my-profile';
         appState.setCurrentUser(userSession);
         view.showToast(`ยินดีต้อนรับ ${userSession.name}`, 'success');
         view.render();

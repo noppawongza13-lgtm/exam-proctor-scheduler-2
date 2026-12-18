@@ -103,6 +103,16 @@ export const DEFAULT_SETTINGS = {
   sessionDefaults: {
     prepMinutes: 30,                   // ผู้คุมต้องมาก่อนสอบ (นาที)
     wrapMinutes: 15,                   // ผู้คุมต้องอยู่หลังสอบเสร็จ (นาที)
+  },
+
+  // ผู้มีอำนาจอนุมัติคำขอเปลี่ยนตัวผู้คุมสอบ (หลัก / สำรอง)
+  approver: {
+    primaryName: 'อาจารย์ ดร.ณัฐพล แสนคำ',
+    primaryTitle: 'ผู้อำนวยการสำนักวิทยบริการและเทคโนโลยีสารสนเทศ',
+    primaryProctorId: '100114',
+    backupName: 'Head Admin (660112230048)',
+    backupTitle: 'ผู้อนุมัติสำรอง (ชั่วคราวสำหรับทดลอง)',
+    backupProctorId: '660112230048',
   }
 };
 

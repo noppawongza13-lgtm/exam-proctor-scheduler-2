@@ -936,32 +936,13 @@ export function renderExamineesSubTab(appState, appView) {
   const floor1Rooms = roomConfigs.filter(r => r.floor === 1);
   const floor2Rooms = roomConfigs.filter(r => r.floor === 2);
 
-  // HTML แสดงแท็บ
+  // HTML แสดงแท็บ (โครงสร้างเดียวกับหน้า ข้อมูลบุคลากร: 4 กล่องสรุปอยู่บนสุดตรงแนวเดียวกันเป๊ะ ตามด้วยแถบเลือกโครงการ แถบแยกห้อง และการ์ดตาราง)
   return `
-    <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 20px;">
-      <!-- 0. แถบเลือกโครงการสอบระดับบนสุด (แยก ก.พ. และ คุรุสภา ออกจากกันโดยเด็ดขาด) -->
-      <div class="examinee-project-switcher">
-        <div class="examinee-project-tabs" role="tablist" aria-label="เลือกโครงการสอบ">
-          <button type="button" role="tab" aria-selected="${activeProject === 'OCSC_69' ? 'true' : 'false'}" class="examinee-project-tab ${activeProject === 'OCSC_69' ? 'active' : ''}" data-examinee-project="OCSC_69">
-            <span class="examinee-project-code">10</span>
-            <span>โครงการสอบ ก.พ. 69 (ภาค ก.)</span>
-            <span class="examinee-project-count">${ocscCount.toLocaleString()} คน</span>
-          </button>
-          <button type="button" role="tab" aria-selected="${activeProject === 'KSP_69' ? 'true' : 'false'}" class="examinee-project-tab ${activeProject === 'KSP_69' ? 'active' : ''}" data-examinee-project="KSP_69">
-            <span class="examinee-project-code">20</span>
-            <span>โครงการสอบคุรุสภา 69 (วิชาชีพครู)</span>
-            <span class="examinee-project-count">${kspCount.toLocaleString()} คน</span>
-          </button>
-        </div>
-        <div class="examinee-project-rule-note">
-          <span><strong>${activeProjectMeta.agency}:</strong> ${activeProjectMeta.ruleNote}</span>
-          <span class="examinee-id-format-hint">รูปแบบรหัส: <code>${activeProjectMeta.idHint}</code></span>
-        </div>
-      </div>
-
-      <!-- 1. แถบสรุป 4 ช่อง (รูปแบบเดียวกับหน้าข้อมูลบุคลากร .staff-summary-grid) -->
-      <div class="staff-summary-grid" style="margin-bottom: 2px;">
-        <div class="staff-summary-card ${summaryFilter === 'all' && !unseatedOnly ? 'active' : ''}" data-examinee-summary="all" title="คลิกเพื่อแสดงผู้เข้าสอบทั้งหมดในโครงการนี้">
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <!-- 1. แถบสรุป 4 ช่อง (ตำแหน่งและขนาดตรงกับหน้า ข้อมูลบุคลากร เป๊ะทุกพิกเซล) -->
+      <div class="staff-summary-grid" style="margin-bottom: 0;">
+        <div class="staff-summary-card is-accent-purple ${summaryFilter === 'all' && !unseatedOnly ? 'active' : ''}" data-examinee-summary="all" title="คลิกเพื่อแสดงผู้เข้าสอบทั้งหมดในโครงการนี้" style="border-left: 4px solid var(--brand-purple, #3B1F54);">
+          ${summaryFilter === 'all' && !unseatedOnly ? `<span class="kpi-active-eye is-corner" title="กำลังดูข้อมูลนี้">${icon('eye', 14)}</span>` : ''}
           <div class="staff-summary-icon-box" style="background: rgba(59, 31, 84, 0.08); color: var(--brand-purple, #3B1F54);">
             ${icon('users', 22)}
           </div>
@@ -971,17 +952,19 @@ export function renderExamineesSubTab(appState, appView) {
           </div>
         </div>
 
-        <div class="staff-summary-card ${summaryFilter === 'seated' ? 'active' : ''}" data-examinee-summary="seated" title="คลิกเพื่อกรองเฉพาะผู้เข้าสอบที่จัดที่นั่งแล้ว">
-          <div class="staff-summary-icon-box" style="background: rgba(16, 185, 129, 0.12); color: #059669;">
+        <div class="staff-summary-card is-accent-green ${summaryFilter === 'seated' ? 'active' : ''}" data-examinee-summary="seated" title="คลิกเพื่อกรองเฉพาะผู้เข้าสอบที่จัดที่นั่งแล้ว" style="border-left: 4px solid #15803D;">
+          ${summaryFilter === 'seated' ? `<span class="kpi-active-eye is-corner is-green" title="กำลังดูข้อมูลนี้">${icon('eye', 14)}</span>` : ''}
+          <div class="staff-summary-icon-box" style="background: rgba(21, 128, 61, 0.1); color: #15803D;">
             ${icon('check', 22)}
           </div>
           <div class="staff-summary-info">
             <span class="staff-summary-label">จัดที่นั่งสอบแล้ว</span>
-            <span class="staff-summary-value" style="color: #059669;">${seatedCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span></span>
+            <span class="staff-summary-value" style="color: #15803D;">${seatedCount.toLocaleString()} <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">คน</span></span>
           </div>
         </div>
 
-        <div class="staff-summary-card ${(summaryFilter === 'unseated' || unseatedOnly) ? 'active' : ''}" data-examinee-summary="unseated" title="คลิกเพื่อกรองเฉพาะผู้เข้าสอบที่ยังไม่จัดที่นั่ง">
+        <div class="staff-summary-card ${unseatedCount > 0 ? 'is-accent-red' : 'is-accent-gold'} ${(summaryFilter === 'unseated' || unseatedOnly) ? 'active' : ''}" data-examinee-summary="unseated" title="คลิกเพื่อกรองเฉพาะผู้เข้าสอบที่ยังไม่จัดที่นั่ง" style="border-left: 4px solid ${unseatedCount > 0 ? '#DC2626' : '#D97706'};">
+          ${(summaryFilter === 'unseated' || unseatedOnly) ? `<span class="kpi-active-eye is-corner ${unseatedCount > 0 ? 'is-red' : 'is-gold'}" title="กำลังดูข้อมูลนี้">${icon('eye', 14)}</span>` : ''}
           <div class="staff-summary-icon-box" style="background: ${unseatedCount > 0 ? 'rgba(220, 38, 38, 0.1)' : 'rgba(217, 119, 6, 0.12)'}; color: ${unseatedCount > 0 ? '#dc2626' : '#b45309'};">
             ${icon('alert-circle', 22)}
           </div>
@@ -991,7 +974,8 @@ export function renderExamineesSubTab(appState, appView) {
           </div>
         </div>
 
-        <div class="staff-summary-card ${summaryFilter === 'mock' ? 'active' : ''}" data-examinee-summary="mock" title="คลิกเพื่อกรองเฉพาะข้อมูลจำลอง (Mock)">
+        <div class="staff-summary-card is-accent-gold ${summaryFilter === 'mock' ? 'active' : ''}" data-examinee-summary="mock" title="คลิกเพื่อกรองเฉพาะข้อมูลจำลอง (Mock)" style="border-left: 4px solid #D97706;">
+          ${summaryFilter === 'mock' ? `<span class="kpi-active-eye is-corner is-gold" title="กำลังดูข้อมูลนี้">${icon('eye', 14)}</span>` : ''}
           <div class="staff-summary-icon-box" style="background: rgba(229, 168, 35, 0.15); color: #B45309;">
             ${icon('clipboard-list', 22)}
           </div>
@@ -1002,33 +986,72 @@ export function renderExamineesSubTab(appState, appView) {
         </div>
       </div>
 
-      <!-- 1.5 แถบเครื่องมือจัดการข้อมูลผู้เข้าสอบ (กระชับแถวเดียวใต้กรอบสรุป) -->
-      <div class="examinee-action-strip">
-        <div style="font-size: 12.5px; color: var(--text-muted);">
-          จัดการรายชื่อ <strong>${activeProjectMeta.name}</strong> • ศูนย์สอบคอมพิวเตอร์ อาคาร 17 (รองรับ 520 ที่นั่ง/รอบ)
-        </div>
-        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          <button class="btn btn-primary btn-sm" id="btn-add-examinee-direct" style="font-weight: 700;">
-            ${icon('plus', 13)} เพิ่มผู้เข้าสอบ
-          </button>
-          <button class="btn btn-secondary btn-sm" id="btn-toggle-examinee-mock-tools" style="font-weight: 600;" title="เปิด/ปิด เครื่องมือสร้างข้อมูลจำลองผู้เข้าสอบ">
-            จำลองข้อมูล (Mock)
-          </button>
-          <button class="btn btn-secondary btn-sm" id="btn-auto-allocate-seats-direct" title="จัดที่นั่งอัตโนมัติ (1 - 520) เฉพาะโครงการที่เลือก">
-            จัดที่นั่งอัตโนมัติ
-          </button>
-          ${mockCount > 0 ? `
-            <button class="btn btn-secondary btn-sm" id="btn-clear-mock-examinees-direct" style="color: #b45309;" title="ลบเฉพาะข้อมูลจำลอง (Mock)">
-              ล้างเฉพาะ Mock
+      <!-- 1.5 แถบเลือกโครงการสอบแบบกะทัดรัด (วางใต้กล่องสรุป 4 ช่อง) -->
+      <div class="card" style="overflow: visible;">
+        <div class="card-body" style="padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <div class="examinee-project-tabs" role="tablist" aria-label="เลือกโครงการสอบ">
+            <button type="button" role="tab" aria-selected="${activeProject === 'OCSC_69' ? 'true' : 'false'}" class="examinee-project-tab ${activeProject === 'OCSC_69' ? 'active' : ''}" data-examinee-project="OCSC_69">
+              <span class="examinee-project-code">10</span>
+              <span>โครงการสอบ ก.พ. 69 (ภาค ก.)</span>
+              <span class="examinee-project-count">${ocscCount.toLocaleString()} คน</span>
             </button>
-          ` : ''}
-          <button class="btn btn-secondary btn-sm" id="btn-clear-all-examinees-main" style="color: #b91c1c; font-weight: 700;" title="ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ">
-            ล้างผู้เข้าสอบทั้งหมด
-          </button>
+            <button type="button" role="tab" aria-selected="${activeProject === 'KSP_69' ? 'true' : 'false'}" class="examinee-project-tab ${activeProject === 'KSP_69' ? 'active' : ''}" data-examinee-project="KSP_69">
+              <span class="examinee-project-code">20</span>
+              <span>โครงการสอบคุรุสภา 69 (วิชาชีพครู)</span>
+              <span class="examinee-project-count">${kspCount.toLocaleString()} คน</span>
+            </button>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;" title="${activeProjectMeta.agency}: ${activeProjectMeta.ruleNote} | รูปแบบรหัส: ${activeProjectMeta.idHint}">
+            <span><strong>${activeProjectMeta.agency}:</strong> ${activeProjectMeta.ruleNote}</span>
+          </div>
         </div>
       </div>
 
-      <!-- 2. เมนูเลือกดูแบบแยกชั้น / ห้องสอบ (พับเปิด-ปิดได้ แต่แสดงชัดเจนว่ากดเปิดดูชั้น 1 และชั้น 2 ได้) -->
+      <!-- 1.8 เครื่องมือสร้างข้อมูลจำลอง (ซ่อนอยู่ใต้เมนู "เพิ่มเติม ⋯" เปิดเมื่อกดเลือกเท่านั้น) -->
+      ${appView.isExamineeTestToolsOpen ? `
+        <div class="card" style="border: 1.5px dashed rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.03);">
+          <div class="card-body" style="padding: 12px 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="badge badge-warning" style="font-size: 10px; padding: 2px 6px;">ทดสอบระบบ</span>
+                <span style="font-weight: 700; color: var(--brand-purple); font-size: 13px;">เครื่องมือสร้างข้อมูลจำลอง (${activeProjectMeta.name})</span>
+                <span style="font-size: 11.5px; color: var(--text-muted);">สร้างรหัสสอบรูปแบบ <code>${activeProjectMeta.centerCode}2000102</code> (2 หลักศูนย์สอบ + 1 หลักระดับวุฒิ + 6 หลักลำดับ) เฉพาะโครงการนี้</span>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-examinee-mock-tools" type="button" style="padding: 3px 10px; font-size: 12px; cursor: pointer;">
+                ซ่อน
+              </button>
+            </div>
+            <div style="font-size: 12.5px; color: var(--text-main); margin-bottom: 10px;">
+              ${activeProject === 'OCSC_69'
+                ? '<strong>ก.พ. ภาค ก.:</strong> สุ่มระดับ ปวช./ปวท./ปวส., ป.ตรี, ป.โท, ป.เอก นั่งคละระดับวุฒิในห้องเดียวกัน (ไม่ใส่สาขาวิชา) และไม่ปนกับคุรุสภา'
+                : '<strong>คุรุสภา 69:</strong> สุ่มกลุ่มวิชาชีพครูลงรอบสอบที่ยังว่าง/ใช้กับคุรุสภาเท่านั้น (ไม่ปนกับ ก.พ.)'}
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+              <button class="btn btn-secondary btn-sm" id="btn-mock-gen-20" type="button" style="background: var(--bg-surface); font-size: 12px;">
+                20 คน (ห้อง 17108)
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-mock-gen-100" type="button" style="background: var(--bg-surface); font-size: 12px;">
+                100 คน (ชั้น 1 ห้อง 17108-17110)
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-mock-gen-520" type="button" style="background: var(--bg-surface); font-weight: 700; border-color: var(--brand-gold); color: #b45309; font-size: 12px;">
+                520 คน (เต็มทุกห้อง CBT อาคาร 17)
+              </button>
+              <div style="display: inline-flex; align-items: center; gap: 6px; margin-left: 6px;">
+                <span style="font-size: 12px; color: var(--text-muted);">กำหนดเอง:</span>
+                <input type="number" id="input-custom-mock-count" class="form-input" style="width: 65px; padding: 4px 6px; font-size: 12px;" min="1" max="520" value="50">
+                <button class="btn btn-secondary btn-sm" id="btn-mock-gen-custom" type="button" style="background: var(--bg-surface); font-size: 12px;">สร้าง</button>
+              </div>
+              ${mockCount > 0 ? `
+                <button class="btn btn-ghost-danger btn-sm" id="btn-clear-mock-examinees-direct" type="button" style="margin-left: auto; font-size: 12px;" title="ลบเฉพาะรายการที่มีสัญลักษณ์ Mock">
+                  ลบเฉพาะข้อมูลจำลอง (${mockCount} คน)
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- 2. เมนูเลือกดูแบบแยกชั้น / ห้องสอบ (พับเปิด-ปิดได้) -->
       <div class="card examinee-floor-picker-card">
         <div class="card-body" style="padding: 10px 16px;">
           <div class="examinee-floor-toggle-header">
@@ -1102,243 +1125,119 @@ export function renderExamineesSubTab(appState, appView) {
 
       <!-- 2.1 แถบข้อมูลสรุปห้องที่กำลังเลือก (Active Room Banner) -->
       ${selectedRoom ? `
-        <div style="background: var(--bg-surface-elevated); border: 1.5px solid rgba(124,58,237,0.3); border-radius: 8px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-          <div style="display: flex; align-items: center; gap: 14px;">
-            <div style="width: 40px; height: 40px; border-radius: 6px; background: var(--primary-600); color: #fff; display: flex; align-items: center; justify-content: center;">
-              ${icon('room', 20)}
-            </div>
-            <div>
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--brand-purple);">ห้อง ${selectedRoom.code} ${selectedRoom.officialName ? `(${selectedRoom.officialName})` : ''}</h4>
-                <span class="badge" style="background: #e0e7ff; color: #3730a3; font-size: 11px; padding: 2px 8px;">ชั้น ${selectedRoom.floor}</span>
-                <span class="badge ${filtered.length >= selectedRoom.capacity ? 'badge-normal' : 'badge-warning'}" style="font-size: 11px; padding: 2px 8px;">
-                  ผู้เข้าสอบ ${filtered.length} / ${selectedRoom.capacity} คน (${Math.round((filtered.length / (selectedRoom.capacity || 1)) * 100)}%)
-                </span>
+        <div class="card" style="border: 1.5px solid rgba(59, 31, 84, 0.25); background: var(--bg-surface-elevated);">
+          <div class="card-body" style="padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <div style="width: 40px; height: 40px; border-radius: 8px; background: var(--brand-purple, #3B1F54); color: #fff; display: flex; align-items: center; justify-content: center;">
+                ${icon('room', 20)}
               </div>
-              <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
-                ช่วงที่นั่ง: <strong>#${selectedRoom.seatStart || 1} - #${selectedRoom.seatEnd || selectedRoom.capacity}</strong> • ${activeProjectMeta.name}
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <h4 style="margin: 0; font-size: 15.5px; font-weight: 700; color: var(--brand-purple);">ห้อง ${selectedRoom.code} ${selectedRoom.officialName ? `(${selectedRoom.officialName})` : ''}</h4>
+                  <span class="badge" style="background: #e0e7ff; color: #3730a3; font-size: 11px; padding: 2px 8px;">ชั้น ${selectedRoom.floor}</span>
+                  <span class="badge ${filtered.length >= selectedRoom.capacity ? 'badge-normal' : 'badge-warning'}" style="font-size: 11px; padding: 2px 8px;">
+                    ผู้เข้าสอบ ${filtered.length} / ${selectedRoom.capacity} คน (${Math.round((filtered.length / (selectedRoom.capacity || 1)) * 100)}%)
+                  </span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+                  ช่วงที่นั่ง: <strong>#${selectedRoom.seatStart || 1} - #${selectedRoom.seatEnd || selectedRoom.capacity}</strong> • ${activeProjectMeta.name}
+                </div>
               </div>
             </div>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-primary btn-sm" id="btn-print-this-room" data-room="${selectedRoom.code}" style="font-size: 12px; font-weight: 700;">
-              ${icon('print', 14)} พิมพ์ใบเซ็นชื่อห้อง ${selectedRoom.code} (A4)
-            </button>
-            <button class="btn btn-secondary btn-sm" id="btn-quick-goto-room-grid" data-room="${selectedRoom.code}" style="font-size: 12px;">
-              ดูผังที่นั่งห้อง ${selectedRoom.code}
-            </button>
-          </div>
-        </div>
-      ` : ''}
-
-      <!-- 3. เครื่องมือสร้างข้อมูลจำลอง (จำลองแยกโครงการ ไม่ผสม ก.พ. กับ คุรุสภา) -->
-      ${appView.isExamineeTestToolsOpen ? `
-        <div class="card" style="border: 1.5px dashed rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.03);">
-          <div class="card-body" style="padding: 12px 18px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span class="badge badge-warning" style="font-size: 10px; padding: 2px 6px;">ทดสอบระบบ</span>
-                <span style="font-weight: 700; color: var(--brand-purple); font-size: 13px;">เครื่องมือสร้างข้อมูลจำลอง (${activeProjectMeta.name})</span>
-                <span style="font-size: 11.5px; color: var(--text-muted);">สร้างรหัสสอบรูปแบบ <code>${activeProjectMeta.centerCode}2000102</code> (2 หลักศูนย์สอบ + 1 หลักระดับวุฒิ + 6 หลักลำดับ) เฉพาะโครงการนี้</span>
-              </div>
-              <button class="btn btn-ghost btn-sm" id="btn-close-examinee-mock-tools" type="button" style="padding: 2px 8px; font-size: 12px; color: var(--text-muted); cursor: pointer;">
-                ปิด
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-sm" id="btn-print-this-room" data-room="${selectedRoom.code}" style="font-size: 12px; font-weight: 700;">
+                ${icon('print', 14)} พิมพ์ใบเซ็นชื่อห้อง ${selectedRoom.code} (A4)
               </button>
-            </div>
-            <div style="font-size: 12.5px; color: var(--text-main); margin-bottom: 10px;">
-              ${activeProject === 'OCSC_69'
-                ? '<strong>ก.พ. ภาค ก.:</strong> สุ่มระดับ ปวช./ปวท./ปวส., ป.ตรี, ป.โท, ป.เอก นั่งคละระดับวุฒิในห้องเดียวกัน (ไม่ใส่สาขาวิชา) และไม่ปนกับคุรุสภา'
-                : '<strong>คุรุสภา 69:</strong> สุ่มกลุ่มวิชาชีพครูลงรอบสอบที่ยังว่าง/ใช้กับคุรุสภาเท่านั้น (ไม่ปนกับ ก.พ.)'}
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-              <button class="btn btn-secondary btn-sm" id="btn-mock-gen-20" type="button" style="background: var(--bg-surface); font-size: 12px;">
-                20 คน (ห้อง 17108)
+              <button class="btn btn-secondary btn-sm" id="btn-quick-goto-room-grid" data-room="${selectedRoom.code}" style="font-size: 12px;">
+                ดูผังที่นั่งห้อง ${selectedRoom.code}
               </button>
-              <button class="btn btn-secondary btn-sm" id="btn-mock-gen-100" type="button" style="background: var(--bg-surface); font-size: 12px;">
-                100 คน (ชั้น 1 ห้อง 17108-17110)
-              </button>
-              <button class="btn btn-secondary btn-sm" id="btn-mock-gen-520" type="button" style="background: var(--bg-surface); font-weight: 700; border-color: var(--brand-gold); color: #b45309; font-size: 12px;">
-                520 คน (เต็มทุกห้อง CBT อาคาร 17)
-              </button>
-              <div style="display: inline-flex; align-items: center; gap: 6px; margin-left: 6px;">
-                <span style="font-size: 12px; color: var(--text-muted);">กำหนดเอง:</span>
-                <input type="number" id="input-custom-mock-count" class="form-input" style="width: 65px; padding: 4px 6px; font-size: 12px;" min="1" max="520" value="50">
-                <button class="btn btn-secondary btn-sm" id="btn-mock-gen-custom" type="button" style="background: var(--bg-surface); font-size: 12px;">สร้าง</button>
-              </div>
-              ${mockCount > 0 ? `
-                <button class="btn btn-ghost-danger btn-sm" id="btn-clear-mock-examinees-direct" type="button" style="margin-left: auto; font-size: 12px;" title="ลบเฉพาะรายการที่มีสัญลักษณ์ Mock">
-                  ลบเฉพาะข้อมูลจำลอง (${mockCount} คน)
-                </button>
-              ` : ''}
             </div>
           </div>
         </div>
       ` : ''}
 
-      <!-- 4. ส่วนหัวตารางและคำสั่งจัดการข้อมูล / พิมพ์ -->
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; margin-bottom: 4px; flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <h3 class="examinee-table-heading">
-            รายชื่อผู้เข้าสอบ • ${activeProjectMeta.shortName}
-          </h3>
-          <span class="badge examinee-count-badge">
-            ${roomFilter === 'all' ? `${filtered.length.toLocaleString()} คน` : `ห้อง ${roomFilter} (${filtered.length.toLocaleString()} คน)`}
-          </span>
-          ${levelFilter !== 'all' ? `<span class="badge badge-normal" style="font-size: 11.5px;">${levelFilter}</span>` : ''}
-        </div>
+      <!-- 3. การ์ดแถบค้นหา + ตัวกรอง + ตารางรายชื่อ (รูปแบบเดียวกับหน้า ข้อมูลบุคลากร) -->
+      <div class="card">
+        <div style="background: var(--bg-surface-elevated); border-bottom: 1px solid var(--border-subtle); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;">
+          <!-- แถวบน: ค้นหา + รอบสอบ + ห้องสอบ + ระดับวุฒิ (grid 4 คอลัมน์สมดุลเหมือนหน้าบุคลากร) -->
+          <div class="master-filter-grid-4" style="display: grid; grid-template-columns: 1.4fr 1.2fr 1.2fr 1.1fr; gap: 10px; align-items: center;">
+            <input type="text" id="input-search-examinees" class="form-input" style="font-size: 13px;" placeholder="ค้นหาชื่อ, เลขประจำตัว, ที่นั่ง..." value="${appView.examineeSearchQuery || ''}">
 
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <div class="custom-dropdown" id="dropdown-examinees-actions">
-            <button class="btn btn-secondary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="จัดการไฟล์ CSV (นำเข้า/ส่งออก/แม่แบบ)" style="white-space: nowrap; font-size: 12.5px;">
-              <span>จัดการข้อมูล CSV</span>
-              <span style="display:inline-flex; align-items:center; margin-left: 2px;">${icon('chevron-down', 10)}</span>
-            </button>
-            <div class="custom-dropdown-menu custom-dropdown-menu-right" role="menu">
-              <button class="custom-dropdown-item" id="btn-download-examinee-template" type="button" role="menuitem">
-                <span class="dropdown-item-icon">${icon('upload', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">ดาวน์โหลดแม่แบบ CSV</div>
-                  <div class="dropdown-item-desc">ไฟล์ .csv ตัวอย่างพร้อมคอลัมน์โครงการสอบ</div>
-                </div>
-              </button>
+            <select id="select-filter-examinee-session" class="form-input" style="font-size: 13px;">
+              <option value="all" ${sessionFilter === 'all' ? 'selected' : ''}>รอบสอบ${activeProjectMeta.shortName}ทั้งหมด (${projectSessions.length} รอบ)</option>
+              ${projectSessions.map(s => `
+                <option value="${s.id}" ${String(sessionFilter).toUpperCase() === String(s.id).toUpperCase() ? 'selected' : ''}>${s.name || s.id}</option>
+              `).join('')}
+            </select>
 
-              <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
-                <span class="dropdown-item-icon">${icon('download', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
-                  <div class="dropdown-item-desc">รองรับ UTF-8 with BOM และ Windows-874</div>
-                </div>
-                <input type="file" id="file-import-examinees-csv" accept=".csv" style="display: none;">
-              </label>
+            <select id="select-filter-examinee-room" class="form-input" style="font-size: 13px;">
+              <option value="all" ${roomFilter === 'all' ? 'selected' : ''}>ห้องสอบทั้งหมด (10 ห้อง)</option>
+              ${rooms.map(r => {
+                const code = r.roomCode || r.code;
+                return `
+                  <option value="${code}" ${roomFilter === code ? 'selected' : ''}>
+                    ห้อง ${code} ${r.officialName ? `(${r.officialName})` : ''}
+                  </option>
+                `;
+              }).join('')}
+              <option value="unassigned" ${roomFilter === 'unassigned' ? 'selected' : ''}>ยังไม่มีห้อง</option>
+            </select>
 
-              <div class="custom-dropdown-divider"></div>
-
-              <button class="custom-dropdown-item" id="btn-export-examinees-csv" type="button" role="menuitem">
-                <span class="dropdown-item-icon">${icon('download', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">ส่งออกข้อมูลเป็น CSV</div>
-                  <div class="dropdown-item-desc">ส่งออกรายชื่อตามโครงการ/ตัวกรองปัจจุบัน</div>
-                </div>
-              </button>
-
-              <div class="custom-dropdown-divider"></div>
-
-              <button class="custom-dropdown-item" id="btn-print-examinees-sheet" type="button" role="menuitem">
-                <span class="dropdown-item-icon">${icon('print', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">พิมพ์ใบเซ็นชื่อเข้าสอบ (A4)</div>
-                  <div class="dropdown-item-desc">จัดรูปแบบแยกห้องตามตัวกรองที่เลือก</div>
-                </div>
-              </button>
-
-              <button class="custom-dropdown-item" id="btn-auto-allocate-seats-menu" type="button" role="menuitem">
-                <span class="dropdown-item-icon">${icon('room', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">จัดที่นั่งอัตโนมัติ (1 - 520)</div>
-                  <div class="dropdown-item-desc">จัดเรียงที่นั่งให้คนที่ยังไม่มีที่นั่งในโครงการนี้</div>
-                </div>
-              </button>
-
-              <div class="custom-dropdown-divider"></div>
-
-              <button class="custom-dropdown-item" id="btn-clear-all-examinees-menu" type="button" role="menuitem" style="color: #dc2626;">
-                <span class="dropdown-item-icon">${icon('trash', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title" style="color: #dc2626; font-weight: 700;">ล้างผู้เข้าสอบทั้งหมด</div>
-                  <div class="dropdown-item-desc">ล้างข้อมูลผู้เข้าสอบทั้งหมดในระบบ</div>
-                </div>
-              </button>
-
-              ${sessionFilter !== 'all' ? `
-                <button class="custom-dropdown-item" id="btn-clear-session-examinees-menu" type="button" role="menuitem" style="color: #dc2626;">
-                  <span class="dropdown-item-icon">${icon('trash', 14)}</span>
-                  <div>
-                    <div class="dropdown-item-title" style="color: #dc2626;">ล้างผู้เข้าสอบรอบนี้ทั้งหมด</div>
-                    <div class="dropdown-item-desc">ลบข้อมูลผู้เข้าสอบในรอบ ${sessionFilter}</div>
-                  </div>
-                </button>
-              ` : ''}
-            </div>
-          </div>
-
-          <button class="btn btn-secondary btn-sm" id="btn-quick-print-examinees" type="button" style="font-size: 12.5px; font-weight: 600;" title="พิมพ์ใบเซ็นชื่อเข้าสอบ (A4) ตามตัวกรอง">
-            ${icon('print', 14)} พิมพ์ใบเซ็นชื่อ (A4)
-          </button>
-        </div>
-      </div>
-
-      <!-- 5. แถบค้นหาและตัวกรอง (เพิ่มตัวกรอง ประเภทการสอบ / ระดับวุฒิ ก่อนกดพิมพ์) -->
-      <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-surface-elevated, #f8fafc); border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; margin-bottom: 4px; flex-wrap: wrap;">
-        <div style="display: flex; gap: 8px; align-items: center; flex: 1; min-width: 280px; flex-wrap: wrap;">
-          <input type="text" id="input-search-examinees" class="form-input" style="max-width: 220px; font-size: 13px;" placeholder="ค้นหาชื่อ, เลขประจำตัว, ที่นั่ง..." value="${appView.examineeSearchQuery || ''}">
-
-          <select id="select-filter-examinee-session" class="form-input" style="width: auto; font-size: 13px;">
-            <option value="all" ${sessionFilter === 'all' ? 'selected' : ''}>รอบสอบ${activeProjectMeta.shortName}ทั้งหมด (${projectSessions.length} รอบ)</option>
-            ${projectSessions.map(s => `
-              <option value="${s.id}" ${String(sessionFilter).toUpperCase() === String(s.id).toUpperCase() ? 'selected' : ''}>${s.name || s.id}</option>
-            `).join('')}
-          </select>
-
-          <select id="select-filter-examinee-room" class="form-input" style="width: auto; font-size: 13px;">
-            <option value="all" ${roomFilter === 'all' ? 'selected' : ''}>ห้องสอบทั้งหมด (10 ห้อง)</option>
-            ${rooms.map(r => {
-              const code = r.roomCode || r.code;
-              return `
-                <option value="${code}" ${roomFilter === code ? 'selected' : ''}>
-                  ห้อง ${code} ${r.officialName ? `(${r.officialName})` : ''}
-                </option>
-              `;
-            }).join('')}
-            <option value="unassigned" ${roomFilter === 'unassigned' ? 'selected' : ''}>ยังไม่มีห้อง</option>
-          </select>
-
-          <select id="select-filter-examinee-level" class="form-input" style="width: auto; font-size: 13px;" title="กรองตามระดับวุฒิ / กลุ่มวิชา">
-            <option value="all" ${levelFilter === 'all' ? 'selected' : ''}>${activeProject === 'OCSC_69' ? 'ระดับวุฒิทั้งหมด (ก.พ.)' : 'กลุ่มวิชาทั้งหมด (คุรุสภา)'}</option>
-            ${Array.from(levelOptionMap.entries()).map(([label, cnt]) => `
-              <option value="${label}" ${levelFilter === label ? 'selected' : ''}>${label} (${cnt})</option>
-            `).join('')}
-          </select>
-
-          <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-main); cursor: pointer; user-select: none;">
-            <input type="checkbox" id="chk-filter-unseated" ${unseatedOnly ? 'checked' : ''}>
-            <span>เฉพาะไม่มีที่นั่ง</span>
-          </label>
-
-          <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-main); cursor: pointer; user-select: none;">
-            <input type="checkbox" id="chk-filter-special" ${specialNeedsOnly ? 'checked' : ''}>
-            <span>ต้องการดูแลพิเศษ</span>
-          </label>
-
-          <label class="pdpa-toggle-switch" title="สลับการซ่อน/แสดงเลขบัตรประชาชนทั้งหน้าตามหลัก PDPA" style="margin-left: 2px;">
-            <input type="checkbox" id="btn-toggle-examinee-pdpa" ${appView.maskPDPA ? 'checked' : ''}>
-            <span class="pdpa-slider"></span>
-            <span class="pdpa-label">${appView.maskPDPA ? 'ซ่อน PDPA' : 'แสดงเลขบัตรทั้งหมด'}</span>
-          </label>
-
-          ${(query || sessionFilter !== 'all' || roomFilter !== 'all' || levelFilter !== 'all' || summaryFilter !== 'all' || unseatedOnly || specialNeedsOnly) ? `
-            <button class="btn btn-secondary btn-sm" id="btn-clear-examinee-filters" style="font-size: 12px;">ล้างตัวกรอง</button>
-          ` : ''}
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-muted); margin-left: auto;">
-          <div style="display: inline-flex; align-items: center; gap: 6px;">
-            <span>แสดงต่อหน้า:</span>
-            <select id="select-examinee-page-size" class="form-input" style="width: auto; padding: 3px 8px; font-size: 12px;">
-              <option value="25" ${userPageSize === 25 ? 'selected' : ''}>25 รายการ</option>
-              <option value="50" ${userPageSize === 50 ? 'selected' : ''}>50 รายการ</option>
-              <option value="100" ${userPageSize === 100 ? 'selected' : ''}>100 รายการ</option>
-              <option value="all" ${userPageSize === 'all' ? 'selected' : ''}>แสดงทั้งหมด</option>
+            <select id="select-filter-examinee-level" class="form-input" style="font-size: 13px;" title="กรองตามระดับวุฒิ / กลุ่มวิชา">
+              <option value="all" ${levelFilter === 'all' ? 'selected' : ''}>${activeProject === 'OCSC_69' ? 'ระดับวุฒิทั้งหมด (ก.พ.)' : 'กลุ่มวิชาทั้งหมด (คุรุสภา)'}</option>
+              ${Array.from(levelOptionMap.entries()).map(([label, cnt]) => `
+                <option value="${label}" ${levelFilter === label ? 'selected' : ''}>${label} (${cnt})</option>
+              `).join('')}
             </select>
           </div>
-          <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">
-            แสดง <strong>${filtered.length > 0 ? `${startIndex + 1} - ${Math.min(startIndex + effectivePageSize, filtered.length)}` : 0}</strong> จาก <strong>${filtered.length}</strong> คน
+
+          <!-- แถวล่าง: ตัวกรองเสริม + PDPA + แสดงต่อหน้า + สรุปจำนวน -->
+          <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <span style="font-size: 12.5px; font-weight: 700; color: var(--brand-purple);">
+                รายชื่อผู้เข้าสอบ • ${activeProjectMeta.shortName}
+              </span>
+              <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-main); cursor: pointer; user-select: none;">
+                <input type="checkbox" id="chk-filter-unseated" ${unseatedOnly ? 'checked' : ''}>
+                <span>เฉพาะไม่มีที่นั่ง</span>
+              </label>
+
+              <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-main); cursor: pointer; user-select: none;">
+                <input type="checkbox" id="chk-filter-special" ${specialNeedsOnly ? 'checked' : ''}>
+                <span>ต้องการดูแลพิเศษ</span>
+              </label>
+
+              <label class="pdpa-toggle-switch" title="สลับการซ่อน/แสดงเลขบัตรประชาชนทั้งหน้าตามหลัก PDPA">
+                <input type="checkbox" id="btn-toggle-examinee-pdpa" ${appView.maskPDPA ? 'checked' : ''}>
+                <span class="pdpa-slider"></span>
+                <span class="pdpa-label">${appView.maskPDPA ? 'ซ่อน PDPA' : 'แสดงเลขบัตรทั้งหมด'}</span>
+              </label>
+
+              ${(query || sessionFilter !== 'all' || roomFilter !== 'all' || levelFilter !== 'all' || summaryFilter !== 'all' || unseatedOnly || specialNeedsOnly) ? `
+                <button class="btn btn-secondary btn-sm" id="btn-clear-examinee-filters" style="font-size: 12px;">ล้างตัวกรอง</button>
+              ` : ''}
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-muted); margin-left: auto;">
+              <div style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>แสดงต่อหน้า:</span>
+                <select id="select-examinee-page-size" class="form-input" style="width: auto; padding: 3px 8px; font-size: 12px;">
+                  <option value="25" ${userPageSize === 25 ? 'selected' : ''}>25 รายการ</option>
+                  <option value="50" ${userPageSize === 50 ? 'selected' : ''}>50 รายการ</option>
+                  <option value="100" ${userPageSize === 100 ? 'selected' : ''}>100 รายการ</option>
+                  <option value="all" ${userPageSize === 'all' ? 'selected' : ''}>แสดงทั้งหมด</option>
+                </select>
+              </div>
+              <div style="font-size: 12.5px; color: var(--text-muted); font-weight: 500;">
+                พบ <strong>${filtered.length.toLocaleString()}</strong> คน (หน้า ${safePage} จาก ${totalPages})
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 6. ตารางข้อมูลผู้เข้าสอบ (Desktop Table View) -->
-      <div class="examinee-desktop-table">
-        <div class="table-wrapper" style="border: 1px solid var(--border-subtle, #e2e8f0); border-radius: 8px; overflow-x: auto; background: var(--bg-surface, #fff);">
+        <!-- 4. ตารางข้อมูลผู้เข้าสอบ (Desktop Table View) -->
+        <div class="examinee-desktop-table">
+          <div class="table-wrapper" style="border: none; border-radius: 0; overflow-x: auto; background: var(--bg-surface, #fff);">
           <table class="data-table" style="width: 100%; font-size: 13px;">
             <thead>
               <tr class="examinee-table-head-row">
@@ -1478,7 +1377,7 @@ export function renderExamineesSubTab(appState, appView) {
 
       <!-- 8. การแบ่งหน้าแบบกะทัดรัด (Compact Pagination Controls) -->
       ${totalPages > 1 ? `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 10px;">
           <div style="font-size: 12.5px; color: var(--text-muted);">
             หน้า <strong>${safePage}</strong> จาก <strong>${totalPages}</strong> หน้า (ทั้งหมด ${filtered.length} คน)
           </div>
@@ -1493,6 +1392,7 @@ export function renderExamineesSubTab(appState, appView) {
           </div>
         </div>
       ` : ''}
+      </div>
     </div>
   `;
 }
@@ -1555,7 +1455,7 @@ export function renderExamineeModal(data = null, appState, appView) {
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
             <div>
               <label class="form-label" style="font-weight: 600; font-size: 13px;">เลขประจำตัวผู้เข้าสอบ <span style="color: red;">*</span></label>
-              <input type="text" name="id" class="form-input" style="font-size: 13px; font-family: monospace;" required value="${ex.id || ''}" placeholder="${defaultIdPlaceholder}" ${isEdit ? 'readonly style="background:#f1f5f9;"' : ''}>
+              <input type="text" name="id" class="form-input" style="font-size: 13px; font-family: monospace;${isEdit ? ' background:#f1f5f9;' : ''}" required value="${ex.id || ''}" placeholder="${defaultIdPlaceholder}" ${isEdit ? 'readonly' : ''}>
             </div>
             <div>
               <label class="form-label" style="font-weight: 600; font-size: 13px;">เลขประจำตัวประชาชน (13 หลัก)</label>

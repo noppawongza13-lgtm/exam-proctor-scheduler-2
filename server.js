@@ -1,3 +1,4 @@
+import './src/server/load-env.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,6 +7,20 @@ import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
 import { getAppState, getAppStateUpdatedAt, saveAppState, getDbStatus, syncSsoPersonnel, mapMasterPersonnelRow, upsertMasterPersonnel, deleteMasterPersonnel, pool } from './src/server/db.js';
 import { syncAllPersonnel } from './scripts/sync-sso.js';
+import {
+  getTelegramLinkStatus,
+  createTelegramLinkToken,
+  unlinkTelegram,
+  createSwapRequestRecord,
+  handleSwapRequestAction,
+  getSwapRequestForDoc,
+  handleSwapDocumentSign,
+  clearSwapRequests,
+  broadcastScheduleNotifications,
+  startTelegramPolling
+} from './src/server/telegram.js';
+import { renderSwapDocSignaturePage } from './src/server/swap-doc-html.js';
+import { analyzeWorkloadWithPython } from './src/server/analytics-bridge.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -164,29 +179,82 @@ const server = http.createServer(async (req, res) => {
 
           const stateFile = path.join(__dirname, 'data', 'shared_state.json');
 
-          // 1. บัญชีทดลองอาจารย์ (Test Teacher Account: teacher / 1234)
-          if (loginType !== 'admin' && cleanUser.toLowerCase() === 'teacher' && cleanPass === '1234') {
-            let demoTeacher = null;
-            try {
-              const currentState = await getAppState(stateFile);
-              if (currentState && Array.isArray(currentState.proctors)) {
-                demoTeacher = currentState.proctors.find(p => p.proctorType === 'faculty' && p.isActive !== false)
-                  || currentState.proctors[0];
-              }
-            } catch (e) {}
-
-            if (!demoTeacher) {
-              demoTeacher = {
-                id: 'P001',
-                academicTitle: 'ผศ.ดร.',
-                firstName: 'เลอสันต์',
-                lastName: 'ฤทธิขันธ์',
-                proctorType: 'faculty',
-                department: 'คณะวิทยาศาสตร์และเทคโนโลยี'
-              };
+          // 1. บัญชีทดลองอาจารย์ (Test Teacher 1, 2, 3 — ไม่ใช้ชื่ออาจารย์จริงในระบบ)
+          const DEMO_TEACHERS = {
+            teacher: {
+              id: 'TEST_TEACHER_1',
+              academicTitle: '',
+              firstName: 'Test',
+              lastName: 'Teacher 1',
+              proctorType: 'faculty',
+              level: 'chief',
+              department: 'คณะครุศาสตร์ (บัญชีทดลอง)',
+              unit: 'คณะครุศาสตร์ (บัญชีทดลอง)',
+              subUnit: 'สาขาวิชาคอมพิวเตอร์ศึกษา',
+              position: 'อาจารย์ (ทดลอง)',
+              email: 'test.teacher1@bru.ac.th',
+              phone: '080-000-0001',
+              dailyQuota: 2,
+              projectQuota: 6,
+              availableDates: ['2026-03-27', '2026-03-28', '2026-03-29']
+            },
+            teacher1: {
+              id: 'TEST_TEACHER_1',
+              academicTitle: '',
+              firstName: 'Test',
+              lastName: 'Teacher 1',
+              proctorType: 'faculty',
+              level: 'chief',
+              department: 'คณะครุศาสตร์ (บัญชีทดลอง)',
+              unit: 'คณะครุศาสตร์ (บัญชีทดลอง)',
+              subUnit: 'สาขาวิชาคอมพิวเตอร์ศึกษา',
+              position: 'อาจารย์ (ทดลอง)',
+              email: 'test.teacher1@bru.ac.th',
+              phone: '080-000-0001',
+              dailyQuota: 2,
+              projectQuota: 6,
+              availableDates: ['2026-03-27', '2026-03-28', '2026-03-29']
+            },
+            teacher2: {
+              id: 'TEST_TEACHER_2',
+              academicTitle: '',
+              firstName: 'Test',
+              lastName: 'Teacher 2',
+              proctorType: 'faculty',
+              level: 'chief',
+              department: 'คณะวิทยาศาสตร์ (บัญชีทดลอง)',
+              unit: 'คณะวิทยาศาสตร์ (บัญชีทดลอง)',
+              subUnit: 'สาขาวิชาวิทยาการคอมพิวเตอร์',
+              position: 'อาจารย์ (ทดลอง)',
+              email: 'test.teacher2@bru.ac.th',
+              phone: '080-000-0002',
+              dailyQuota: 2,
+              projectQuota: 6,
+              availableDates: ['2026-03-27', '2026-03-28', '2026-03-29']
+            },
+            teacher3: {
+              id: 'TEST_TEACHER_3',
+              academicTitle: '',
+              firstName: 'Test',
+              lastName: 'Teacher 3',
+              proctorType: 'faculty',
+              level: 'chief',
+              department: 'คณะมนุษยศาสตร์และสังคมศาสตร์ (บัญชีทดลอง)',
+              unit: 'คณะมนุษยศาสตร์และสังคมศาสตร์ (บัญชีทดลอง)',
+              subUnit: 'สาขาวิชาภาษาอังกฤษ',
+              position: 'อาจารย์ (ทดลอง)',
+              email: 'test.teacher3@bru.ac.th',
+              phone: '080-000-0003',
+              dailyQuota: 2,
+              projectQuota: 6,
+              availableDates: ['2026-03-27', '2026-03-28', '2026-03-29']
             }
+          };
 
-            const displayName = `${demoTeacher.academicTitle ? demoTeacher.academicTitle + ' ' : ''}${demoTeacher.firstName || ''} ${demoTeacher.lastName || ''}`.trim();
+          const demoKey = cleanUser.toLowerCase();
+          if (loginType !== 'admin' && DEMO_TEACHERS[demoKey] && cleanPass === '1234') {
+            const demoTeacher = DEMO_TEACHERS[demoKey];
+            const displayName = `${demoTeacher.firstName} ${demoTeacher.lastName}`.trim();
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
             res.end(JSON.stringify({
               ok: true,
@@ -334,6 +402,240 @@ const server = http.createServer(async (req, res) => {
         }
       return;
     }
+  }
+
+  // API Route for Telegram Account Linking & Online Swap Requests
+  if ((reqPath.startsWith('/api/telegram/') || reqPath.startsWith('/api/swap-requests')) && req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    });
+    res.end();
+    return;
+  }
+
+  if (reqPath === '/api/telegram/status') {
+    const queryStr = req.url.split('?')[1] || '';
+    const params = new URLSearchParams(queryStr);
+    const proctorId = params.get('proctorId') || '';
+    const status = await getTelegramLinkStatus(pool, proctorId);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({ ok: true, ...status }));
+    return;
+  }
+
+  if (reqPath === '/api/telegram/link-token' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { proctorId } = JSON.parse(body || '{}');
+      if (!proctorId) {
+        res.end(JSON.stringify({ ok: false, error: 'Missing proctorId' }));
+        return;
+      }
+      const data = await createTelegramLinkToken(pool, proctorId);
+      res.end(JSON.stringify({ ok: true, ...data }));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/telegram/unlink' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { proctorId } = JSON.parse(body || '{}');
+      await unlinkTelegram(pool, proctorId);
+      res.end(JSON.stringify({ ok: true }));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/telegram/notify-schedule' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { sessionId } = JSON.parse(body || '{}');
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const state = await getAppState(stateFile);
+      const result = await broadcastScheduleNotifications({
+        pool,
+        state,
+        sessionId: sessionId || 'all'
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/swap-requests' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' });
+    try {
+      const queryStr = req.url.split('?')[1] || '';
+      const params = new URLSearchParams(queryStr);
+      const proctorId = params.get('proctorId') || '';
+      const isAdmin = params.get('admin') === '1';
+      const rowsRes = isAdmin
+        ? await pool.query('SELECT * FROM swap_requests ORDER BY created_at DESC LIMIT 50')
+        : await pool.query(
+            'SELECT * FROM swap_requests WHERE requester_id = $1 OR target_id = $1 OR approver_id = $1 ORDER BY created_at DESC LIMIT 50',
+            [String(proctorId)]
+          );
+      res.end(JSON.stringify({ ok: true, requests: rowsRes.rows }));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: true, requests: [] }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/swap-requests' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const payload = JSON.parse(body || '{}');
+      const requesterId = String(payload.requesterId || '').trim();
+      const targetId = String(payload.targetId || '').trim();
+      const sessionId = String(payload.sessionId || '').trim();
+      if (!requesterId || !targetId || !sessionId) {
+        res.end(JSON.stringify({ ok: false, error: 'กรุณาระบุผู้ขอเปลี่ยน ผู้ปฏิบัติหน้าที่แทน และรอบสอบให้ครบถ้วน' }));
+        return;
+      }
+      if (requesterId === targetId) {
+        res.end(JSON.stringify({ ok: false, error: 'ไม่สามารถขอเปลี่ยนตัวกับตนเองได้' }));
+        return;
+      }
+      const swapMode = payload.swapMode === 'swap' ? 'swap' : 'replace';
+      const targetSessionId = String(payload.targetSessionId || '').trim();
+      if (swapMode === 'swap' && !targetSessionId) {
+        res.end(JSON.stringify({ ok: false, error: 'กรุณาเลือกรอบคุมสอบของอาจารย์ (B) ที่ต้องการแลกเวรกัน' }));
+        return;
+      }
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const state = await getAppState(stateFile);
+      const reqRecord = await createSwapRequestRecord({
+        pool,
+        state,
+        requesterId,
+        targetId,
+        sessionId,
+        allocationId: payload.allocationId,
+        roomId: payload.roomId,
+        role: payload.role,
+        reason: payload.reason,
+        swapMode,
+        targetSessionId,
+        targetAllocationId: payload.targetAllocationId,
+        targetRoomId: payload.targetRoomId,
+        targetRole: payload.targetRole,
+        signatureA: payload.signatureA || ''
+      });
+      res.end(JSON.stringify({ ok: true, request: reqRecord }));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/swap-doc' && req.method === 'GET') {
+    try {
+      const queryStr = req.url.split('?')[1] || '';
+      const params = new URLSearchParams(queryStr);
+      const id = params.get('id') || '';
+      const role = params.get('role') || 'view';
+      const token = params.get('token') || '';
+      const access = await getSwapRequestForDoc({ pool, requestId: id, role, token });
+      if (!access.ok) {
+        res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(`<!DOCTYPE html><html lang="th"><body style="font-family:sans-serif;padding:40px;text-align:center;"><h2>⚠️ ${access.error}</h2></body></html>`);
+        return;
+      }
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const state = await getAppState(stateFile);
+      const html = renderSwapDocSignaturePage({ reqRow: access.request, state, role, token });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+      res.end(html);
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(`<!DOCTYPE html><html lang="th"><body style="font-family:sans-serif;padding:40px;">เกิดข้อผิดพลาด: ${e.message}</body></html>`);
+    }
+    return;
+  }
+
+  if (reqPath === '/api/swap-requests/clear' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const result = await clearSwapRequests(pool);
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/swap-requests/sign' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { requestId, role, token, signatureDataUrl, decline } = JSON.parse(body || '{}');
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const result = await handleSwapDocumentSign({
+        pool,
+        getAppState,
+        stateFile,
+        requestId,
+        role,
+        token,
+        signatureDataUrl,
+        decline: Boolean(decline)
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/swap-requests/action' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { action, requestId, actorProctorId, isAdmin } = JSON.parse(body || '{}');
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const result = await handleSwapRequestAction({
+        action,
+        requestId,
+        actorProctorId,
+        isAdmin: Boolean(isAdmin),
+        pool,
+        getAppState,
+        saveAppState,
+        stateFile
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  // API Route for Workload Fairness & Statistics (Python Microservice with Node.js Fallback)
+  if (reqPath === '/api/analytics/workload' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' });
+    try {
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const state = await getAppState(stateFile);
+      const report = await analyzeWorkloadWithPython(state || {});
+      res.end(JSON.stringify(report));
+    } catch (err) {
+      res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
   }
 
   // API Route for Triggering BRU SSO Sync
@@ -531,5 +833,13 @@ server.listen(PORT, () => {
   try {
     exec(`start ${url}`);
   } catch (e) {}
+
+  // เริ่ม Telegram Long Polling (ทำงานอัตโนมัติเมื่อตั้งค่า TELEGRAM_BOT_TOKEN ใน .env)
+  startTelegramPolling({
+    pool,
+    getAppState,
+    saveAppState,
+    stateFile: path.join(__dirname, 'data', 'shared_state.json')
+  });
 });
 

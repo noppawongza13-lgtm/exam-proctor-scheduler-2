@@ -790,11 +790,15 @@ export class AppState {
         }
       } catch (e) {}
     }
+    // ซิงก์ข้อมูลล่าสุดจาก localStorage ก่อนบันทึกประวัติการเข้าสู่ระบบ เพื่อไม่ให้เกิดแจ้งเตือน conflict หลอกตอนล็อกอิน
+    if (typeof localStorage !== 'undefined' && this.readDiskRevision() > (this.dataRevision || 0)) {
+      this.reloadFromLocalStorage();
+    }
     if (user) {
       this.logAudit(user.id, 'AUTH_LOGIN', 'USER', user.id, null, user.name, `เข้าสู่ระบบเป็น: ${user.name} (${user.role})`);
     }
-    this.persist();
-    this.notify();
+    this.persist({ skipConflictCheck: true });
+    this.emitListenersOnly();
   }
 
   logout() {
@@ -805,10 +809,14 @@ export class AppState {
         localStorage.removeItem(AUTH_STORAGE_KEY);
       } catch (e) {}
     }
+    if (typeof localStorage !== 'undefined' && this.readDiskRevision() > (this.dataRevision || 0)) {
+      this.reloadFromLocalStorage();
+    }
     if (prev) {
       this.logAudit(prev.id, 'AUTH_LOGOUT', 'USER', prev.id, prev.name, null, `ออกจากระบบ: ${prev.name}`);
     }
-    this.notify();
+    this.persist({ skipConflictCheck: true });
+    this.emitListenersOnly();
   }
 
   isAdmin() {

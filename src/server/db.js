@@ -2,6 +2,7 @@ import pg from 'pg';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { ensureTelegramTables } from './telegram.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,6 +31,7 @@ async function checkConnection() {
     const client = await pool.connect();
     isPostgresHealthy = true;
     client.release();
+    await ensureTelegramTables(pool).catch(() => {});
     console.log('🐘 [PostgreSQL] Connected to database "etms" successfully!');
   } catch (err) {
     isPostgresHealthy = false;
