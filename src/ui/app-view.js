@@ -1262,7 +1262,7 @@ export class AppView {
                         </div>
                       </div>
                       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                        <a href="/swap-doc?id=${encodeURIComponent(rq.id)}&role=view" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none;">
+                        <a href="/swap-doc?id=${encodeURIComponent(rq.id)}&role=approver&token=${encodeURIComponent(rq.view_token_approver || '')}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none;">
                           ${icon('eye', 13)} ดูเอกสาร
                         </a>
                         ${rq.status === 'PENDING_APPROVAL' ? `
