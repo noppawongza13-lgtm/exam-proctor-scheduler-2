@@ -251,3 +251,4 @@
 * **TypeScript & ชุดทดสอบเพิ่มเติม (`70/70` Pass):**
   * เพิ่ม `src/types/` และ `tsconfig.json` พร้อมชุดทดสอบ [`tests/m11-polyglot-analytics.test.js`](tests/m11-polyglot-analytics.test.js) และ [`tests/m12-telegram-swap.test.js`](tests/m12-telegram-swap.test.js) (`npm test` ผ่านครบ 70/70 รายการ)
   * อัปเดตไฟล์สำรองฐานข้อมูล [`scripts/etms_backup.sql`](scripts/etms_backup.sql) ครบทั้ง 11 ตารางล่าสุดแล้ว
+  * **ปรับแต่ง UI ล่าสุด (18 ธ.ค. 2569):** เพิ่มปุ่ม **`ดูเอกสาร`** พร้อม `view_token_approver` บนรายการคำขอสลับตัวออนไลน์ (เปิดดู `/swap-doc` ได้ทั้งสถานะรออนุมัติและอนุมัติแล้ว), ปรับสีการ์ด Python Analytics และผลลัพธ์แจ้งเตือน Telegram ให้รองรับ Dark Mode, จัดระยะปุ่มหน้าข้อมูลผู้ดูแลระบบโดยเอาปุ่มแจ้งลาที่ซ้ำซ้อนออก และเพิ่มไอคอน Empty State
