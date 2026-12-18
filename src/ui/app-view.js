@@ -1218,28 +1218,32 @@ export class AppView {
               <div class="card-title">คำขอสลับตัวผู้คุมสอบออนไลน์ (${allReqs.length} รายการ)</div>
               <div class="card-subtitle">สามารถอนุมัติหรือไม่อนุมัติแทนผ่านหน้าเว็บได้ทันที หากผู้อนุมัติยังไม่ได้เชื่อม Telegram</div>
             </div>
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               <button type="button" class="btn btn-primary btn-sm" id="btn-admin-notify-schedule" style="font-weight: 700; display: inline-flex; align-items: center; gap: 5px; background: #0EA5E9; border-color: #0EA5E9;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 ส่งแจ้งเตือนตาราง (Telegram)
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-open-sudden-leave-swaps" style="font-weight: 600;">
-                แจ้งลากะทันหัน / สลับตัว
+                แจ้งลา / สลับตัว
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-open-swap-memo-swaps" style="font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
-                ${icon('print', 13)} ดู/พิมพ์ใบเซ็นสลับราชการ
+                ${icon('print', 13)} ใบเซ็นสลับราชการ
                 ${(appState.pendingSwaps?.length || 0) > 0 ? `<span style="background: #D97706; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; font-weight: 700;">${appState.pendingSwaps.length}</span>` : ''}
               </button>
               ${allReqs.length > 0 ? `
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-swap-history" style="font-weight: 600; color: #DC2626; border-color: #FECACA;">
-                  ล้างประวัติคำขอ
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-swap-history" style="font-weight: 600; color: #DC2626; border-color: rgba(220, 38, 38, 0.3);" title="ล้างประวัติคำขอสลับตัว">
+                  ล้างประวัติ
                 </button>
               ` : ''}
             </div>
           </div>
           <div class="card-body">
             ${allReqs.length === 0 ? `
-              <div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 13.5px;">ยังไม่มีคำขอสลับตัวออนไลน์ในระบบ</div>
+              <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 26px 16px; border: 1px dashed var(--border-subtle); border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); color: var(--text-muted);">
+                <div style="opacity: 0.45;">${icon('check', 24)}</div>
+                <div style="font-size: 13.5px; font-weight: 600; color: var(--text-main);">ยังไม่มีคำขอสลับตัวออนไลน์ในระบบ</div>
+                <div style="font-size: 12px;">เมื่ออาจารย์หรือผู้คุมสอบส่งคำขอเปลี่ยนตัว รายการจะปรากฏที่นี่เพื่อรอการอนุมัติ</div>
+              </div>
             ` : `
               <div style="display: flex; flex-direction: column; gap: 10px;">
                 ${allReqs.map(rq => {
@@ -2669,25 +2673,26 @@ export class AppView {
           <div class="card-body" style="${this.isPythonAnalyticsOpen ? '' : 'display: none;'}">
             ${pa ? `
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
-                <div style="padding: 12px 14px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0;">
+                <div style="padding: 12px 14px; border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); border: 1px solid var(--border-subtle, #E2E8F0);">
                   <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">ดัชนีความยุติธรรม (Fairness Index)</div>
-                  <div style="font-size: 22px; font-weight: 800; color: #3B1F54; margin-top: 4px;">${fairnessPct}% <span style="font-size: 12px; font-weight: 500; color: var(--text-muted);">(${pa.fairnessIndex})</span></div>
+                  <div style="font-size: 22px; font-weight: 800; color: var(--brand-purple-light, #5B2C82); margin-top: 4px;">${fairnessPct}% <span style="font-size: 12px; font-weight: 500; color: var(--text-muted);">(${pa.fairnessIndex})</span></div>
                   <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">ผู้ปฏิบัติหน้าที่ ${pa.activeProctors} ท่าน / ${pa.totalAssignments} ตำแหน่ง</div>
                 </div>
-                <div style="padding: 12px 14px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0;">
+                <div style="padding: 12px 14px; border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); border: 1px solid var(--border-subtle, #E2E8F0);">
                   <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">ภาระงานเฉลี่ย ± ส่วนเบี่ยงเบน (SD)</div>
                   <div style="font-size: 22px; font-weight: 800; color: var(--text-main); margin-top: 4px;">${pa.workloadStats?.mean ?? '-'} ± ${pa.workloadStats?.stdev ?? '-'} <span style="font-size: 12px; font-weight: 500; color: var(--text-muted);">รอบ</span></div>
                   <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">ต่ำสุด ${pa.workloadStats?.min ?? 0} รอบ • สูงสุด ${pa.workloadStats?.max ?? 0} รอบ</div>
                 </div>
-                <div style="padding: 12px 14px; border-radius: 10px; background: ${pa.overQuotaCount > 0 ? '#FEF2F2' : '#ECFDF5'}; border: 1px solid ${pa.overQuotaCount > 0 ? '#FECACA' : '#A7F3D0'};">
-                  <div style="font-size: 12px; color: ${pa.overQuotaCount > 0 ? '#991B1B' : '#065F46'}; font-weight: 600;">ผู้คุมสอบที่เกินโควต้า</div>
-                  <div style="font-size: 22px; font-weight: 800; color: ${pa.overQuotaCount > 0 ? '#DC2626' : '#059669'}; margin-top: 4px;">${pa.overQuotaCount ?? 0} <span style="font-size: 13px; font-weight: 600;">ท่าน</span></div>
-                  <div style="font-size: 11.5px; color: ${pa.overQuotaCount > 0 ? '#991B1B' : '#065F46'}; margin-top: 2px;">${pa.overQuotaCount > 0 ? 'ควรปรับเกลี่ยรอบคุมสอบในตาราง' : 'ทุกท่านอยู่ในเกณฑ์โควต้าที่กำหนด'}</div>
+                <div style="padding: 12px 14px; border-radius: 10px; background: ${pa.overQuotaCount > 0 ? 'rgba(239, 68, 68, 0.08)' : 'rgba(16, 185, 129, 0.08)'}; border: 1px solid ${pa.overQuotaCount > 0 ? 'rgba(239, 68, 68, 0.28)' : 'rgba(16, 185, 129, 0.28)'};">
+                  <div style="font-size: 12px; color: ${pa.overQuotaCount > 0 ? 'var(--danger-500, #DC2626)' : 'var(--success-500, #059669)'}; font-weight: 600;">ผู้คุมสอบที่เกินโควต้า</div>
+                  <div style="font-size: 22px; font-weight: 800; color: ${pa.overQuotaCount > 0 ? 'var(--danger-500, #DC2626)' : 'var(--success-500, #059669)'}; margin-top: 4px;">${pa.overQuotaCount ?? 0} <span style="font-size: 13px; font-weight: 600;">ท่าน</span></div>
+                  <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">${pa.overQuotaCount > 0 ? 'ควรปรับเกลี่ยรอบคุมสอบในตาราง' : 'ทุกท่านอยู่ในเกณฑ์โควต้าที่กำหนด'}</div>
                 </div>
               </div>
             ` : `
-              <div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 13px;">
-                ${this._pythonAnalyticsLoading ? 'กำลังดึงผลวิเคราะห์จาก Python Analytics...' : 'ยังไม่มีข้อมูลผลวิเคราะห์ — กดปุ่ม "คำนวณใหม่" เพื่อประมวลผล'}
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; text-align: center; border: 1px dashed var(--border-subtle); border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); color: var(--text-muted); font-size: 13px;">
+                <div style="opacity: 0.45;">${icon('info', 22)}</div>
+                <div>${this._pythonAnalyticsLoading ? 'กำลังดึงผลวิเคราะห์จาก Python Analytics...' : 'ยังไม่มีข้อมูลผลวิเคราะห์ — กดปุ่ม "คำนวณใหม่" เพื่อประมวลผล'}</div>
               </div>
             `}
           </div>
@@ -8046,23 +8051,23 @@ export class AppView {
               ${res ? `
                 <div style="border-top: 1px solid var(--border-subtle); padding-top: 12px; display: flex; flex-direction: column; gap: 10px;">
                   ${!res.configured ? `
-                    <div style="padding: 10px 12px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 13px;">
+                    <div style="padding: 10px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--danger-500, #DC2626); font-size: 13px;">
                       ระบบยังไม่ได้ตั้งค่า Telegram Bot Token ในไฟล์ .env จึงไม่สามารถส่งข้อความได้
                     </div>
                   ` : `
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
-                      <div style="padding: 10px 12px; border-radius: 8px; background: #ECFDF5; border: 1px solid #A7F3D0;">
-                        <div style="font-size: 11.5px; color: #065F46; font-weight: 600;">ส่งแจ้งเตือนสำเร็จ</div>
-                        <div style="font-size: 20px; font-weight: 800; color: #059669;">${res.sentCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                      <div style="padding: 10px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <div style="font-size: 11.5px; color: var(--success-500, #059669); font-weight: 600;">ส่งแจ้งเตือนสำเร็จ</div>
+                        <div style="font-size: 20px; font-weight: 800; color: var(--success-500, #059669);">${res.sentCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
                       </div>
-                      <div style="padding: 10px 12px; border-radius: 8px; background: #FFFBEB; border: 1px solid #FDE68A;">
-                        <div style="font-size: 11.5px; color: #92400E; font-weight: 600;">ยังไม่ได้เชื่อม Telegram (ข้าม)</div>
-                        <div style="font-size: 20px; font-weight: 800; color: #D97706;">${res.unlinkedCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                      <div style="padding: 10px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.32);">
+                        <div style="font-size: 11.5px; color: var(--warning-500, #D97706); font-weight: 600;">ยังไม่ได้เชื่อม Telegram (ข้าม)</div>
+                        <div style="font-size: 20px; font-weight: 800; color: var(--warning-500, #D97706);">${res.unlinkedCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
                       </div>
                       ${res.failedCount > 0 ? `
-                        <div style="padding: 10px 12px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FECACA;">
-                          <div style="font-size: 11.5px; color: #991B1B; font-weight: 600;">ส่งไม่สำเร็จ</div>
-                          <div style="font-size: 20px; font-weight: 800; color: #DC2626;">${res.failedCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                        <div style="padding: 10px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3);">
+                          <div style="font-size: 11.5px; color: var(--danger-500, #DC2626); font-weight: 600;">ส่งไม่สำเร็จ</div>
+                          <div style="font-size: 20px; font-weight: 800; color: var(--danger-500, #DC2626);">${res.failedCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
                         </div>
                       ` : ''}
                     </div>
@@ -8072,7 +8077,7 @@ export class AppView {
                         <div style="font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">
                           รายชื่อผู้คุมสอบที่ยังไม่ได้เชื่อม Telegram (${res.unlinkedList.length} ท่าน)
                         </div>
-                        <div style="max-height: 180px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 8px; background: #FAF9FC;">
+                        <div style="max-height: 180px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated, #FAF9FC);">
                           ${res.unlinkedList.map(u => `
                             <div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px;">
                               <div>
