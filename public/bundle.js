@@ -17878,9 +17878,6 @@ class AppView {
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 ส่งแจ้งเตือนตาราง (Telegram)
               </button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-sudden-leave-swaps" style="font-weight: 600;">
-                แจ้งลา / สลับตัว
-              </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-open-swap-memo-swaps" style="font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
                 ${icon('print', 13)} ใบเซ็นสลับราชการ
                 ${(appState.pendingSwaps?.length || 0) > 0 ? `<span style="background: #D97706; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; font-weight: 700;">${appState.pendingSwaps.length}</span>` : ''}
