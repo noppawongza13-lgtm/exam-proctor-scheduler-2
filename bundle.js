@@ -17889,7 +17889,7 @@ class AppView {
               ` : ''}
             </div>
           </div>
-          <div class="card-body" style="${allReqs.length > 0 ? 'padding: 0;' : ''}">
+          <div class="card-body">
             ${allReqs.length === 0 ? `
               <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 26px 16px; border: 1px dashed var(--border-subtle); border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); color: var(--text-muted);">
                 <div style="opacity: 0.45;">${icon('check', 24)}</div>
@@ -17897,15 +17897,15 @@ class AppView {
                 <div style="font-size: 12px;">เมื่ออาจารย์หรือผู้คุมสอบส่งคำขอเปลี่ยนตัว รายการจะปรากฏที่นี่เพื่อรอการอนุมัติ</div>
               </div>
             ` : `
-              <div style="border-top: 1px solid var(--border-subtle); border-radius: 0;">
-                ${allReqs.map((rq, idx) => {
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                ${allReqs.map(rq => {
                   const s = sessionMap.get(rq.session_id);
                   const r = roomMap.get(rq.room_id);
                   const reqP = proctorMap.get(String(rq.requester_id));
                   const tgtP = proctorMap.get(String(rq.target_id));
                   const docUrl = `/swap-doc?id=${encodeURIComponent(rq.id)}&role=approver&token=${encodeURIComponent(rq.view_token_approver || '')}`;
                   return `
-                    <div class="admin-swap-row" data-swap-doc-url="${this.escapeHtml(docUrl)}" title="ดับเบิ้ลคลิกเพื่อเปิดดูเอกสาร" style="padding: 11px 16px; ${idx < allReqs.length - 1 ? 'border-bottom: 1px solid var(--border-subtle);' : ''} border-radius: 0; background: ${idx % 2 === 0 ? 'var(--bg-surface, #FFFFFF)' : 'var(--bg-surface-elevated, #F8FAFC)'}; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; cursor: pointer;">
+                    <div class="admin-swap-row" data-swap-doc-url="${this.escapeHtml(docUrl)}" title="ดับเบิ้ลคลิกเพื่อเปิดดูเอกสาร">
                       <div style="font-size: 13px; line-height: 1.45;">
                         <div>
                           <strong>${this.escapeHtml(s?.name || rq.session_id)}</strong>
@@ -17918,9 +17918,9 @@ class AppView {
                         </div>
                       </div>
                       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                        <a href="${this.escapeHtml(docUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="ดูเอกสาร" aria-label="ดูเอกสาร" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; text-decoration: none;">
+                        <button type="button" class="btn btn-secondary btn-sm btn-view-swap-doc" data-swap-doc-url="${this.escapeHtml(docUrl)}" title="ดูเอกสาร" aria-label="ดูเอกสาร" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0;">
                           ${icon('eye', 15)}
-                        </a>
+                        </button>
                         ${rq.status === 'PENDING_APPROVAL' ? `
                           <button type="button" class="btn btn-primary btn-sm" data-swap-action="app_approve" data-swap-id="${this.escapeHtml(rq.id)}" style="background: #0F766E; border-color: #0F766E;">อนุมัติเปลี่ยนตัว</button>
                           <button type="button" class="btn btn-secondary btn-sm" data-swap-action="app_decline" data-swap-id="${this.escapeHtml(rq.id)}">ไม่อนุมัติ</button>
@@ -24683,6 +24683,27 @@ class AppView {
                   <!-- จะเติม candidate ผ่าน JS -->
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Modal: เปิดดูเอกสารคำขอเปลี่ยนตัวในหน้านี้เลย (ไม่ต้องเด้งไปแท็บใหม่)
+    if (this.activeModal.type === 'swap-doc-preview') {
+      const docUrl = this.activeModal.data?.url || '';
+      return `
+        <div class="modal-overlay">
+          <div class="modal-content" style="max-width: 900px; width: 95vw; height: 88vh; display: flex; flex-direction: column; padding: 0; overflow: hidden;">
+            <div class="modal-header" style="padding: 12px 18px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;">
+              <div class="card-title">บันทึกข้อความขอเปลี่ยนตัวผู้คุมสอบ</div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <a href="${this.escapeHtml(docUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="font-size: 12px; text-decoration: none;">เปิดหน้าต่างแยก</a>
+                <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
+              </div>
+            </div>
+            <div style="flex: 1; min-height: 0; background: #F1F5F9;">
+              <iframe src="${this.escapeHtml(docUrl)}" title="บันทึกข้อความขอเปลี่ยนตัวผู้คุมสอบ" style="width: 100%; height: 100%; border: none;"></iframe>
             </div>
           </div>
         </div>
@@ -33335,12 +33356,24 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     if (adminSchedulerBtn) {
       adminSchedulerBtn.addEventListener('click', () => this.setTab('scheduler'));
     }
-    // ดับเบิ้ลคลิกแถวคำขอสลับตัวออนไลน์เพื่อเปิดดูเอกสาร
+    // เปิดดูเอกสารในหน้านี้ (คลิกปุ่มตา หรือ ดับเบิ้ลคลิกแถว)
+    const openSwapDocInModal = (url) => {
+      if (!url) return;
+      this.activeModal = { type: 'swap-doc-preview', data: { url } };
+      this.render();
+    };
+
+    this.root.querySelectorAll('.btn-view-swap-doc').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSwapDocInModal(btn.getAttribute('data-swap-doc-url'));
+      });
+    });
+
     this.root.querySelectorAll('.admin-swap-row').forEach(row => {
       row.addEventListener('dblclick', (e) => {
         if (e.target.closest('button, a')) return;
-        const url = row.getAttribute('data-swap-doc-url');
-        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        openSwapDocInModal(row.getAttribute('data-swap-doc-url'));
       });
     });
 

@@ -13176,6 +13176,25 @@ html {
   }
 }
 
+.admin-swap-row {
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  border-radius: 0;
+  background: var(--bg-surface, #FFFFFF);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-swap-row:hover {
+  background: var(--bg-surface-elevated, #F1F5F9);
+  border-color: var(--brand-purple-light, #5B2C82);
+}
+
 /* Examinees Feature Styles */
 
 /* === Module: src/features/examinees.css === */
