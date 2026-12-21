@@ -5371,14 +5371,6 @@ export class AppView {
                 </div>
                 <input type="file" id="file-import-examinees-csv" accept=".csv" style="display: none;">
               </label>
-              <div class="custom-dropdown-divider"></div>
-              <button class="custom-dropdown-item" id="btn-download-examinee-template" type="button" role="menuitem">
-                <span class="dropdown-item-icon">${icon('download', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">ดาวน์โหลดไฟล์ CSV จำลอง</div>
-                  <div class="dropdown-item-desc">ไฟล์ตัวอย่าง 6 รายการสำหรับทดสอบนำเข้า</div>
-                </div>
-              </button>
             </div>
           </div>
           <button class="btn btn-gold-primary btn-sm" id="btn-auto-allocate-seats-direct" type="button" style="background: var(--brand-gold, #E5A823); color: var(--brand-ink-on-gold, #1A0D2E); border: 1px solid var(--brand-gold-hover, #D49617); font-weight: 700; border-radius: 7px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(229, 168, 35, 0.22); font-size: 13px;" title="จัดที่นั่งอัตโนมัติ (1 - 520) เฉพาะโครงการที่เลือก">
