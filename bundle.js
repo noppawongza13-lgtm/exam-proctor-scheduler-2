@@ -17889,7 +17889,7 @@ class AppView {
               ` : ''}
             </div>
           </div>
-          <div class="card-body">
+          <div class="card-body" style="${allReqs.length > 0 ? 'padding: 0;' : ''}">
             ${allReqs.length === 0 ? `
               <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 26px 16px; border: 1px dashed var(--border-subtle); border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); color: var(--text-muted);">
                 <div style="opacity: 0.45;">${icon('check', 24)}</div>
@@ -17897,14 +17897,15 @@ class AppView {
                 <div style="font-size: 12px;">เมื่ออาจารย์หรือผู้คุมสอบส่งคำขอเปลี่ยนตัว รายการจะปรากฏที่นี่เพื่อรอการอนุมัติ</div>
               </div>
             ` : `
-              <div style="display: flex; flex-direction: column; gap: 10px;">
-                ${allReqs.map(rq => {
+              <div style="border-top: 1px solid var(--border-subtle); border-radius: 0;">
+                ${allReqs.map((rq, idx) => {
                   const s = sessionMap.get(rq.session_id);
                   const r = roomMap.get(rq.room_id);
                   const reqP = proctorMap.get(String(rq.requester_id));
                   const tgtP = proctorMap.get(String(rq.target_id));
+                  const docUrl = `/swap-doc?id=${encodeURIComponent(rq.id)}&role=approver&token=${encodeURIComponent(rq.view_token_approver || '')}`;
                   return `
-                    <div style="padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                    <div class="admin-swap-row" data-swap-doc-url="${this.escapeHtml(docUrl)}" title="ดับเบิ้ลคลิกเพื่อเปิดดูเอกสาร" style="padding: 11px 16px; ${idx < allReqs.length - 1 ? 'border-bottom: 1px solid var(--border-subtle);' : ''} border-radius: 0; background: ${idx % 2 === 0 ? 'var(--bg-surface, #FFFFFF)' : 'var(--bg-surface-elevated, #F8FAFC)'}; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; cursor: pointer;">
                       <div style="font-size: 13px; line-height: 1.45;">
                         <div>
                           <strong>${this.escapeHtml(s?.name || rq.session_id)}</strong>
@@ -17917,8 +17918,8 @@ class AppView {
                         </div>
                       </div>
                       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                        <a href="/swap-doc?id=${encodeURIComponent(rq.id)}&role=approver&token=${encodeURIComponent(rq.view_token_approver || '')}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none;">
-                          ${icon('eye', 13)} ดูเอกสาร
+                        <a href="${this.escapeHtml(docUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="ดูเอกสาร" aria-label="ดูเอกสาร" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; text-decoration: none;">
+                          ${icon('eye', 15)}
                         </a>
                         ${rq.status === 'PENDING_APPROVAL' ? `
                           <button type="button" class="btn btn-primary btn-sm" data-swap-action="app_approve" data-swap-id="${this.escapeHtml(rq.id)}" style="background: #0F766E; border-color: #0F766E;">อนุมัติเปลี่ยนตัว</button>
@@ -17938,11 +17939,25 @@ class AppView {
           <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
             <div>
               <div class="card-title">ตรวจสอบตารางคุมสอบรายบุคคล</div>
-              <div class="card-subtitle">เลือกชื่อผู้คุมสอบเพื่อดูรายละเอียดเวรปฏิบัติงานของแต่ละท่าน</div>
+              <div class="card-subtitle">พิมพ์ค้นหาหรือเลือกชื่อผู้คุมสอบเพื่อดูรายละเอียดเวรปฏิบัติงานของแต่ละท่าน</div>
             </div>
-            <select class="form-select" id="select-admin-preview-proctor" style="max-width: 320px; font-size: 13px;">
-              ${appState.proctors.map(p => `<option value="${this.escapeHtml(p.id)}" ${previewProctor && String(previewProctor.id) === String(p.id) ? 'selected' : ''}>${appState.formatProctorDisplayName(p)} (${this.escapeHtml(p.id)})</option>`).join('')}
-            </select>
+            <div style="position: relative; width: 100%; max-width: 340px;" id="wrap-admin-preview-proctor">
+              <div style="position: relative; display: flex; align-items: center;">
+                <input type="text" class="form-input" id="input-admin-preview-proctor-search" autocomplete="off" placeholder="พิมพ์ชื่อ หรือรหัสผู้คุมเพื่อค้นหา..." value="${previewProctor ? this.escapeHtml(`${appState.formatProctorDisplayName(previewProctor)} (${previewProctor.id})`) : ''}" style="font-size: 13px; padding-right: 30px; width: 100%;">
+                <button type="button" id="btn-toggle-admin-preview-list" title="แสดงรายชื่อทั้งหมด" style="position: absolute; right: 6px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; padding: 4px;">
+                  ${icon('chevron-down', 14)}
+                </button>
+              </div>
+              <div id="admin-preview-proctor-suggestions" style="display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 40; max-height: 240px; overflow-y: auto; border: 1px solid var(--border-subtle, #DDD3EE); border-radius: 8px; background: var(--bg-surface, #FFFFFF); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);">
+                ${appState.proctors.map(p => {
+                  const label = `${appState.formatProctorDisplayName(p)} (${p.id})`;
+                  const searchText = `${label} ${p.department || ''} ${p.unit || ''}`.toLowerCase();
+                  const isSel = previewProctor && String(previewProctor.id) === String(p.id);
+                  return `<button type="button" class="admin-preview-proctor-option" data-id="${this.escapeHtml(p.id)}" data-search="${this.escapeHtml(searchText)}" style="width: 100%; text-align: left; padding: 8px 12px; border: none; border-bottom: 1px solid var(--border-subtle, #F1F5F9); background: ${isSel ? 'rgba(91, 44, 130, 0.08)' : 'transparent'}; cursor: pointer; font-size: 13px; color: var(--text-main); font-weight: ${isSel ? '700' : '400'}; display: block;">${this.escapeHtml(label)}</button>`;
+                }).join('')}
+                <div id="admin-preview-proctor-empty" style="display: none; padding: 10px 12px; font-size: 12.5px; color: var(--text-muted); text-align: center;">ไม่พบรายชื่อที่ตรงกับคำค้นหา</div>
+              </div>
+            </div>
           </div>
           <div class="card-body" style="padding: 0; overflow-x: auto;">
             ${previewAssigns.length === 0 ? `
@@ -33320,11 +33335,74 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     if (adminSchedulerBtn) {
       adminSchedulerBtn.addEventListener('click', () => this.setTab('scheduler'));
     }
-    const adminPreviewProctor = this.root.querySelector('#select-admin-preview-proctor');
-    if (adminPreviewProctor) {
-      adminPreviewProctor.addEventListener('change', (e) => {
-        this.activeViewingProctorId = e.target.value;
-        this.render();
+    // ดับเบิ้ลคลิกแถวคำขอสลับตัวออนไลน์เพื่อเปิดดูเอกสาร
+    this.root.querySelectorAll('.admin-swap-row').forEach(row => {
+      row.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, a')) return;
+        const url = row.getAttribute('data-swap-doc-url');
+        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    });
+
+    // ค้นหาและเลือกผู้คุมสอบในกล่องตรวจสอบตารางคุมสอบรายบุคคล
+    const previewWrap = this.root.querySelector('#wrap-admin-preview-proctor');
+    const previewSearchInput = this.root.querySelector('#input-admin-preview-proctor-search');
+    const previewListEl = this.root.querySelector('#admin-preview-proctor-suggestions');
+    const previewToggleBtn = this.root.querySelector('#btn-toggle-admin-preview-list');
+    const previewEmptyEl = this.root.querySelector('#admin-preview-proctor-empty');
+    if (previewWrap && previewSearchInput && previewListEl) {
+      const filterPreviewOptions = (kw) => {
+        const q = String(kw || '').trim().toLowerCase();
+        let vis = 0;
+        previewListEl.querySelectorAll('.admin-preview-proctor-option').forEach(opt => {
+          const hay = opt.getAttribute('data-search') || '';
+          const match = !q || hay.includes(q);
+          opt.style.display = match ? 'block' : 'none';
+          if (match) vis++;
+        });
+        if (previewEmptyEl) previewEmptyEl.style.display = vis === 0 ? 'block' : 'none';
+      };
+
+      previewSearchInput.addEventListener('focus', () => {
+        previewSearchInput.select();
+        filterPreviewOptions('');
+        previewListEl.style.display = 'block';
+      });
+
+      previewSearchInput.addEventListener('input', (e) => {
+        filterPreviewOptions(e.target.value);
+        previewListEl.style.display = 'block';
+      });
+
+      if (previewToggleBtn) {
+        previewToggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = previewListEl.style.display === 'block';
+          if (isOpen) {
+            previewListEl.style.display = 'none';
+          } else {
+            filterPreviewOptions('');
+            previewListEl.style.display = 'block';
+            previewSearchInput.focus();
+          }
+        });
+      }
+
+      previewListEl.querySelectorAll('.admin-preview-proctor-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          const pid = opt.getAttribute('data-id');
+          if (pid) {
+            this.activeViewingProctorId = pid;
+            this.render();
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!previewWrap.isConnected) return;
+        if (!previewWrap.contains(e.target)) {
+          previewListEl.style.display = 'none';
+        }
       });
     }
 
