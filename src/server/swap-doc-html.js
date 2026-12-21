@@ -260,7 +260,7 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
     }
     @page {
       size: A4 portrait;
-      margin: 12mm 16mm;
+      margin: 16mm 22mm;
     }
     @media print {
       body { background: #FFFFFF; padding: 0; margin: 0; }
@@ -270,17 +270,17 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
         border: none;
         box-shadow: none;
         padding: 0;
-        font-size: 15.5px;
-        line-height: 1.72;
+        font-size: 16px;
+        line-height: 1.82;
       }
-      .memo-head { min-height: 64px; margin-bottom: 14px; }
-      .garuda-img { height: 60px; }
-      .memo-title { font-size: 25px; padding-top: 12px; }
-      .meta-block { font-size: 15.5px; line-height: 1.78; margin-bottom: 10px; }
-      .indent { margin: 0 0 10px; }
-      .sig-grid { margin-top: 26px; font-size: 15px; line-height: 1.7; break-inside: avoid; }
-      .sig-box-preview { min-height: 54px; }
-      .sig-box-preview img { max-height: 52px; }
+      .memo-head { min-height: 70px; margin-bottom: 16px; }
+      .garuda-img { height: 68px; }
+      .memo-title { font-size: 28px; padding-top: 14px; }
+      .meta-block { font-size: 16px; line-height: 1.9; margin-bottom: 10px; }
+      .indent { margin: 0 0 12px; }
+      .sig-grid { margin-top: 30px; font-size: 16px; line-height: 1.8; break-inside: avoid; }
+      .sig-box-preview { min-height: 58px; }
+      .sig-box-preview img { max-height: 56px; }
       .sig-pending-tag { display: none !important; }
     }
   </style>

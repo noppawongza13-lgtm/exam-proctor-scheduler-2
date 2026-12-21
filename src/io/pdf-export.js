@@ -1398,14 +1398,14 @@ export function renderSwapMemoDocumentHtml(options = {}) {
       </div>
 
       <!-- Government Metadata Block -->
-      <div style="font-size: 16px; line-height: 1.8; margin-bottom: 16px;">
-        <div><strong>ส่วนราชการ:</strong> สำนักวิทยบริการและเทคโนโลยีสารสนเทศ &nbsp;&nbsp;โทร. 7901</div>
+      <div style="font-size: 16px; line-height: 1.85; margin-bottom: 14px;">
+        <div><strong>ส่วนราชการ</strong>&nbsp;&nbsp;สำนักวิทยบริการและเทคโนโลยีสารสนเทศ &nbsp;&nbsp;&nbsp;&nbsp;<strong>โทร.</strong> 7901</div>
         <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
-          <div><strong>ที่:</strong> ${escHtml(docNumber || 'อว 0624.๘/752')}</div>
-          <div style="margin-right: 15%;"><strong>วันที่:</strong> ${escHtml(thaiDateStr)}</div>
+          <div><strong>ที่</strong>&nbsp;&nbsp;${escHtml(docNumber || 'อว 0624.๘/752')}</div>
+          <div style="margin-right: 15%;"><strong>วันที่</strong>&nbsp;&nbsp;${escHtml(thaiDateStr)}</div>
         </div>
-        <div><strong>เรื่อง:</strong> ขอแจ้งเปลี่ยนแปลงผู้ปฏิบัติหน้าที่กรรมการกำกับการสอบ</div>
-        <div><strong>เรียน:</strong> อธิการบดีมหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+        <div><strong>เรื่อง</strong>&nbsp;&nbsp;ขอแจ้งเปลี่ยนแปลงผู้ปฏิบัติหน้าที่กรรมการกำกับการสอบ</div>
+        <div><strong>เรียน</strong>&nbsp;&nbsp;อธิการบดีมหาวิทยาลัยราชภัฏบุรีรัมย์</div>
       </div>
 
       <!-- Body Paragraphs -->
