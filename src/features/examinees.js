@@ -1244,7 +1244,7 @@ export function renderExamineesSubTab(appState, appView) {
           <table class="data-table" style="width: 100%; font-size: 13px;">
             <thead>
               <tr class="examinee-table-head-row">
-                <th style="width: 70px; text-align: center;">ที่นั่ง</th>
+                <th style="width: 96px; text-align: center; white-space: nowrap;">ที่นั่ง</th>
                 <th style="width: 145px;">เลขประจำตัวสอบ</th>
                 <th style="width: 185px;">เลขบัตรประชาชน (PDPA)</th>
                 <th style="min-width: 175px;">ชื่อ - นามสกุล</th>
@@ -1270,11 +1270,11 @@ export function renderExamineesSubTab(appState, appView) {
                 const std = getStandardizedExamTrack({ ...e });
                 return `
                 <tr style="transition: background 0.1s ease;">
-                  <td style="text-align: center;">
+                  <td style="text-align: center; white-space: nowrap;">
                     ${e.seatNumber !== null && e.seatNumber !== undefined && e.seatNumber !== '' ? `
-                      <span class="badge-seat-assigned" style="font-weight: 800; font-size: 12px; background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.3); padding: 2px 8px; border-radius: 4px;">#${e.seatNumber}</span>
+                      <span class="badge-seat-assigned" style="display: inline-block; white-space: nowrap; font-weight: 800; font-size: 12px; background: rgba(16, 185, 129, 0.12); color: #047857; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 9px; border-radius: 999px;">#${e.seatNumber}</span>
                     ` : `
-                      <span class="badge-unseated" style="font-size: 11px; background: rgba(239, 68, 68, 0.12); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.3); padding: 2px 6px; border-radius: 4px;">ยังไม่มี</span>
+                      <span class="badge-unseated" style="display: inline-block; white-space: nowrap; font-size: 11.5px; font-weight: 600; background: rgba(245, 158, 11, 0.12); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.35); padding: 3px 9px; border-radius: 999px;">รอจัดที่นั่ง</span>
                     `}
                   </td>
                   <td class="examinee-id-cell" style="font-family: monospace; font-weight: 700; white-space: nowrap;">
@@ -1350,7 +1350,7 @@ export function renderExamineesSubTab(appState, appView) {
                 ${e.seatNumber !== null && e.seatNumber !== undefined && e.seatNumber !== '' ? `
                   <span class="badge-seat-assigned" style="font-size: 11.5px; font-weight: 700;">ที่นั่ง #${e.seatNumber}</span>
                 ` : `
-                  <span class="badge-unseated" style="font-size: 11px;">ยังไม่มีที่นั่ง</span>
+                  <span class="badge-unseated" style="display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 600; background: rgba(245, 158, 11, 0.12); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.35); padding: 2px 8px; border-radius: 999px;">รอจัดที่นั่ง</span>
                 `}
               </div>
             </div>
