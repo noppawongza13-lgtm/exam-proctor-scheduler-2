@@ -791,8 +791,21 @@ export function renderCSVPreviewModal(parsedRows, appState, appView) {
     if (importedCount > 0 || updatedCount > 0) {
       appState.notify();
     }
-    alert(`นำเข้าข้อมูลเรียบร้อยแล้ว!\n• เพิ่มใหม่: ${importedCount} คน\n• อัปเดตทับ: ${updatedCount} คน\n• ข้าม: ${skippedCount} คน`);
-    appView.render();
+    if (typeof appView.showOfficialNotice === 'function') {
+      appView.showOfficialNotice({
+        variant: 'success',
+        title: 'นำเข้าข้อมูลผู้เข้าสอบเรียบร้อยแล้ว',
+        subtitle: 'ศูนย์สอบมาตรฐานวิชาการและดิจิทัล มหาวิทยาลัยราชภัฏบุรีรัมย์',
+        metrics: [
+          { label: 'เพิ่มใหม่', value: `${importedCount} คน`, color: '#059669' },
+          { label: 'อัปเดตทับ', value: `${updatedCount} คน`, color: '#3B1F54' },
+          { label: 'ข้ามรายการ', value: `${skippedCount} คน`, color: 'var(--text-muted)' }
+        ],
+        note: 'หากมีผู้เข้าสอบที่ยังไม่ได้ระบุห้องสอบ สามารถกดปุ่ม "จัดที่นั่งอัตโนมัติ" เพื่อจัดลงห้องสอบมาตรฐานได้ทันที'
+      });
+    } else {
+      appView.render();
+    }
   });
 }
 

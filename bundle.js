@@ -7936,8 +7936,21 @@ function renderCSVPreviewModal(parsedRows, appState, appView) {
     if (importedCount > 0 || updatedCount > 0) {
       appState.notify();
     }
-    alert(`นำเข้าข้อมูลเรียบร้อยแล้ว!\n• เพิ่มใหม่: ${importedCount} คน\n• อัปเดตทับ: ${updatedCount} คน\n• ข้าม: ${skippedCount} คน`);
-    appView.render();
+    if (typeof appView.showOfficialNotice === 'function') {
+      appView.showOfficialNotice({
+        variant: 'success',
+        title: 'นำเข้าข้อมูลผู้เข้าสอบเรียบร้อยแล้ว',
+        subtitle: 'ศูนย์สอบมาตรฐานวิชาการและดิจิทัล มหาวิทยาลัยราชภัฏบุรีรัมย์',
+        metrics: [
+          { label: 'เพิ่มใหม่', value: `${importedCount} คน`, color: '#059669' },
+          { label: 'อัปเดตทับ', value: `${updatedCount} คน`, color: '#3B1F54' },
+          { label: 'ข้ามรายการ', value: `${skippedCount} คน`, color: 'var(--text-muted)' }
+        ],
+        note: 'หากมีผู้เข้าสอบที่ยังไม่ได้ระบุห้องสอบ สามารถกดปุ่ม "จัดที่นั่งอัตโนมัติ" เพื่อจัดลงห้องสอบมาตรฐานได้ทันที'
+      });
+    } else {
+      appView.render();
+    }
   });
 }
 
@@ -24719,6 +24732,57 @@ class AppView {
       `;
     }
 
+    // Modal: แจ้งผลการดำเนินการแบบเป็นทางการ (ใช้ร่วมกันทั้งระบบ)
+    if (this.activeModal.type === 'official-notice') {
+      const d = this.activeModal.data || {};
+      const isErr = d.variant === 'error';
+      const isWarn = d.variant === 'warning';
+      const accentColor = isErr ? '#DC2626' : (isWarn ? '#D97706' : '#059669');
+      const headerBg = isErr ? 'rgba(220, 38, 38, 0.08)' : (isWarn ? 'rgba(217, 119, 6, 0.08)' : 'rgba(5, 150, 105, 0.08)');
+      const metrics = Array.isArray(d.metrics) ? d.metrics : [];
+      return `
+        <div class="modal-overlay">
+          <div class="modal-content" style="max-width: 500px; padding: 0; overflow: hidden;">
+            <div style="padding: 16px 20px; background: ${headerBg}; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 34px; height: 34px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  ${isErr ? icon('close', 16) : (isWarn ? icon('info', 16) : icon('check', 16))}
+                </div>
+                <div>
+                  <div style="font-size: 15.5px; font-weight: 800; color: var(--text-main);">${this.escapeHtml(d.title || 'แจ้งผลการดำเนินการ')}</div>
+                  ${d.subtitle ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 1px;">${this.escapeHtml(d.subtitle)}</div>` : ''}
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-close-modal" type="button" aria-label="ปิด">${icon('close', 14)}</button>
+            </div>
+            <div class="modal-body" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;">
+              ${metrics.length > 0 ? `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
+                  ${metrics.map(m => `
+                    <div style="padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-surface-elevated, #F8FAFC);">
+                      <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">${this.escapeHtml(m.label)}</div>
+                      <div style="font-size: 18px; font-weight: 800; color: ${m.color || 'var(--text-main)'}; margin-top: 2px;">${this.escapeHtml(m.value)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+              ${d.message ? `
+                <div style="font-size: 13.5px; line-height: 1.65; color: var(--text-main); white-space: pre-line;">${this.escapeHtml(d.message)}</div>
+              ` : ''}
+              ${d.note ? `
+                <div style="padding: 10px 12px; border-left: 3px solid #3B1F54; background: var(--bg-surface-elevated, #F8FAFC); font-size: 12.5px; line-height: 1.55; color: var(--text-muted);">
+                  ${this.escapeHtml(d.note)}
+                </div>
+              ` : ''}
+              <div style="display: flex; justify-content: flex-end; padding-top: 4px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-close-modal" style="min-width: 110px; font-weight: 700; background: #3B1F54; border-color: #3B1F54;">ตกลง</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // Modal: เปิดดูเอกสารคำขอเปลี่ยนตัวในหน้านี้เลย (ไม่ต้องเด้งไปแท็บใหม่)
     if (this.activeModal.type === 'swap-doc-preview') {
       const docUrl = this.activeModal.data?.url || '';
@@ -27216,12 +27280,25 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             : (appState.examinees.find(ex => inferExamProject(ex) === activeProj)?.sessionId || appState.sessions[0]?.id || 'S01');
           const conflictProj = appState.findSessionProjectConflict(sessId, activeProj);
           if (conflictProj) {
-            alert(`รอบสอบ ${sessId} ถูกใช้โดย "${EXAM_PROJECTS[conflictProj]?.name || conflictProj}" แล้ว ไม่สามารถจัดที่นั่งรวมโครงการได้`);
+            this.showOfficialNotice({
+              variant: 'warning',
+              title: 'ไม่สามารถจัดที่นั่งรวมโครงการได้',
+              subtitle: 'ระบบบริหารจัดการศูนย์สอบ ETMS มหาวิทยาลัยราชภัฏบุรีรัมย์',
+              message: `รอบสอบ ${sessId} ถูกใช้งานโดย "${EXAM_PROJECTS[conflictProj]?.name || conflictProj}" แล้ว กรุณาเลือกรอบสอบอื่น`
+            });
             return;
           }
           const count = appState.autoAllocateSeats(sessId, activeProj);
-          alert(`จัดที่นั่งอัตโนมัติสำเร็จ ${count} คน ในรอบ ${sessId} (${EXAM_PROJECTS[activeProj]?.shortName})`);
-          this.render();
+          this.showOfficialNotice({
+            variant: 'success',
+            title: 'จัดที่นั่งสอบอัตโนมัติเรียบร้อยแล้ว',
+            subtitle: `รอบสอบ ${sessId} • ${EXAM_PROJECTS[activeProj]?.name || activeProj}`,
+            metrics: [
+              { label: 'จัดที่นั่งสำเร็จ', value: `${count} คน`, color: '#059669' },
+              { label: 'รอบสอบ', value: sessId }
+            ],
+            note: 'ระบบจัดเรียงเลขที่นั่งตามลำดับห้องสอบมาตรฐาน อาคาร 17 (ห้อง 17108–17213) เรียบร้อยแล้ว'
+          });
           return;
         }
 
@@ -34063,6 +34140,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     } catch (e) {}
   }
 
+  showOfficialNotice(options = {}) {
+    this.activeModal = {
+      type: 'official-notice',
+      data: options
+    };
+    this.render();
+  }
+
   runSolverWithFeedback(navigateToScheduler = false) {
     const res = appState.runAutoSchedule();
     if (res.success) {
@@ -34071,12 +34156,23 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         this.setTab('scheduler');
       }
       const extraMsg = res.autoGeneratedNotice
-        ? '\n\nระบบได้สุ่มสร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบให้เพียงพอกับ 10 ห้องสอบ CBT อัตโนมัติ'
+        ? 'ระบบได้สร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบเพิ่มเติมให้เพียงพอกับ 10 ห้องสอบ CBT อัตโนมัติ\n\n'
         : '';
-      this.showToast(`จัดตารางฉบับร่างสำเร็จ (${res.assignments.length} ตำแหน่ง) — กรุณาตรวจสอบและกด " ยืนยันตารางสอบ" เพื่อส่งขึ้นแดชบอร์ด`, 'info');
-      alert(`ประมวลผลจัดตารางฉบับร่างเรียบร้อย (\n\nจัดได้ครบทั้งหมด ${res.assignments.length} ตำแหน่ง (เวลาที่ใช้: ${res.durationMs} มิลลิวินาที | คะแนนคุณภาพ: ${res.qualityScore}/100)\n\nขั้นตอนถัดไป: กรุณาตรวจสอบตารางในหน้า "จัดตารางและตรวจสอบผู้คุมสอบ" และกดปุ่ม " ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อให้ข้อมูลแสดงผลบนแดชบอร์ด${extraMsg}`);
+      this.showToast(`จัดตารางฉบับร่างสำเร็จ (${res.assignments.length} ตำแหน่ง) — กรุณากดยืนยันตารางสอบเพื่อส่งขึ้นแดชบอร์ด`, 'info');
+      this.showOfficialNotice({
+        variant: 'success',
+        title: 'จัดตารางผู้คุมสอบอัตโนมัติเรียบร้อยแล้ว',
+        subtitle: 'ศูนย์สอบมาตรฐานวิชาการและดิจิทัล มหาวิทยาลัยราชภัฏบุรีรัมย์',
+        metrics: [
+          { label: 'จำนวนตำแหน่งที่จัดได้', value: `${res.assignments.length} ตำแหน่ง`, color: '#059669' },
+          { label: 'เวลาประมวลผล', value: `${res.durationMs} ms` },
+          { label: 'คะแนนคุณภาพ', value: `${res.qualityScore}/100`, color: '#3B1F54' }
+        ],
+        message: `${extraMsg}ระบบได้จัดสรรกรรมการกำกับห้องสอบครบทั้ง 10 ห้องสอบ ตามกฎข้อบังคับ H1–H10 เรียบร้อยแล้ว`,
+        note: 'ขั้นตอนถัดไป: ตรวจสอบรายละเอียดในหน้าจัดตาราง และกดปุ่ม "ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อเผยแพร่ข้อมูลจริง'
+      });
     } else {
-      if (confirm(` ยังขาดผู้คุมอีก ${res.missingSlots || 'บาง'} ตำแหน่ง\n\nต้องการให้ระบบ "สุ่มสร้างผู้คุมเพิ่มอัตโนมัติ 80 คน" ทันทีเพื่อจัดให้เสร็จสมบูรณ์เลยหรือไม่? (ไม่ต้องพิมพ์เอง)`)) {
+      if (confirm(`ยังขาดผู้คุมสอบอีก ${res.missingSlots || 'บาง'} ตำแหน่ง\n\nต้องการให้ระบบสร้างรายชื่อผู้คุมสอบเพิ่มเติมอัตโนมัติ 80 ท่าน เพื่อจัดตารางให้เสร็จสมบูรณ์เลยหรือไม่?`)) {
         appState.autoGenerateSufficientProctors(80);
         const retry = appState.runAutoSchedule();
         if (retry.success) {
@@ -34084,12 +34180,27 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           if (navigateToScheduler && this.currentTab !== 'scheduler') {
             this.setTab('scheduler');
           }
-          this.showToast(`จัดตารางฉบับร่างสำเร็จ (${retry.assignments.length} ตำแหน่ง) — กรุณากด " ยืนยันตารางสอบ" เพื่อส่งขึ้นแดชบอร์ด`, 'info');
-          alert(`จัดสรรบุคลากรและสร้างตารางฉบับร่างเรียบร้อยครบทุกห้อง (${retry.assignments.length} ตำแหน่ง)!\n\nกรุณาตรวจสอบและกดปุ่ม " ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อยืนยันการใช้งานจริง`);
+          this.showToast(`จัดตารางฉบับร่างสำเร็จ (${retry.assignments.length} ตำแหน่ง) — กรุณากดยืนยันตารางสอบเพื่อส่งขึ้นแดชบอร์ด`, 'info');
+          this.showOfficialNotice({
+            variant: 'success',
+            title: 'จัดสรรบุคลากรและสร้างตารางสอบเรียบร้อยแล้ว',
+            subtitle: 'ศูนย์สอบมาตรฐานวิชาการและดิจิทัล มหาวิทยาลัยราชภัฏบุรีรัมย์',
+            metrics: [
+              { label: 'จำนวนตำแหน่งที่จัดได้', value: `${retry.assignments.length} ตำแหน่ง`, color: '#059669' },
+              { label: 'สถานะ', value: 'ฉบับร่างพร้อมยืนยัน', color: '#3B1F54' }
+            ],
+            note: 'ขั้นตอนถัดไป: ตรวจสอบรายละเอียดในหน้าจัดตาราง และกดปุ่ม "ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อยืนยันการใช้งานจริง'
+          });
           return;
         }
       }
-      alert(` ไม่สามารถจัดตารางได้ครบทุกห้อง:\n\n${res.errorMessage}\n\nคำแนะนำ: ${res.diagnostic?.recommendation || 'กรุณาลองปรับเพิ่มผู้คุมหรือโควต้า'}`);
+      this.showOfficialNotice({
+        variant: 'error',
+        title: 'ไม่สามารถจัดตารางได้ครบทุกห้องสอบ',
+        subtitle: 'กรุณาตรวจสอบจำนวนบุคลากรและข้อจำกัดของรอบสอบ',
+        message: res.errorMessage || 'ข้อมูลผู้คุมสอบไม่เพียงพอต่อการจัดตาราง',
+        note: `คำแนะนำ: ${res.diagnostic?.recommendation || 'กรุณาลองปรับเพิ่มผู้คุมสอบหรือขยายโควต้า'}`
+      });
     }
   }
 
