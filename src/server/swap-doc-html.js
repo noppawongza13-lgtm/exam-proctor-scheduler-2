@@ -270,17 +270,17 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
         border: none;
         box-shadow: none;
         padding: 0;
-        font-size: 14.5px;
-        line-height: 1.62;
+        font-size: 15.5px;
+        line-height: 1.72;
       }
-      .memo-head { min-height: 60px; margin-bottom: 10px; }
-      .garuda-img { height: 56px; }
-      .memo-title { font-size: 24px; padding-top: 10px; }
-      .meta-block { font-size: 14.5px; line-height: 1.65; margin-bottom: 8px; }
-      .indent { margin: 0 0 8px; }
-      .sig-grid { margin-top: 18px; font-size: 14px; line-height: 1.6; break-inside: avoid; }
-      .sig-box-preview { min-height: 48px; }
-      .sig-box-preview img { max-height: 46px; }
+      .memo-head { min-height: 64px; margin-bottom: 14px; }
+      .garuda-img { height: 60px; }
+      .memo-title { font-size: 25px; padding-top: 12px; }
+      .meta-block { font-size: 15.5px; line-height: 1.78; margin-bottom: 10px; }
+      .indent { margin: 0 0 10px; }
+      .sig-grid { margin-top: 26px; font-size: 15px; line-height: 1.7; break-inside: avoid; }
+      .sig-box-preview { min-height: 54px; }
+      .sig-box-preview img { max-height: 52px; }
       .sig-pending-tag { display: none !important; }
     }
   </style>
@@ -290,7 +290,6 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
     <div class="status-banner">
       <span>สถานะ: ${esc(statusTextMap[reqRow.status] || reqRow.status)}</span>
       <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <a href="/" class="btn btn-secondary" style="padding: 5px 12px; font-size: 12.5px; text-decoration: none;">กลับหน้าหลัก ETMS</a>
         <button type="button" class="btn btn-secondary" onclick="window.print()" style="padding: 5px 12px; font-size: 12.5px;">พิมพ์ / บันทึก PDF</button>
       </div>
     </div>

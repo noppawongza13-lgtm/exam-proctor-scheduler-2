@@ -16,6 +16,7 @@ import {
   getSwapRequestForDoc,
   handleSwapDocumentSign,
   clearSwapRequests,
+  deleteSwapRequest,
   broadcastScheduleNotifications,
   startTelegramPolling
 } from './src/server/telegram.js';
@@ -571,6 +572,19 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
     try {
       const result = await clearSwapRequests(pool);
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/swap-requests/delete' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { id } = JSON.parse(body || '{}');
+      const result = await deleteSwapRequest(pool, id);
       res.end(JSON.stringify(result));
     } catch (e) {
       res.end(JSON.stringify({ ok: false, error: e.message }));

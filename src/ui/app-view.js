@@ -1266,6 +1266,9 @@ export class AppView {
                         <button type="button" class="btn btn-secondary btn-sm btn-view-swap-doc" data-swap-doc-url="${this.escapeHtml(docUrl)}" title="ดูเอกสาร" aria-label="ดูเอกสาร" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0;">
                           ${icon('eye', 15)}
                         </button>
+                        <button type="button" class="btn btn-secondary btn-sm btn-delete-swap-req" data-swap-id="${this.escapeHtml(rq.id)}" title="ลบคำขอนี้" aria-label="ลบคำขอนี้" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; color: #DC2626; border-color: rgba(220, 38, 38, 0.25);">
+                          ${icon('trash', 14)}
+                        </button>
                         ${rq.status === 'PENDING_APPROVAL' ? `
                           <button type="button" class="btn btn-primary btn-sm" data-swap-action="app_approve" data-swap-id="${this.escapeHtml(rq.id)}" style="background: #0F766E; border-color: #0F766E;">อนุมัติเปลี่ยนตัว</button>
                           <button type="button" class="btn btn-secondary btn-sm" data-swap-action="app_decline" data-swap-id="${this.escapeHtml(rq.id)}">ไม่อนุมัติ</button>
@@ -16719,6 +16722,32 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       row.addEventListener('dblclick', (e) => {
         if (e.target.closest('button, a')) return;
         openSwapDocInModal(row.getAttribute('data-swap-doc-url'));
+      });
+    });
+
+    this.root.querySelectorAll('.btn-delete-swap-req').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-swap-id');
+        if (!id) return;
+        if (!window.confirm('ต้องการลบคำขอสลับตัวรายการนี้ใช่หรือไม่?')) return;
+        try {
+          const resp = await fetch('/api/swap-requests/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+          });
+          const data = await resp.json();
+          if (data?.ok) {
+            this._swapRequests = (this._swapRequests || []).filter(r => String(r.id) !== String(id));
+            this.showToast('ลบคำขอสลับตัวรายการนี้เรียบร้อยแล้ว', 'success');
+            this.render();
+          } else {
+            this.showToast(data?.error || 'ลบรายการไม่สำเร็จ', 'error');
+          }
+        } catch (err) {
+          this.showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อลบรายการได้', 'error');
+        }
       });
     });
 

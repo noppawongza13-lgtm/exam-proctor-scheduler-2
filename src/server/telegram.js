@@ -227,6 +227,18 @@ export async function clearSwapRequests(pool) {
   }
 }
 
+export async function deleteSwapRequest(pool, requestId) {
+  if (!pool) return { ok: false, error: 'Database unavailable' };
+  const id = String(requestId || '').trim();
+  if (!id) return { ok: false, error: 'Missing requestId' };
+  try {
+    const res = await pool.query('DELETE FROM swap_requests WHERE id = $1', [id]);
+    return { ok: true, deletedCount: res.rowCount || 0 };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
 export async function broadcastScheduleNotifications({ pool, state, sessionId = 'all' }) {
   const configured = isTelegramConfigured();
   const proctors = Array.isArray(state?.proctors) ? state.proctors : [];
