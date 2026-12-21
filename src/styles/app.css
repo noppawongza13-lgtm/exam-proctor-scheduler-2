@@ -13187,12 +13187,15 @@ html {
   gap: 12px;
   flex-wrap: wrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease;
+}
+
+.admin-swap-row + .admin-swap-row {
+  border-top: none;
 }
 
 .admin-swap-row:hover {
-  background: var(--bg-surface-elevated, #F1F5F9);
-  border-color: var(--brand-purple-light, #5B2C82);
+  background: var(--bg-surface-elevated, #F8FAFC);
 }
 
 /* Examinees Feature Styles */

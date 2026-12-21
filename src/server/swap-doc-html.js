@@ -258,10 +258,29 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
       .indent { text-align: left; text-indent: 1.5em; }
       .sig-grid { grid-template-columns: 1fr; gap: 22px; font-size: 14.5px; }
     }
+    @page {
+      size: A4 portrait;
+      margin: 12mm 16mm;
+    }
     @media print {
-      body { background: #FFFFFF; padding: 0; }
+      body { background: #FFFFFF; padding: 0; margin: 0; }
+      .wrap { max-width: none; gap: 0; }
       .status-banner, .sign-panel, .msg-box { display: none !important; }
-      .memo-sheet { border: none; box-shadow: none; padding: 16mm 18mm; }
+      .memo-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        font-size: 14.5px;
+        line-height: 1.62;
+      }
+      .memo-head { min-height: 60px; margin-bottom: 10px; }
+      .garuda-img { height: 56px; }
+      .memo-title { font-size: 24px; padding-top: 10px; }
+      .meta-block { font-size: 14.5px; line-height: 1.65; margin-bottom: 8px; }
+      .indent { margin: 0 0 8px; }
+      .sig-grid { margin-top: 18px; font-size: 14px; line-height: 1.6; break-inside: avoid; }
+      .sig-box-preview { min-height: 48px; }
+      .sig-box-preview img { max-height: 46px; }
       .sig-pending-tag { display: none !important; }
     }
   </style>

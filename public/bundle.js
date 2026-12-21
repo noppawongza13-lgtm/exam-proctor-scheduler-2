@@ -17897,7 +17897,7 @@ class AppView {
                 <div style="font-size: 12px;">เมื่ออาจารย์หรือผู้คุมสอบส่งคำขอเปลี่ยนตัว รายการจะปรากฏที่นี่เพื่อรอการอนุมัติ</div>
               </div>
             ` : `
-              <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; flex-direction: column; gap: 0;">
                 ${allReqs.map(rq => {
                   const s = sessionMap.get(rq.session_id);
                   const r = roomMap.get(rq.room_id);
