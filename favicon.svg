@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bruPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4A2868"/>
+      <stop offset="100%" stop-color="#251238"/>
+    </linearGradient>
+    <linearGradient id="bruYellow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bruPurple)" stroke="url(#bruYellow)" stroke-width="3.5"/>
+  <rect x="14" y="13" width="36" height="4" rx="2" fill="url(#bruYellow)"/>
+  <text x="32" y="42" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18.5" font-weight="800" letter-spacing="-0.4" fill="#FDE047">ETMS</text>
+  <rect x="18" y="49" width="28" height="3" rx="1.5" fill="url(#bruYellow)" opacity="0.85"/>
+</svg>
