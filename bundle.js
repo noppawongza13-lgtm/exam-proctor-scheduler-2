@@ -21942,9 +21942,28 @@ class AppView {
     if (this.masterDataSubTab === 'proctors') {
       rightActionButtonsHtml = `
         <div class="master-action-buttons" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto;">
-          <button class="btn btn-primary btn-sm" id="btn-add-proctor-gold" type="button" style="background: var(--brand-purple, #3B1F54); color: #ffffff; border: 1px solid var(--brand-purple, #3B1F54); font-weight: 700; border-radius: 7px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(59, 31, 84, 0.22); font-size: 13px;">
-            ${icon('plus', 14)} <span>เพิ่มบุคลากร</span>
-          </button>
+          <div class="custom-dropdown" id="dropdown-add-proctor">
+            <button class="btn btn-primary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" style="background: var(--brand-purple, #3B1F54); color: #ffffff; border: 1px solid var(--brand-purple, #3B1F54); font-weight: 700; border-radius: 7px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(59, 31, 84, 0.22); font-size: 13px;">
+              ${icon('plus', 14)} <span>เพิ่มบุคลากร</span> ${icon('chevron-down', 12)}
+            </button>
+            <div class="custom-dropdown-menu" role="menu" style="min-width: 245px;">
+              <button class="custom-dropdown-item" id="btn-add-proctor-gold" type="button" role="menuitem">
+                <span class="dropdown-item-icon">${icon('plus', 14)}</span>
+                <div>
+                  <div class="dropdown-item-title">เพิ่มบุคลากรเอง</div>
+                  <div class="dropdown-item-desc">กรอกข้อมูลบุคลากรทีละรายบุคคล</div>
+                </div>
+              </button>
+              <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
+                <span class="dropdown-item-icon">${icon('upload', 14)}</span>
+                <div>
+                  <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
+                  <div class="dropdown-item-desc">อัปโหลดไฟล์ข้อมูลบุคลากรเข้าระบบ</div>
+                </div>
+                <input type="file" id="file-import-csv" accept=".csv" style="display: none;">
+              </label>
+            </div>
+          </div>
           <button class="btn btn-gold-primary btn-sm" id="btn-sync-bru-sso" type="button" style="background: var(--brand-gold, #E5A823); color: var(--brand-ink-on-gold, #1A0D2E); border: 1px solid var(--brand-gold-hover, #D49617); font-weight: 700; border-radius: 7px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(229, 168, 35, 0.22); font-size: 13px;">
             ${icon('refresh', 14)} <span>ดึงจาก BRU SSO</span>
           </button>
@@ -21968,14 +21987,6 @@ class AppView {
                   <div class="dropdown-item-desc">โครงสร้างตารางข้อมูลบุคลากร</div>
                 </div>
               </button>
-              <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
-                <span class="dropdown-item-icon">${icon('download', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">นำเข้าข้อมูลจากไฟล์ CSV</div>
-                  <div class="dropdown-item-desc">อัปโหลดไฟล์ข้อมูลเข้าระบบ</div>
-                </div>
-                <input type="file" id="file-import-csv" accept=".csv" style="display: none;">
-              </label>
               <button class="custom-dropdown-item" id="btn-export-current-csv" type="button" role="menuitem">
                 <span class="dropdown-item-icon">${icon('download', 14)}</span>
                 <div>
