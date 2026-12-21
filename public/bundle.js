@@ -7514,9 +7514,12 @@ function generateExamineeCSVTemplate() {
   ];
 
   const sampleRows = [
-    ['OCSC_69', '102000001', '1-3199-00123-45-1', 'นาย', 'กิตติศักดิ์', 'เจริญผล', 'สอบ ก.พ. (ระดับปริญญาตรี)', '', 'S01', '17108', '1', 'confirmed', ''],
-    ['OCSC_69', '103000002', '1-3199-00123-45-2', 'นางสาว', 'ชุติมา', 'สายชล', 'สอบ ก.พ. (ระดับปริญญาโท)', '', 'S01', '17108', '2', 'confirmed', ''],
-    ['OCSC_69', '101000003', '1-3199-00123-45-3', 'นาย', 'ธีรภัทร', 'รัตนโกสินทร์', 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)', '', 'S01', '17108', '3', 'special_needs', 'ต้องการจอภาพขนาดใหญ่']
+    ['OCSC_69', 'TEST-EX-001', '1-3199-00901-01-1', 'นาย', 'กิตติศักดิ์', 'เจริญผล', 'สอบ ก.พ. (ระดับปริญญาตรี)', '', 'S01', '17108', '1', 'confirmed', ''],
+    ['OCSC_69', 'TEST-EX-002', '1-3199-00901-02-2', 'นางสาว', 'ชุติมา', 'สายชล', 'สอบ ก.พ. (ระดับปริญญาโท)', '', 'S01', '17108', '2', 'confirmed', ''],
+    ['OCSC_69', 'TEST-EX-003', '1-3199-00901-03-3', 'นาย', 'ธีรภัทร', 'รัตนโกสินทร์', 'สอบ ก.พ. (ระดับ ปวช./ปวท./ปวส.)', '', 'S01', '17108', '3', 'special_needs', 'ต้องการจอภาพขนาดใหญ่'],
+    ['KSP_69', 'TEST-EX-004', '1-3199-00901-04-4', 'นางสาว', 'ณัฐิดา', 'วงศ์สุวรรณ', 'สอบคุรุสภา (วิชาชีพครู)', 'กลุ่มวิชาภาษาไทย', 'S05', '17201', '1', 'confirmed', ''],
+    ['KSP_69', 'TEST-EX-005', '1-3199-00901-05-5', 'นาย', 'ภาณุวัฒน์', 'ศรีสุวรรณ', 'สอบคุรุสภา (วิชาชีพครู)', 'กลุ่มวิชาคณิตศาสตร์', 'S05', '17201', '2', 'confirmed', ''],
+    ['KSP_69', 'TEST-EX-006', '1-3199-00901-06-6', 'นางสาว', 'วราภรณ์', 'ใจดี', 'สอบคุรุสภา (กลุ่มวิชาเฉพาะ)', 'กลุ่มวิชาคอมพิวเตอร์', 'S06', '17202', '1', 'confirmed', '']
   ];
 
   const csvRows = [headers.join(',')];
@@ -21995,9 +21998,36 @@ class AppView {
     } else if (this.masterDataSubTab === 'examinees') {
       rightActionButtonsHtml = `
         <div class="master-action-buttons" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto;">
-          <button class="btn btn-primary btn-sm" id="btn-add-examinee-direct" type="button" style="background: var(--brand-purple, #3B1F54); color: #ffffff; border: 1px solid var(--brand-purple, #3B1F54); font-weight: 700; border-radius: 7px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(59, 31, 84, 0.22); font-size: 13px;">
-            ${icon('plus', 14)} <span>เพิ่มผู้เข้าสอบ</span>
-          </button>
+          <div class="custom-dropdown" id="dropdown-add-examinee">
+            <button class="btn btn-primary btn-sm custom-dropdown-trigger" type="button" aria-haspopup="true" aria-expanded="false" style="background: var(--brand-purple, #3B1F54); color: #ffffff; border: 1px solid var(--brand-purple, #3B1F54); font-weight: 700; border-radius: 7px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(59, 31, 84, 0.22); font-size: 13px;">
+              ${icon('plus', 14)} <span>เพิ่มผู้เข้าสอบ</span> ${icon('chevron-down', 12)}
+            </button>
+            <div class="custom-dropdown-menu" role="menu" style="min-width: 245px;">
+              <button class="custom-dropdown-item" id="btn-add-examinee-direct" type="button" role="menuitem">
+                <span class="dropdown-item-icon">${icon('plus', 14)}</span>
+                <div>
+                  <div class="dropdown-item-title">เพิ่มผู้เข้าสอบเอง</div>
+                  <div class="dropdown-item-desc">กรอกข้อมูลผู้เข้าสอบทีละรายบุคคล</div>
+                </div>
+              </button>
+              <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
+                <span class="dropdown-item-icon">${icon('upload', 14)}</span>
+                <div>
+                  <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
+                  <div class="dropdown-item-desc">รองรับ UTF-8 with BOM และ Windows-874</div>
+                </div>
+                <input type="file" id="file-import-examinees-csv" accept=".csv" style="display: none;">
+              </label>
+              <div class="custom-dropdown-divider"></div>
+              <button class="custom-dropdown-item" id="btn-download-examinee-template" type="button" role="menuitem">
+                <span class="dropdown-item-icon">${icon('download', 14)}</span>
+                <div>
+                  <div class="dropdown-item-title">ดาวน์โหลดไฟล์ CSV จำลอง</div>
+                  <div class="dropdown-item-desc">ไฟล์ตัวอย่าง 6 รายการสำหรับทดสอบนำเข้า</div>
+                </div>
+              </button>
+            </div>
+          </div>
           <button class="btn btn-gold-primary btn-sm" id="btn-auto-allocate-seats-direct" type="button" style="background: var(--brand-gold, #E5A823); color: var(--brand-ink-on-gold, #1A0D2E); border: 1px solid var(--brand-gold-hover, #D49617); font-weight: 700; border-radius: 7px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(229, 168, 35, 0.22); font-size: 13px;" title="จัดที่นั่งอัตโนมัติ (1 - 520) เฉพาะโครงการที่เลือก">
             ${icon('room', 14)} <span>จัดที่นั่งอัตโนมัติ</span>
           </button>
@@ -22021,21 +22051,6 @@ class AppView {
                 </div>
               </button>
               <div class="custom-dropdown-divider"></div>
-              <button class="custom-dropdown-item" id="btn-download-examinee-template" type="button" role="menuitem">
-                <span class="dropdown-item-icon">${icon('upload', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">ดาวน์โหลดแม่แบบ CSV</div>
-                  <div class="dropdown-item-desc">ไฟล์ .csv ตัวอย่างพร้อมคอลัมน์โครงการสอบ</div>
-                </div>
-              </button>
-              <label class="custom-dropdown-item" style="cursor: pointer; margin: 0;" role="menuitem">
-                <span class="dropdown-item-icon">${icon('download', 14)}</span>
-                <div>
-                  <div class="dropdown-item-title">นำเข้าไฟล์ CSV</div>
-                  <div class="dropdown-item-desc">รองรับ UTF-8 with BOM และ Windows-874</div>
-                </div>
-                <input type="file" id="file-import-examinees-csv" accept=".csv" style="display: none;">
-              </label>
               <button class="custom-dropdown-item" id="btn-export-examinees-csv" type="button" role="menuitem">
                 <span class="dropdown-item-icon">${icon('download', 14)}</span>
                 <div>
