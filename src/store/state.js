@@ -3092,14 +3092,20 @@ export class AppState {
     if (idx >= 0) {
       const before = this.examinees[idx];
       this.examinees[idx] = examineeObj;
-      this.logAudit('ADMIN', 'UPDATE', 'EXAMINEE', id, before, examineeObj, `แก้ไขข้อมูลผู้เข้าสอบ ${examineeObj.firstName} ${examineeObj.lastName}`);
+      if (!options.skipAudit) {
+        this.logAudit('ADMIN', 'UPDATE', 'EXAMINEE', id, before, examineeObj, `แก้ไขข้อมูลผู้เข้าสอบ ${examineeObj.firstName} ${examineeObj.lastName}`);
+      }
     } else {
       examineeObj.createdAt = new Date().toISOString();
       this.examinees.push(examineeObj);
-      this.logAudit('ADMIN', 'CREATE', 'EXAMINEE', id, null, examineeObj, `เพิ่มผู้เข้าสอบใหม่ ${examineeObj.firstName} ${examineeObj.lastName}`);
+      if (!options.skipAudit) {
+        this.logAudit('ADMIN', 'CREATE', 'EXAMINEE', id, null, examineeObj, `เพิ่มผู้เข้าสอบใหม่ ${examineeObj.firstName} ${examineeObj.lastName}`);
+      }
     }
 
-    this.notify();
+    if (!options.skipNotify) {
+      this.notify();
+    }
     return examineeObj;
   }
 
