@@ -168,6 +168,7 @@
 ├── server.js                  # HTTP Server + REST API + Auth + Dual-write Sync
 ├── build-bundle.py            # สคริปต์รวมไฟล์ src/ เป็น bundle.js และ index.html
 ├── bundle.js / index.html     # ไฟล์หน้าเว็บที่ Build พร้อมรัน (และโฟลเดอร์ public/)
+├── favicon.png                # ไอคอนแท็บเบราว์เซอร์ (ธีมม่วง-เหลือง มรภ.บุรีรัมย์)
 ├── package.json               # ข้อมูลโปรเจกต์และ Scripts (start, py:analytics, db:setup, test)
 ├── tsconfig.json              # การตั้งค่า TypeScript สำหรับตรวจ Type
 ├── .env.example               # ตัวอย่างตัวแปรสภาพแวดล้อม (DB, Telegram Bot, Python URL)
@@ -252,3 +253,13 @@
   * เพิ่ม `src/types/` และ `tsconfig.json` พร้อมชุดทดสอบ [`tests/m11-polyglot-analytics.test.js`](tests/m11-polyglot-analytics.test.js) และ [`tests/m12-telegram-swap.test.js`](tests/m12-telegram-swap.test.js) (`npm test` ผ่านครบ 70/70 รายการ)
   * อัปเดตไฟล์สำรองฐานข้อมูล [`scripts/etms_backup.sql`](scripts/etms_backup.sql) ครบทั้ง 11 ตารางล่าสุดแล้ว
   * **ปรับแต่ง UI ล่าสุด (18 ธ.ค. 2569):** เพิ่มปุ่ม **`ดูเอกสาร`** พร้อม `view_token_approver` บนรายการคำขอสลับตัวออนไลน์ (เปิดดู `/swap-doc` ได้ทั้งสถานะรออนุมัติและอนุมัติแล้ว), ปรับสีการ์ด Python Analytics และผลลัพธ์แจ้งเตือน Telegram ให้รองรับ Dark Mode, จัดระยะปุ่มหน้าข้อมูลผู้ดูแลระบบโดยเอาปุ่มแจ้งลาที่ซ้ำซ้อนออก และเพิ่มไอคอน Empty State
+
+### วันที่ 21 ธ.ค. 2569
+* **ปรับปรุงกล่องคำขอสลับตัวออนไลน์ & การตรวจสอบรายบุคคล ([`app-view.js`](src/ui/app-view.js), [`app.css`](src/styles/app.css)):**
+  * ปรับรายการคำขอสลับตัวเป็นกรอบสี่เหลี่ยมชิดกันแบบตาราง พื้นหลังสีเดียวกัน และเปลี่ยนสีอ่อนๆ เมื่อชี้เมาส์
+  * เปลี่ยนปุ่มดูเอกสารเป็นไอคอนรูปตาอย่างเดียว, รองรับ **ดับเบิ้ลคลิกที่แถว** เพื่อเปิดดูเอกสารบันทึกข้อความใน **หน้าต่าง Modal ภายในหน้าเดิม** (ไม่ต้องเด้งไปแท็บใหม่)
+  * เพิ่มปุ่ม **ลบคำขอสลับตัวทีละรายการ** (`POST /api/swap-requests/delete` ใน [`server.js`](server.js) และ [`telegram.js`](src/server/telegram.js))
+  * เปลี่ยนช่องเลือกชื่อในกล่อง **ตรวจสอบตารางคุมสอบรายบุคคล** ให้สามารถ **พิมพ์ค้นหาชื่อ/รหัส/สังกัด** ได้ทันที
+* **เอกสารบันทึกข้อความราชการ A4 & การใช้งานทั่วไป ([`swap-doc-html.js`](src/server/swap-doc-html.js), [`pdf-export.js`](src/io/pdf-export.js)):**
+  * ปรับสัดส่วนการพิมพ์ `/swap-doc` (`@page A4`, ระยะบรรทัด, หัวเรื่อง, ช่องลายเซ็น) ให้พอดี **1 หน้า A4** ตามแบบฟอร์มต้นฉบับ เอาปุ่ม `กลับหน้าหลัก ETMS` ที่ซ้ำซ้อนออก และปรับหัวบันทึกข้อความใน `pdf-export.js` ให้ไม่มีเครื่องหมายโคลอน (`:`)
+  * ตั้งค่า [`server.js`](server.js) ไม่ให้เปิดแท็บเบราว์เซอร์ใหม่เองเวลาเริ่ม/รีสตาร์ทเซิร์ฟเวอร์ (เปิดเฉพาะเมื่อระบุ `--open`) และเพิ่มไอคอนแท็บ [`favicon.png`](favicon.png) ธีมม่วง-เหลือง มรภ.บุรีรัมย์
