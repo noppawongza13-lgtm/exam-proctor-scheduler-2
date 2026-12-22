@@ -26885,15 +26885,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             </div>
           </div>
 
-          <!-- Modal Body (มีแค่ผังที่นั่งใหญ่ๆ สบายตา และกล่องรายละเอียดที่นั่งพร้อมปุ่มเลื่อนจัดอย่างอิสระ) -->
-          <div class="modal-body" style="padding: 16px 22px; overflow-y: auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;">
-            
-            <!-- กล่องแสดงรายละเอียดที่นั่งเมื่อคลิก หรือคำแนะนำเมื่อยังไม่คลิก -->
-            <div id="seat-detail-container" style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; display: flex; flex-direction: column; justify-content: center; gap: 8px; flex-shrink: 0; min-height: 48px;">
+          <!-- แถบควบคุมและรายละเอียดที่นั่ง (ปักหมุดด้านบนตลอดเวลา เลื่อนลงล่างก็กดลบ/เปลี่ยนสถานะได้ทันที) -->
+          <div style="padding: 10px 22px; border-bottom: 1px solid var(--border-subtle); background: #FFFFFF; flex-shrink: 0;">
+            <div id="seat-detail-container" style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 48px;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div style="font-size: 12.5px; color: #475569; display: flex; align-items: center; gap: 8px;">
-                  
-                  <span>คลิกซ้ายที่นั่งเพื่อดูรายละเอียด/เลื่อนตำแหน่ง หรือ <strong>ลากเมาส์ (Drag & Drop)</strong> เพื่อสลับหรือจัดย้ายตำแหน่งได้อย่างอิสระ</span>
+                  <span>คลิกซ้ายที่นั่งเพื่อดูรายละเอียด/เลื่อนตำแหน่ง/ลบ หรือ <strong>ลากเมาส์ (Drag & Drop)</strong> เพื่อสลับตำแหน่งได้อย่างอิสระ</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #64748B;">
                   <span>ปกติ</span>
@@ -26902,6 +26899,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Modal Body (พื้นที่เลื่อนดูผังที่นั่งสอบ) -->
+          <div class="modal-body" style="padding: 14px 22px; overflow-y: auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;">
 
             <!-- กล่องผังที่นั่งใหญ่ (ตามแบบ PDF + ประตูผนังจริง) -->
             <div class="admin-pdf-room-box" style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); flex: 0 0 auto; display: flex; flex-direction: column; width: 100%; box-sizing: border-box;">
@@ -28818,14 +28819,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const menu = document.createElement('div');
         menu.id = 'seat-context-menu';
         menu.style.position = 'fixed';
-        menu.style.left = `${Math.min(window.innerWidth - 220, e.clientX)}px`;
-        menu.style.top = `${Math.min(window.innerHeight - 260, e.clientY)}px`;
+        menu.style.left = `${e.clientX}px`;
+        menu.style.top = `${e.clientY}px`;
         menu.style.zIndex = '100000';
         menu.style.background = '#FFFFFF';
         menu.style.borderRadius = '8px';
         menu.style.boxShadow = '0 10px 25px -5px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.1)';
         menu.style.padding = '6px';
         menu.style.minWidth = '210px';
+        menu.style.maxHeight = 'calc(100vh - 16px)';
+        menu.style.overflowY = 'auto';
 
         menu.innerHTML = `
           <div style="padding: 6px 10px; font-size: 11.5px; font-weight: 800; color: #64748B; border-bottom: 1px solid #E2E8F0; margin-bottom: 4px;">
@@ -28879,6 +28882,23 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         });
 
         document.body.appendChild(menu);
+
+        // คำนวณตำแหน่งจริงหลังวางลง DOM เพื่อพลิกขึ้นด้านบนอัตโนมัติหากอยู่ใกล้ขอบล่าง (ปุ่ม "ลบที่นั่งนี้ออกจากห้อง" จะไม่ตกขอบจอ)
+        const rect = menu.getBoundingClientRect();
+        const pad = 8;
+        let finalLeft = e.clientX;
+        let finalTop = e.clientY;
+        if (finalLeft + rect.width + pad > window.innerWidth) {
+          finalLeft = Math.max(pad, window.innerWidth - rect.width - pad);
+        }
+        if (finalTop + rect.height + pad > window.innerHeight) {
+          finalTop = Math.max(pad, e.clientY - rect.height);
+        }
+        if (finalTop + rect.height + pad > window.innerHeight) {
+          finalTop = Math.max(pad, window.innerHeight - rect.height - pad);
+        }
+        menu.style.left = `${finalLeft}px`;
+        menu.style.top = `${finalTop}px`;
       });
     };
 

@@ -116,7 +116,7 @@ clean_html = """<!DOCTYPE html>
       กำลังโหลดระบบบริหารจัดการศูนย์สอบ ETMS...
     </div>
   </div>
-  <script src="bundle.js?v=5.8"></script>
+  <script src="bundle.js?v=5.9"></script>
 </body>
 </html>
 """
