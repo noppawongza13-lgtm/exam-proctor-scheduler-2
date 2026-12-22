@@ -7925,10 +7925,7 @@ export class AppView {
                   <div class="form-group" style="margin: 0;">
                     <label class="form-label">เลือกอาจารย์ / บุคลากรผู้ปฏิบัติหน้าที่แทน</label>
                     <div style="position: relative;" id="wrap-online-swap-target-autocomplete">
-                      <div style="display: flex; gap: 6px; align-items: center;">
-                        <input type="text" class="form-input" id="input-online-swap-target-search" autocomplete="off" placeholder="พิมพ์ชื่อ-สกุล หรือสังกัด..." required style="flex: 1;">
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-swap-target-list" style="display: none; white-space: nowrap; flex-shrink: 0;">✕ ปิด</button>
-                      </div>
+                      <input type="text" class="form-input" id="input-online-swap-target-search" autocomplete="off" placeholder="พิมพ์ชื่อ-สกุล หรือสังกัด..." required style="width: 100%;">
                       <input type="hidden" id="select-online-swap-target" value="">
                       <div id="online-swap-target-suggestions" style="display: none; max-height: 200px; overflow-y: auto; border: 1px solid #DDD3EE; border-radius: 8px; margin-top: 4px; background: var(--bg-surface, #FFFFFF); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);">
                         ${otherProctors.map(p => {
