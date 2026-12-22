@@ -455,16 +455,12 @@ function renderBruOfficialAttendanceSheetHtml({
     ? `<img src="${BRU_LOGO_DATA_URI}" alt="ตรามหาวิทยาลัยราชภัฏบุรีรัมย์" class="bru-signin-logo" style="width: 46px; height: 46px; object-fit: contain; flex-shrink: 0;" />`
     : '';
 
-  const badgeHtml = isReg
-    ? `<span style="display: inline-block; padding: 2px 10px; border: 1.5px solid #B45309; background: #FEF3C7; color: #92400E; font-size: 11.5px; font-weight: 800; border-radius: 4px; margin-bottom: 3px;">จุดลงทะเบียนหน้าอาคาร • โต๊ะที่ ${deskNo}</span>`
-    : `<span style="display: inline-block; padding: 2px 10px; border: 1.5px solid #3B1F54; background: #3B1F54; color: #FFFFFF; font-size: 11.5px; font-weight: 800; border-radius: 4px; margin-bottom: 3px;">ประจำห้องสอบ • ห้อง ${rmCode}</span>`;
-
   const docTitleText = isReg
     ? `ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'})`
     : `ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ (${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'})`;
 
-  const headerBorderColor = isReg ? '#B45309' : '#111111';
-  const thBg = isReg ? '#FDE68A' : '#D9D9D9';
+  const headerBorderColor = '#111111';
+  const thBg = '#D9D9D9';
 
   const tableHeadHtml = isReg ? `
         <tr>
@@ -527,7 +523,7 @@ function renderBruOfficialAttendanceSheetHtml({
         }).join('');
 
   return `
-    <div class="bru-signin-head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 8px; border-bottom: 2px solid ${headerBorderColor}; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
+    <div class="bru-signin-head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 8px; border-bottom: 1.5px solid ${headerBorderColor}; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
       <div class="bru-signin-brand" style="display: flex; align-items: center; gap: 10px;">
         ${logoHtml}
         <div>
@@ -536,8 +532,7 @@ function renderBruOfficialAttendanceSheetHtml({
         </div>
       </div>
       <div class="bru-signin-title-right" style="text-align: right;">
-        ${badgeHtml}
-        <div class="bru-signin-docname" style="font-size: 14.5px; font-weight: 700; color: #000000; line-height: 1.3;">${docTitleText}</div>
+        <div class="bru-signin-docname" style="font-size: 15px; font-weight: 700; color: #000000; line-height: 1.3;">${docTitleText}</div>
         <div class="bru-signin-center" style="font-size: 11.5px; color: #111111; line-height: 1.35;">ศูนย์สอบคอมพิวเตอร์ อาคารนวัตปัญญา (อาคาร 17) มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
       </div>
     </div>
