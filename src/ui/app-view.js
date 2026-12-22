@@ -135,6 +135,9 @@ export class AppView {
 
     this.applyTheme(this.currentThemeMode);
     this.applySidebarAnimation(this.sidebarAnimation);
+    if (typeof window !== 'undefined') {
+      window.etmsShowAlert = (msg, opts) => this.showOfficialAlert(msg, opts);
+    }
 
     // ติดตามการเปลี่ยนแปลงธีมของระบบเครื่องเมื่อเลือกโหมด 'system'
     if (typeof window !== 'undefined' && window.matchMedia) {
@@ -10297,7 +10300,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // Delegated click handler for room modals, examinees, and subtabs (100% Resilient)
     if (!this._rootDelegatedBound) {
       this._rootDelegatedBound = true;
-      this.root.addEventListener('click', (e) => {
+      this.root.addEventListener('click', async (e) => {
         // 0. Universal Modal Close & Cancel (Delegated - closes any open modal cleanly, including clicking dark backdrop)
         const modalCloseBtn = e.target.closest('#btn-cancel-cap-modal, #btn-cancel-cap-modal-2, #btn-close-room-floorplan-modal, #btn-close-room-floorplan-modal-2, #btn-close-modal, #btn-cancel-modal, #btn-close-modal-ready, #btn-close-csv-preview, #btn-cancel-csv-import, [data-action="close-modal"], .btn-close-modal, .modal-close');
         const clickedBackdrop = e.target.classList && e.target.classList.contains('modal-overlay');
@@ -10496,13 +10499,13 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           e.stopPropagation();
           const total = (appState.examinees || []).length;
           if (total === 0) {
-            alert('ไม่มีข้อมูลผู้เข้าสอบในระบบ');
+            this.showOfficialAlert('ไม่มีข้อมูลผู้เข้าสอบในระบบ');
             return;
           }
-          if (confirm(` ยืนยันการล้างข้อมูลผู้เข้าสอบทั้งหมดหรือไม่?\n\nระบบจะลบข้อมูลผู้เข้าสอบทั้งหมด ${total} คน (ทั้งข้อมูลจริงและข้อมูลจำลอง)\nกด "ตกลง" เพื่อยืนยันการล้างข้อมูล`)) {
+          if (await this.showOfficialConfirm(` ยืนยันการล้างข้อมูลผู้เข้าสอบทั้งหมดหรือไม่?\n\nระบบจะลบข้อมูลผู้เข้าสอบทั้งหมด ${total} คน (ทั้งข้อมูลจริงและข้อมูลจำลอง)\nกด "ตกลง" เพื่อยืนยันการล้างข้อมูล`)) {
             const deleted = appState.clearAllExaminees();
             this.examineeCurrentPage = 1;
-            alert(`ล้างข้อมูลผู้เข้าสอบทั้งหมดเรียบร้อยแล้ว (${deleted} คน)`);
+            this.showOfficialAlert(`ล้างข้อมูลผู้เข้าสอบทั้งหมดเรียบร้อยแล้ว (${deleted} คน)`);
             this.render();
           }
           return;
@@ -10514,9 +10517,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           e.preventDefault();
           e.stopPropagation();
           const mockCount = (appState.examinees || []).filter(ex => ex.isMock).length;
-          if (confirm(`คุณต้องการลบข้อมูลจำลอง (Mock) ทั้งหมด ${mockCount} คน ใช่หรือไม่? (ข้อมูลจริงจะไม่ถูกลบ)`)) {
+          if (await this.showOfficialConfirm(`คุณต้องการลบข้อมูลจำลอง (Mock) ทั้งหมด ${mockCount} คน ใช่หรือไม่? (ข้อมูลจริงจะไม่ถูกลบ)`)) {
             const deleted = appState.clearMockExaminees();
-            alert(`ลบข้อมูลจำลองสำเร็จ ${deleted} คน`);
+            this.showOfficialAlert(`ลบข้อมูลจำลองสำเร็จ ${deleted} คน`);
             this.render();
           }
           return;
@@ -10641,7 +10644,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             : (appState.sessions.find(s => !appState.findSessionProjectConflict(s.id, activeProj))?.id || appState.sessions[0]?.id || 'S01');
           const conflictProj = appState.findSessionProjectConflict(sessId, activeProj);
           if (conflictProj) {
-            alert(`รอบสอบ ${sessId} มีผู้เข้าสอบของ "${EXAM_PROJECTS[conflictProj]?.name || conflictProj}" อยู่แล้ว\nไม่สามารถนำผู้สมัคร ก.พ. และ คุรุสภา มาจัดลงรอบเดียวกันได้ กรุณาเลือกรอบสอบอื่น`);
+            this.showOfficialAlert(`รอบสอบ ${sessId} มีผู้เข้าสอบของ "${EXAM_PROJECTS[conflictProj]?.name || conflictProj}" อยู่แล้ว\nไม่สามารถนำผู้สมัคร ก.พ. และ คุรุสภา มาจัดลงรอบเดียวกันได้ กรุณาเลือกรอบสอบอื่น`);
             return;
           }
           appState.generateMockExaminees(count, sessId, { examProject: activeProj });
@@ -10902,8 +10905,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // Clear Chat
     const clearChatBtn = this.root.querySelector('#btn-clear-chat');
     if (clearChatBtn) {
-      clearChatBtn.addEventListener('click', () => {
-        if (confirm('คุณต้องการล้างประวัติการสนทนากับ AI Agent ใช่หรือไม่?')) {
+      clearChatBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('คุณต้องการล้างประวัติการสนทนากับ AI Agent ใช่หรือไม่?')) {
           this.aiAgent.chatHistory = this.aiAgent.chatHistory.slice(0, 1);
           this.render();
         }
@@ -11890,8 +11893,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
       const delBtn = container.querySelector('.btn-delete-seat-ctrl');
       if (delBtn) {
-        delBtn.addEventListener('click', () => {
-          if (confirm(`คุณต้องการลบโต๊ะตัวที่ ${deskId} ออกจากห้องสอบนี้หรือไม่?`)) {
+        delBtn.addEventListener('click', async () => {
+          if (await this.showOfficialConfirm(`คุณต้องการลบโต๊ะตัวที่ ${deskId} ออกจากห้องสอบนี้หรือไม่?`)) {
             deleteSeatNode(node);
             resequenceActiveSeatsRealtime();
           }
@@ -12121,10 +12124,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // ปุ่มคืนค่าผังมาตรฐานเริ่มต้น (ป้องกันโต๊ะสูญหายหรือเริ่มผังใหม่)
     const btnResetRoomPlan = this.root.querySelector('#btn-modal-reset-room-floorplan');
     if (btnResetRoomPlan) {
-      btnResetRoomPlan.addEventListener('click', () => {
+      btnResetRoomPlan.addEventListener('click', async () => {
         const targetRoom = floorplanRoom || (appState.rooms ? appState.rooms[0] : null);
         if (!targetRoom) return;
-        if (confirm(`คุณต้องการคืนค่าผังห้อง ${targetRoom.roomCode || targetRoom.code} เป็นค่ามาตรฐานเริ่มต้นหรือไม่? (โต๊ะทุกตัวจะกลับมาครบถ้วน)`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการคืนค่าผังห้อง ${targetRoom.roomCode || targetRoom.code} เป็นค่ามาตรฐานเริ่มต้นหรือไม่? (โต๊ะทุกตัวจะกลับมาครบถ้วน)`)) {
           const cfg = (REAL_EXAM_ROOM_CONFIGS || []).find(c => c.code === (targetRoom.roomCode || targetRoom.code || targetRoom.id));
           if (cfg) {
             if (cfg.blocks) targetRoom.blocks = JSON.parse(JSON.stringify(cfg.blocks));
@@ -12653,10 +12656,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     }
 
     // ปุ่มเอาใบสลับตัวออกทั้งหมด (จากแถบ Scheduler หรือใน Modal — กรณีทดสอบ/สลับผิด)
-    const handleClearPendingSwaps = () => {
+    const handleClearPendingSwaps = async () => {
       const count = (appState.pendingSwaps || []).length;
       if (count === 0) return;
-      if (confirm(`ต้องการเอาใบสลับตัวออกทั้งหมด (${count} รายการ) ใช่หรือไม่?\n\n• ปุ่มยืนยันตารางจะถูกปลดล็อกทันที (ตำแหน่งผู้คุมในตารางยังคงเดิม)\n• หากต้องการย้อนตำแหน่งกลับด้วย สามารถกดปุ่ม Undo (↶) หรือ "ยกเลิกฉบับร่าง" ได้`)) {
+      if (await this.showOfficialConfirm(`ต้องการเอาใบสลับตัวออกทั้งหมด (${count} รายการ) ใช่หรือไม่?\n\n• ปุ่มยืนยันตารางจะถูกปลดล็อกทันที (ตำแหน่งผู้คุมในตารางยังคงเดิม)\n• หากต้องการย้อนตำแหน่งกลับด้วย สามารถกดปุ่ม Undo (↶) หรือ "ยกเลิกฉบับร่าง" ได้`)) {
         const res = appState.clearPendingSwaps(true);
         if (res.success) {
           if (this.activeModal?.type === 'swap-document') {
@@ -12713,10 +12716,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // ลบเอกสารใบเซ็นสลับฉบับที่เลือกออกจากประวัติ
     const deleteHistoryDocBtn = this.root.querySelector('#btn-delete-swap-doc-history');
     if (deleteHistoryDocBtn) {
-      deleteHistoryDocBtn.addEventListener('click', () => {
+      deleteHistoryDocBtn.addEventListener('click', async () => {
         const docId = deleteHistoryDocBtn.getAttribute('data-doc-id');
         if (!docId) return;
-        if (confirm('ต้องการลบเอกสารใบเซ็นสลับฉบับนี้ออกจากประวัติใช่หรือไม่?')) {
+        if (await this.showOfficialConfirm('ต้องการลบเอกสารใบเซ็นสลับฉบับนี้ออกจากประวัติใช่หรือไม่?')) {
           const res = appState.deleteSwapDocHistory(docId);
           if (res.success) {
             if (res.remaining === 0) {
@@ -12735,8 +12738,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // ล้างประวัติเอกสารใบเซ็นสลับทั้งหมด
     const clearHistoryDocsBtn = this.root.querySelector('#btn-clear-swap-doc-history');
     if (clearHistoryDocsBtn) {
-      clearHistoryDocsBtn.addEventListener('click', () => {
-        if (confirm('ต้องการล้างประวัติเอกสารใบเซ็นสลับทั้งหมดใช่หรือไม่?')) {
+      clearHistoryDocsBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('ต้องการล้างประวัติเอกสารใบเซ็นสลับทั้งหมดใช่หรือไม่?')) {
           const res = appState.clearSwapDocHistory();
           if (res.success) {
             this.activeModal = null;
@@ -12770,8 +12773,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // ปุ่มยกเลิกฉบับร่างและคืนค่าตารางที่ยืนยันล่าสุด
     const discardDraftBtn = this.root.querySelector('#btn-discard-draft');
     if (discardDraftBtn) {
-      discardDraftBtn.addEventListener('click', () => {
-        if (confirm('ต้องการยกเลิกการแก้ไขฉบับร่างและคืนค่าตารางที่ยืนยันล่าสุดใช่หรือไม่?')) {
+      discardDraftBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('ต้องการยกเลิกการแก้ไขฉบับร่างและคืนค่าตารางที่ยืนยันล่าสุดใช่หรือไม่?')) {
           appState.discardDraftChanges();
           this.showToast('ยกเลิกฉบับร่างและคืนค่าตารางที่ยืนยันล่าสุดเรียบร้อยแล้ว', 'info');
         }
@@ -12849,7 +12852,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // สุ่มสร้างผู้คุม 80 คนทันที (Hero & Master Data)
     const handleGen80 = () => {
       appState.autoGenerateSufficientProctors(80);
-      alert('สุ่มสร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบ 80 ท่านเรียบร้อยแล้ว!\n\nคุณสามารถกดปุ่ม "เริ่มจัดตารางอัตโนมัติ" ได้ทันทีโดยไม่ต้องพิมพ์เองแม้แต่คนเดียว');
+      this.showOfficialAlert('สุ่มสร้างรายชื่ออาจารย์และบุคลากรผู้คุมสอบ 80 ท่านเรียบร้อยแล้ว!\n\nคุณสามารถกดปุ่ม "เริ่มจัดตารางอัตโนมัติ" ได้ทันทีโดยไม่ต้องพิมพ์เองแม้แต่คนเดียว');
     };
 
     const genProctorsHeroBtn = this.root.querySelector('#btn-quick-gen-proctors-hero');
@@ -12861,7 +12864,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // สุ่มเพิ่มผู้คุมอีก 20 คน (Hero & Master Data)
     const handleAdd20 = () => {
       const total = appState.addRandomProctors(20);
-      alert(`สุ่มเพิ่มผู้คุมสอบให้อีก 20 ท่านเรียบร้อยแล้ว! (รวมทั้งสิ้น ${total} ท่าน)`);
+      this.showOfficialAlert(`สุ่มเพิ่มผู้คุมสอบให้อีก 20 ท่านเรียบร้อยแล้ว! (รวมทั้งสิ้น ${total} ท่าน)`);
     };
 
     const add20HeroBtn = this.root.querySelector('#btn-add-20-proctors-hero');
@@ -13363,7 +13366,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           reader.onload = (evt) => {
             const rows = parseCSV(evt.target.result);
             if (rows.length > 0) {
-              alert(`นำเข้าข้อมูลสำเร็จ ${rows.length} รายการ`);
+              this.showOfficialAlert(`นำเข้าข้อมูลสำเร็จ ${rows.length} รายการ`);
             }
           };
           reader.readAsText(file, 'UTF-8');
@@ -13709,8 +13712,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // รีเซ็ตโควต้าและเงื่อนไขทั้งหมด
     const resetQuotasBtn = this.root.querySelector('#btn-reset-proctor-quotas');
     if (resetQuotasBtn) {
-      resetQuotasBtn.addEventListener('click', () => {
-        if (confirm('ต้องการรีเซ็ตโควต้าและเงื่อนไขผู้คุมสอบทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) {
+      resetQuotasBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('ต้องการรีเซ็ตโควต้าและเงื่อนไขผู้คุมสอบทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) {
           appState.resetAllProctorQuotas();
           this.showToast('รีเซ็ตเงื่อนไขและโควต้าผู้คุมสอบทั้งหมดเรียบร้อยแล้ว', 'info');
           this.render();
@@ -13820,8 +13823,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // ล้างกลุ่มหลัก (ย้ายทั้งหมดไปสำรอง)
     const clearCoreBtn = this.root.querySelector('#btn-clear-core-pool');
     if (clearCoreBtn) {
-      clearCoreBtn.addEventListener('click', () => {
-        if (confirm('ต้องการล้างกลุ่มหลัก โดยย้ายบุคลากรทั้งหมดไปเป็นกลุ่มสำรองใช่หรือไม่?')) {
+      clearCoreBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('ต้องการล้างกลุ่มหลัก โดยย้ายบุคลากรทั้งหมดไปเป็นกลุ่มสำรองใช่หรือไม่?')) {
           appState.setAllProctorsPool('reserve');
           this.showToast('ล้างกลุ่มหลักแล้ว (ย้ายบุคลากรทั้งหมดไปกลุ่มสำรอง)', 'info');
           this.render();
@@ -13832,8 +13835,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // ล้างกลุ่มสำรอง (ย้ายทั้งหมดไปกลุ่มหลัก)
     const clearReserveBtn = this.root.querySelector('#btn-clear-reserve-pool');
     if (clearReserveBtn) {
-      clearReserveBtn.addEventListener('click', () => {
-        if (confirm('ต้องการล้างกลุ่มสำรอง โดยย้ายบุคลากรทั้งหมดไปเป็นกลุ่มหลักใช่หรือไม่?')) {
+      clearReserveBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('ต้องการล้างกลุ่มสำรอง โดยย้ายบุคลากรทั้งหมดไปเป็นกลุ่มหลักใช่หรือไม่?')) {
           appState.setAllProctorsPool('core');
           this.showToast('ล้างกลุ่มสำรองแล้ว (ย้ายบุคลากรทั้งหมดไปกลุ่มหลัก)', 'info');
           this.render();
@@ -13853,11 +13856,11 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // ปุ่มลบผู้คุมสอบ (จากหน้าโควต้า)
     this.root.querySelectorAll('[data-action="delete-proctor"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const pId = btn.getAttribute('data-proctor-id') || btn.getAttribute('data-id');
         const p = appState.proctors.find(x => x.id === pId);
         const name = p ? `${p.firstName} ${p.lastName} (${pId})` : pId;
-        if (confirm(`คุณต้องการลบข้อมูลบุคลากร "${name}" ใช่หรือไม่?`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการลบข้อมูลบุคลากร "${name}" ใช่หรือไม่?`)) {
           appState.deleteProctor(pId);
           this.showToast(`ลบข้อมูล ${name} เรียบร้อยแล้ว`, 'info');
           this.render();
@@ -13961,9 +13964,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // Restore Version
     this.root.querySelectorAll('[data-action="restore-version"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const vId = btn.getAttribute('data-version-id');
-        if (vId && confirm('ต้องการย้อนกลับไปใช้เวอร์ชันนี้ใช่หรือไม่?')) {
+        if (vId && await this.showOfficialConfirm('ต้องการย้อนกลับไปใช้เวอร์ชันนี้ใช่หรือไม่?')) {
           appState.restoreVersion(vId);
         }
       });
@@ -13976,7 +13979,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const v2 = btn.getAttribute('data-v2');
         const diff = appState.compareVersions(v1, v2);
         if (diff) {
-          alert(`เปรียบเทียบเวอร์ชัน ${diff.versionA} กับ ${diff.versionB}:\nพบการเปลี่ยนแปลงทั้งหมด ${diff.differences.length} ตำแหน่ง`);
+          this.showOfficialAlert(`เปรียบเทียบเวอร์ชัน ${diff.versionA} กับ ${diff.versionB}:\nพบการเปลี่ยนแปลงทั้งหมด ${diff.differences.length} ตำแหน่ง`);
         }
       });
     });
@@ -14234,14 +14237,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         appState.settings.ui.sidebarDisplayMode = sidebarDisp;
 
         appState.notify();
-        alert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
+        this.showOfficialAlert('บันทึกการตั้งค่าเรียบร้อยแล้ว');
       });
     }
 
     const resetSettingsBtn = this.root.querySelector('#btn-reset-settings');
     if (resetSettingsBtn) {
-      resetSettingsBtn.addEventListener('click', () => {
-        if (confirm('ต้องการรีเซ็ตการตั้งค่าเป็นค่ามาตรฐานทั้งหมดใช่หรือไม่?')) {
+      resetSettingsBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('ต้องการรีเซ็ตการตั้งค่าเป็นค่ามาตรฐานทั้งหมดใช่หรือไม่?')) {
           this.sidebarExpandMode = 'push';
           this.sidebarDisplayMode = 'auto';
           if (typeof localStorage !== 'undefined') {
@@ -14276,9 +14279,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     }
 
     this.root.querySelectorAll('[data-action="remove-h10-pair"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const pairId = btn.getAttribute('data-pair-id');
-        if (pairId && confirm('ต้องการลบเงื่อนไขห้ามจัดคู่บุคลากรนี้ใช่หรือไม่?')) {
+        if (pairId && await this.showOfficialConfirm('ต้องการลบเงื่อนไขห้ามจัดคู่บุคลากรนี้ใช่หรือไม่?')) {
           appState.removeMutuallyExclusivePair(pairId);
           this.showToast('ลบเงื่อนไขเรียบร้อยแล้ว', 'info');
           this.render();
@@ -14913,9 +14916,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         if (res.success) {
           this.activeModal = null;
           this.render();
-          alert(`สุ่มเลือก "${res.proctor.firstName} ${res.proctor.lastName}" (${res.proctor.academicTitle || ''}) เข้าคุมตำแหน่งนี้เรียบร้อยแล้ว!\nเหตุผล: ${res.reason || 'ผ่านเกณฑ์ Hard Rules H1-H8 สมบูรณ์'}`);
+          this.showOfficialAlert(`สุ่มเลือก "${res.proctor.firstName} ${res.proctor.lastName}" (${res.proctor.academicTitle || ''}) เข้าคุมตำแหน่งนี้เรียบร้อยแล้ว!\nเหตุผล: ${res.reason || 'ผ่านเกณฑ์ Hard Rules H1-H8 สมบูรณ์'}`);
         } else {
-          alert(res.message || 'ไม่สามารถสุ่มเลือกได้');
+          this.showOfficialAlert(res.message || 'ไม่สามารถสุ่มเลือกได้');
         }
       });
     }
@@ -14957,8 +14960,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // ล้างตารางที่จัดไว้ทั้งหมด (Clear Schedule)
     const clearSchedBtn = this.root.querySelector('#btn-clear-schedule');
     if (clearSchedBtn) {
-      clearSchedBtn.addEventListener('click', () => {
-        if (confirm('คุณต้องการล้างตารางการจัดสอบทั้งหมดหรือไม่?\n\n(ระบบจะล้างคำขอสลับตัวที่ค้างอยู่ของตารางชุดเดิมออกด้วย เพื่อเริ่มจัดใหม่ได้อย่างสะอาด)')) {
+      clearSchedBtn.addEventListener('click', async () => {
+        if (await this.showOfficialConfirm('คุณต้องการล้างตารางการจัดสอบทั้งหมดหรือไม่?\n\n(ระบบจะล้างคำขอสลับตัวที่ค้างอยู่ของตารางชุดเดิมออกด้วย เพื่อเริ่มจัดใหม่ได้อย่างสะอาด)')) {
           appState.clearSchedule(true);
           this.clearOnlineSwapHistoryOnServer();
           this.render();
@@ -14969,7 +14972,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const clearSwapHistoryBtn = this.root.querySelector('#btn-clear-swap-history');
     if (clearSwapHistoryBtn) {
       clearSwapHistoryBtn.addEventListener('click', async () => {
-        if (!confirm('ต้องการล้างประวัติคำขอสลับตัวออนไลน์ทั้งหมดใช่หรือไม่?\n(ไม่กระทบตารางคุมสอบที่จัดไว้แล้ว)')) return;
+        if (!await this.showOfficialConfirm('ต้องการล้างประวัติคำขอสลับตัวออนไลน์ทั้งหมดใช่หรือไม่?\n(ไม่กระทบตารางคุมสอบที่จัดไว้แล้ว)')) return;
         await this.clearOnlineSwapHistoryOnServer();
         this.showToast('ล้างประวัติคำขอสลับตัวออนไลน์เรียบร้อยแล้ว', 'success');
         this.render();
@@ -14978,11 +14981,11 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // ล้างผู้คุมเฉพาะในรอบที่ระบุ
     this.root.querySelectorAll('[data-action="clear-session-assigns"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const sId = btn.getAttribute('data-session-id');
         const sess = appState.sessions.find(s => s.id === sId);
         const name = sess ? sess.name : sId;
-        if (confirm(`คุณต้องการล้างผู้คุมทั้งหมดเฉพาะในรอบ "${name}" ใช่หรือไม่?`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการล้างผู้คุมทั้งหมดเฉพาะในรอบ "${name}" ใช่หรือไม่?`)) {
           appState.clearSessionAssignments(sId);
           this.render();
         }
@@ -14991,11 +14994,11 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // ยกเลิก/ลบรอบการสอบออกจากระบบ
     this.root.querySelectorAll('[data-action="cancel-session"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const sId = btn.getAttribute('data-session-id');
         const sess = appState.sessions.find(s => s.id === sId);
         const name = sess ? `${sess.name} (${sId})` : sId;
-        if (confirm(`คุณต้องการยกเลิกและลบรอบการสอบ "${name}" ออกจากระบบใช่หรือไม่?\n\n(ข้อมูลการจัดผู้คุมและห้องสอบในรอบนี้จะถูกลบออกทั้งหมด)`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการยกเลิกและลบรอบการสอบ "${name}" ออกจากระบบใช่หรือไม่?\n\n(ข้อมูลการจัดผู้คุมและห้องสอบในรอบนี้จะถูกลบออกทั้งหมด)`)) {
           appState.deleteSession(sId);
           this.render();
         }
@@ -15085,7 +15088,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // Master Data: Delete Buttons
     this.root.querySelectorAll('[data-action="delete-master"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const type = btn.getAttribute('data-type');
         const id = btn.getAttribute('data-id');
         let name = id;
@@ -15111,7 +15114,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           name = ex ? `ผู้เข้าสอบ ${ex.firstName} ${ex.lastName} (${id})` : `ผู้เข้าสอบ (${id})`;
         }
 
-        if (confirm(`คุณต้องการลบข้อมูล "${name}" ใช่หรือไม่?`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการลบข้อมูล "${name}" ใช่หรือไม่?`)) {
           if (type === 'master-staff') appState.deleteMasterStaff(id);
           else if (type === 'proctors') appState.deleteProctor(id);
           else if (type === 'rooms') appState.deleteRoom(id);
@@ -15242,7 +15245,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // Master Data: Submit Proctor Form
     const proctorForm = this.root.querySelector('#form-master-proctor');
     if (proctorForm) {
-      proctorForm.addEventListener('submit', (e) => {
+      proctorForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(proctorForm);
         const isQuotaOnly = fd.get('quotaOnly') === '1';
@@ -15275,7 +15278,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           if (existingP && existingP.isActive !== false) {
             const shiftCount = appState.getProctorActiveAssignmentsCount(existingId);
             if (shiftCount > 0) {
-              const ok = confirm(`บุคลากรท่านนี้มีตารางปฏิบัติหน้าที่อยู่จำนวน ${shiftCount} กะ\n\nการปิดใช้งานจะไม่ลบกะที่มีอยู่แล้ว แต่จะไม่ถูกจัดเข้าตารางใหม่\n\nต้องการปิดใช้งานใช่หรือไม่?`);
+              const ok = await this.showOfficialConfirm(`บุคลากรท่านนี้มีตารางปฏิบัติหน้าที่อยู่จำนวน ${shiftCount} กะ\n\nการปิดใช้งานจะไม่ลบกะที่มีอยู่แล้ว แต่จะไม่ถูกจัดเข้าตารางใหม่\n\nต้องการปิดใช้งานใช่หรือไม่?`);
               if (!ok) return;
             }
           }
@@ -15443,7 +15446,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // (G) Toggle active status pill
     this.root.querySelectorAll('[data-action="toggle-proctor-active"]').forEach(pill => {
-      pill.addEventListener('click', (e) => {
+      pill.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
         const id = pill.getAttribute('data-id');
@@ -15456,7 +15459,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         if (willDeactivate) {
           const shiftCount = appState.getProctorActiveAssignmentsCount(id);
           if (shiftCount > 0) {
-            const ok = confirm(`บุคลากรท่านนี้มีตารางปฏิบัติหน้าที่อยู่จำนวน ${shiftCount} กะ\n\nการปิดใช้งานจะไม่ลบกะที่มีอยู่แล้ว แต่จะไม่ถูกจัดเข้าตารางใหม่\n\nต้องการปิดใช้งานใช่หรือไม่?`);
+            const ok = await this.showOfficialConfirm(`บุคลากรท่านนี้มีตารางปฏิบัติหน้าที่อยู่จำนวน ${shiftCount} กะ\n\nการปิดใช้งานจะไม่ลบกะที่มีอยู่แล้ว แต่จะไม่ถูกจัดเข้าตารางใหม่\n\nต้องการปิดใช้งานใช่หรือไม่?`);
             if (!ok) return;
           }
           target.isActive = false;
@@ -15728,7 +15731,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           const text = re.target.result;
           const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
           if (lines.length <= 1) {
-            alert('ไฟล์ไม่มีข้อมูลหรือมีเฉพาะหัวตาราง');
+            this.showOfficialAlert('ไฟล์ไม่มีข้อมูลหรือมีเฉพาะหัวตาราง');
             return;
           }
 
@@ -15953,7 +15956,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           notes: fd.get('notes')
         }, { enforceProjectIsolation: true });
         if (res && res.error) {
-          alert(res.error);
+          this.showOfficialAlert(res.error);
           return;
         }
         this.activeModal = null;
@@ -15977,11 +15980,11 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     });
 
     this.root.querySelectorAll('[data-action="delete-examinee"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-id');
         const ex = (appState.examinees || []).find(e => String(e.id) === String(id));
         const name = ex ? `${ex.firstName} ${ex.lastName} (${id})` : id;
-        if (confirm(`คุณต้องการลบข้อมูลผู้เข้าสอบ "${name}" ใช่หรือไม่?`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการลบข้อมูลผู้เข้าสอบ "${name}" ใช่หรือไม่?`)) {
           appState.deleteExaminee(id);
           this.render();
         }
@@ -16018,7 +16021,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             if (rows.length > 0) {
               renderCSVPreviewModal(rows, appState, this);
             } else {
-              alert('ไม่พบข้อมูลในไฟล์ CSV หรือไฟล์ว่างเปล่า');
+              this.showOfficialAlert('ไม่พบข้อมูลในไฟล์ CSV หรือไฟล์ว่างเปล่า');
             }
           };
           reader.readAsArrayBuffer(file);
@@ -16067,11 +16070,11 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     this.root.querySelector('#btn-quick-print-examinees')?.addEventListener('click', onPrintExaminees);
 
     // Examinees: Clear Session Examinees
-    this.root.querySelector('#btn-clear-session-examinees-menu')?.addEventListener('click', () => {
+    this.root.querySelector('#btn-clear-session-examinees-menu')?.addEventListener('click', async () => {
       if (this.examineeFilterSession !== 'all') {
-        if (confirm(`คุณต้องการลบข้อมูลผู้เข้าสอบในรอบ "${this.examineeFilterSession}" ทั้งหมดใช่หรือไม่?`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการลบข้อมูลผู้เข้าสอบในรอบ "${this.examineeFilterSession}" ทั้งหมดใช่หรือไม่?`)) {
           const count = appState.clearSessionExaminees(this.examineeFilterSession);
-          alert(`ลบข้อมูลผู้เข้าสอบรอบนี้สำเร็จ ${count} คน`);
+          this.showOfficialAlert(`ลบข้อมูลผู้เข้าสอบรอบนี้สำเร็จ ${count} คน`);
           this.render();
         }
       }
@@ -16508,7 +16511,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           isActive: myPrefForm.querySelector('input[name="isActive"]')?.checked ?? false
         });
 
-        alert('บันทึกวันเวลาที่สะดวกและโควต้าคุมสอบเรียบร้อยแล้ว');
+        this.showOfficialAlert('บันทึกวันเวลาที่สะดวกและโควต้าคุมสอบเรียบร้อยแล้ว');
         this.setTab('my-profile');
       });
     }
@@ -16624,15 +16627,15 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         });
         this.activeModal = null;
         this.render();
-        alert('บันทึกช่วงเวลาที่คุณไม่สะดวกเรียบร้อยแล้ว');
+        this.showOfficialAlert('บันทึกช่วงเวลาที่คุณไม่สะดวกเรียบร้อยแล้ว');
       });
     }
 
     // ลบช่วงเวลาไม่สะดวกของฉัน
     this.root.querySelectorAll('[data-action="delete-my-unavail"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const uId = btn.getAttribute('data-unavail-id');
-        if (confirm('ต้องการลบช่วงเวลาไม่สะดวกนี้ใช่หรือไม่?')) {
+        if (await this.showOfficialConfirm('ต้องการลบช่วงเวลาไม่สะดวกนี้ใช่หรือไม่?')) {
           appState.deleteUnavailability(uId);
           this.render();
         }
@@ -16705,12 +16708,12 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 
     // Admin: ถอดห้องออกจากรอบการสอบ
     this.root.querySelectorAll('[data-action="remove-alloc"]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const allocId = btn.getAttribute('data-alloc-id');
         const alloc = appState.allocations.find(a => a.id === allocId);
         const room = alloc ? appState.rooms.find(r => r.id === alloc.roomId) : null;
         const name = room ? room.name : allocId;
-        if (confirm(`คุณต้องการถอดห้อง "${name}" ออกจากรอบการสอบนี้ใช่หรือไม่?`)) {
+        if (await this.showOfficialConfirm(`คุณต้องการถอดห้อง "${name}" ออกจากรอบการสอบนี้ใช่หรือไม่?`)) {
           appState.removeRoomFromSession(allocId);
           this.render();
         }
@@ -16809,7 +16812,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         e.stopPropagation();
         const id = btn.getAttribute('data-swap-id');
         if (!id) return;
-        if (!window.confirm('ต้องการลบคำขอสลับตัวรายการนี้ใช่หรือไม่?')) return;
+        if (!await this.showOfficialConfirm('ต้องการลบคำขอสลับตัวรายการนี้ใช่หรือไม่?')) return;
         try {
           const resp = await fetch('/api/swap-requests/delete', {
             method: 'POST',
@@ -17468,7 +17471,109 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     this.render();
   }
 
-  runSolverWithFeedback(navigateToScheduler = false) {
+  showOfficialAlert(message, options = {}) {
+    if (typeof document === 'undefined') return Promise.resolve();
+    const rawMsg = String(message ?? '').trim();
+    const isErr = options.variant === 'error' || /ไม่สามารถ|ไม่พบ|ผิดพลาด|ล้มเหลว|ห้าม/.test(rawMsg);
+    const isWarn = !isErr && (options.variant === 'warning' || /กรุณา|ยังไม่มี|ไม่มีข้อมูล|ซ้ำ/.test(rawMsg));
+    const accentColor = isErr ? '#DC2626' : (isWarn ? '#D97706' : '#059669');
+    const headerBg = isErr ? 'rgba(220, 38, 38, 0.08)' : (isWarn ? 'rgba(217, 119, 6, 0.08)' : 'rgba(5, 150, 105, 0.08)');
+    const title = options.title || (isErr ? 'แจ้งเตือนข้อผิดพลาด' : (isWarn ? 'แจ้งเตือนจากระบบ' : 'แจ้งผลการดำเนินการ'));
+
+    return new Promise((resolve) => {
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.style.zIndex = '99999';
+      overlay.innerHTML = `
+        <div class="modal-content" style="max-width: 470px; padding: 0; overflow: hidden;">
+          <div style="padding: 15px 20px; background: ${headerBg}; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 32px; height: 32px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                ${isErr ? icon('close', 15) : (isWarn ? icon('info', 15) : icon('check', 15))}
+              </div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800; color: var(--text-main);">${this.escapeHtml(title)}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">ระบบบริหารจัดการศูนย์สอบ ETMS มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm js-official-close" aria-label="ปิด">${icon('close', 14)}</button>
+          </div>
+          <div class="modal-body" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px;">
+            <div style="font-size: 13.5px; line-height: 1.65; color: var(--text-main); white-space: pre-line;">${this.escapeHtml(rawMsg)}</div>
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="button" class="btn btn-primary btn-sm js-official-ok" style="min-width: 104px; font-weight: 700; background: #3B1F54; border-color: #3B1F54;">ตกลง</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const cleanup = () => {
+        document.removeEventListener('keydown', onKey);
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        resolve();
+      };
+      const onKey = (ev) => { if (ev.key === 'Escape' || ev.key === 'Enter') cleanup(); };
+      overlay.querySelector('.js-official-ok')?.addEventListener('click', cleanup);
+      overlay.querySelector('.js-official-close')?.addEventListener('click', cleanup);
+      overlay.addEventListener('click', (ev) => { if (ev.target === overlay) cleanup(); });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(overlay);
+      overlay.querySelector('.js-official-ok')?.focus();
+    });
+  }
+
+  showOfficialConfirm(message, options = {}) {
+    if (typeof document === 'undefined') return Promise.resolve(false);
+    const rawMsg = String(message ?? '').trim();
+    const isDanger = options.variant === 'danger' || /ล้าง|ลบ|ยกเลิก|รีเซ็ต|ถอด|เอา.*ออก/.test(rawMsg);
+    const accentColor = isDanger ? '#DC2626' : '#3B1F54';
+    const headerBg = isDanger ? 'rgba(220, 38, 38, 0.08)' : 'rgba(59, 31, 84, 0.08)';
+    const title = options.title || (isDanger ? 'ยืนยันการดำเนินการ' : 'ยืนยันคำสั่ง');
+    const confirmLabel = options.confirmText || (isDanger ? 'ยืนยันดำเนินการ' : 'ยืนยัน');
+    const cancelLabel = options.cancelText || 'ยกเลิก';
+
+    return new Promise((resolve) => {
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.style.zIndex = '99999';
+      overlay.innerHTML = `
+        <div class="modal-content" style="max-width: 480px; padding: 0; overflow: hidden;">
+          <div style="padding: 15px 20px; background: ${headerBg}; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 32px; height: 32px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                ${icon('info', 15)}
+              </div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800; color: var(--text-main);">${this.escapeHtml(title)}</div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 1px;">ระบบบริหารจัดการศูนย์สอบ ETMS มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm js-official-cancel" aria-label="ปิด">${icon('close', 14)}</button>
+          </div>
+          <div class="modal-body" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 16px;">
+            <div style="font-size: 13.5px; line-height: 1.65; color: var(--text-main); white-space: pre-line;">${this.escapeHtml(rawMsg)}</div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm js-official-cancel" style="min-width: 92px; font-weight: 600;">${this.escapeHtml(cancelLabel)}</button>
+              <button type="button" class="btn btn-primary btn-sm js-official-confirm" style="min-width: 118px; font-weight: 700; background: ${accentColor}; border-color: ${accentColor};">${this.escapeHtml(confirmLabel)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const finish = (val) => {
+        document.removeEventListener('keydown', onKey);
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        resolve(val);
+      };
+      const onKey = (ev) => { if (ev.key === 'Escape') finish(false); };
+      overlay.querySelector('.js-official-confirm')?.addEventListener('click', () => finish(true));
+      overlay.querySelectorAll('.js-official-cancel').forEach(btn => btn.addEventListener('click', () => finish(false)));
+      overlay.addEventListener('click', (ev) => { if (ev.target === overlay) finish(false); });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(overlay);
+      overlay.querySelector('.js-official-confirm')?.focus();
+    });
+  }
+
+  async runSolverWithFeedback(navigateToScheduler = false) {
     const res = appState.runAutoSchedule();
     if (res.success) {
       this.clearOnlineSwapHistoryOnServer();
@@ -17492,7 +17597,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         note: 'ขั้นตอนถัดไป: ตรวจสอบรายละเอียดในหน้าจัดตาราง และกดปุ่ม "ยืนยันตารางสอบ (ส่งขึ้นแดชบอร์ด)" เพื่อเผยแพร่ข้อมูลจริง'
       });
     } else {
-      if (confirm(`ยังขาดผู้คุมสอบอีก ${res.missingSlots || 'บาง'} ตำแหน่ง\n\nต้องการให้ระบบสร้างรายชื่อผู้คุมสอบเพิ่มเติมอัตโนมัติ 80 ท่าน เพื่อจัดตารางให้เสร็จสมบูรณ์เลยหรือไม่?`)) {
+      if (await this.showOfficialConfirm(`ยังขาดผู้คุมสอบอีก ${res.missingSlots || 'บาง'} ตำแหน่ง\n\nต้องการให้ระบบสร้างรายชื่อผู้คุมสอบเพิ่มเติมอัตโนมัติ 80 ท่าน เพื่อจัดตารางให้เสร็จสมบูรณ์เลยหรือไม่?`)) {
         appState.autoGenerateSufficientProctors(80);
         const retry = appState.runAutoSchedule();
         if (retry.success) {

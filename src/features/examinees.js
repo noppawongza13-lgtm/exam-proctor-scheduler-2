@@ -647,7 +647,9 @@ export function openPrintableExamineeAttendanceSheet({ appState, session, room =
   });
 
   if (roomsInSheet.length === 0) {
-    alert('ไม่พบข้อมูลผู้เข้าสอบในรอบ/เงื่อนไขที่เลือกสำหรับการพิมพ์');
+    if (typeof window !== 'undefined' && typeof window.etmsShowAlert === 'function') {
+      window.etmsShowAlert('ไม่พบข้อมูลผู้เข้าสอบในรอบ/เงื่อนไขที่เลือกสำหรับการพิมพ์', { variant: 'warning' });
+    }
     return;
   }
 
