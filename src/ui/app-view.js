@@ -1698,57 +1698,40 @@ export class AppView {
               const roleDisplay = a.role === 'chief' ? 'หัวหน้าห้อง' : (a.role === 'reserve' ? 'ผู้คุมสำรอง' : 'ผู้ช่วยคุมสอบ');
 
               return `
-                <div class="m-card-schedule" style="border-left: 4px solid ${a.role === 'chief' ? '#3B1F54' : '#E5A823'} !important; border-radius: 12px; padding: 12px;">
-                  <div class="m-card-header" style="gap: 8px; padding: 2px 0 4px 0;">
-                    <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; flex: 1;">
-                      <span class="badge" style="background: #F5F2F9; color: #3B1F54; border: 1px solid #D5C7E6; font-weight: 800; font-size: 12.5px; padding: 3px 9px;">${s.id}</span>
-                      <strong class="m-card-title" style="font-size: 15.5px; font-weight: 800; line-height: 1.35;">${s.name}</strong>
+                <div class="m-card-schedule" style="border-left: 4px solid ${a.role === 'chief' ? '#3B1F54' : '#E5A823'} !important; border-radius: 10px; padding: 10px 12px; gap: 7px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                      <span class="badge" style="background: #F5F2F9; color: #3B1F54; border: 1px solid #D5C7E6; font-weight: 800; font-size: 11.5px; padding: 2px 7px; flex-shrink: 0;">${s.id}</span>
+                      <strong style="font-size: 14px; font-weight: 800; color: var(--text-main); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.name}</strong>
                     </div>
-                    <span class="badge ${a.status === 'locked' ? 'badge-locked' : 'badge-normal'}" style="font-size: 11px; flex-shrink: 0; font-weight: 700;">
-                      ${a.status === 'locked' ? 'ยืนยันแล้ว' : 'ปกติ'}
+                    <span style="${roleBadgeStyle} font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;">
+                      ${roleDisplay}
                     </span>
                   </div>
 
-                  <!-- วันและเวลา (กะทัดรัดใต้ชื่อรอบสอบ) -->
-                  <div class="m-card-datetime" style="background: #F5F2F9; border: 1px solid #D5C7E6; padding: 6px 10px; border-radius: 8px; margin: 2px 0;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 6px;">
-                      <span style="font-size: 12px; font-weight: 600; color: #1E1B4B;">${formatThaiDate(s.date)}</span>
-                      <span style="font-size: 12.5px; font-weight: 700; color: #3B1F54;">${formatThaiTimeRange(startWithPrep, endWithWrap)}</span>
-                    </div>
-                    ${(prepM > 0 || wrapM > 0) ? `
-                      <div style="font-size: 11.5px; color: #5B5370; margin-top: 3px;">
-                        (เวลาสอบจริง: ${formatThaiTimeRange(s.startTime, s.endTime)})
-                      </div>
-                    ` : ''}
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-muted); padding: 0 2px;">
+                    <span>${formatThaiDate(s.date)}</span>
+                    <span style="font-weight: 700; color: #3B1F54;">${formatThaiTimeRange(startWithPrep, endWithWrap)}</span>
                   </div>
 
-                  <!-- กล่องเน้นห้องสอบ & ตำแหน่งหน้าที่ (มองปราดเดียวเห็นทันที) -->
-                  <div class="m-duty-spotlight" style="background: #FFFBEB; border: 1px solid #F4DA88; border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
-                      <div style="min-width: 0; flex: 1;">
-                        <div style="font-size: 11px; font-weight: 700; color: #92400E;">ห้องสอบและสถานที่</div>
-                        <div style="font-size: 16px; font-weight: 800; color: #3B1F54; line-height: 1.25; margin-top: 2px;">${roomCodeText}</div>
-                        <div style="font-size: 12px; color: #78350F; margin-top: 2px;">${roomSubText}</div>
-                      </div>
-                      <span style="${roleBadgeStyle} font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;">
-                        ${roleDisplay}
-                      </span>
+                  <div style="background: #FFFBEB; border: 1px solid #F4DA88; border-radius: 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                    <div style="min-width: 0; flex: 1;">
+                      <div style="font-size: 13.5px; font-weight: 800; color: #3B1F54; line-height: 1.25;">${roomCodeText}</div>
+                      <div style="font-size: 11.5px; color: #78350F; margin-top: 1px;">${roomSubText}</div>
                     </div>
                     ${r ? `
-                      <button type="button" class="btn btn-secondary btn-sm btn-view-room-plan" data-room-id="${r.id}" style="width: 100%; justify-content: center; font-size: 12.5px; font-weight: 700; min-height: 36px; border-radius: 8px; background: #FFFFFF; border-color: #E5A823; color: #3B1F54;">
-                        ${icon('external-link', 13)} ดูผังที่นั่งห้องนี้
+                      <button type="button" class="btn btn-secondary btn-sm btn-view-room-plan" data-room-id="${r.id}" style="font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px; background: #FFFFFF; border-color: #E5A823; color: #3B1F54; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;">
+                        ${icon('external-link', 12)} ผังที่นั่ง
                       </button>
                     ` : ''}
                   </div>
 
-                  <!-- ผู้ร่วมคุมสอบ + ปุ่มกดโทร 1 แตะ -->
                   ${coProctors.length > 0 ? `
-                    <div style="padding-top: 8px; border-top: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: 6px;">
-                      <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">เพื่อนร่วมคุมห้อง:</div>
+                    <div style="padding-top: 6px; border-top: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: 4px;">
                       ${coProctors.map(cp => `
-                        <div style="font-size: 13px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; background: var(--bg-surface-elevated); padding: 7px 10px; border-radius: 8px;">
-                          <span style="font-weight: 600; color: var(--text-main);">${cp.name} <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 500;">(${cp.role})</span></span>
-                          ${cp.phone ? `<a href="tel:${cp.phone}" style="color: #3B1F54; background: #F5F2F9; border: 1px solid #D5C7E6; text-decoration: none; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; min-height: 30px;">${icon('phone', 12)} ${cp.phone}</a>` : ''}
+                        <div style="font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+                          <span style="color: var(--text-muted);">ร่วมคุม: <strong style="color: var(--text-main);">${cp.name}</strong> (${cp.role})</span>
+                          ${cp.phone ? `<a href="tel:${cp.phone}" style="color: #3B1F54; text-decoration: none; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">${icon('phone', 11)} ${cp.phone}</a>` : ''}
                         </div>
                       `).join('')}
                     </div>
