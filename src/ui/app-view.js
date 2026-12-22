@@ -9950,21 +9950,31 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       `;
     };
 
-    // Render physical layout diagrams matching the room's real architecture
+    // Render physical layout diagrams matching the official 10-room PDF while preserving 100% of drag/drop, add, special & disable functions
+    const adminWalkwayDownArrow = `<svg class="pdf-walkway-arrow" width="14" height="22" viewBox="0 0 14 22" fill="none" aria-hidden="true"><path d="M5 1H9V13H13L7 20.5L1 13H5V1Z" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.1"/></svg>`;
+    const adminWalkwayRightArrow = `<svg class="pdf-row-arrow" width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true"><path d="M1 4H11V1L17 6L11 11V8H1V4Z" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.1"/></svg>`;
+    const adminSideDoorRail = (side) => `
+      <div class="pdf-side-wall-rail is-${side}" style="display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 16px 5px; border-${side === 'left' ? 'right' : 'left'}: 2px solid #94A3B8; background: #F8FAFC; flex-shrink: 0; gap: 16px;">
+        <div class="pdf-side-door-tag" style="writing-mode: vertical-rl; font-size: 10.5px; font-weight: 700; color: #92400E; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 4px; padding: 6px 3px; white-space: nowrap;">ประตูทางเข้า/ออก</div>
+        <div class="pdf-side-door-tag" style="writing-mode: vertical-rl; font-size: 10.5px; font-weight: 700; color: #92400E; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 4px; padding: 6px 3px; white-space: nowrap;">ประตูทางเข้า/ออก</div>
+      </div>
+    `;
+
     let desksHtml = '';
 
     if (room.layoutType === 'trapezoid-rows' && room.rows) {
       // 17201: หงส์พันธ์ สโลปใหญ่ 80 ที่นั่ง (6 แถว แถวละ 8-20 ที่นั่ง)
       desksHtml = `
-        <div class="trapezoid-interactive-wrapper" style="display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; margin: 12px 0;">
+        <div class="trapezoid-interactive-wrapper admin-pdf-rows-layout" style="display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; margin: 10px 0;">
           ${room.rows.map((r, rIdx) => `
-            <div class="interactive-row-wrapper" data-row-idx="${rIdx}" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;">
-              <div style="font-size: 11.5px; color: #64748B; width: 48px; text-align: right; font-weight: 700; white-space: nowrap;">แถว ${r.rowNum}</div>
-              <div class="interactive-seat-col col-seat-list" data-row-idx="${rIdx}" data-side="left" style="display: flex; gap: 4px; padding: 4px; border-radius: 6px; border: 1px dashed transparent;">
+            <div class="interactive-row-wrapper" data-row-idx="${rIdx}" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
+              <div style="font-size: 11.5px; color: #64748B; width: 46px; text-align: right; font-weight: 700; white-space: nowrap;">แถวที่ ${r.rowNum}</div>
+              ${adminWalkwayRightArrow}
+              <div class="interactive-seat-col col-seat-list admin-pdf-row-group" data-row-idx="${rIdx}" data-side="left" style="display: flex; gap: 0; padding: 0; border-radius: 0; border: 1px dashed transparent;">
                 ${r.left.map((s, sIdx) => renderInteractiveSeatNode(s, undefined, undefined, sIdx, 'left')).join('')}
               </div>
-              <div style="font-size: 10.5px; color: #94A3B8; padding: 0 6px; font-weight: 600; white-space: nowrap; writing-mode: vertical-rl; letter-spacing: 2px;">ทางเดิน</div>
-              <div class="interactive-seat-col col-seat-list" data-row-idx="${rIdx}" data-side="right" style="display: flex; gap: 4px; padding: 4px; border-radius: 6px; border: 1px dashed transparent;">
+              <div style="min-width: 24px; text-align: center; font-size: 10px; color: #94A3B8; font-weight: 600;">ทางเดิน</div>
+              <div class="interactive-seat-col col-seat-list admin-pdf-row-group" data-row-idx="${rIdx}" data-side="right" style="display: flex; gap: 0; padding: 0; border-radius: 0; border: 1px dashed transparent;">
                 ${r.right.map((s, sIdx) => renderInteractiveSeatNode(s, undefined, undefined, sIdx, 'right')).join('')}
               </div>
             </div>
@@ -9974,27 +9984,28 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     } else if ((room.layoutType === 'grid-rows' || room.layoutType === 'staggered-rows') && room.rows) {
       // 17205 (สุตปัญญา 40 ที่นั่ง สับหว่าง) / 17206 (วงษ์แก้ว 40 ที่นั่ง 5 แถว)
       desksHtml = `
-        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; margin: 12px 0;">
+        <div class="admin-pdf-rows-layout" style="display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; margin: 10px 0;">
           ${room.rows.map((r, rIdx) => `
-            <div class="interactive-row-wrapper" data-row-idx="${rIdx}" style="display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;">
-              <div style="font-size: 12px; color: #64748B; width: 55px; text-align: right; font-weight: 700;">แถว ${r.rowNum} <span style="display: inline-flex; vertical-align: middle;">${icon('chevron-right', 12)}</span></div>
+            <div class="interactive-row-wrapper" data-row-idx="${rIdx}" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;">
+              <div style="font-size: 12px; color: #64748B; width: 52px; text-align: right; font-weight: 700; white-space: nowrap;">แถวที่ ${r.rowNum}</div>
+              <div style="width: 18px; display: inline-flex; justify-content: center;">${r.left ? adminWalkwayRightArrow : ''}</div>
               ${r.left ? `
-                <div class="interactive-seat-col col-seat-list" data-row-idx="${rIdx}" data-side="left" style="display: flex; gap: 5px; padding: 4px; border-radius: 6px; border: 1px dashed transparent;">
+                <div class="interactive-seat-col col-seat-list admin-pdf-row-group" data-row-idx="${rIdx}" data-side="left" style="display: flex; gap: 0; padding: 0; border-radius: 0; border: 1px dashed transparent;">
                   ${r.left.map((s, sIdx) => renderInteractiveSeatNode(s, undefined, undefined, sIdx, 'left')).join('')}
                 </div>
               ` : `
-                <div style="display: flex; gap: 5px; visibility: hidden;" aria-hidden="true">
-                  <div style="width: 50px; height: 48px;"></div>
+                <div style="display: flex; gap: 0; visibility: hidden;" aria-hidden="true">
+                  <div style="width: 216px; height: 46px;"></div>
                 </div>
               `}
-              <div style="font-size: 11px; color: #94A3B8; padding: 0 4px; font-weight: 600;">ทางเดิน</div>
+              <div style="min-width: 34px; display: inline-flex; justify-content: center;">${r.right ? adminWalkwayRightArrow : ''}</div>
               ${r.right ? `
-                <div class="interactive-seat-col col-seat-list" data-row-idx="${rIdx}" data-side="right" style="display: flex; gap: 5px; padding: 4px; border-radius: 6px; border: 1px dashed transparent;">
+                <div class="interactive-seat-col col-seat-list admin-pdf-row-group" data-row-idx="${rIdx}" data-side="right" style="display: flex; gap: 0; padding: 0; border-radius: 0; border: 1px dashed transparent;">
                   ${r.right.map((s, sIdx) => renderInteractiveSeatNode(s, undefined, undefined, sIdx, 'right')).join('')}
                 </div>
               ` : `
-                <div style="display: flex; gap: 5px; visibility: hidden;" aria-hidden="true">
-                  <div style="width: 50px; height: 48px;"></div>
+                <div style="display: flex; gap: 0; visibility: hidden;" aria-hidden="true">
+                  <div style="width: 216px; height: 46px;"></div>
                 </div>
               `}
             </div>
@@ -10002,28 +10013,39 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         </div>
       `;
     } else if (room.blocks && room.blocks.length > 0) {
-      // 17108, 17109, 17110, 17111, 17211, 17212, 17213 (บล็อกคอลัมน์มาตรฐาน)
+      // 17108, 17109, 17110, 17111, 17211, 17212, 17213 (ผังคอลัมน์ติดกันพร้อมทางเดินและลูกศร ↓ ตามแบบ PDF)
+      const isRoom9BottomAlign = room.roomCode === '17212' || room.id === 'R09';
+      let adminRowNum = 1;
+      const renderAdminWalkway = () => `
+        <div class="pdf-walkway-lane admin-pdf-walkway" title="ทางเดิน" style="display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 28px 2px 34px 2px; min-width: 28px; flex-shrink: 0;">
+          ${adminWalkwayDownArrow}
+          ${adminWalkwayDownArrow}
+        </div>
+      `;
       desksHtml = `
-        <div class="interactive-blocks-container" style="display: flex; justify-content: center; gap: 24px; width: 100%; margin: 12px 0; flex-wrap: wrap;">
+        <div class="interactive-blocks-container admin-pdf-blocks-container ${isRoom9BottomAlign ? 'is-bottom-aligned' : ''}" style="display: flex; justify-content: center; align-items: ${isRoom9BottomAlign ? 'flex-end' : 'stretch'}; gap: 8px; width: 100%; margin: 10px 0; flex-wrap: nowrap;">
           ${room.blocks.map((block, bIdx) => `
-            <div class="interactive-block-wrapper" data-block-idx="${bIdx}" style="display: flex; flex-direction: column; align-items: center; border: 1.5px dashed #CBD5E1; padding: 10px 14px; border-radius: 8px; background: #F8FAFC; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-              <div class="block-title" style="font-size: 11.5px; color: #475569; margin-bottom: 8px; font-weight: 700;">${block.name}</div>
-              <div style="display: flex; gap: 8px;">
-                ${block.columns.map((col, cIdx) => `
-                  <div class="interactive-seat-col" data-block-idx="${bIdx}" data-col-idx="${cIdx}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 52px; min-height: 80px; padding: 4px; border-radius: 6px; background: rgba(241, 245, 249, 0.4); border: 1.5px dashed transparent; transition: all 0.2s;">
-                    <span style="display:inline-flex; align-items:center; color: #94A3B8; line-height: 1;">${icon('chevron-down', 11)}</span>
-                    <div class="col-seat-list" style="display: flex; flex-direction: column; gap: 6px; width: 100%; align-items: center;">
-                      ${col.map((s, sIdx) => renderInteractiveSeatNode(s, bIdx, cIdx, sIdx)).join('')}
+            ${renderAdminWalkway()}
+            <div class="interactive-block-wrapper admin-pdf-block-unit" data-block-idx="${bIdx}" style="display: flex; flex-direction: column; align-items: stretch; border: none; padding: 0; border-radius: 0; background: transparent; box-shadow: none;">
+              <div style="display: flex; gap: 0;">
+                ${block.columns.map((col, cIdx) => {
+                  const colLabel = `แถวที่ ${adminRowNum++}`;
+                  return `
+                    <div class="interactive-seat-col admin-pdf-seat-col" data-block-idx="${bIdx}" data-col-idx="${cIdx}" style="display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 58px; min-height: 80px; padding: 0; border-radius: 0; background: transparent; border: 1px dashed transparent; transition: all 0.2s;">
+                      <div style="font-size: 11px; color: #64748B; font-weight: 700; text-align: center; padding: 0 2px 5px 2px; white-space: nowrap;">${colLabel}</div>
+                      <div class="col-seat-list admin-pdf-col-list" style="display: flex; flex-direction: column; gap: 0; width: 100%; align-items: stretch;">
+                        ${col.map((s, sIdx) => renderInteractiveSeatNode(s, bIdx, cIdx, sIdx)).join('')}
+                      </div>
+                      <button type="button" class="btn btn-sm btn-col-add-seat" data-block-idx="${bIdx}" data-col-idx="${cIdx}" title="เพิ่มที่นั่งต่อท้ายคอลัมน์นี้" style="margin-top: 6px; font-size: 10px; padding: 3px 4px; border-radius: 4px; background: #FFFFFF; border: 1px dashed #94A3B8; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%;">
+                        <span>+ เพิ่ม</span>
+                      </button>
                     </div>
-                    <button type="button" class="btn btn-sm btn-col-add-seat" data-block-idx="${bIdx}" data-col-idx="${cIdx}" title="เพิ่มที่นั่งต่อท้ายคอลัมน์นี้" style="margin-top: 6px; font-size: 10px; padding: 3px 6px; border-radius: 4px; background: #FFFFFF; border: 1px dashed #94A3B8; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; width: 100%;">
-                      
-                      <span>เพิ่ม</span>
-                    </button>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           `).join('')}
+          ${isLeftSide ? renderAdminWalkway() : ''}
         </div>
       `;
     } else {
@@ -10095,29 +10117,32 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               </div>
             </div>
 
-            <!-- กล่องผังที่นั่งใหญ่ -->
-            <div style="background: #FFFFFF; border: 1.5px solid var(--border-subtle); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); overflow-x: auto; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; width: 100%; box-sizing: border-box;">
+            <!-- กล่องผังที่นั่งใหญ่ (ตามแบบ PDF + ประตูผนังจริง) -->
+            <div class="admin-pdf-room-box" style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; overflow: hidden;">
               
-              <!-- จอโปรเจคเตอร์ / กระดานดำหน้าห้องสอบ & ประตูทางเข้า/ออก -->
-              <div style="width: 100%; max-width: 860px; margin-bottom: 8px;">
-                <div style="position: relative; display: flex; justify-content: center; align-items: center; min-height: 40px; padding: 6px 12px; border-bottom: 2px solid #E2E8F0;">
-                  ${isFrontBoth ? `<div class="door-badge" style="position: absolute; left: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">ประตู: ประตูหน้า (ซ้าย)</div>` : ''}
-                  ${isLeftSide ? `<div class="door-badge" style="position: absolute; left: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">ประตู: ประตูข้าง (ฝั่งซ้าย)</div>` : ''}
-                  
-                  <div style="background: var(--brand-purple); color: #FFFFFF; padding: 6px 24px; border-radius: 6px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(59,31,84,0.2);">
-                    <span>${icon('monitor', 14)}</span>
-                    <span>จอโปรเจคเตอร์ / กระดานดำหน้าห้องสอบ (โต๊ะกรรมการกำกับการสอบ)</span>
-                  </div>
-
-                  ${isFrontBoth ? `<div class="door-badge" style="position: absolute; right: 10px; font-size: 11px; padding: 3px 8px; background: #F1F5F9; border: 1px dashed #94A3B8; border-radius: 4px; font-weight: 600;">ประตู: ประตูหน้า (ขวา)</div>` : ''}
-                  ${isRightSide ? `<div class="door-badge" style="position: absolute; right: 10px; font-size: 11px; padding: 3px 8px; background: #FFFBEB; border: 1px dashed #F59E0B; color: #92400E; border-radius: 4px; font-weight: 600;">ประตู: ประตูข้าง (ฝั่งขวา)</div>` : ''}
+              <!-- ผนังหน้าห้อง: จอโปรเจคเตอร์ & ประตูหน้าห้อง (สำหรับห้อง 1-4) -->
+              <div style="display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 8px 16px; border-bottom: 2px solid #94A3B8; background: #F8FAFC; gap: 10px;">
+                <div style="flex: 1 1 0%; display: flex; justify-content: flex-start;">
+                  ${isFrontBoth ? `<div class="door-badge" style="font-size: 11px; padding: 4px 10px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; border-radius: 5px; font-weight: 700; white-space: nowrap;">ประตูทางเข้า/ออก</div>` : ''}
+                </div>
+                <div style="background: #E2E8F0; border: 1px solid #CBD5E1; color: #334155; padding: 6px 26px; border-radius: 4px; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;">
+                  <span>${icon('monitor', 14)}</span>
+                  <span>จอโปรเจคเตอร์</span>
+                </div>
+                <div style="flex: 1 1 0%; display: flex; justify-content: flex-end;">
+                  ${isFrontBoth ? `<div class="door-badge" style="font-size: 11px; padding: 4px 10px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; border-radius: 5px; font-weight: 700; white-space: nowrap;">ประตูทางเข้า/ออก</div>` : ''}
                 </div>
               </div>
 
-              <!-- ผังโต๊ะคอมพิวเตอร์ตามสเปกจริงของห้อง -->
-              <div style="width: 100%; display: flex; justify-content: center; padding: 10px 0;">
-                ${desksHtml}
+              <!-- พื้นที่ผังโต๊ะพร้อมผนังประตูซ้าย/ขวาตามห้องจริง -->
+              <div style="display: flex; align-items: stretch; flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box;">
+                ${isLeftSide ? adminSideDoorRail('left') : ''}
+                <div style="flex: 1 1 auto; min-width: 0; overflow-x: auto; padding: 14px 12px; display: flex; justify-content: center; align-items: flex-start;">
+                  ${desksHtml}
+                </div>
+                ${isRightSide ? adminSideDoorRail('right') : ''}
               </div>
+            </div>
 
             </div>
 

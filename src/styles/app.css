@@ -13954,6 +13954,169 @@ textarea.form-input {
   }
 }
 
+/* ==========================================================================
+   PDF-Faithful 10-Room Seating Plan Styles (Shared Viewer + Admin Editor)
+   Connected table cells + clear walkway aisles with directional arrows (↓/→)
+   ========================================================================== */
+.pdf-col-cells .pdf-table-seat + .pdf-table-seat {
+  margin-top: -1px;
+}
+
+.pdf-table-block .pdf-table-col + .pdf-table-col .pdf-table-seat {
+  margin-left: -1px;
+}
+
+.pdf-row-group .pdf-table-seat + .pdf-table-seat {
+  margin-left: -1px;
+}
+
+.pdf-table-seat:not(.pdf-seat-blank):hover {
+  background: #F5F2F9 !important;
+  border-color: #3B1F54 !important;
+  z-index: 2;
+}
+
+.pdf-blocks-grid.is-bottom-aligned {
+  align-items: flex-end !important;
+}
+
+/* Admin Interactive Seating Editor: Connected Table Cells (keeps 100% Drag/Drop/Click) */
+.admin-pdf-room-box .interactive-seat-node {
+  border-radius: 0 !important;
+  margin: 0 !important;
+  min-width: 56px !important;
+  border-width: 1px !important;
+}
+
+.admin-pdf-col-list .interactive-seat-node + .interactive-seat-node {
+  margin-top: -1px !important;
+}
+
+.admin-pdf-block-unit .admin-pdf-seat-col + .admin-pdf-seat-col .interactive-seat-node {
+  margin-left: -1px !important;
+}
+
+.admin-pdf-row-group .interactive-seat-node + .interactive-seat-node {
+  margin-left: -1px !important;
+}
+
+.admin-pdf-room-box .admin-pdf-blocks-container.is-bottom-aligned {
+  align-items: flex-end !important;
+}
+
+@media (max-width: 768px) {
+  .pdf-style-room-box .room-wall-front {
+    padding: 6px 8px !important;
+    min-height: 40px !important;
+  }
+
+  .pdf-style-room-box .projector-screen-badge {
+    font-size: 11.5px !important;
+    padding: 4px 12px !important;
+  }
+
+  .pdf-style-room-box .door-badge {
+    font-size: 9.5px !important;
+    padding: 3px 6px !important;
+  }
+
+  .pdf-style-room-box .room-main-area {
+    padding: 8px 4px !important;
+  }
+
+  .pdf-side-wall-rail {
+    padding: 10px 2px !important;
+  }
+
+  .pdf-side-door-tag {
+    font-size: 8.5px !important;
+    padding: 4px 2px !important;
+  }
+
+  .pdf-blocks-grid {
+    display: grid !important;
+    grid-template-columns: var(--block-grid-cols) !important;
+    gap: 0 !important;
+    width: 100% !important;
+    margin-top: 2px !important;
+    align-items: stretch !important;
+  }
+
+  .pdf-blocks-grid.is-bottom-aligned {
+    align-items: end !important;
+  }
+
+  .pdf-blocks-grid .pdf-block-unit {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .pdf-blocks-grid .pdf-table-block {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+
+  .pdf-blocks-grid .pdf-table-col {
+    gap: 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .pdf-blocks-grid .pdf-col-header {
+    font-size: 9px !important;
+    padding: 0 1px 3px 1px !important;
+  }
+
+  .pdf-blocks-grid .pdf-walkway-lane {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 18px 0 4px 0 !important;
+  }
+
+  .pdf-blocks-grid .pdf-walkway-arrow {
+    width: 10px !important;
+    height: 16px !important;
+  }
+
+  .pdf-blocks-grid .seat-cell {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 30px !important;
+    font-size: 11px !important;
+    padding: 0 1px !important;
+    border-radius: 0 !important;
+  }
+
+  .pdf-blocks-grid[data-block-count="3"] .pdf-col-header {
+    font-size: 8px !important;
+    letter-spacing: -0.3px !important;
+  }
+
+  .pdf-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 28px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .pdf-blocks-grid[data-block-count="3"] .pdf-col-header {
+    font-size: 7.5px !important;
+  }
+
+  .pdf-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 26px !important;
+    font-size: 9.5px !important;
+  }
+
+  .pdf-blocks-grid .pdf-walkway-arrow {
+    width: 8px !important;
+    height: 14px !important;
+  }
+}
+
 /* Examinees Feature Styles */
 
 /* === Module: src/features/examinees.css === */
