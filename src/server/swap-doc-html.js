@@ -258,13 +258,19 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
     .msg-box.ok { display: block; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
     .msg-box.err { display: block; background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
     @media (max-width: 600px) {
-      .memo-sheet { padding: 20px 16px 26px; font-size: 14.5px; line-height: 1.75; }
+      body { padding: 10px 8px; }
+      .status-banner { padding: 10px 12px; font-size: 13px; }
+      .status-banner .btn { min-height: 40px; padding: 8px 14px !important; font-size: 13px !important; }
+      .memo-sheet { padding: 18px 14px 24px; font-size: 14.5px; line-height: 1.75; }
       .garuda-img { height: 48px; }
       .memo-title { font-size: 22px; padding-top: 8px; }
-      .meta-block { font-size: 14.5px; }
+      .meta-block { font-size: 14px; }
+      .meta-dept-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+      .meta-phone-part { white-space: nowrap; }
       .meta-grid-2 { grid-template-columns: 1fr; gap: 0; }
       .indent { text-align: left; text-indent: 1.5em; }
       .sig-grid { grid-template-columns: 1fr; gap: 22px; font-size: 14.5px; }
+      .btn { min-height: 42px; }
     }
     @page {
       size: A4 portrait;
@@ -310,7 +316,7 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
       </div>
 
       <div class="meta-block">
-        <div><span class="meta-label">ส่วนราชการ</span> ${esc(deptA)} &nbsp;&nbsp;&nbsp;&nbsp; โทร. ..................</div>
+        <div class="meta-dept-row"><span><span class="meta-label">ส่วนราชการ</span> ${esc(deptA)}</span> <span class="meta-phone-part">โทร. ..................</span></div>
         <div class="meta-grid-2">
           <div><span class="meta-label">ที่</span> อว ............../.........</div>
           <div><span class="meta-label">วันที่</span> ${esc(docDate)}</div>

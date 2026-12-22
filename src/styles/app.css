@@ -13198,6 +13198,486 @@ html {
   background: var(--bg-surface-elevated, #F8FAFC);
 }
 
+/* ==========================================================================
+   Teacher Portal Mobile-First Polish (All Mobile Sizes: 360px - 768px)
+   Strictly scoped to mobile viewports so Desktop (>768px) remains untouched.
+   ========================================================================== */
+body.modal-open {
+  overflow: hidden !important;
+}
+
+@media (max-width: 768px) {
+  /* 1. Toast at top on mobile so it never overlaps login footer or modal actions */
+  .toast-container {
+    top: 12px !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    max-width: none !important;
+  }
+
+  /* 2. Compact Single-Row Top Bar + Clean 2x2 Nav in Teacher Header */
+  .teacher-hero-inner {
+    padding: 8px 10px 8px 10px !important;
+    gap: 8px !important;
+  }
+
+  .teacher-hero-top {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+
+  .teacher-hero-brand {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 8px !important;
+  }
+
+  .teacher-hero-brand-text {
+    min-width: 0 !important;
+  }
+
+  .teacher-hero-uni {
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .teacher-hero-badge {
+    font-size: 9.5px !important;
+    padding: 1px 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+
+  .teacher-hero-controls {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    gap: 6px !important;
+  }
+
+  .teacher-hero-user-pill {
+    display: none !important;
+  }
+
+  .teacher-hero-icon-btn,
+  .teacher-hero-logout-btn {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .teacher-hero-nav-row {
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+  }
+
+  .teacher-nav-pill,
+  .teacher-action-gold-btn {
+    min-height: 40px !important;
+    padding: 8px 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* 3. Balanced 3-Column Compact KPI Row (saves vertical space above fold) */
+  .teacher-kpi-stack {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .teacher-kpi-stack > :last-child {
+    grid-column: auto !important;
+  }
+
+  .teacher-kpi-card {
+    min-height: 68px !important;
+    padding: 8px 6px !important;
+    border-radius: 10px !important;
+    gap: 2px !important;
+  }
+
+  .teacher-kpi-label {
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  .teacher-kpi-val {
+    font-size: 17px !important;
+    line-height: 1.15 !important;
+  }
+
+  .teacher-kpi-val span {
+    font-size: 10.5px !important;
+  }
+
+  /* 4. Comfortable Tap Targets (>= 38-44px) for Schedule, Telegram & Swap Cards */
+  .m-card-seat-btn {
+    min-height: 38px !important;
+    height: auto !important;
+    padding: 7px 11px !important;
+  }
+
+  #btn-teacher-telegram-badge,
+  .tg-connect-text-link {
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    background: rgba(59, 31, 84, 0.06);
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 12px !important;
+    flex-wrap: wrap !important;
+  }
+
+  #btn-teacher-telegram-badge.is-linked,
+  .tg-connect-text-link.is-linked {
+    background: rgba(16, 185, 129, 0.1);
+  }
+
+  #teacher-swap-status-card .btn,
+  .teacher-doc-toolbar-actions .btn {
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+  }
+
+  .teacher-doc-toolbar {
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+
+  .teacher-doc-toolbar-title {
+    font-size: 14.5px !important;
+  }
+
+  .teacher-doc-toolbar-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .teacher-doc-toolbar-actions .btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* 5. All Modals: Comfortable Close Button & No Double Scrollbars */
+  .modal-header #btn-close-modal {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 6. Seating Chart Modal: Zero Horizontal Overflow + Compact 2x2 Metrics on All Subtabs */
+  .room-detail-subnav {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+    gap: 5px !important;
+  }
+
+  .room-detail-subnav-btn {
+    min-height: 40px !important;
+    padding: 6px 4px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+
+  .room-detail-modal-footer .btn {
+    min-height: 44px !important;
+    height: auto !important;
+    font-size: 13.5px !important;
+  }
+
+  .room-metrics-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .room-metric-box {
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    min-width: 0 !important;
+  }
+
+  .room-metric-box .label {
+    font-size: 10.5px !important;
+  }
+
+  .room-metric-box .value {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+
+  .seating-plan-room-box .room-wall-front {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  .seating-plan-room-box .projector-screen-badge {
+    font-size: 12px !important;
+    padding: 5px 12px !important;
+  }
+
+  .seating-plan-room-box .door-badge {
+    font-size: 10.5px !important;
+    padding: 3px 7px !important;
+  }
+
+  .seating-plan-room-box .room-main-area {
+    padding: 10px 8px !important;
+  }
+
+  .seating-plan-room-box .room-desks-container:has(.seating-blocks-grid) {
+    overflow-x: visible !important;
+  }
+
+  .seating-plan-room-box .room-main-area:has(.seating-blocks-grid) .mobile-scroll-hint {
+    display: none !important;
+  }
+
+  .seating-plan-room-box .room-desks-inner:has(.seating-blocks-grid) {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .seating-blocks-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+  }
+
+  .seating-block-card {
+    padding: 8px 6px !important;
+    border-radius: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .seating-block-title {
+    font-size: 11px !important;
+    margin-bottom: 6px !important;
+    text-align: center !important;
+    line-height: 1.25 !important;
+  }
+
+  .seating-block-cols {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    width: 100% !important;
+  }
+
+  .seating-block-col {
+    gap: 5px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .seating-blocks-grid .seat-cell {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 36px !important;
+    font-size: 13px !important;
+    padding: 0 2px !important;
+  }
+
+  /* 7. Online Swap Modal & Teacher Settings Modal: Full-Height Sheet, Clean Controls */
+  .online-swap-modal-content,
+  .teacher-settings-modal-content {
+    padding: 0 !important;
+    max-height: 92dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .online-swap-modal-content .modal-header,
+  .teacher-settings-modal-content .modal-header {
+    padding: 12px 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .online-swap-modal-body {
+    padding: 14px !important;
+    max-height: none !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .teacher-settings-modal-content > form {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .teacher-settings-modal-content .modal-body {
+    padding: 14px !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .teacher-settings-modal-content .modal-footer {
+    padding: 10px 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .teacher-settings-modal-content #btn-toggle-theme-modal {
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 8px 12px !important;
+  }
+
+  .online-swap-mode-bar > .btn {
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 8px 6px !important;
+    font-size: 12.5px !important;
+  }
+
+  .online-swap-select {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 6px 32px 6px 10px !important;
+    font-size: 12.5px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .online-swap-target-option {
+    min-height: 42px !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+
+  .online-swap-sig-btn {
+    min-height: 38px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .online-swap-sig-canvas {
+    height: 135px !important;
+  }
+
+  .online-swap-submit-row {
+    width: 100% !important;
+  }
+
+  .online-swap-submit-btn {
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    font-size: 14px !important;
+  }
+
+  .online-swap-modal-body a.btn,
+  .online-swap-modal-body button[data-swap-action] {
+    min-height: 38px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+  }
+}
+
+/* Compact Phones (e.g. iPhone SE 375px, Galaxy 360px) */
+@media (max-width: 375px) {
+  .teacher-hero-uni {
+    font-size: 12.5px !important;
+  }
+
+  .teacher-nav-pill,
+  .teacher-action-gold-btn {
+    font-size: 11.5px !important;
+    padding: 7px 6px !important;
+  }
+
+  .teacher-kpi-val {
+    font-size: 15.5px !important;
+  }
+
+  #btn-teacher-telegram-badge {
+    font-size: 11px !important;
+    padding: 5px 8px !important;
+  }
+
+  .room-detail-subnav-btn {
+    font-size: 11px !important;
+    padding: 6px 3px !important;
+  }
+
+  .seating-blocks-grid {
+    gap: 6px !important;
+  }
+
+  .seating-block-card {
+    padding: 6px 4px !important;
+  }
+
+  .seating-blocks-grid .seat-cell {
+    height: 34px !important;
+    font-size: 12px !important;
+  }
+
+  .m-card-schedule {
+    padding: 10px !important;
+  }
+
+  .m-card-round-title {
+    font-size: 13px !important;
+  }
+}
+
+/* Large Phones & Small Tablets (414px - 768px) */
+@media (min-width: 414px) and (max-width: 768px) {
+  .teacher-portal-main {
+    padding: 12px 14px !important;
+  }
+
+  .teacher-kpi-val {
+    font-size: 18.5px !important;
+  }
+
+  .seating-blocks-grid .seat-cell {
+    height: 38px !important;
+    font-size: 13.5px !important;
+  }
+}
+
 /* Examinees Feature Styles */
 
 /* === Module: src/features/examinees.css === */

@@ -766,13 +766,13 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
   } else if (room.blocks) {
     // คอลัมน์บล็อก (ห้อง 1, 2, 3, 4, 6, 8, 9)
     desksHtml = `
-      <div style="display: flex; justify-content: center; gap: 44px; width: 100%; margin-top: 10px; flex-wrap: wrap;">
+      <div class="seating-blocks-grid" style="display: flex; justify-content: center; gap: 44px; width: 100%; margin-top: 10px; flex-wrap: wrap;">
         ${room.blocks.map(block => `
-          <div style="display: flex; flex-direction: column; align-items: center; border: 1.5px dashed #CBD5E1; padding: 16px 24px; border-radius: 12px; background: #F8FAFC; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
-            <div style="font-size: 13px; color: #475569; margin-bottom: 10px; font-weight: 700;">${block.name}</div>
-            <div style="display: flex; gap: 14px;">
+          <div class="seating-block-card" style="display: flex; flex-direction: column; align-items: center; border: 1.5px dashed #CBD5E1; padding: 16px 24px; border-radius: 12px; background: #F8FAFC; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
+            <div class="seating-block-title" style="font-size: 13px; color: #475569; margin-bottom: 10px; font-weight: 700;">${block.name}</div>
+            <div class="seating-block-cols" style="display: flex; gap: 14px;">
               ${block.columns.map((col, cIdx) => `
-                <div style="display: flex; flex-direction: column; align-items: center; gap: 7px;">
+                <div class="seating-block-col" style="display: flex; flex-direction: column; align-items: center; gap: 7px;">
                   <span style="display:inline-flex; align-items:center; color: #94A3B8; line-height: 1;">${icon('chevron-down', 13)}</span>
                   ${col.map(s => renderCell(s)).join('')}
                 </div>

@@ -407,6 +407,11 @@ export class AppView {
     const isBoardExpanded = isBoardMode && this.isBoardExpandMode;
     const isTeacherPortal = !appState.isAdmin();
 
+    // ล็อก scroll พื้นหลังเมื่อมี Modal เปิดอยู่ ป้องกัน scrollbar ซ้อน 2 ชั้นบนมือถือ
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('modal-open', Boolean(this.activeModal));
+    }
+
     if (isTeacherPortal) {
       this.root.innerHTML = `
         <div class="app-viewport is-teacher-portal ${isBoardMode ? 'is-board-mode' : ''}">
@@ -1555,7 +1560,8 @@ export class AppView {
             <span class="teacher-schedule-accent-dot"></span>
             <div class="card-title" style="font-size: 16.5px;">ตารางปฏิบัติงานคุมสอบของคุณ (${myAssignments.length} รอบ)</div>
           </div>
-          <span style="font-size: 12.5px; color: var(--text-muted);">เรียงตามวันและเวลาสอบ &bull; คลิกชื่อห้องสอบเพื่อดูผังที่นั่ง</span>
+          <span class="desktop-only" style="font-size: 12.5px; color: var(--text-muted);">เรียงตามวันและเวลาสอบ &bull; คลิกชื่อห้องสอบเพื่อดูผังที่นั่ง</span>
+          <span class="mobile-only" style="font-size: 12px; color: var(--text-muted);">เรียงตามวันและเวลาสอบ &bull; แตะปุ่มผังที่นั่งเพื่อดูตำแหน่งโต๊ะ</span>
         </div>
         <div class="card-body" style="padding: 0;">
           <!-- Desktop View: ตารางชัดเจน อ่านง่าย ไม่เบียด -->
@@ -1688,7 +1694,7 @@ export class AppView {
                 };
               }).filter(Boolean);
 
-              const roomCodeText = r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId);
+              const roomCodeText = (r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId)).replace(/\s+(\d+\)?)$/g, '\u00A0$1');
               const roomSubText = r ? `${r.building || 'อาคาร 17'} • ชั้น ${r.floor || 1}` : 'ศูนย์ประสานงานกลาง อาคาร 17';
               const roleBadgeStyle = a.role === 'chief'
                 ? 'background: #3B1F54; color: #FDE047; border: 1px solid #E5A823;'
@@ -1698,40 +1704,40 @@ export class AppView {
               const roleDisplay = a.role === 'chief' ? 'หัวหน้าห้อง' : (a.role === 'reserve' ? 'ผู้คุมสำรอง' : 'ผู้ช่วยคุมสอบ');
 
               return `
-                <div class="m-card-schedule" style="border-left: 4px solid ${a.role === 'chief' ? '#3B1F54' : '#E5A823'} !important; border-radius: 10px; padding: 10px 12px; gap: 7px;">
-                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                    <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
-                      <span class="badge" style="background: #F5F2F9; color: #3B1F54; border: 1px solid #D5C7E6; font-weight: 800; font-size: 11.5px; padding: 2px 7px; flex-shrink: 0;">${s.id}</span>
-                      <strong style="font-size: 14px; font-weight: 800; color: var(--text-main); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${s.name}</strong>
+                <div class="m-card-schedule" style="border-left: 4px solid ${a.role === 'chief' ? '#3B1F54' : '#E5A823'} !important; border-radius: 10px; padding: 11px 12px; gap: 8px;">
+                  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                    <div style="display: flex; align-items: flex-start; gap: 6px; min-width: 0; flex: 1;">
+                      <span class="badge" style="background: #F5F2F9; color: #3B1F54; border: 1px solid #D5C7E6; font-weight: 800; font-size: 11.5px; padding: 2px 7px; flex-shrink: 0; margin-top: 1px;">${s.id}</span>
+                      <strong class="m-card-round-title" style="font-size: 13.5px; font-weight: 800; color: var(--text-main); line-height: 1.35; word-break: break-word;">${s.name}</strong>
                     </div>
-                    <span style="${roleBadgeStyle} font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;">
+                    <span style="${roleBadgeStyle} font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;">
                       ${roleDisplay}
                     </span>
                   </div>
 
-                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-muted); padding: 0 2px;">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-muted); padding: 0 2px; flex-wrap: wrap;">
                     <span>${formatThaiDate(s.date)}</span>
                     <span style="font-weight: 700; color: #3B1F54;">${formatThaiTimeRange(startWithPrep, endWithWrap)}</span>
                   </div>
 
-                  <div style="background: #FFFBEB; border: 1px solid #F4DA88; border-radius: 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                  <div class="m-card-room-box" style="background: #FFFBEB; border: 1px solid #F4DA88; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                     <div style="min-width: 0; flex: 1;">
-                      <div style="font-size: 13.5px; font-weight: 800; color: #3B1F54; line-height: 1.25;">${roomCodeText}</div>
-                      <div style="font-size: 11.5px; color: #78350F; margin-top: 1px;">${roomSubText}</div>
+                      <div style="font-size: 13.5px; font-weight: 800; color: #3B1F54; line-height: 1.3; text-wrap: balance;">${roomCodeText}</div>
+                      <div style="font-size: 11.5px; color: #78350F; margin-top: 2px;">${roomSubText}</div>
                     </div>
                     ${r ? `
-                      <button type="button" class="btn btn-secondary btn-sm btn-view-room-plan" data-room-id="${r.id}" style="font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px; background: #FFFFFF; border-color: #E5A823; color: #3B1F54; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;">
-                        ${icon('external-link', 12)} ผังที่นั่ง
+                      <button type="button" class="btn btn-secondary btn-sm btn-view-room-plan m-card-seat-btn" data-room-id="${r.id}" style="font-size: 12px; font-weight: 700; padding: 7px 11px; min-height: 38px; border-radius: 8px; background: #FFFFFF; border-color: #E5A823; color: #3B1F54; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;">
+                        ${icon('external-link', 13)} ผังที่นั่ง
                       </button>
                     ` : ''}
                   </div>
 
                   ${coProctors.length > 0 ? `
-                    <div style="padding-top: 6px; border-top: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: 4px;">
+                    <div style="padding-top: 7px; border-top: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: 6px;">
                       ${coProctors.map(cp => `
-                        <div style="font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
-                          <span style="color: var(--text-muted);">ร่วมคุม: <strong style="color: var(--text-main);">${cp.name}</strong> (${cp.role})</span>
-                          ${cp.phone ? `<a href="tel:${cp.phone}" style="color: #3B1F54; text-decoration: none; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;">${icon('phone', 11)} ${cp.phone}</a>` : ''}
+                        <div style="font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                          <span style="color: var(--text-muted); line-height: 1.35;">ร่วมคุม: <strong style="color: var(--text-main);">${cp.name}</strong> <span style="font-size: 11.5px;">(${cp.role})</span></span>
+                          ${cp.phone ? `<a href="tel:${cp.phone}" class="m-card-phone-link" style="color: #3B1F54; background: #F5F2F9; border: 1px solid #DDD3EE; border-radius: 999px; padding: 5px 10px; min-height: 34px; text-decoration: none; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">${icon('phone', 12)} ${cp.phone}</a>` : ''}
                         </div>
                       `).join('')}
                     </div>
@@ -7847,7 +7853,7 @@ export class AppView {
 
         return `
           <div class="modal-overlay">
-            <div class="modal-content" style="max-width: 660px; width: 95vw; border-radius: 14px; overflow: hidden;">
+            <div class="modal-content online-swap-modal-content" style="max-width: 660px; width: 95vw; border-radius: 14px; overflow: hidden;">
               <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid var(--border-subtle, #E3E0EB);">
                 <div>
                   <div class="card-title" style="font-size: 16.5px; font-weight: 800;">ขอสลับตัว / เปลี่ยนตัวผู้คุมสอบออนไลน์</div>
@@ -7855,7 +7861,7 @@ export class AppView {
                 </div>
                 <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
               </div>
-              <div class="modal-body" style="gap: 14px; padding: 18px 20px; max-height: 75vh; overflow-y: auto;">
+              <div class="modal-body online-swap-modal-body" style="gap: 14px; padding: 18px 20px; max-height: 75vh; overflow-y: auto;">
                 <!-- Telegram Connection Banner -->
                 <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid ${tg.linked ? '#A7F3D0' : '#FECACA'}; border-left: 4px solid ${tg.linked ? '#10B981' : '#DC2626'}; background: ${tg.linked ? '#ECFDF5' : '#FEF2F2'}; display: flex; flex-direction: column; gap: 8px;">
                   <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
@@ -7906,7 +7912,7 @@ export class AppView {
                   </div>
 
                   <div class="form-group" style="margin: 0;">
-                    <label class="form-label">เลือกอาจารย์ / บุคลากรผู้ปฏิบัติหน้าที่แทน</label>
+                    <label class="form-label" id="label-online-swap-target">เลือกอาจารย์ / บุคลากรคู่สลับ</label>
                     <div style="position: relative;" id="wrap-online-swap-target-autocomplete">
                       <input type="text" class="form-input" id="input-online-swap-target-search" autocomplete="off" placeholder="พิมพ์ชื่อ-สกุล หรือสังกัด..." required style="width: 100%;">
                       <input type="hidden" id="select-online-swap-target" value="">
@@ -7924,7 +7930,7 @@ export class AppView {
                   <div class="form-group" id="wrap-online-swap-target-assign" style="margin: 0; display: block;">
                     <label class="form-label">เลือกรอบคุมสอบของคู่สลับที่ต้องการแลกเปลี่ยน</label>
                     <select class="form-select online-swap-select" id="select-online-swap-target-assign">
-                      <option value="">-- กรุณาเลือกผู้ปฏิบัติหน้าที่แทนด้านบนก่อน --</option>
+                      <option value="">-- กรุณาเลือกอาจารย์ / บุคลากรคู่สลับด้านบนก่อน --</option>
                     </select>
                   </div>
 
@@ -7934,23 +7940,23 @@ export class AppView {
                   </div>
 
                   <div class="form-group" style="margin: 0;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; flex-wrap: wrap;">
+                    <div class="online-swap-sig-toolbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap;">
                       <label class="form-label" style="margin: 0;">ลงลายมือชื่อผู้ขอเปลี่ยนตัว เพื่อแนบในบันทึกข้อความ</label>
-                      <div style="display: inline-flex; align-items: center; gap: 6px;">
-                        <label class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px; cursor: pointer; margin: 0;">
+                      <div class="online-swap-sig-actions" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <label class="btn btn-secondary btn-sm online-swap-sig-btn" style="font-size: 11px; padding: 2px 8px; cursor: pointer; margin: 0;">
                           แนบรูปลายเซ็น
                           <input type="file" id="file-swap-sig-a" accept="image/png,image/jpeg,image/webp" style="display: none;">
                         </label>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-swap-sig-a" style="font-size: 11px; padding: 2px 8px;">ล้างลายเซ็น</button>
+                        <button type="button" class="btn btn-secondary btn-sm online-swap-sig-btn" id="btn-clear-swap-sig-a" style="font-size: 11px; padding: 2px 8px;">ล้างลายเซ็น</button>
                       </div>
                     </div>
                     <div style="border: 1.5px dashed #CBD5E1; border-radius: 8px; background: #FAF9FC; overflow: hidden; touch-action: none;">
-                      <canvas id="canvas-swap-sig-a" style="display: block; width: 100%; height: 115px; cursor: crosshair; touch-action: none;"></canvas>
+                      <canvas id="canvas-swap-sig-a" class="online-swap-sig-canvas" style="display: block; width: 100%; height: 115px; cursor: crosshair; touch-action: none;"></canvas>
                     </div>
                   </div>
 
-                  <div style="display: flex; justify-content: flex-end;">
-                    <button type="submit" class="btn btn-primary btn-sm" ${myAssigns.length === 0 ? 'disabled' : ''} style="background: #3B1F54; border-color: #3B1F54; font-weight: 700;">
+                  <div class="online-swap-submit-row" style="display: flex; justify-content: flex-end;">
+                    <button type="submit" class="btn btn-primary btn-sm online-swap-submit-btn" ${myAssigns.length === 0 ? 'disabled' : ''} style="background: #3B1F54; border-color: #3B1F54; font-weight: 700;">
                       เซ็นชื่อและส่งคำขอ
                     </button>
                   </div>
@@ -8238,7 +8244,7 @@ export class AppView {
 
       return `
         <div class="modal-overlay">
-          <div class="modal-content" style="max-width: 640px; width: 95vw; border-radius: 14px; overflow: hidden;">
+          <div class="modal-content teacher-settings-modal-content" style="max-width: 640px; width: 95vw; border-radius: 14px; overflow: hidden;">
             <div class="modal-header" style="padding: 18px 24px; border-bottom: 1px solid var(--border-subtle, #E3E0EB); background: #FFFFFF;">
               <div class="card-title" style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: var(--text-main, #1E1B4B);">
                 <span style="display: inline-flex; color: var(--brand-purple, #3B1F54);">${icon(isEdit ? 'edit' : 'plus', 19)}</span>
@@ -9173,7 +9179,7 @@ export class AppView {
 
       return `
         <div class="modal-overlay">
-          <div class="modal-content" style="max-width: 640px; width: 95vw; border-radius: 14px; overflow: hidden;">
+          <div class="modal-content teacher-settings-modal-content" style="max-width: 640px; width: 95vw; border-radius: 14px; overflow: hidden;">
             <div class="modal-header" style="padding: 16px 20px; border-bottom: 1px solid var(--border-subtle, #E3E0EB);">
               <div class="card-title" style="display: flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 800; color: var(--text-main);">
                 <span style="display: inline-flex; color: var(--brand-purple, #3B1F54);">${this.svgIcon('settings')}</span>
@@ -9204,7 +9210,7 @@ export class AppView {
 
                   <div class="form-group" style="margin: 0;">
                     <label class="form-label" style="font-weight: 700; font-size: 13px;">คำนำหน้า / ตำแหน่งวิชาการ</label>
-                    <input type="text" class="form-input" name="academicTitle" list="my-academic-title-list" value="${this.escapeHtml(p.academicTitle || '')}" placeholder="เช่น ผู้ช่วยศาสตราจารย์ ดร., อาจารย์, นาย">
+                    <input type="text" class="form-input" name="academicTitle" list="my-academic-title-list" value="${this.escapeHtml(p.academicTitle || '')}" placeholder="เช่น ผศ.ดร., อาจารย์, นาย">
                     <datalist id="my-academic-title-list">
                       <option value="ศาสตราจารย์ ดร.">
                       <option value="รองศาสตราจารย์ ดร.">
@@ -11794,12 +11800,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             </span>
             <span class="badge" style="${badgeStyle} margin-left: 4px; font-size: 11px;">${statusTitle}</span>
           </div>
-          <div style="font-size: 12px; color: #475569; margin-top: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="seat-detail-meta-list" style="font-size: 12px; color: #475569; margin-top: 4px; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap;">
             <span>เลขประจำตัวผู้เข้าสอบ: <strong style="color: #1E293B;">${examinee.id}</strong></span>
-            <span>•</span>
             <span>เลข ปชช: <strong>${maskCitizenId(examinee.citizenId)}</strong></span>
-            <span>•</span>
-            <span>${examinee.faculty || ''} ${examinee.major ? `(${examinee.major})` : ''}</span>
+            ${(examinee.faculty || examinee.major) ? `<span>${examinee.faculty || ''} ${examinee.major ? `(${examinee.major})` : ''}</span>` : ''}
             ${examinee.specialNeeds ? `<span class="badge" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">${icon('star', 12)} ${examinee.specialNeeds}</span>` : ''}
           </div>
         `;
@@ -14806,12 +14810,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                     ที่นั่งสอบ #${sNum} (โต๊ะตัวที่ ${deskId}) : <span style="color: #6D28D9;">${examinee.title || ''}${examinee.firstName} ${examinee.lastName}</span>
                     <span class="badge" style="background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; font-size: 11px; margin-left: 6px;">จัดที่นั่งแล้ว</span>
                   </div>
-                  <div style="font-size: 12px; color: #475569; margin-top: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <div class="seat-detail-meta-list" style="font-size: 12px; color: #475569; margin-top: 4px; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap;">
                     <span>เลขประจำตัวผู้เข้าสอบ: <strong style="color: #1E293B;">${examinee.id}</strong></span>
-                    <span>•</span>
                     <span>เลขประจำตัว ปชช: <strong>${maskCitizenId(examinee.citizenId)}</strong></span>
-                    <span>•</span>
-                    <span>${examinee.faculty || ''} ${examinee.major ? `(${examinee.major})` : ''}</span>
+                    ${(examinee.faculty || examinee.major) ? `<span>${examinee.faculty || ''} ${examinee.major ? `(${examinee.major})` : ''}</span>` : ''}
                     ${examinee.specialNeeds ? `<span class="badge" style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D;">${icon('star', 12)} ${examinee.specialNeeds}</span>` : ''}
                   </div>
                 </div>
@@ -16344,21 +16346,32 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       const inlineOverrides = `<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   .no-print-bar { display: none !important; }
-  body { background: #FFFFFF !important; padding: 0 !important; margin: 0 !important; }
-  .document-page-wrap { margin: 0 auto !important; box-shadow: none !important; max-width: 210mm !important; }
+  html, body { background: #FFFFFF !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; overflow-x: hidden !important; }
+  .document-page-wrap { margin: 0 auto !important; box-shadow: none !important; max-width: 210mm !important; width: 100% !important; box-sizing: border-box !important; }
   @media (max-width: 768px) {
-    .document-page-wrap { padding: 14px 10px !important; font-size: 13px !important; }
-    .garuda-logo { height: 64px !important; }
-    .order-title { font-size: 15.5px !important; }
-    .order-number, .order-subject { font-size: 13px !important; max-width: 100% !important; }
-    .order-preamble { text-indent: 24px !important; font-size: 13px !important; }
-    table.order-table { font-size: 10.5px !important; width: 100% !important; table-layout: fixed !important; display: table !important; }
-    table.order-table th, table.order-table td { padding: 4px 3px !important; overflow-wrap: break-word; word-break: break-word; }
+    .document-page-wrap { padding: 12px 10px !important; font-size: 12.5px !important; line-height: 1.5 !important; }
+    .garuda-logo { height: 54px !important; }
+    .order-title { font-size: 15px !important; }
+    .order-number, .order-subject { font-size: 12.5px !important; max-width: 100% !important; }
+    .order-preamble { text-indent: 20px !important; font-size: 12.5px !important; margin-bottom: 10px !important; }
+    .order-table-scroll { overflow-x: visible !important; width: 100% !important; }
+    table.order-table { font-size: 10.5px !important; width: 100% !important; min-width: 0 !important; table-layout: fixed !important; display: table !important; }
+    table.order-table th, table.order-table td { padding: 4px 3px !important; overflow-wrap: break-word; word-break: break-word; line-height: 1.35 !important; }
     .cell-date { width: 17% !important; }
-    .cell-room { width: 14% !important; }
-    .cell-round { width: 13% !important; }
+    .cell-room { width: 15% !important; }
+    .cell-round { width: 12% !important; }
     .cell-time { width: 17% !important; white-space: normal !important; }
     .cell-proctors { width: 39% !important; }
+  }
+  @media (max-width: 420px) {
+    .document-page-wrap { padding: 10px 6px !important; font-size: 12px !important; }
+    table.order-table { font-size: 9.5px !important; }
+    table.order-table th, table.order-table td { padding: 3px 2px !important; }
+    .cell-date { width: 16% !important; }
+    .cell-room { width: 14% !important; }
+    .cell-round { width: 11% !important; }
+    .cell-time { width: 17% !important; }
+    .cell-proctors { width: 42% !important; }
   }
 </style>`;
       apptIframe.srcdoc = rawHtml.includes('</head>')
@@ -17049,7 +17062,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     const populateTargetAssigns = (targetProctorId) => {
       if (!targetAssignSelect) return;
       if (!targetProctorId) {
-        targetAssignSelect.innerHTML = `<option value="">-- กรุณาเลือกอาจารย์ (B) ด้านบนก่อน --</option>`;
+        targetAssignSelect.innerHTML = `<option value="">-- กรุณาเลือกอาจารย์ / บุคลากรคู่สลับด้านบนก่อน --</option>`;
         return;
       }
       const sMap = new Map(appState.sessions.map(s => [s.id, s]));
@@ -17072,11 +17085,13 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const s = sMap.get(a.sessionId);
         const r = rMap.get(a.roomId);
         const val = `${this.escapeHtml(a.sessionId)}|${this.escapeHtml(a.allocationId || '')}|${this.escapeHtml(a.roomId || '')}|${this.escapeHtml(a.role || 'proctor')}`;
-        const label = `${this.escapeHtml(s?.name || a.sessionId)} (${formatThaiDate(s?.date || '')}) — ห้อง ${this.escapeHtml(r?.roomCode || r?.name || a.roomId || 'สำรอง')}`;
+        const sName = (s?.name || a.sessionId).replace(/\s*\([^)]*\)/g, '').trim();
+        const label = `${this.escapeHtml(a.sessionId)} • ${this.escapeHtml(sName)} (${formatThaiDate(s?.date || '')}) ห้อง ${this.escapeHtml(r?.roomCode || r?.name || a.roomId || 'สำรอง')}`;
         return `<option value="${val}">${label}</option>`;
       }).join('');
     };
 
+    const targetLabelEl = this.root.querySelector('#label-online-swap-target');
     if (swapModeInput && swapModeBtns.length > 0 && targetAssignWrap) {
       swapModeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -17084,6 +17099,11 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           swapModeInput.value = mode;
           swapModeBtns.forEach(b => b.classList.toggle('is-active', b === btn));
           targetAssignWrap.style.display = mode === 'swap' ? 'block' : 'none';
+          if (targetLabelEl) {
+            targetLabelEl.textContent = mode === 'swap'
+              ? 'เลือกอาจารย์ / บุคลากรคู่สลับ'
+              : 'เลือกอาจารย์ / บุคลากรผู้ปฏิบัติหน้าที่แทน';
+          }
           if (mode === 'swap') {
             populateTargetAssigns(this.root.querySelector('#select-online-swap-target')?.value || '');
           }
