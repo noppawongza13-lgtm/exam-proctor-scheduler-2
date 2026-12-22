@@ -7607,22 +7607,24 @@ function renderBruOfficialAttendanceSheetHtml({
   const headerBorderColor = '#111111';
   const thBg = '#D9D9D9';
 
+  const thStyle = `background: ${thBg}; background-color: ${thBg}; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: inset 0 0 0 1000px ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;`;
+
   const tableHeadHtml = isReg ? `
         <tr>
-          <th style="width: 6%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่</th>
-          <th style="width: 15%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขประจำตัวสอบ</th>
-          <th style="width: 18%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขบัตรประชาชน</th>
-          <th style="width: 28%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ชื่อ - สกุล</th>
-          <th style="width: 11%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่นั่งสอบ</th>
-          <th style="width: 22%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ลายมือชื่อรับบัตรที่นั่ง</th>
+          <th style="width: 6%; ${thStyle}">ที่</th>
+          <th style="width: 15%; ${thStyle}">เลขประจำตัวสอบ</th>
+          <th style="width: 18%; ${thStyle}">เลขบัตรประชาชน</th>
+          <th style="width: 28%; ${thStyle}">ชื่อ - สกุล</th>
+          <th style="width: 11%; ${thStyle}">ที่นั่งสอบ</th>
+          <th style="width: 22%; ${thStyle}">ลายมือชื่อรับบัตรที่นั่ง</th>
         </tr>` : `
         <tr>
-          <th style="width: 6%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่</th>
-          <th style="width: 17%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขประจำตัวสอบ</th>
-          <th style="width: 28%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ชื่อ - สกุล</th>
-          <th style="width: 17%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่นั่ง / สถานะ</th>
-          <th style="width: 18%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ลายมือชื่อผู้เข้าสอบ</th>
-          <th style="width: 14%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">หมายเหตุ</th>
+          <th style="width: 6%; ${thStyle}">ที่</th>
+          <th style="width: 17%; ${thStyle}">เลขประจำตัวสอบ</th>
+          <th style="width: 28%; ${thStyle}">ชื่อ - สกุล</th>
+          <th style="width: 17%; ${thStyle}">ที่นั่ง / สถานะ</th>
+          <th style="width: 18%; ${thStyle}">ลายมือชื่อผู้เข้าสอบ</th>
+          <th style="width: 14%; ${thStyle}">หมายเหตุ</th>
         </tr>`;
 
   const tableRowsHtml = roomExaminees.length === 0 ? `
