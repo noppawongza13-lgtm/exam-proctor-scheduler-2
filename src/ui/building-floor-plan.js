@@ -649,14 +649,6 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
           `}
           ${tabContentHtml}
         </div>
-
-        <!-- Modal Footer (Clean Close Only - No Cluttered Print Buttons) -->
-        <div class="modal-footer room-detail-modal-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; background: var(--bg-surface); padding: 10px 16px; border-top: 1px solid var(--border-subtle); z-index: 10;">
-          <div class="modal-room-footer-note" style="font-size: 12.5px; color: var(--text-muted);">
-            อาคาร 17 ศูนย์ทดสอบคอมพิวเตอร์ CBT • มหาวิทยาลัยราชภัฏบุรีรัมย์
-          </div>
-          <button class="btn btn-secondary btn-sm" id="btn-close-modal" style="min-width: 110px;">ปิดหน้าต่าง</button>
-        </div>
       </div>
     </div>
   `;

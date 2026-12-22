@@ -10093,8 +10093,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
                 
                 <span>เพิ่มที่นั่งสอบ</span>
               </button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-close-room-floorplan-modal" style="padding: 5px 12px; border-radius: 6px; font-weight: 700; cursor: pointer;">
-                ปิด
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-close-room-floorplan-modal" aria-label="ปิด" title="ปิดหน้าต่าง" style="min-width: 34px; height: 34px; padding: 0; border-radius: 6px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+                ${icon('close', 14)}
               </button>
             </div>
           </div>
@@ -10164,9 +10164,6 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-print-room-slips-modal" data-room-id="${room.id}" style="font-size: 12px;">
                 ${icon('id-card', 14)} พิมพ์บัตรประจำตัวที่นั่งเฉพาะห้องนี้
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-close-room-floorplan-modal-2" style="font-size: 12px;">
-                ยกเลิก
               </button>
               <button type="button" class="btn btn-primary btn-save-confirm btn-sm" id="btn-save-floorplan-custom" data-room-id="${room.id}">
                 ยืนยันและซิงค์ข้อมูลห้อง
@@ -12137,6 +12134,32 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     this.root.querySelectorAll('.interactive-seat-node').forEach(node => {
       wireInteractiveSeatNode(node);
     });
+
+    // คลิกพื้นที่ว่างภายในกรอบผังห้องสอบแอดมิน เพื่อยกเลิกการเลือกที่นั่ง (deselect)
+    const adminRoomBox = this.root.querySelector('.admin-pdf-room-box');
+    if (adminRoomBox) {
+      adminRoomBox.addEventListener('click', (e) => {
+        if (e.target.closest('.interactive-seat-node, button')) return;
+        const selectedNodes = this.root.querySelectorAll('.interactive-seat-node.seat-is-selected');
+        if (selectedNodes.length === 0) return;
+        selectedNodes.forEach(n => n.classList.remove('seat-is-selected'));
+        const container = this.root.querySelector('#seat-detail-container');
+        if (container) {
+          container.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div style="font-size: 12.5px; color: #475569; display: flex; align-items: center; gap: 8px;">
+                <span>คลิกซ้ายที่นั่งเพื่อดูรายละเอียด/เลื่อนตำแหน่ง/ลบ หรือ <strong>ลากเมาส์ (Drag & Drop)</strong> เพื่อสลับตำแหน่งได้อย่างอิสระ</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #64748B;">
+                <span>ปกติ</span>
+                <span>ปิดที่นั่ง</span>
+                <span>ที่นั่งพิเศษ</span>
+              </div>
+            </div>
+          `;
+        }
+      });
+    }
 
     // Wire column drop zones
     this.root.querySelectorAll('.interactive-seat-col').forEach(col => {
@@ -14870,7 +14893,30 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       });
     });
 
-    // คลิกที่นั่งสอบในผังห้องสอบ (Room Detail Modal) เพื่อดูรายละเอียดผู้เข้าสอบ
+    // คลิกที่นั่งสอบในผังห้องสอบ (Room Detail Modal) เพื่อดูรายละเอียดผู้เข้าสอบ + คลิกพื้นที่ว่างเพื่อยกเลิกการเลือก
+    const roomDetailSeatBox = this.root.querySelector('#room-modal-seat-detail-box');
+    if (roomDetailSeatBox && !roomDetailSeatBox.dataset.defaultHtml) {
+      roomDetailSeatBox.dataset.defaultHtml = roomDetailSeatBox.innerHTML;
+    }
+    const seatingPlanBox = this.root.querySelector('.modal-overlay .seating-plan-room-box');
+    if (seatingPlanBox) {
+      seatingPlanBox.addEventListener('click', (e) => {
+        if (e.target.closest('.seat-cell[data-seat], button, a')) return;
+        const selected = this.root.querySelectorAll('.modal-overlay .seat-cell.is-seat-selected');
+        if (selected.length === 0) return;
+        selected.forEach(c => {
+          c.classList.remove('is-seat-selected');
+          c.style.outline = '';
+          c.style.transform = '';
+          c.style.zIndex = '';
+        });
+        const detailBox = this.root.querySelector('#room-modal-seat-detail-box');
+        if (detailBox && detailBox.dataset.defaultHtml) {
+          detailBox.innerHTML = detailBox.dataset.defaultHtml;
+        }
+      });
+    }
+
     this.root.querySelectorAll('.modal-overlay .seat-cell[data-seat]').forEach(seatEl => {
       seatEl.addEventListener('click', (e) => {
         e.stopPropagation();
