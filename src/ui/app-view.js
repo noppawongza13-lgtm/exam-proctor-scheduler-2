@@ -10062,8 +10062,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     }
 
     return `
-      <div class="modal-overlay" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; overflow-y: auto;">
-        <div class="modal-content" style="background: #FFFFFF; border-radius: 12px; width: 100%; max-width: 1060px; height: 92vh; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); border: 1px solid var(--border-subtle); overflow: hidden; margin: auto;">
+      <div class="modal-overlay" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 24px 20px; overflow-y: auto;">
+        <div class="modal-content" style="background: #FFFFFF; border-radius: 12px; width: 92vw; max-width: 1040px; height: 88vh; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); border: 1px solid var(--border-subtle); overflow: hidden; margin: auto;">
           
           <!-- Modal Header -->
           <div class="modal-header" style="padding: 14px 22px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; flex-shrink: 0;">
@@ -10360,24 +10360,41 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // Delegated click handler for room modals, examinees, and subtabs (100% Resilient)
     if (!this._rootDelegatedBound) {
       this._rootDelegatedBound = true;
+      const closeActiveModalCleanly = () => {
+        const ctxMenu = document.getElementById('seat-context-menu');
+        if (ctxMenu) ctxMenu.remove();
+        this.activeModal = null;
+        document.body.style.overflow = '';
+        document.body.classList.remove('modal-open');
+        this.render();
+        this.flushPendingExternalSync();
+      };
+
+      // กดปุ่ม Escape เพื่อปิดเมนูคลิกขวาหรือปิดหน้าต่าง Modal ที่เปิดอยู่ได้ทันที
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const ctxMenu = document.getElementById('seat-context-menu');
+        if (ctxMenu) {
+          ctxMenu.remove();
+          return;
+        }
+        if (this.activeModal) {
+          e.preventDefault();
+          closeActiveModalCleanly();
+        }
+      });
+
       this.root.addEventListener('click', async (e) => {
         // 0. Universal Modal Close & Cancel (Delegated - closes any open modal cleanly, including clicking dark backdrop)
         const modalCloseBtn = e.target.closest('#btn-cancel-cap-modal, #btn-cancel-cap-modal-2, #btn-close-room-floorplan-modal, #btn-close-room-floorplan-modal-2, #btn-close-modal, #btn-cancel-modal, #btn-close-modal-ready, #btn-close-csv-preview, #btn-cancel-csv-import, [data-action="close-modal"], .btn-close-modal, .modal-close');
-        const clickedBackdrop = e.target.classList && e.target.classList.contains('modal-overlay');
+        const clickedBackdrop = Boolean(
+          e.target.classList &&
+          (e.target.classList.contains('modal-overlay') || e.target.classList.contains('modal-backdrop'))
+        );
         if (modalCloseBtn || clickedBackdrop) {
           e.preventDefault();
           e.stopPropagation();
-          this.activeModal = null;
-          document.body.style.overflow = '';
-          this.render();
-          return;
-        }
-
-        // Close modal when clicking directly on modal-overlay backdrop
-        if (e.target.classList && e.target.classList.contains('modal-overlay') && !e.target.closest('.modal-content, .modal-dialog')) {
-          this.activeModal = null;
-          document.body.style.overflow = '';
-          this.render();
+          closeActiveModalCleanly();
           return;
         }
 

@@ -588,7 +588,7 @@ export function renderRoomDetailModal({ room, subTab = 'seating', appState, mask
 
   return `
     <div class="modal-overlay">
-      <div class="modal-content modal-room-detail-content" style="max-width: 1100px; width: 95vw; max-height: calc(100vh - 36px); overflow: hidden; display: flex; flex-direction: column; margin: 0 auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+      <div class="modal-content modal-room-detail-content" style="max-width: 1040px; width: 90vw; max-height: calc(100vh - 56px); overflow: hidden; display: flex; flex-direction: column; margin: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
         <!-- Modal Header -->
         <div class="modal-header room-detail-modal-header" style="align-items: flex-start; flex-shrink: 0; background: var(--bg-surface); padding: 14px 18px 10px 18px; border-bottom: 1px solid var(--border-subtle); z-index: 10; gap: 10px;">
           <div style="min-width: 0; flex: 1;">

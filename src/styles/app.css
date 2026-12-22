@@ -1510,9 +1510,11 @@ h3, .card-subtitle {
   padding: 24px 16px;
   box-sizing: border-box;
   overflow-y: auto;
+  cursor: pointer;
 }
 
 .modal-content {
+  cursor: default;
   background-color: var(--bg-surface);
   border-radius: var(--radius-lg);
   max-width: 600px;
@@ -6884,7 +6886,7 @@ table.desktop-only {
   /* Room Detail & Floor Plan Modal: Mobile-First Readable Layout */
   .modal-room-detail-content {
     padding: 0 !important;
-    max-height: 92dvh !important;
+    max-height: 86dvh !important;
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
