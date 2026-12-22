@@ -429,17 +429,22 @@ export function exportExamineesToCSV(examinees = []) {
 
 // --- ระบบพิมพ์ใบเซ็นชื่อเข้าสอบ (A4 Portrait Print Sheet) ---
 /**
- * สร้างโครงสร้างเอกสาร "ใบลงนามเข้าสอบ" แบบฟอร์มทางการ มหาวิทยาลัยราชภัฏบุรีรัมย์
+ * สร้างโครงสร้างเอกสาร "ใบลงนามเข้าสอบ / ใบลงทะเบียนรับบัตรที่นั่งสอบ" แบบฟอร์มทางการ มหาวิทยาลัยราชภัฏบุรีรัมย์
  */
 function renderBruOfficialAttendanceSheetHtml({
+  sheetType = 'room', // 'room' | 'reg'
   activeProjObj,
   targetSession,
   rm,
+  deskNo = 1,
   roomExaminees = [],
   proctorsInRoom = [],
   dateStr = '',
-  timeStr = ''
+  timeStr = '',
+  formatCitizen = null,
+  getCitizenAttrs = null
 }) {
+  const isReg = sheetType === 'reg';
   const rmCode = rm.roomCode || rm.code || rm.id || '-';
   const totalEligible = roomExaminees.length;
   const sigCount = Math.min(3, Math.max(2, proctorsInRoom.length > 0 ? proctorsInRoom.length : (Number(rm.capacity || 40) >= 70 ? 3 : 2)));
@@ -450,53 +455,59 @@ function renderBruOfficialAttendanceSheetHtml({
     ? `<img src="${BRU_LOGO_DATA_URI}" alt="ตรามหาวิทยาลัยราชภัฏบุรีรัมย์" class="bru-signin-logo" style="width: 46px; height: 46px; object-fit: contain; flex-shrink: 0;" />`
     : '';
 
-  return `
-    <div class="bru-signin-head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #111111; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
-      <div class="bru-signin-brand" style="display: flex; align-items: center; gap: 10px;">
-        ${logoHtml}
-        <div>
-          <div class="bru-signin-uni" style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #000000;">มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
-          <div class="bru-signin-sys" style="font-size: 12px; color: #111111; line-height: 1.3;">ระบบบริหารจัดการศูนย์สอบ ETMS</div>
-        </div>
-      </div>
-      <div class="bru-signin-title-right" style="text-align: right;">
-        <div class="bru-signin-docname" style="font-size: 14.5px; font-weight: 700; color: #000000; line-height: 1.3;">ใบลงนามเข้าสอบ: ${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'}</div>
-        <div class="bru-signin-center" style="font-size: 11.5px; color: #111111; line-height: 1.35;">ศูนย์สอบคอมพิวเตอร์ อาคารนวัตปัญญา (อาคาร 17) มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
-      </div>
-    </div>
+  const badgeHtml = isReg
+    ? `<span style="display: inline-block; padding: 2px 10px; border: 1.5px solid #B45309; background: #FEF3C7; color: #92400E; font-size: 11.5px; font-weight: 800; border-radius: 4px; margin-bottom: 3px;">จุดลงทะเบียนหน้าอาคาร • โต๊ะที่ ${deskNo}</span>`
+    : `<span style="display: inline-block; padding: 2px 10px; border: 1.5px solid #3B1F54; background: #3B1F54; color: #FFFFFF; font-size: 11.5px; font-weight: 800; border-radius: 4px; margin-bottom: 3px;">ประจำห้องสอบ • ห้อง ${rmCode}</span>`;
 
-    <div class="bru-signin-meta" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; font-size: 12px; line-height: 1.6; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
-      <div class="bru-signin-meta-left" style="flex: 1;">
-        <div><strong>โครงการสอบ :</strong> ${activeProjObj?.name || 'โครงการจัดสอบ CBT'} (${activeProjObj?.agency || 'ศูนย์สอบ มรภ.บุรีรัมย์'})</div>
-        <div><strong>รอบการสอบ :</strong> ${targetSession?.name || targetSession?.id || '-'}</div>
-        <div><strong>วันที่สอบ :</strong> ${dateStr} &nbsp;เวลา ${timeStr}</div>
-        <div><strong>กรรมการกำกับการสอบ :</strong> ${proctorsLine}</div>
-      </div>
-      <div class="bru-signin-meta-right" style="text-align: right; white-space: nowrap;">
-        <div><strong>รหัสรอบ</strong> &nbsp;${targetSession?.id || '-'}</div>
-        <div><strong>ประเภท</strong> &nbsp;สอบอิเล็กทรอนิกส์ (CBT)</div>
-        <div><strong>อาคาร 17 ห้องสอบ</strong> &nbsp;${rmCode}</div>
-        <div><strong>จำนวน</strong> &nbsp;${totalEligible} &nbsp;คน</div>
-      </div>
-    </div>
+  const docTitleText = isReg
+    ? `ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'})`
+    : `ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ (${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'})`;
 
-    <table class="bru-signin-table" style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
-      <thead>
+  const headerBorderColor = isReg ? '#B45309' : '#111111';
+  const thBg = isReg ? '#FDE68A' : '#D9D9D9';
+
+  const tableHeadHtml = isReg ? `
         <tr>
-          <th style="width: 6%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่</th>
-          <th style="width: 17%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขประจำตัวสอบ</th>
-          <th style="width: 28%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ชื่อ - สกุล</th>
-          <th style="width: 17%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่นั่ง / สถานะ</th>
-          <th style="width: 18%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ลายมือชื่อ</th>
-          <th style="width: 14%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">หมายเหตุ</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${roomExaminees.length === 0 ? `
+          <th style="width: 6%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่</th>
+          <th style="width: 15%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขประจำตัวสอบ</th>
+          <th style="width: 18%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขบัตรประชาชน</th>
+          <th style="width: 28%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ชื่อ - สกุล</th>
+          <th style="width: 11%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่นั่งสอบ</th>
+          <th style="width: 22%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ลายมือชื่อรับบัตรที่นั่ง</th>
+        </tr>` : `
+        <tr>
+          <th style="width: 6%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่</th>
+          <th style="width: 17%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขประจำตัวสอบ</th>
+          <th style="width: 28%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ชื่อ - สกุล</th>
+          <th style="width: 17%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่นั่ง / สถานะ</th>
+          <th style="width: 18%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ลายมือชื่อผู้เข้าสอบ</th>
+          <th style="width: 14%; background: ${thBg}; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">หมายเหตุ</th>
+        </tr>`;
+
+  const tableRowsHtml = roomExaminees.length === 0 ? `
           <tr>
-            <td colspan="6" style="border: 1px solid #000000; text-align: center; padding: 20px; color: #555555;">ยังไม่มีรายชื่อผู้เข้าสอบในห้อง ${rmCode} (รอบ ${targetSession?.id || '-'})</td>
+            <td colspan="6" style="border: 1px solid #000000; text-align: center; padding: 20px; color: #555555;">
+              ${isReg
+                ? `ยังไม่มีรายชื่อผู้เข้าสอบในโต๊ะลงทะเบียนที่ ${deskNo} / ห้อง ${rmCode} (รอบ ${targetSession?.id || '-'})`
+                : `ยังไม่มีรายชื่อผู้เข้าสอบในห้อง ${rmCode} (รอบ ${targetSession?.id || '-'})`}
+            </td>
           </tr>
         ` : roomExaminees.map((ex, idx) => {
+          if (isReg) {
+            const cidDisplay = formatCitizen ? formatCitizen(ex.citizenId) : maskCitizenId(ex.citizenId, true);
+            const cidAttrs = getCitizenAttrs ? getCitizenAttrs(ex.citizenId) : '';
+            const seatNum = (ex.seatNumber !== null && ex.seatNumber !== undefined && ex.seatNumber !== '') ? ex.seatNumber : '-';
+            return `
+            <tr>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; white-space: nowrap;">${idx + 1}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; font-family: monospace; white-space: nowrap;">${ex.id || '-'}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; font-family: monospace; white-space: nowrap;"${cidAttrs}>${cidDisplay}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; white-space: nowrap;">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; font-weight: 700; white-space: nowrap;">${seatNum}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px;"></td>
+            </tr>
+            `;
+          }
           const seatTxt = (ex.seatNumber !== null && ex.seatNumber !== undefined && ex.seatNumber !== '')
             ? `ที่นั่ง ${ex.seatNumber}`
             : 'รอจัดที่นั่ง';
@@ -513,17 +524,67 @@ function renderBruOfficialAttendanceSheetHtml({
               <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; font-size: 11px;">${ex.status === 'absent' ? 'ขาดสอบ' : cleanNote}</td>
             </tr>
           `;
-        }).join('')}
+        }).join('');
+
+  return `
+    <div class="bru-signin-head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 8px; border-bottom: 2px solid ${headerBorderColor}; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
+      <div class="bru-signin-brand" style="display: flex; align-items: center; gap: 10px;">
+        ${logoHtml}
+        <div>
+          <div class="bru-signin-uni" style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #000000;">มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+          <div class="bru-signin-sys" style="font-size: 12px; color: #111111; line-height: 1.3;">ระบบบริหารจัดการศูนย์สอบ ETMS</div>
+        </div>
+      </div>
+      <div class="bru-signin-title-right" style="text-align: right;">
+        ${badgeHtml}
+        <div class="bru-signin-docname" style="font-size: 14.5px; font-weight: 700; color: #000000; line-height: 1.3;">${docTitleText}</div>
+        <div class="bru-signin-center" style="font-size: 11.5px; color: #111111; line-height: 1.35;">ศูนย์สอบคอมพิวเตอร์ อาคารนวัตปัญญา (อาคาร 17) มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+      </div>
+    </div>
+
+    <div class="bru-signin-meta" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; font-size: 12px; line-height: 1.6; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
+      <div class="bru-signin-meta-left" style="flex: 1;">
+        <div><strong>โครงการสอบ :</strong> ${activeProjObj?.name || 'โครงการจัดสอบ CBT'} (${activeProjObj?.agency || 'ศูนย์สอบ มรภ.บุรีรัมย์'})</div>
+        <div><strong>รอบการสอบ :</strong> ${targetSession?.name || targetSession?.id || '-'}</div>
+        <div><strong>วันที่สอบ :</strong> ${dateStr} &nbsp;เวลา ${timeStr}</div>
+        <div><strong>${isReg ? 'กรรมการ/ผู้รับผิดชอบห้อง :' : 'กรรมการกำกับการสอบ :'}</strong> ${proctorsLine}</div>
+      </div>
+      <div class="bru-signin-meta-right" style="text-align: right; white-space: nowrap;">
+        <div><strong>รหัสรอบ</strong> &nbsp;${targetSession?.id || '-'}</div>
+        <div><strong>${isReg ? 'จุดลงทะเบียน' : 'ประเภท'}</strong> &nbsp;${isReg ? `โต๊ะที่ ${deskNo} (หน้าอาคาร 17)` : 'สอบอิเล็กทรอนิกส์ (CBT)'}</div>
+        <div><strong>อาคาร 17 ห้องสอบ</strong> &nbsp;${rmCode}</div>
+        <div><strong>จำนวน</strong> &nbsp;${totalEligible} &nbsp;คน</div>
+      </div>
+    </div>
+
+    <table class="bru-signin-table" style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
+      <thead>
+        ${tableHeadHtml}
+      </thead>
+      <tbody>
+        ${tableRowsHtml}
       </tbody>
     </table>
 
     <div class="bru-signin-footer" style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-top: 10px; align-items: stretch; break-inside: avoid; page-break-inside: avoid; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif; color: #000000;">
       <div class="bru-signin-summary" style="display: flex; flex-direction: column; justify-content: space-between; gap: 5px; font-size: 12px; line-height: 1.6; padding: 4px 2px;">
         <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
-          <span>จำนวนผู้เข้าสอบตามใบรายชื่อ</span>
+          <span>${isReg ? 'จำนวนผู้มีสิทธิ์รับบัตรตามใบรายชื่อ' : 'จำนวนผู้เข้าสอบตามใบรายชื่อ'}</span>
           <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; font-weight: 700; min-height: 16px;">${totalEligible}</span>
           <span>คน</span>
         </div>
+        ${isReg ? `
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
+          <span>มารับบัตรที่นั่งสอบแล้ว</span>
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
+          <span>คน</span>
+        </div>
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
+          <span>ยังไม่มารับบัตร / ขาดลงทะเบียน</span>
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
+          <span>คน</span>
+        </div>
+        ` : `
         <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
           <span>จำนวนผู้เข้าสอบเพิ่มเติม/สอบร่วมตามใบรายชื่อ(ถ้ามี)</span>
           <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
@@ -539,6 +600,7 @@ function renderBruOfficialAttendanceSheetHtml({
           <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
           <span>คน</span>
         </div>
+        `}
         <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
           <span>ได้แก่ลำดับที่</span>
           <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
@@ -549,7 +611,7 @@ function renderBruOfficialAttendanceSheetHtml({
       </div>
 
       <div class="bru-signin-sigbox" style="border: 1px solid #000000; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px;">
-        <div class="bru-signin-sigbox-title" style="text-align: center; font-size: 12px; font-weight: 700; margin-bottom: 2px;">ลงชื่อกรรมการกำกับการสอบ</div>
+        <div class="bru-signin-sigbox-title" style="text-align: center; font-size: 12px; font-weight: 700; margin-bottom: 2px;">${isReg ? 'ลงชื่อเจ้าหน้าที่ประจำโต๊ะลงทะเบียน' : 'ลงชื่อกรรมการกำกับการสอบ'}</div>
         ${Array.from({ length: sigCount }).map((_, idx) => {
           const pr = proctorsInRoom[idx];
           const nameTxt = pr ? pr.fullName : '..................................................';
@@ -1803,67 +1865,35 @@ export function renderExamineeOfficialSheetsPreview({ mode = 'examinee-room', ap
       </footer>
     `;
 
+    const activeProjForRoom = EXAM_PROJECTS[sessProjInner] || EXAM_PROJECTS.OCSC_69;
     if (isRegMode) {
       return `
         <article class="export-a4-page" data-room="${rmCode}" data-session="${targetSess.id}" data-mode="examinee-reg">
-          <header class="a4-doc-header">
-            <h1 class="a4-doc-title">ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ</h1>
-            <p class="a4-doc-subtitle">${subtitleInner}</p>
-            <div class="a4-meta-row">
-              <span>สนามสอบ: มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
-              <span>&bull;</span>
-              <span>อาคาร: อาคารนวัตปัญญา (อาคาร 17)</span>
-              <span>&bull;</span>
-              <span><strong class="a4-accent-desk">โต๊ะลงทะเบียนที่ ${deskNo}</strong> (ห้องสอบ ${rmCode})</span>
-            </div>
-            <div class="a4-meta-row">
-              <span>วันที่จัดสอบ: ${dateInner}</span>
-              <span>&bull;</span>
-              <span>รอบ: ${targetSess.name || targetSess.id} (${timeInner})</span>
-            </div>
-          </header>
-
-          <table class="a4-doc-table">
-            <thead>
-              <tr>
-                <th style="width: 6%;">ลำดับ</th>
-                <th style="width: 15%;">เลขประจำตัวสอบ</th>
-                <th style="width: 17%;">เลขบัตรประชาชน</th>
-                <th style="width: 32%;">ชื่อ - สกุล</th>
-                <th style="width: 9%;">ที่นั่งสอบ</th>
-                <th style="width: 21%;">ลายมือชื่อผู้เข้าสอบ</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${roomExaminees.length === 0 ? `
-                <tr>
-                  <td colspan="6" class="a4-empty-cell">ยังไม่มีรายชื่อผู้เข้าสอบในโต๊ะลงทะเบียนนี้ (รอบ ${targetSess.id})</td>
-                </tr>
-              ` : roomExaminees.map((ex, idx) => `
-                <tr>
-                  <td class="center a4-nowrap">${idx + 1}</td>
-                  <td class="center mono a4-nowrap">${ex.id || '-'}</td>
-                  <td class="center mono a4-nowrap"${getCitizenAttrs(ex.citizenId)}>${formatCitizenForSheet(ex.citizenId)}</td>
-                  <td class="a4-nowrap">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
-                  <td class="center seat-bold a4-nowrap">${ex.seatNumber !== null && ex.seatNumber !== undefined ? ex.seatNumber : '-'}</td>
-                  <td></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-
-          ${footerHtml}
+          ${renderBruOfficialAttendanceSheetHtml({
+            sheetType: 'reg',
+            activeProjObj: activeProjForRoom,
+            targetSession: targetSess,
+            rm,
+            deskNo,
+            roomExaminees,
+            proctorsInRoom,
+            dateStr: dateInner,
+            timeStr: timeInner,
+            formatCitizen: formatCitizenForSheet,
+            getCitizenAttrs
+          })}
         </article>
       `;
     }
 
-    const activeProjForRoom = EXAM_PROJECTS[sessProj] || EXAM_PROJECTS.OCSC_69;
     return `
       <article class="export-a4-page" data-room="${rmCode}" data-session="${targetSess.id}" data-mode="examinee-room">
         ${renderBruOfficialAttendanceSheetHtml({
+          sheetType: 'room',
           activeProjObj: activeProjForRoom,
           targetSession: targetSess,
           rm,
+          deskNo,
           roomExaminees,
           proctorsInRoom,
           dateStr: dateInner,
