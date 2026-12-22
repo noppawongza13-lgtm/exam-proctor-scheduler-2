@@ -13976,6 +13976,28 @@ textarea.form-input {
   z-index: 2;
 }
 
+.pdf-table-seat.is-seat-selected {
+  background: #3B1F54 !important;
+  color: #FFFFFF !important;
+  border-color: #3B1F54 !important;
+  box-shadow: inset 0 0 0 2px #E5A823 !important;
+  z-index: 5 !important;
+}
+
+.pdf-table-seat.seat-cell-disabled.is-seat-selected {
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  border-color: #991B1B !important;
+  box-shadow: inset 0 0 0 2px #FECACA !important;
+}
+
+.pdf-table-seat.seat-cell-accessible.is-seat-selected {
+  background: #1D4ED8 !important;
+  color: #FFFFFF !important;
+  border-color: #1E3A8A !important;
+  box-shadow: inset 0 0 0 2px #93C5FD !important;
+}
+
 .pdf-blocks-grid.is-bottom-aligned {
   align-items: flex-end !important;
 }

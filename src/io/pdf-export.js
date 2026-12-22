@@ -696,7 +696,7 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
     } else if (isTargetSeat) {
       cls += ' seat-cell-highlighted';
       title = `ตำแหน่งที่นั่งสอบของท่าน: #${assignedSeat} (โต๊ะที่ ${s})`;
-      extraStyle += ' background: #FEF3C7 !important; border: 2px solid #D97706 !important; color: #92400E !important; font-weight: 800; box-shadow: 0 0 0 2px rgba(229, 168, 35, 0.4); z-index: 3;';
+      extraStyle += ' background: #FEF3C7 !important; border: 2px solid #D97706 !important; color: #92400E !important; font-weight: 800; box-shadow: inset 0 0 0 1px #F59E0B; z-index: 3;';
     } else if (isAcc) {
       cls += ' seat-cell-accessible';
       title += ' • ที่นั่งพิเศษ (Priority seat)';

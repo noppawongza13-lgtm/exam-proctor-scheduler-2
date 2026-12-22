@@ -5070,7 +5070,7 @@ function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
     } else if (isTargetSeat) {
       cls += ' seat-cell-highlighted';
       title = `ตำแหน่งที่นั่งสอบของท่าน: #${assignedSeat} (โต๊ะที่ ${s})`;
-      extraStyle += ' background: #FEF3C7 !important; border: 2px solid #D97706 !important; color: #92400E !important; font-weight: 800; box-shadow: 0 0 0 2px rgba(229, 168, 35, 0.4); z-index: 3;';
+      extraStyle += ' background: #FEF3C7 !important; border: 2px solid #D97706 !important; color: #92400E !important; font-weight: 800; box-shadow: inset 0 0 0 1px #F59E0B; z-index: 3;';
     } else if (isAcc) {
       cls += ' seat-cell-accessible';
       title += ' • ที่นั่งพิเศษ (Priority seat)';
@@ -31631,14 +31631,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const detailBox = this.root.querySelector('#room-modal-seat-detail-box');
         if (!detailBox) return;
 
-        // Visual selection highlight on clicked seat
+        // Visual selection highlight on clicked seat (clean flush fill, no overlapping scale)
         this.root.querySelectorAll('.modal-overlay .seat-cell').forEach(c => {
-          c.style.outline = 'none';
-          c.style.transform = 'none';
+          c.classList.remove('is-seat-selected');
+          c.style.outline = '';
+          c.style.transform = '';
+          c.style.zIndex = '';
         });
-        seatEl.style.outline = '3px solid #7C3AED';
-        seatEl.style.transform = 'scale(1.15)';
-        seatEl.style.zIndex = '10';
+        seatEl.classList.add('is-seat-selected');
 
         const isDisabled = seatEl.classList.contains('seat-cell-disabled');
         const examinee = !isDisabled ? (appState.examinees || []).find(ex => 

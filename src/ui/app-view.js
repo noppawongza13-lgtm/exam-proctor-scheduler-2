@@ -14845,14 +14845,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         const detailBox = this.root.querySelector('#room-modal-seat-detail-box');
         if (!detailBox) return;
 
-        // Visual selection highlight on clicked seat
+        // Visual selection highlight on clicked seat (clean flush fill, no overlapping scale)
         this.root.querySelectorAll('.modal-overlay .seat-cell').forEach(c => {
-          c.style.outline = 'none';
-          c.style.transform = 'none';
+          c.classList.remove('is-seat-selected');
+          c.style.outline = '';
+          c.style.transform = '';
+          c.style.zIndex = '';
         });
-        seatEl.style.outline = '3px solid #7C3AED';
-        seatEl.style.transform = 'scale(1.15)';
-        seatEl.style.zIndex = '10';
+        seatEl.classList.add('is-seat-selected');
 
         const isDisabled = seatEl.classList.contains('seat-cell-disabled');
         const examinee = !isDisabled ? (appState.examinees || []).find(ex => 
