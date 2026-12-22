@@ -6826,7 +6826,7 @@ function openPrintableSeatSlips(appState, filterRoomId = null) {
     .seat-slip-card {
       border: 1.5px dashed #475569;
       border-radius: 6px;
-      padding: 10px 14px 22px 14px;
+      padding: 8px 12px 18px 12px;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
@@ -6835,22 +6835,22 @@ function openPrintableSeatSlips(appState, filterRoomId = null) {
       text-align: center;
       background: #ffffff;
       position: relative;
-      gap: 4px;
+      gap: 2px;
     }
     .slip-label {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: #334155;
       letter-spacing: 0.5px;
     }
     .slip-seat-num {
-      font-size: 82px;
+      font-size: 118px;
       font-weight: 900;
       color: #000000;
-      line-height: 0.95;
-      margin: 2px 0;
+      line-height: 0.92;
+      margin: 4px 0;
       font-family: 'Inter', 'Sarabun', sans-serif;
-      letter-spacing: -1.5px;
+      letter-spacing: -2px;
     }
     .slip-footer {
       font-size: 11.5px;
