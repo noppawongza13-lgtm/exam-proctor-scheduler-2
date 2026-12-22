@@ -26904,10 +26904,10 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
             </div>
 
             <!-- กล่องผังที่นั่งใหญ่ (ตามแบบ PDF + ประตูผนังจริง) -->
-            <div class="admin-pdf-room-box" style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; overflow: hidden;">
+            <div class="admin-pdf-room-box" style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); flex: 0 0 auto; display: flex; flex-direction: column; width: 100%; box-sizing: border-box;">
               
               <!-- ผนังหน้าห้อง: จอโปรเจคเตอร์ & ประตูหน้าห้อง (สำหรับห้อง 1-4) -->
-              <div style="display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 8px 16px; border-bottom: 2px solid #94A3B8; background: #F8FAFC; gap: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 8px 16px; border-bottom: 2px solid #94A3B8; background: #F8FAFC; gap: 10px; border-radius: 8px 8px 0 0;">
                 <div style="flex: 1 1 0%; display: flex; justify-content: flex-start;">
                   ${isFrontBoth ? `<div class="door-badge" style="font-size: 11px; padding: 4px 10px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; border-radius: 5px; font-weight: 700; white-space: nowrap;">ประตูทางเข้า/ออก</div>` : ''}
                 </div>
@@ -26921,15 +26921,13 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               </div>
 
               <!-- พื้นที่ผังโต๊ะพร้อมผนังประตูซ้าย/ขวาตามห้องจริง -->
-              <div style="display: flex; align-items: stretch; flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box;">
+              <div style="display: flex; align-items: stretch; width: 100%; box-sizing: border-box;">
                 ${isLeftSide ? adminSideDoorRail('left') : ''}
                 <div style="flex: 1 1 auto; min-width: 0; overflow-x: auto; padding: 14px 12px; display: flex; justify-content: center; align-items: flex-start;">
                   ${desksHtml}
                 </div>
                 ${isRightSide ? adminSideDoorRail('right') : ''}
               </div>
-            </div>
-
             </div>
 
           </div>

@@ -13970,13 +13970,15 @@ textarea.form-input {
   margin-left: -1px;
 }
 
-.pdf-table-seat:not(.pdf-seat-blank):hover {
+.pdf-table-seat:not(.pdf-seat-blank):not(.is-seat-selected):hover {
   background: #F5F2F9 !important;
+  color: #3B1F54 !important;
   border-color: #3B1F54 !important;
   z-index: 2;
 }
 
-.pdf-table-seat.is-seat-selected {
+.seat-cell.pdf-table-seat.is-seat-selected,
+.seat-cell.pdf-table-seat.is-seat-selected:hover {
   background: #3B1F54 !important;
   color: #FFFFFF !important;
   border-color: #3B1F54 !important;
@@ -13984,14 +13986,16 @@ textarea.form-input {
   z-index: 5 !important;
 }
 
-.pdf-table-seat.seat-cell-disabled.is-seat-selected {
+.seat-cell.pdf-table-seat.seat-cell-disabled.is-seat-selected,
+.seat-cell.pdf-table-seat.seat-cell-disabled.is-seat-selected:hover {
   background: #DC2626 !important;
   color: #FFFFFF !important;
   border-color: #991B1B !important;
   box-shadow: inset 0 0 0 2px #FECACA !important;
 }
 
-.pdf-table-seat.seat-cell-accessible.is-seat-selected {
+.seat-cell.pdf-table-seat.seat-cell-accessible.is-seat-selected,
+.seat-cell.pdf-table-seat.seat-cell-accessible.is-seat-selected:hover {
   background: #1D4ED8 !important;
   color: #FFFFFF !important;
   border-color: #1E3A8A !important;
