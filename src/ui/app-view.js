@@ -7897,13 +7897,13 @@ export class AppView {
                 <form id="form-online-swap-request" style="display: flex; flex-direction: column; gap: 12px;">
                   <div class="form-group" style="margin: 0;">
                     <label class="form-label">เลือกรูปแบบการขอเปลี่ยนตัว</label>
-                    <input type="hidden" id="input-online-swap-mode" value="replace">
+                    <input type="hidden" id="input-online-swap-mode" value="swap">
                     <div class="app-subtab-bar online-swap-mode-bar" style="width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));">
-                      <button type="button" class="btn btn-sm app-subtab-btn is-active btn-online-swap-mode" data-swap-mode="replace">
-                        ให้มาปฏิบัติหน้าที่แทน
-                      </button>
-                      <button type="button" class="btn btn-sm app-subtab-btn btn-online-swap-mode" data-swap-mode="swap">
+                      <button type="button" class="btn btn-sm app-subtab-btn is-active btn-online-swap-mode" data-swap-mode="swap">
                         สลับหน้าที่ระหว่างกัน
+                      </button>
+                      <button type="button" class="btn btn-sm app-subtab-btn btn-online-swap-mode" data-swap-mode="replace">
+                        ให้มาปฏิบัติหน้าที่แทน
                       </button>
                     </div>
                   </div>
@@ -7941,7 +7941,7 @@ export class AppView {
                     </div>
                   </div>
 
-                  <div class="form-group" id="wrap-online-swap-target-assign" style="margin: 0; display: none;">
+                  <div class="form-group" id="wrap-online-swap-target-assign" style="margin: 0; display: block;">
                     <label class="form-label">เลือกรอบคุมสอบของคู่สลับที่ต้องการแลกเปลี่ยน</label>
                     <select class="form-select online-swap-select" id="select-online-swap-target-assign">
                       <option value="">-- กรุณาเลือกผู้ปฏิบัติหน้าที่แทนด้านบนก่อน --</option>
