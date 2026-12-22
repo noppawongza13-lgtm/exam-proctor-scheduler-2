@@ -7160,6 +7160,7 @@ const ORG_SUSPECTED_DUPLICATES = [
 
 
 
+
 // --- ค่าคงที่โครงการสอบและมาตรฐานรหัสสอบ (ก.พ. vs คุรุสภา แยกอิสระ) ---
 const EXAM_PROJECTS = {
   OCSC_69: {
@@ -7572,6 +7573,146 @@ function exportExamineesToCSV(examinees = []) {
 }
 
 // --- ระบบพิมพ์ใบเซ็นชื่อเข้าสอบ (A4 Portrait Print Sheet) ---
+/**
+ * สร้างโครงสร้างเอกสาร "ใบลงนามเข้าสอบ" แบบฟอร์มทางการ มหาวิทยาลัยราชภัฏบุรีรัมย์
+ */
+function renderBruOfficialAttendanceSheetHtml({
+  activeProjObj,
+  targetSession,
+  rm,
+  roomExaminees = [],
+  proctorsInRoom = [],
+  dateStr = '',
+  timeStr = ''
+}) {
+  const rmCode = rm.roomCode || rm.code || rm.id || '-';
+  const totalEligible = roomExaminees.length;
+  const sigCount = Math.min(3, Math.max(2, proctorsInRoom.length > 0 ? proctorsInRoom.length : (Number(rm.capacity || 40) >= 70 ? 3 : 2)));
+  const proctorsLine = proctorsInRoom.length > 0
+    ? proctorsInRoom.map(p => p.fullName).join(', ')
+    : '........................................................................................';
+  const logoHtml = BRU_LOGO_DATA_URI
+    ? `<img src="${BRU_LOGO_DATA_URI}" alt="ตรามหาวิทยาลัยราชภัฏบุรีรัมย์" class="bru-signin-logo" />`
+    : '';
+
+  return `
+    <div class="bru-signin-head">
+      <div class="bru-signin-brand">
+        ${logoHtml}
+        <div>
+          <div class="bru-signin-uni">มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+          <div class="bru-signin-sys">ระบบบริหารจัดการศูนย์สอบ ETMS</div>
+        </div>
+      </div>
+      <div class="bru-signin-title-right">
+        <div class="bru-signin-docname">ใบลงนามเข้าสอบ: ${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'}</div>
+        <div class="bru-signin-center">ศูนย์สอบคอมพิวเตอร์ อาคารนวัตปัญญา (อาคาร 17) มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+      </div>
+    </div>
+
+    <div class="bru-signin-meta">
+      <div class="bru-signin-meta-left">
+        <div><strong>โครงการสอบ :</strong> ${activeProjObj?.name || 'โครงการจัดสอบ CBT'} (${activeProjObj?.agency || 'ศูนย์สอบ มรภ.บุรีรัมย์'})</div>
+        <div><strong>รอบการสอบ :</strong> ${targetSession?.name || targetSession?.id || '-'}</div>
+        <div><strong>วันที่สอบ :</strong> ${dateStr} &nbsp;เวลา ${timeStr}</div>
+        <div><strong>กรรมการกำกับการสอบ :</strong> ${proctorsLine}</div>
+      </div>
+      <div class="bru-signin-meta-right">
+        <div><strong>รหัสรอบ</strong> &nbsp;${targetSession?.id || '-'}</div>
+        <div><strong>ประเภท</strong> &nbsp;สอบอิเล็กทรอนิกส์ (CBT)</div>
+        <div><strong>อาคาร 17 ห้องสอบ</strong> &nbsp;${rmCode}</div>
+        <div><strong>จำนวน</strong> &nbsp;${totalEligible} &nbsp;คน</div>
+      </div>
+    </div>
+
+    <table class="bru-signin-table">
+      <thead>
+        <tr>
+          <th style="width: 6%;">ที่</th>
+          <th style="width: 17%;">เลขประจำตัวสอบ</th>
+          <th style="width: 28%;">ชื่อ - สกุล</th>
+          <th style="width: 17%;">ที่นั่ง / สถานะ</th>
+          <th style="width: 18%;">ลายมือชื่อ</th>
+          <th style="width: 14%;">หมายเหตุ</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${roomExaminees.length === 0 ? `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 18px; color: #555;">ยังไม่มีรายชื่อผู้เข้าสอบในห้อง ${rmCode} (รอบ ${targetSession?.id || '-'})</td>
+          </tr>
+        ` : roomExaminees.map((ex, idx) => {
+          const seatTxt = (ex.seatNumber !== null && ex.seatNumber !== undefined && ex.seatNumber !== '')
+            ? `ที่นั่ง ${ex.seatNumber}`
+            : 'รอจัดที่นั่ง';
+          const statusTxt = ex.status === 'special_needs' ? 'ดูแลพิเศษ' : (ex.status === 'absent' ? 'ขาดสอบ' : 'ปกติ');
+          const rawNote = String(ex.notes || '').trim();
+          const cleanNote = (!rawNote || /^ชุดข้อมูลจำลอง/.test(rawNote) || ex.isMock) ? '' : rawNote;
+          return `
+            <tr>
+              <td style="text-align: center; white-space: nowrap;">${idx + 1}</td>
+              <td style="text-align: center; font-family: monospace; white-space: nowrap;">${ex.id || '-'}</td>
+              <td style="white-space: nowrap;">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
+              <td style="text-align: center; white-space: nowrap;">${seatTxt} • ${statusTxt}</td>
+              <td></td>
+              <td style="text-align: center; font-size: 11px;">${ex.status === 'absent' ? 'ขาดสอบ' : cleanNote}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+
+    <div class="bru-signin-footer">
+      <div class="bru-signin-summary">
+        <div class="bru-signin-sum-row">
+          <span>จำนวนผู้เข้าสอบตามใบรายชื่อ</span>
+          <span class="bru-signin-dots">${totalEligible}</span>
+          <span>คน</span>
+        </div>
+        <div class="bru-signin-sum-row">
+          <span>จำนวนผู้เข้าสอบเพิ่มเติม/สอบร่วมตามใบรายชื่อ(ถ้ามี)</span>
+          <span class="bru-signin-dots">&nbsp;</span>
+          <span>คน</span>
+        </div>
+        <div class="bru-signin-sum-row">
+          <span>จำนวนผู้เข้าสอบจริง</span>
+          <span class="bru-signin-dots">&nbsp;</span>
+          <span>คน</span>
+        </div>
+        <div class="bru-signin-sum-row">
+          <span>จำนวนผู้ขาดสอบ</span>
+          <span class="bru-signin-dots">&nbsp;</span>
+          <span>คน</span>
+        </div>
+        <div class="bru-signin-sum-row">
+          <span>ได้แก่ลำดับที่</span>
+          <span class="bru-signin-dots">&nbsp;</span>
+        </div>
+        <div class="bru-signin-sum-row">
+          <span class="bru-signin-dots">&nbsp;</span>
+        </div>
+      </div>
+
+      <div class="bru-signin-sigbox">
+        <div class="bru-signin-sigbox-title">ลงชื่อกรรมการกำกับการสอบ</div>
+        ${Array.from({ length: sigCount }).map((_, idx) => {
+          const pr = proctorsInRoom[idx];
+          const nameTxt = pr ? pr.fullName : '..................................................';
+          return `
+            <div class="bru-signin-sig-item">
+              <div class="bru-signin-sig-line">
+                <span>${idx + 1}.</span>
+                <span class="bru-signin-dots">&nbsp;</span>
+              </div>
+              <div class="bru-signin-sig-name">( &nbsp;${nameTxt}&nbsp; )</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function openPrintableExamineeAttendanceSheet({ appState, session, room = null, examinees = [], masked = false, examProject = null }) {
   const targetSession = session || (appState.sessions && appState.sessions[0]) || { id: 'S01', name: 'รอบการสอบ', date: '2026-03-27' };
   const sessionExaminees = examinees.length > 0
@@ -7618,105 +7759,37 @@ function openPrintableExamineeAttendanceSheet({ appState, session, room = null, 
 
     const totalEligible = roomExaminees.length;
 
-    // หาผู้คุมสอบของห้องนี้ในรอบนี้ (ถ้ามี)
+    // หาผู้คุมสอบของห้องนี้ในรอบนี้ (เรียงหัวหน้าห้องขึ้นก่อน)
     const alloc = (appState.allocations || []).find(a => a.sessionId === targetSession.id && (a.roomId === rm.id || a.roomCode === rmCode));
-    let chiefProctor = '...................................................';
-    let asstProctors = ['...................................................'];
-    if (alloc) {
-      const assigns = (appState.assignments || []).filter(a => a.allocationId === alloc.id);
-      const chiefAssign = assigns.find(a => a.role === 'chief');
-      if (chiefAssign) {
-        const cp = (appState.proctors || []).find(p => p.id === chiefAssign.proctorId);
-        if (cp) chiefProctor = `${cp.academicTitle || ''} ${cp.firstName} ${cp.lastName}`.trim();
-      }
-      const asstAssigns = assigns
-        .filter(a => a.role === 'proctor' || a.role === 'assistant')
-        .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
-      if (asstAssigns.length > 0) {
-        asstProctors = asstAssigns.map(aa => {
-          const ap = (appState.proctors || []).find(p => p.id === aa.proctorId);
-          return ap ? `${ap.academicTitle || ''} ${ap.firstName} ${ap.lastName}`.trim() : '...................................................';
-        });
-      }
-    }
+    const roomAssigns = (appState.assignments || [])
+      .filter(a => {
+        if (alloc && a.allocationId === alloc.id) return true;
+        return String(a.sessionId || '').toUpperCase() === String(targetSession.id).toUpperCase()
+          && (a.roomId === rm.id || a.roomCode === rmCode)
+          && a.role !== 'reserve';
+      })
+      .sort((a, b) => {
+        if (a.role === 'chief' && b.role !== 'chief') return -1;
+        if (a.role !== 'chief' && b.role === 'chief') return 1;
+        return (a.orderIndex || 99) - (b.orderIndex || 99);
+      });
+    const proctorsInRoom = roomAssigns.map(asg => {
+      const p = (appState.proctors || []).find(pr => pr.id === asg.proctorId);
+      if (!p) return { fullName: asg.proctorId };
+      return { fullName: `${p.academicTitle ? `${p.academicTitle} ` : ''}${p.firstName} ${p.lastName}`.trim() };
+    });
 
     pagesHtml += `
       <div class="examinee-sheet-page">
-        <div class="examinee-print-confidential-banner">เอกสารภายใน ห้ามเผยแพร่</div>
-        <div class="examinee-print-header">
-          <h2>มหาวิทยาลัยราชภัฏบุรีรัมย์</h2>
-          <h3>ใบลงชื่อผู้เข้าสอบและบันทึกการเข้าห้องสอบ (${activeProjObj.name})</h3>
-          <div style="font-size: 11pt; color: #333;">ศูนย์สอบคอมพิวเตอร์ อาคาร 17 ชั้น ${rm.floor || 1} • ${activeProjObj.agency}</div>
-        </div>
-
-        <div class="examinee-print-meta-grid">
-          <div>
-            <div><strong>รอบการสอบ:</strong> ${targetSession.name || targetSession.id}</div>
-            <div><strong>วัน/เวลา:</strong> วัน${dateStr} เวลา ${timeStr}</div>
-          </div>
-          <div style="text-align: right;">
-            <div><strong>ห้องสอบ:</strong> ${rm.officialName ? `ห้อง ${rmCode} (${rm.officialName})` : rm.name}</div>
-            <div><strong>ช่วงเลขที่นั่ง:</strong> ${rm.seatStart || 1} - ${rm.seatEnd || rm.capacity || 40} (ความจุ ${rm.capacity || 40} ที่นั่ง)</div>
-          </div>
-        </div>
-
-        <table class="examinee-print-table">
-          <thead>
-            <tr>
-              <th style="width: 40px;">ลำดับ</th>
-              <th style="width: 60px;">เลขที่นั่ง</th>
-              <th style="width: 115px;">รหัสประจำตัวสอบ</th>
-              <th style="width: 140px;">เลขบัตรประชาชน</th>
-              <th>ชื่อ - นามสกุล</th>
-              <th style="width: 165px;">ประเภทการสอบ / ระดับวุฒิ</th>
-              <th style="width: 120px;">ลายมือชื่อผู้เข้าสอบ</th>
-              <th style="width: 90px;">หมายเหตุ</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${roomExaminees.length === 0 ? `
-              <tr>
-                <td colspan="8" style="text-align: center; padding: 20px; color: #666;">ยังไม่มีรายชื่อผู้เข้าสอบที่ระบุที่นั่งในห้องนี้</td>
-              </tr>
-            ` : roomExaminees.map((ex, idx) => {
-              const std = getStandardizedExamTrack({ ...ex });
-              const rawNote = String(ex.notes || '').trim();
-              const cleanNote = (!rawNote || /^ชุดข้อมูลจำลอง/.test(rawNote) || ex.isMock) ? '' : rawNote;
-              return `
-              <tr>
-                <td style="text-align: center; white-space: nowrap;">${idx + 1}</td>
-                <td style="text-align: center; font-weight: 700; white-space: nowrap;">${ex.seatNumber !== null && ex.seatNumber !== undefined ? ex.seatNumber : '-'}</td>
-                <td style="text-align: center; font-family: monospace; white-space: nowrap;">${ex.id}</td>
-                <td style="text-align: center; font-size: 9pt; white-space: nowrap;">${maskCitizenId(ex.citizenId, masked)}</td>
-                <td style="white-space: nowrap;">${ex.title || ''}${ex.firstName} ${ex.lastName}</td>
-                <td style="font-size: 8.5pt;">${std.track}${std.major ? `<br><span style="color:#555;">${std.major}</span>` : ''}</td>
-                <td style="text-align: center;"><div class="examinee-print-signature-line"></div></td>
-                <td style="font-size: 8pt; color: #555; text-align: center;">${ex.status === 'absent' ? '<span style="color:#dc2626;font-weight:700;">ขาดสอบ</span>' : cleanNote}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-
-        <div class="examinee-print-footer-summary">
-          <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 600;">
-            <span>สรุปจำนวน: ผู้มีสิทธิ์สอบทั้งหมด <u>&nbsp;${totalEligible}&nbsp;</u> คน</span>
-            <span>มาสอบ ............. คน</span>
-            <span>ขาดสอบ ............. คน</span>
-          </div>
-        </div>
-
-        <div class="examinee-print-signatures">
-          <div class="examinee-sig-box">
-            <div class="examinee-sig-line"></div>
-            <div>( ${chiefProctor} )</div>
-            <div style="font-size: 9pt; color: #555;">หัวหน้ากรรมการกำกับการสอบ</div>
-          </div>
-          <div class="examinee-sig-box">
-            <div class="examinee-sig-line"></div>
-            <div>( ${asstProctors[0]} )</div>
-            <div style="font-size: 9pt; color: #555;">กรรมการกำกับการสอบประจำห้อง</div>
-          </div>
-        </div>
+        ${renderBruOfficialAttendanceSheetHtml({
+          activeProjObj,
+          targetSession,
+          rm,
+          roomExaminees,
+          proctorsInRoom,
+          dateStr,
+          timeStr
+        })}
       </div>
     `;
   });
@@ -8929,73 +9002,18 @@ function renderExamineeOfficialSheetsPreview({ mode = 'examinee-room', appState,
       `;
     }
 
+    const activeProjForRoom = EXAM_PROJECTS[sessProj] || EXAM_PROJECTS.OCSC_69;
     return `
       <article class="export-a4-page" data-room="${rmCode}" data-session="${targetSess.id}" data-mode="examinee-room">
-        <header class="a4-doc-header">
-          <h1 class="a4-doc-title">ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ</h1>
-          <p class="a4-doc-subtitle">${subtitleInner}</p>
-          <div class="a4-meta-row">
-            <span>สนามสอบ: มหาวิทยาลัยราชภัฏบุรีรัมย์</span>
-            <span>&bull;</span>
-            <span>อาคาร: อาคารนวัตปัญญา (อาคาร 17) ชั้น ${rm.floor || 1}</span>
-            <span>&bull;</span>
-            <span><strong class="a4-accent-room">ห้องสอบ: ${rmCode}</strong> (${rm.capacity || 40} ที่นั่ง)</span>
-          </div>
-          <div class="a4-meta-row">
-            <span>วันที่จัดสอบ: ${dateInner}</span>
-            <span>&bull;</span>
-            <span>รอบ: ${targetSess.name || targetSess.id} (${timeInner})</span>
-          </div>
-        </header>
-
-        <div class="a4-proctor-box">
-          <div class="a4-proctor-box-title">กรรมการคุมสอบประจำห้องสอบ:</div>
-          <div class="a4-proctor-list">
-            ${proctorsInRoom.length > 0 ? proctorsInRoom.map((pr, idx) => `
-              <span class="a4-proctor-item">
-                <strong>${idx + 1}. ${pr.fullName}</strong>${pr.dept ? ` <span class="a4-proctor-dept">(${pr.dept})</span>` : ''}
-              </span>
-            `).join('') : `
-              <span class="a4-proctor-item" style="color: #64748b;">ยังไม่ได้จัดกรรมการคุมสอบประจำห้อง ${rmCode} ในรอบ ${targetSess.id}</span>
-            `}
-          </div>
-        </div>
-
-        <table class="a4-doc-table">
-          <thead>
-            <tr>
-              <th style="width: 5%;">ลำดับ</th>
-              <th style="width: 13%;">เลขประจำตัวสอบ</th>
-              <th style="width: 16%;">เลขบัตรประชาชน</th>
-              <th style="width: 30%;">ชื่อ - สกุล</th>
-              <th style="width: 8%;">ที่นั่งสอบ</th>
-              <th style="width: 18%;">ลายมือชื่อผู้เข้าสอบ</th>
-              <th style="width: 10%;">หมายเหตุ</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${roomExaminees.length === 0 ? `
-              <tr>
-                <td colspan="7" class="a4-empty-cell">ยังไม่มีรายชื่อผู้เข้าสอบในห้อง ${rmCode} (รอบ ${targetSess.id})</td>
-              </tr>
-            ` : roomExaminees.map((ex, idx) => {
-              const rawNote = String(ex.notes || '').trim();
-              const cleanNote = (!rawNote || /^ชุดข้อมูลจำลอง/.test(rawNote) || ex.isMock) ? '' : rawNote;
-              return `
-              <tr>
-                <td class="center a4-nowrap">${idx + 1}</td>
-                <td class="center mono a4-nowrap">${ex.id || '-'}</td>
-                <td class="center mono a4-nowrap"${getCitizenAttrs(ex.citizenId)}>${formatCitizenForSheet(ex.citizenId)}</td>
-                <td class="a4-nowrap">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
-                <td class="center seat-bold a4-nowrap">${ex.seatNumber !== null && ex.seatNumber !== undefined ? ex.seatNumber : '-'}</td>
-                <td></td>
-                <td class="center a4-nowrap">${ex.status === 'absent' ? '<span class="a4-absent-text">ขาดสอบ</span>' : cleanNote}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-
-        ${footerHtml}
+        ${renderBruOfficialAttendanceSheetHtml({
+          activeProjObj: activeProjForRoom,
+          targetSession: targetSess,
+          rm,
+          roomExaminees,
+          proctorsInRoom,
+          dateStr: dateInner,
+          timeStr: timeInner
+        })}
       </article>
     `;
   };
