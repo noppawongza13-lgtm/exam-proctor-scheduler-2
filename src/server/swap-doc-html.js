@@ -407,6 +407,10 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
           <canvas id="sig-canvas"></canvas>
         </div>
         <div class="btn-row">
+          <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+            แนบรูปลายเซ็น
+            <input type="file" id="file-swap-sig-doc" accept="image/png,image/jpeg,image/webp" style="display: none;">
+          </label>
           <button type="button" class="btn btn-secondary" id="btn-clear-sig">ล้างลายเซ็น</button>
           ${canSignB ? `<button type="button" class="btn btn-danger" id="btn-decline-sig">ปฏิเสธคำขอ</button>` : ''}
           <button type="button" class="btn btn-primary" id="btn-submit-sig">ยืนยันลายเซ็นและส่งต่อ</button>
@@ -449,6 +453,45 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             hasInk = false;
           });
+
+          const fileSigDoc = document.getElementById('file-swap-sig-doc');
+          if (fileSigDoc) {
+            fileSigDoc.addEventListener('change', (ev) => {
+              const file = ev.target.files && ev.target.files[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                  const cssW = canvas.getBoundingClientRect().width || 480;
+                  const cssH = 170;
+                  const pad = 10;
+                  const scale = Math.min((cssW - pad * 2) / img.width, (cssH - pad * 2) / img.height);
+                  const drawW = Math.max(1, img.width * scale);
+                  const drawH = Math.max(1, img.height * scale);
+                  const off = document.createElement('canvas');
+                  off.width = Math.max(1, Math.round(drawW * 2));
+                  off.height = Math.max(1, Math.round(drawH * 2));
+                  const octx = off.getContext('2d');
+                  octx.drawImage(img, 0, 0, off.width, off.height);
+                  try {
+                    const imgData = octx.getImageData(0, 0, off.width, off.height);
+                    const d = imgData.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                      if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
+                    }
+                    octx.putImageData(imgData, 0, 0);
+                  } catch (e) {}
+                  ctx.clearRect(0, 0, canvas.width, canvas.height);
+                  ctx.drawImage(off, (cssW - drawW) / 2, (cssH - drawH) / 2, drawW, drawH);
+                  hasInk = true;
+                };
+                img.src = reader.result;
+              };
+              reader.readAsDataURL(file);
+              ev.target.value = '';
+            });
+          }
 
           async function submitSign(decline) {
             if (!decline && !hasInk) {

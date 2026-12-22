@@ -24678,9 +24678,15 @@ class AppView {
                   </div>
 
                   <div class="form-group" style="margin: 0;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; flex-wrap: wrap;">
                       <label class="form-label" style="margin: 0;">ลงลายมือชื่อผู้ขอเปลี่ยนตัว เพื่อแนบในบันทึกข้อความ</label>
-                      <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-swap-sig-a" style="font-size: 11px; padding: 2px 8px;">ล้างลายเซ็น</button>
+                      <div style="display: inline-flex; align-items: center; gap: 6px;">
+                        <label class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px; cursor: pointer; margin: 0;">
+                          แนบรูปลายเซ็น
+                          <input type="file" id="file-swap-sig-a" accept="image/png,image/jpeg,image/webp" style="display: none;">
+                        </label>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-swap-sig-a" style="font-size: 11px; padding: 2px 8px;">ล้างลายเซ็น</button>
+                      </div>
                     </div>
                     <div style="border: 1.5px dashed #CBD5E1; border-radius: 8px; background: #FAF9FC; overflow: hidden; touch-action: none;">
                       <canvas id="canvas-swap-sig-a" style="display: block; width: 100%; height: 115px; cursor: crosshair; touch-action: none;"></canvas>
@@ -33946,6 +33952,45 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         clearSigABtn.addEventListener('click', () => {
           ctxA.clearRect(0, 0, sigCanvasA.width, sigCanvasA.height);
           sigAHasInk = false;
+        });
+      }
+
+      const fileSigAInp = this.root.querySelector('#file-swap-sig-a');
+      if (fileSigAInp) {
+        fileSigAInp.addEventListener('change', (ev) => {
+          const file = ev.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const cssW = sigCanvasA.getBoundingClientRect().width || 480;
+              const cssH = 115;
+              const pad = 8;
+              const scale = Math.min((cssW - pad * 2) / img.width, (cssH - pad * 2) / img.height);
+              const drawW = Math.max(1, img.width * scale);
+              const drawH = Math.max(1, img.height * scale);
+              const off = document.createElement('canvas');
+              off.width = Math.max(1, Math.round(drawW * 2));
+              off.height = Math.max(1, Math.round(drawH * 2));
+              const octx = off.getContext('2d');
+              octx.drawImage(img, 0, 0, off.width, off.height);
+              try {
+                const imgData = octx.getImageData(0, 0, off.width, off.height);
+                const d = imgData.data;
+                for (let i = 0; i < d.length; i += 4) {
+                  if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
+                }
+                octx.putImageData(imgData, 0, 0);
+              } catch (e) {}
+              ctxA.clearRect(0, 0, sigCanvasA.width, sigCanvasA.height);
+              ctxA.drawImage(off, (cssW - drawW) / 2, (cssH - drawH) / 2, drawW, drawH);
+              sigAHasInk = true;
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+          ev.target.value = '';
         });
       }
     }
