@@ -447,32 +447,32 @@ function renderBruOfficialAttendanceSheetHtml({
     ? proctorsInRoom.map(p => p.fullName).join(', ')
     : '........................................................................................';
   const logoHtml = BRU_LOGO_DATA_URI
-    ? `<img src="${BRU_LOGO_DATA_URI}" alt="ตรามหาวิทยาลัยราชภัฏบุรีรัมย์" class="bru-signin-logo" />`
+    ? `<img src="${BRU_LOGO_DATA_URI}" alt="ตรามหาวิทยาลัยราชภัฏบุรีรัมย์" class="bru-signin-logo" style="width: 46px; height: 46px; object-fit: contain; flex-shrink: 0;" />`
     : '';
 
   return `
-    <div class="bru-signin-head">
-      <div class="bru-signin-brand">
+    <div class="bru-signin-head" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 8px; border-bottom: 1.5px solid #111111; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
+      <div class="bru-signin-brand" style="display: flex; align-items: center; gap: 10px;">
         ${logoHtml}
         <div>
-          <div class="bru-signin-uni">มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
-          <div class="bru-signin-sys">ระบบบริหารจัดการศูนย์สอบ ETMS</div>
+          <div class="bru-signin-uni" style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #000000;">มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+          <div class="bru-signin-sys" style="font-size: 12px; color: #111111; line-height: 1.3;">ระบบบริหารจัดการศูนย์สอบ ETMS</div>
         </div>
       </div>
-      <div class="bru-signin-title-right">
-        <div class="bru-signin-docname">ใบลงนามเข้าสอบ: ${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'}</div>
-        <div class="bru-signin-center">ศูนย์สอบคอมพิวเตอร์ อาคารนวัตปัญญา (อาคาร 17) มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+      <div class="bru-signin-title-right" style="text-align: right;">
+        <div class="bru-signin-docname" style="font-size: 14.5px; font-weight: 700; color: #000000; line-height: 1.3;">ใบลงนามเข้าสอบ: ${activeProjObj?.shortName || 'ก.พ. / คุรุสภา'}</div>
+        <div class="bru-signin-center" style="font-size: 11.5px; color: #111111; line-height: 1.35;">ศูนย์สอบคอมพิวเตอร์ อาคารนวัตปัญญา (อาคาร 17) มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
       </div>
     </div>
 
-    <div class="bru-signin-meta">
-      <div class="bru-signin-meta-left">
+    <div class="bru-signin-meta" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; font-size: 12px; line-height: 1.6; margin-bottom: 8px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
+      <div class="bru-signin-meta-left" style="flex: 1;">
         <div><strong>โครงการสอบ :</strong> ${activeProjObj?.name || 'โครงการจัดสอบ CBT'} (${activeProjObj?.agency || 'ศูนย์สอบ มรภ.บุรีรัมย์'})</div>
         <div><strong>รอบการสอบ :</strong> ${targetSession?.name || targetSession?.id || '-'}</div>
         <div><strong>วันที่สอบ :</strong> ${dateStr} &nbsp;เวลา ${timeStr}</div>
         <div><strong>กรรมการกำกับการสอบ :</strong> ${proctorsLine}</div>
       </div>
-      <div class="bru-signin-meta-right">
+      <div class="bru-signin-meta-right" style="text-align: right; white-space: nowrap;">
         <div><strong>รหัสรอบ</strong> &nbsp;${targetSession?.id || '-'}</div>
         <div><strong>ประเภท</strong> &nbsp;สอบอิเล็กทรอนิกส์ (CBT)</div>
         <div><strong>อาคาร 17 ห้องสอบ</strong> &nbsp;${rmCode}</div>
@@ -480,21 +480,21 @@ function renderBruOfficialAttendanceSheetHtml({
       </div>
     </div>
 
-    <table class="bru-signin-table">
+    <table class="bru-signin-table" style="width: 100%; border-collapse: collapse; font-size: 12px; color: #000000; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif;">
       <thead>
         <tr>
-          <th style="width: 6%;">ที่</th>
-          <th style="width: 17%;">เลขประจำตัวสอบ</th>
-          <th style="width: 28%;">ชื่อ - สกุล</th>
-          <th style="width: 17%;">ที่นั่ง / สถานะ</th>
-          <th style="width: 18%;">ลายมือชื่อ</th>
-          <th style="width: 14%;">หมายเหตุ</th>
+          <th style="width: 6%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่</th>
+          <th style="width: 17%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">เลขประจำตัวสอบ</th>
+          <th style="width: 28%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ชื่อ - สกุล</th>
+          <th style="width: 17%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ที่นั่ง / สถานะ</th>
+          <th style="width: 18%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">ลายมือชื่อ</th>
+          <th style="width: 14%; background: #D9D9D9; color: #000000; font-weight: 700; text-align: center; border: 1px solid #000000; padding: 5px 6px; white-space: nowrap;">หมายเหตุ</th>
         </tr>
       </thead>
       <tbody>
         ${roomExaminees.length === 0 ? `
           <tr>
-            <td colspan="6" style="text-align: center; padding: 18px; color: #555;">ยังไม่มีรายชื่อผู้เข้าสอบในห้อง ${rmCode} (รอบ ${targetSession?.id || '-'})</td>
+            <td colspan="6" style="border: 1px solid #000000; text-align: center; padding: 20px; color: #555555;">ยังไม่มีรายชื่อผู้เข้าสอบในห้อง ${rmCode} (รอบ ${targetSession?.id || '-'})</td>
           </tr>
         ` : roomExaminees.map((ex, idx) => {
           const seatTxt = (ex.seatNumber !== null && ex.seatNumber !== undefined && ex.seatNumber !== '')
@@ -505,61 +505,61 @@ function renderBruOfficialAttendanceSheetHtml({
           const cleanNote = (!rawNote || /^ชุดข้อมูลจำลอง/.test(rawNote) || ex.isMock) ? '' : rawNote;
           return `
             <tr>
-              <td style="text-align: center; white-space: nowrap;">${idx + 1}</td>
-              <td style="text-align: center; font-family: monospace; white-space: nowrap;">${ex.id || '-'}</td>
-              <td style="white-space: nowrap;">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
-              <td style="text-align: center; white-space: nowrap;">${seatTxt} • ${statusTxt}</td>
-              <td></td>
-              <td style="text-align: center; font-size: 11px;">${ex.status === 'absent' ? 'ขาดสอบ' : cleanNote}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; white-space: nowrap;">${idx + 1}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; font-family: monospace; white-space: nowrap;">${ex.id || '-'}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; white-space: nowrap;">${ex.title || ''}${ex.firstName || ''} ${ex.lastName || ''}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; white-space: nowrap;">${seatTxt} • ${statusTxt}</td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px;"></td>
+              <td style="border: 1px solid #000000; padding: 5px 6px; height: 26px; text-align: center; font-size: 11px;">${ex.status === 'absent' ? 'ขาดสอบ' : cleanNote}</td>
             </tr>
           `;
         }).join('')}
       </tbody>
     </table>
 
-    <div class="bru-signin-footer">
-      <div class="bru-signin-summary">
-        <div class="bru-signin-sum-row">
+    <div class="bru-signin-footer" style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-top: 10px; align-items: stretch; break-inside: avoid; page-break-inside: avoid; font-family: 'Sarabun', 'TH SarabunPSK', sans-serif; color: #000000;">
+      <div class="bru-signin-summary" style="display: flex; flex-direction: column; justify-content: space-between; gap: 5px; font-size: 12px; line-height: 1.6; padding: 4px 2px;">
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
           <span>จำนวนผู้เข้าสอบตามใบรายชื่อ</span>
-          <span class="bru-signin-dots">${totalEligible}</span>
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; font-weight: 700; min-height: 16px;">${totalEligible}</span>
           <span>คน</span>
         </div>
-        <div class="bru-signin-sum-row">
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
           <span>จำนวนผู้เข้าสอบเพิ่มเติม/สอบร่วมตามใบรายชื่อ(ถ้ามี)</span>
-          <span class="bru-signin-dots">&nbsp;</span>
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
           <span>คน</span>
         </div>
-        <div class="bru-signin-sum-row">
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
           <span>จำนวนผู้เข้าสอบจริง</span>
-          <span class="bru-signin-dots">&nbsp;</span>
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
           <span>คน</span>
         </div>
-        <div class="bru-signin-sum-row">
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
           <span>จำนวนผู้ขาดสอบ</span>
-          <span class="bru-signin-dots">&nbsp;</span>
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
           <span>คน</span>
         </div>
-        <div class="bru-signin-sum-row">
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
           <span>ได้แก่ลำดับที่</span>
-          <span class="bru-signin-dots">&nbsp;</span>
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; text-align: center; min-height: 16px;">&nbsp;</span>
         </div>
-        <div class="bru-signin-sum-row">
-          <span class="bru-signin-dots">&nbsp;</span>
+        <div class="bru-signin-sum-row" style="display: flex; align-items: baseline; gap: 6px;">
+          <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; min-height: 16px;">&nbsp;</span>
         </div>
       </div>
 
-      <div class="bru-signin-sigbox">
-        <div class="bru-signin-sigbox-title">ลงชื่อกรรมการกำกับการสอบ</div>
+      <div class="bru-signin-sigbox" style="border: 1px solid #000000; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px;">
+        <div class="bru-signin-sigbox-title" style="text-align: center; font-size: 12px; font-weight: 700; margin-bottom: 2px;">ลงชื่อกรรมการกำกับการสอบ</div>
         ${Array.from({ length: sigCount }).map((_, idx) => {
           const pr = proctorsInRoom[idx];
           const nameTxt = pr ? pr.fullName : '..................................................';
           return `
-            <div class="bru-signin-sig-item">
-              <div class="bru-signin-sig-line">
+            <div class="bru-signin-sig-item" style="font-size: 11.5px; line-height: 1.5;">
+              <div class="bru-signin-sig-line" style="display: flex; align-items: baseline; gap: 6px; margin-top: 8px;">
                 <span>${idx + 1}.</span>
-                <span class="bru-signin-dots">&nbsp;</span>
+                <span class="bru-signin-dots" style="flex: 1; border-bottom: 1px dotted #111111; min-height: 16px;">&nbsp;</span>
               </div>
-              <div class="bru-signin-sig-name">( &nbsp;${nameTxt}&nbsp; )</div>
+              <div class="bru-signin-sig-name" style="text-align: center; padding-left: 14px; margin-top: 2px;">( &nbsp;${nameTxt}&nbsp; )</div>
             </div>
           `;
         }).join('')}
