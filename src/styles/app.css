@@ -14032,18 +14032,33 @@ textarea.form-input {
 
 @media (max-width: 768px) {
   .pdf-style-room-box .room-wall-front {
-    padding: 6px 8px !important;
-    min-height: 40px !important;
+    padding: 6px 6px !important;
+    min-height: 38px !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+
+  .pdf-style-room-box .room-wall-front .projector-slot {
+    order: 0 !important;
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+  }
+
+  .pdf-style-room-box .room-wall-front .door-slot {
+    order: 0 !important;
+    flex: 0 0 auto !important;
   }
 
   .pdf-style-room-box .projector-screen-badge {
-    font-size: 11.5px !important;
-    padding: 4px 12px !important;
+    font-size: 10.5px !important;
+    padding: 4px 8px !important;
+    gap: 4px !important;
   }
 
   .pdf-style-room-box .door-badge {
-    font-size: 9.5px !important;
-    padding: 3px 6px !important;
+    font-size: 8.5px !important;
+    padding: 3px 5px !important;
   }
 
   .pdf-style-room-box .room-main-area {
@@ -14068,8 +14083,55 @@ textarea.form-input {
     align-items: stretch !important;
   }
 
+  /* Room 1 (17108, 2 blocks / 4 cols): keep sleek proportions + generous center walkway instead of stretching fat */
+  .pdf-blocks-grid[data-block-count="2"] {
+    max-width: 256px !important;
+    margin: 4px auto 0 auto !important;
+    grid-template-columns: 18px minmax(0, 1fr) 32px minmax(0, 1fr) !important;
+  }
+
   .pdf-blocks-grid.is-bottom-aligned {
     align-items: end !important;
+  }
+
+  /* Horizontal row rooms (Rooms 5, 6, 7): crisp compact cells on mobile */
+  .pdf-rows-layout {
+    gap: 8px !important;
+    margin-top: 6px !important;
+  }
+
+  .pdf-rows-layout .pdf-row-line {
+    gap: 5px !important;
+  }
+
+  .pdf-rows-layout .trapezoid-row-label {
+    width: 34px !important;
+    font-size: 9.5px !important;
+  }
+
+  .pdf-rows-layout .pdf-row-arrow {
+    width: 12px !important;
+    height: 9px !important;
+  }
+
+  .pdf-rows-layout .pdf-center-aisle {
+    min-width: 16px !important;
+  }
+
+  .pdf-rows-layout .seat-cell.pdf-table-seat {
+    min-width: 28px !important;
+    height: 26px !important;
+    font-size: 10px !important;
+    padding: 0 2px !important;
+  }
+
+  .pdf-rows-layout .pdf-row-group[aria-hidden="true"] .seat-cell.pdf-table-seat {
+    min-width: 28px !important;
+    height: 26px !important;
+  }
+
+  .pdf-style-room-box .room-main-area:has(.trapezoid-rows-wrapper) .mobile-scroll-hint {
+    display: inline-flex !important;
   }
 
   .pdf-blocks-grid .pdf-block-unit {
