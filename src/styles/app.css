@@ -13678,6 +13678,246 @@ body.modal-open {
   }
 }
 
+/* ==========================================================================
+   Unified Form Controls (38px Sleek Standard), Compact Swap Cards,
+   Day-Grouped Mobile Schedule, & Searchable Profile Autocomplete
+   ========================================================================== */
+
+/* 1. Standardize all .form-input & .form-select to a sleek 38px across ALL pages & modals */
+.form-input,
+.form-select,
+.online-swap-select,
+input.form-input[type="text"],
+input.form-input[type="email"],
+input.form-input[type="tel"],
+input.form-input[type="number"],
+input.form-input[type="password"],
+input.form-input[type="search"],
+input.form-input[type="date"],
+input.form-input[type="time"],
+select.form-select {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 6px 10px !important;
+  font-size: 13.5px !important;
+  line-height: 1.35 !important;
+  box-sizing: border-box !important;
+}
+
+.form-select,
+.online-swap-select {
+  padding-right: 30px !important;
+}
+
+textarea.form-input {
+  height: auto !important;
+  min-height: 76px !important;
+  padding: 8px 10px !important;
+}
+
+/* 2. Compact Swap Request Cards (shared identically by Home & Online Swap Modal) */
+.compact-swap-req-card {
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  border-radius: 9px;
+  background: var(--bg-surface-elevated, #FAF9FC);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compact-swap-req-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compact-swap-req-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main, #1E293B);
+  line-height: 1.35;
+  min-width: 0;
+  flex: 1;
+}
+
+.compact-swap-req-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.compact-swap-req-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-swap-req-reason {
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.compact-swap-req-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.compact-swap-action-btn {
+  min-height: 32px !important;
+  height: auto !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+/* 3. Clear Exam-Day Grouping for Mobile Schedule Cards */
+.m-schedule-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m-schedule-day-group + .m-schedule-day-group {
+  padding-top: 12px;
+  border-top: 2px dashed var(--border-subtle, #DDD3EE);
+}
+
+.m-schedule-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(59, 31, 84, 0.08) 0%, rgba(229, 168, 35, 0.12) 100%);
+  border: 1px solid rgba(59, 31, 84, 0.14);
+}
+
+.m-schedule-day-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.m-schedule-day-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3B1F54;
+  flex-shrink: 0;
+}
+
+.m-schedule-day-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #3B1F54;
+}
+
+.m-schedule-day-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6B21A8;
+  background: #FFFFFF;
+  border: 1px solid #DDD3EE;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.m-schedule-day-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 4. Right-Aligned Signature Action Buttons */
+.online-swap-sig-actions {
+  margin-left: auto !important;
+  justify-content: flex-end !important;
+}
+
+/* 5. Searchable Dropdown Autocomplete (Unit & SubUnit in Settings Modal) */
+.searchable-dropdown-list {
+  max-height: 190px;
+  overflow-y: auto;
+  border: 1px solid #DDD3EE;
+  border-radius: 8px;
+  margin-top: 4px;
+  background: var(--bg-surface, #FFFFFF);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  z-index: 30;
+}
+
+.searchable-dropdown-option {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  min-height: 36px;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle, #F1F5F9);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-main, #1E293B);
+  display: block;
+}
+
+.searchable-dropdown-option:hover,
+.searchable-dropdown-option:focus {
+  background: #F5F2F9;
+  color: #3B1F54;
+}
+
+.searchable-dropdown-empty {
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+  text-align: center;
+}
+
+/* Mobile-specific refinements for the new compact cards & settings dark-mode toggle */
+@media (max-width: 768px) {
+  .online-swap-sig-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
+  }
+
+  .online-swap-sig-btn {
+    min-height: 34px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+
+  #teacher-swap-status-card .compact-swap-action-btn,
+  .online-swap-modal-body .compact-swap-action-btn {
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+
+  .teacher-settings-modal-content #btn-modal-toggle-theme {
+    min-height: 36px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+  }
+}
+
 /* Examinees Feature Styles */
 
 /* === Module: src/features/examinees.css === */

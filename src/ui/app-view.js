@@ -1490,25 +1490,21 @@ export class AppView {
         if (swapReqs.length === 0) return '';
         const pMap = new Map((appState.proctors || []).map(p => [String(p.id), p]));
         const statusMetaMap = {
-          PENDING_REQUESTER_CONFIRM: { label: 'รอผู้ขอลงนามยืนยัน', bg: '#FEF3C7', color: '#92400E', border: '#FDE68A' },
-          PENDING_TARGET: { label: 'รอผู้รับแทนอ่านเอกสารและลงนาม', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
-          PENDING_APPROVAL: { label: 'ลงนามครบแล้ว — รอผู้อนุมัติ', bg: '#F5F3FF', color: '#5B21B6', border: '#DDD6FE' },
-          APPROVED: { label: 'อนุมัติแล้ว — อัปเดตตารางเรียบร้อย', bg: '#ECFDF5', color: '#065F46', border: '#A7F3D0' },
-          REJECTED_BY_TARGET: { label: 'ผู้รับแทนปฏิเสธคำขอ', bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' },
-          DECLINED_BY_APPROVER: { label: 'ผู้อนุมัติไม่อนุมัติ', bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' },
-          CANCELLED: { label: 'ยกเลิกคำขอแล้ว', bg: '#F1F5F9', color: '#475569', border: '#CBD5E1' },
-          INVALIDATED: { label: 'ตารางเปลี่ยนแปลงก่อนอนุมัติ', bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' }
+          PENDING_REQUESTER_CONFIRM: { label: 'รอผู้ขอลงนาม', bg: '#FEF3C7', color: '#92400E', border: '#FDE68A' },
+          PENDING_TARGET: { label: 'รอผู้รับแทนลงนาม', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
+          PENDING_APPROVAL: { label: 'รอผู้อนุมัติ', bg: '#F5F3FF', color: '#5B21B6', border: '#DDD6FE' },
+          APPROVED: { label: 'อนุมัติแล้ว', bg: '#ECFDF5', color: '#065F46', border: '#A7F3D0' },
+          REJECTED_BY_TARGET: { label: 'ผู้รับแทนปฏิเสธ', bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' },
+          DECLINED_BY_APPROVER: { label: 'ไม่อนุมัติ', bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' },
+          CANCELLED: { label: 'ยกเลิกแล้ว', bg: '#F1F5F9', color: '#475569', border: '#CBD5E1' },
+          INVALIDATED: { label: 'ตารางเปลี่ยนก่อนอนุมัติ', bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' }
         };
         return `
           <div class="card" id="teacher-swap-status-card" style="border-left: 4px solid var(--brand-purple, #3B1F54);">
-            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <div>
-                <div class="card-title" style="font-size: 15.5px;">สถานะคำขอสลับตัว / เปลี่ยนตัวออนไลน์ (${swapReqs.length} รายการ)</div>
-                <div class="card-subtitle">ติดตามผลและเปิดดูบันทึกข้อความได้ทันที</div>
-              </div>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-online-swap-from-card">+ ขอสลับตัวเพิ่ม</button>
+            <div class="card-header" style="padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <div class="card-title" style="font-size: 14.5px; margin: 0;">สถานะคำขอสลับตัว / เปลี่ยนตัวออนไลน์ (${swapReqs.length})</div>
             </div>
-            <div class="card-body" style="padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;">
+            <div class="card-body" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;">
               ${swapReqs.slice(0, 5).map(rq => {
                 const s = sessionMap.get(rq.session_id);
                 const isMutual = rq.swap_mode === 'swap' && rq.target_session_id;
@@ -1521,29 +1517,31 @@ export class AppView {
                 const docRole = isMeTgt && rq.status === 'PENDING_TARGET' ? 'b' : (isMeReq && rq.status === 'PENDING_REQUESTER_CONFIRM' ? 'a' : 'view');
                 const docTok = docRole === 'b' ? (rq.sign_token_b || '') : (docRole === 'a' ? (rq.sign_token_a || '') : (rq.view_token_approver || ''));
                 return `
-                  <div style="padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface-elevated, #FAF9FC); display: flex; flex-direction: column; gap: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;">
-                      <div style="font-size: 13.5px; font-weight: 700; color: var(--text-main);">
+                  <div class="compact-swap-req-card">
+                    <div class="compact-swap-req-top">
+                      <div class="compact-swap-req-title">
                         ${isMutual
-                          ? `แลกเวร: ${this.escapeHtml(s?.id || rq.session_id)} ↔ ${this.escapeHtml(ts?.id || rq.target_session_id)} • ${this.escapeHtml(reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id)} ↔ ${this.escapeHtml(tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id)}`
-                          : `เปลี่ยนตัว: ${this.escapeHtml(s?.name || rq.session_id)} • ${this.escapeHtml(reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id)} → ${this.escapeHtml(tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id)}`}
+                          ? `แลกเวร ${this.escapeHtml(s?.id || rq.session_id)} ↔ ${this.escapeHtml(ts?.id || rq.target_session_id)} • ${this.escapeHtml(reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id)} ↔ ${this.escapeHtml(tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id)}`
+                          : `เปลี่ยนตัว ${this.escapeHtml(s?.id || rq.session_id)} • ${this.escapeHtml(reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id)} → ${this.escapeHtml(tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id)}`}
                       </div>
-                      <span style="display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: ${st.bg}; color: ${st.color}; border: 1px solid ${st.border};">
+                      <span class="compact-swap-req-badge" style="background: ${st.bg}; color: ${st.color}; border: 1px solid ${st.border};">
                         ${this.escapeHtml(st.label)}
                       </span>
                     </div>
-                    ${rq.reason ? `<div style="font-size: 12.5px; color: var(--text-muted);">เหตุผล: ${this.escapeHtml(rq.reason)}</div>` : ''}
-                    <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-                      <a href="/swap-doc?id=${this.escapeHtml(rq.id)}&role=${docRole}&token=${this.escapeHtml(docTok)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-                        ${icon('file-text', 13)} ${isMeTgt && rq.status === 'PENDING_TARGET' ? 'อ่านเอกสาร & เซ็นยินยอม' : 'ดูบันทึกข้อความ'}
-                      </a>
-                      ${isMeTgt && rq.status === 'PENDING_TARGET' ? `
-                        <button type="button" class="btn btn-primary btn-sm" data-swap-action="tgt_accept" data-swap-id="${this.escapeHtml(rq.id)}">ยอมรับ</button>
-                        <button type="button" class="btn btn-secondary btn-sm" data-swap-action="tgt_reject" data-swap-id="${this.escapeHtml(rq.id)}">ปฏิเสธ</button>
-                      ` : ''}
-                      ${isMeReq && ['PENDING_REQUESTER_CONFIRM', 'PENDING_TARGET', 'PENDING_APPROVAL'].includes(rq.status) ? `
-                        <button type="button" class="btn btn-secondary btn-sm" data-swap-action="req_cancel" data-swap-id="${this.escapeHtml(rq.id)}">ยกเลิกคำขอ</button>
-                      ` : ''}
+                    <div class="compact-swap-req-bottom">
+                      <div class="compact-swap-req-reason">${rq.reason ? `เหตุผล: ${this.escapeHtml(rq.reason)}` : ''}</div>
+                      <div class="compact-swap-req-actions">
+                        <a href="/swap-doc?id=${this.escapeHtml(rq.id)}&role=${docRole}&token=${this.escapeHtml(docTok)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm compact-swap-action-btn">
+                          ${icon('file-text', 12)} ${isMeTgt && rq.status === 'PENDING_TARGET' ? 'อ่าน & เซ็นยินยอม' : 'ดูบันทึกข้อความ'}
+                        </a>
+                        ${isMeTgt && rq.status === 'PENDING_TARGET' ? `
+                          <button type="button" class="btn btn-primary btn-sm compact-swap-action-btn" data-swap-action="tgt_accept" data-swap-id="${this.escapeHtml(rq.id)}">ยอมรับ</button>
+                          <button type="button" class="btn btn-secondary btn-sm compact-swap-action-btn" data-swap-action="tgt_reject" data-swap-id="${this.escapeHtml(rq.id)}">ปฏิเสธ</button>
+                        ` : ''}
+                        ${isMeReq && ['PENDING_REQUESTER_CONFIRM', 'PENDING_TARGET', 'PENDING_APPROVAL'].includes(rq.status) ? `
+                          <button type="button" class="btn btn-secondary btn-sm compact-swap-action-btn" data-swap-action="req_cancel" data-swap-id="${this.escapeHtml(rq.id)}">ยกเลิก</button>
+                        ` : ''}
+                      </div>
                     </div>
                   </div>
                 `;
@@ -1668,83 +1666,110 @@ export class AppView {
             </table>
           </div>
 
-          <!-- Mobile View: การ์ดภาระงานอ่านง่ายพิเศษสำหรับมือถือ (Room Spotlight + 1-Tap Phone) -->
-          <div class="mobile-schedule-cards mobile-only" style="padding: 10px; display: flex; flex-direction: column; gap: 12px;">
-            ${myAssignments.map(a => {
-              const s = sessionMap.get(a.sessionId);
-              const r = roomMap.get(a.roomId);
-              if (!s) return '';
-              const prepM = Number(s.prepMinutes) || 0;
-              const wrapM = Number(s.wrapMinutes) || 0;
-              const startWithPrep = new Date(new Date(s.startTime).getTime() - prepM * 60000);
-              const endWithWrap = new Date(new Date(s.endTime).getTime() + wrapM * 60000);
+          <!-- Mobile View: การ์ดภาระงานอ่านง่ายพิเศษสำหรับมือถือ (จัดกลุ่มแยกวันสอบชัดเจน) -->
+          <div class="mobile-schedule-cards mobile-only" style="padding: 10px; display: flex; flex-direction: column; gap: 16px;">
+            ${(() => {
+              const dayGroups = [];
+              const dayMap = new Map();
+              myAssignments.forEach(a => {
+                const s = sessionMap.get(a.sessionId);
+                if (!s) return;
+                const dKey = s.date || 'ไม่ระบุวัน';
+                if (!dayMap.has(dKey)) {
+                  const grp = { dateKey: dKey, items: [] };
+                  dayMap.set(dKey, grp);
+                  dayGroups.push(grp);
+                }
+                dayMap.get(dKey).items.push({ a, s });
+              });
 
-              const coAssigns = appState.assignments.filter(other => 
-                other.sessionId === a.sessionId && 
-                other.roomId === a.roomId && 
-                other.proctorId !== proctor.id
-              );
-              const coProctors = coAssigns.map(other => {
-                const cp = appState.proctors.find(x => x.id === other.proctorId);
-                if (!cp) return null;
-                return {
-                  name: appState.formatProctorDisplayName(cp),
-                  role: other.role === 'chief' ? 'หัวหน้าห้อง' : (other.role === 'reserve' ? 'สำรอง' : 'ผู้ช่วย'),
-                  phone: cp.phone || ''
-                };
-              }).filter(Boolean);
-
-              const roomCodeText = (r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId)).replace(/\s+(\d+\)?)$/g, '\u00A0$1');
-              const roomSubText = r ? `${r.building || 'อาคาร 17'} • ชั้น ${r.floor || 1}` : 'ศูนย์ประสานงานกลาง อาคาร 17';
-              const roleBadgeStyle = a.role === 'chief'
-                ? 'background: #3B1F54; color: #FDE047; border: 1px solid #E5A823;'
-                : (a.role === 'reserve'
-                  ? 'background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B;'
-                  : 'background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE;');
-              const roleDisplay = a.role === 'chief' ? 'หัวหน้าห้อง' : (a.role === 'reserve' ? 'ผู้คุมสำรอง' : 'ผู้ช่วยคุมสอบ');
-
-              return `
-                <div class="m-card-schedule" style="border-left: 4px solid ${a.role === 'chief' ? '#3B1F54' : '#E5A823'} !important; border-radius: 10px; padding: 11px 12px; gap: 8px;">
-                  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                    <div style="display: flex; align-items: flex-start; gap: 6px; min-width: 0; flex: 1;">
-                      <span class="badge" style="background: #F5F2F9; color: #3B1F54; border: 1px solid #D5C7E6; font-weight: 800; font-size: 11.5px; padding: 2px 7px; flex-shrink: 0; margin-top: 1px;">${s.id}</span>
-                      <strong class="m-card-round-title" style="font-size: 13.5px; font-weight: 800; color: var(--text-main); line-height: 1.35; word-break: break-word;">${s.name}</strong>
+              return dayGroups.map((grp, grpIdx) => `
+                <div class="m-schedule-day-group">
+                  <div class="m-schedule-day-header">
+                    <div class="m-schedule-day-left">
+                      <span class="m-schedule-day-dot"></span>
+                      <span class="m-schedule-day-title">${formatThaiDate(grp.dateKey)}</span>
                     </div>
-                    <span style="${roleBadgeStyle} font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;">
-                      ${roleDisplay}
-                    </span>
+                    <span class="m-schedule-day-count">${grp.items.length} รอบ</span>
                   </div>
+                  <div class="m-schedule-day-cards">
+                    ${grp.items.map(({ a, s }) => {
+                      const r = roomMap.get(a.roomId);
+                      const prepM = Number(s.prepMinutes) || 0;
+                      const wrapM = Number(s.wrapMinutes) || 0;
+                      const startWithPrep = new Date(new Date(s.startTime).getTime() - prepM * 60000);
+                      const endWithWrap = new Date(new Date(s.endTime).getTime() + wrapM * 60000);
 
-                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-muted); padding: 0 2px; flex-wrap: wrap;">
-                    <span>${formatThaiDate(s.date)}</span>
-                    <span style="font-weight: 700; color: #3B1F54;">${formatThaiTimeRange(startWithPrep, endWithWrap)}</span>
-                  </div>
+                      const coAssigns = appState.assignments.filter(other => 
+                        other.sessionId === a.sessionId && 
+                        other.roomId === a.roomId && 
+                        other.proctorId !== proctor.id
+                      );
+                      const coProctors = coAssigns.map(other => {
+                        const cp = appState.proctors.find(x => x.id === other.proctorId);
+                        if (!cp) return null;
+                        return {
+                          name: appState.formatProctorDisplayName(cp),
+                          role: other.role === 'chief' ? 'หัวหน้าห้อง' : (other.role === 'reserve' ? 'สำรอง' : 'ผู้ช่วย'),
+                          phone: cp.phone || ''
+                        };
+                      }).filter(Boolean);
 
-                  <div class="m-card-room-box" style="background: #FFFBEB; border: 1px solid #F4DA88; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                    <div style="min-width: 0; flex: 1;">
-                      <div style="font-size: 13.5px; font-weight: 800; color: #3B1F54; line-height: 1.3; text-wrap: balance;">${roomCodeText}</div>
-                      <div style="font-size: 11.5px; color: #78350F; margin-top: 2px;">${roomSubText}</div>
-                    </div>
-                    ${r ? `
-                      <button type="button" class="btn btn-secondary btn-sm btn-view-room-plan m-card-seat-btn" data-room-id="${r.id}" style="font-size: 12px; font-weight: 700; padding: 7px 11px; min-height: 38px; border-radius: 8px; background: #FFFFFF; border-color: #E5A823; color: #3B1F54; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;">
-                        ${icon('external-link', 13)} ผังที่นั่ง
-                      </button>
-                    ` : ''}
-                  </div>
+                      const roomCodeText = (r ? r.name : (a.role === 'reserve' ? 'กองอำนวยการ' : a.roomId)).replace(/\s+(\d+\)?)$/g, '\u00A0$1');
+                      const roomSubText = r ? `${r.building || 'อาคาร 17'} • ชั้น ${r.floor || 1}` : 'ศูนย์ประสานงานกลาง อาคาร 17';
+                      const roleBadgeStyle = a.role === 'chief'
+                        ? 'background: #3B1F54; color: #FDE047; border: 1px solid #E5A823;'
+                        : (a.role === 'reserve'
+                          ? 'background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B;'
+                          : 'background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE;');
+                      const roleDisplay = a.role === 'chief' ? 'หัวหน้าห้อง' : (a.role === 'reserve' ? 'ผู้คุมสำรอง' : 'ผู้ช่วยคุมสอบ');
 
-                  ${coProctors.length > 0 ? `
-                    <div style="padding-top: 7px; border-top: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: 6px;">
-                      ${coProctors.map(cp => `
-                        <div style="font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                          <span style="color: var(--text-muted); line-height: 1.35;">ร่วมคุม: <strong style="color: var(--text-main);">${cp.name}</strong> <span style="font-size: 11.5px;">(${cp.role})</span></span>
-                          ${cp.phone ? `<a href="tel:${cp.phone}" class="m-card-phone-link" style="color: #3B1F54; background: #F5F2F9; border: 1px solid #DDD3EE; border-radius: 999px; padding: 5px 10px; min-height: 34px; text-decoration: none; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">${icon('phone', 12)} ${cp.phone}</a>` : ''}
+                      return `
+                        <div class="m-card-schedule" style="border-left: 4px solid ${a.role === 'chief' ? '#3B1F54' : '#E5A823'} !important; border-radius: 10px; padding: 11px 12px; gap: 8px;">
+                          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                            <div style="display: flex; align-items: flex-start; gap: 6px; min-width: 0; flex: 1;">
+                              <span class="badge" style="background: #F5F2F9; color: #3B1F54; border: 1px solid #D5C7E6; font-weight: 800; font-size: 11.5px; padding: 2px 7px; flex-shrink: 0; margin-top: 1px;">${s.id}</span>
+                              <strong class="m-card-round-title" style="font-size: 13.5px; font-weight: 800; color: var(--text-main); line-height: 1.35; word-break: break-word;">${s.name}</strong>
+                            </div>
+                            <span style="${roleBadgeStyle} font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;">
+                              ${roleDisplay}
+                            </span>
+                          </div>
+
+                          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-muted); padding: 0 2px; flex-wrap: wrap;">
+                            <span>${formatThaiDate(s.date)}</span>
+                            <span style="font-weight: 700; color: #3B1F54;">${formatThaiTimeRange(startWithPrep, endWithWrap)}</span>
+                          </div>
+
+                          <div class="m-card-room-box" style="background: #FFFBEB; border: 1px solid #F4DA88; border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                            <div style="min-width: 0; flex: 1;">
+                              <div style="font-size: 13.5px; font-weight: 800; color: #3B1F54; line-height: 1.3; text-wrap: balance;">${roomCodeText}</div>
+                              <div style="font-size: 11.5px; color: #78350F; margin-top: 2px;">${roomSubText}</div>
+                            </div>
+                            ${r ? `
+                              <button type="button" class="btn btn-secondary btn-sm btn-view-room-plan m-card-seat-btn" data-room-id="${r.id}" style="font-size: 12px; font-weight: 700; padding: 7px 11px; min-height: 38px; border-radius: 8px; background: #FFFFFF; border-color: #E5A823; color: #3B1F54; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;">
+                                ${icon('external-link', 13)} ผังที่นั่ง
+                              </button>
+                            ` : ''}
+                          </div>
+
+                          ${coProctors.length > 0 ? `
+                            <div style="padding-top: 7px; border-top: 1px dashed var(--border-subtle); display: flex; flex-direction: column; gap: 6px;">
+                              ${coProctors.map(cp => `
+                                <div style="font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                  <span style="color: var(--text-muted); line-height: 1.35;">ร่วมคุม: <strong style="color: var(--text-main);">${cp.name}</strong> <span style="font-size: 11.5px;">(${cp.role})</span></span>
+                                  ${cp.phone ? `<a href="tel:${cp.phone}" class="m-card-phone-link" style="color: #3B1F54; background: #F5F2F9; border: 1px solid #DDD3EE; border-radius: 999px; padding: 5px 10px; min-height: 34px; text-decoration: none; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">${icon('phone', 12)} ${cp.phone}</a>` : ''}
+                                </div>
+                              `).join('')}
+                            </div>
+                          ` : ''}
                         </div>
-                      `).join('')}
-                    </div>
-                  ` : ''}
+                      `;
+                    }).join('')}
+                  </div>
                 </div>
-              `;
-            }).join('')}
+              `).join('');
+            })()}
             ${myAssignments.length === 0 ? `
               <div style="text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 13.5px; background: var(--bg-surface-elevated); border-radius: 8px;">
                 ยังไม่มีรอบสอบที่ได้รับมอบหมายในขณะนี้
@@ -7942,12 +7967,12 @@ export class AppView {
                   <div class="form-group" style="margin: 0;">
                     <div class="online-swap-sig-toolbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap;">
                       <label class="form-label" style="margin: 0;">ลงลายมือชื่อผู้ขอเปลี่ยนตัว เพื่อแนบในบันทึกข้อความ</label>
-                      <div class="online-swap-sig-actions" style="display: inline-flex; align-items: center; gap: 6px;">
-                        <label class="btn btn-secondary btn-sm online-swap-sig-btn" style="font-size: 11px; padding: 2px 8px; cursor: pointer; margin: 0;">
+                      <div class="online-swap-sig-actions" style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto;">
+                        <label class="btn btn-secondary btn-sm online-swap-sig-btn" style="font-size: 11.5px; padding: 3px 10px; cursor: pointer; margin: 0;">
                           แนบรูปลายเซ็น
                           <input type="file" id="file-swap-sig-a" accept="image/png,image/jpeg,image/webp" style="display: none;">
                         </label>
-                        <button type="button" class="btn btn-secondary btn-sm online-swap-sig-btn" id="btn-clear-swap-sig-a" style="font-size: 11px; padding: 2px 8px;">ล้างลายเซ็น</button>
+                        <button type="button" class="btn btn-secondary btn-sm online-swap-sig-btn" id="btn-clear-swap-sig-a" style="font-size: 11.5px; padding: 3px 10px;">ล้างลายเซ็น</button>
                       </div>
                     </div>
                     <div style="border: 1.5px dashed #CBD5E1; border-radius: 8px; background: #FAF9FC; overflow: hidden; touch-action: none;">
@@ -7962,12 +7987,12 @@ export class AppView {
                   </div>
                 </form>
 
-                <!-- รายการคำขอของฉัน / ที่รอฉันตอบรับ -->
-                <div style="border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                <!-- รายการคำขอของฉัน / ที่รอฉันตอบรับ (อิงสไตล์กระชับเดียวกับหน้าหลัก) -->
+                <div style="border-top: 1px solid var(--border-subtle); padding-top: 10px;">
                   <div style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">รายการคำขอเปลี่ยนตัว (${reqs.length})</div>
                   ${reqs.length === 0
                     ? `<div style="font-size: 12.5px; color: var(--text-muted);">ยังไม่มีคำขอเปลี่ยนตัว</div>`
-                    : `<div style="display: flex; flex-direction: column; gap: 8px;">
+                    : `<div style="display: flex; flex-direction: column; gap: 7px;">
                         ${reqs.map(rq => {
                           const s = sessionMap.get(rq.session_id);
                           const reqP = proctorMap.get(String(rq.requester_id));
@@ -7976,25 +8001,42 @@ export class AppView {
                           const isMeTarget = String(rq.target_id) === String(myId);
                           const isMutual = rq.swap_mode === 'swap' && rq.target_session_id;
                           const ts = isMutual ? sessionMap.get(rq.target_session_id) : null;
+                          const modalStatusColors = {
+                            PENDING_REQUESTER_CONFIRM: { bg: '#FEF3C7', color: '#92400E', border: '#FDE68A' },
+                            PENDING_TARGET: { bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
+                            PENDING_APPROVAL: { bg: '#F5F3FF', color: '#5B21B6', border: '#DDD6FE' },
+                            APPROVED: { bg: '#ECFDF5', color: '#065F46', border: '#A7F3D0' },
+                            REJECTED_BY_TARGET: { bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' },
+                            DECLINED_BY_APPROVER: { bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' },
+                            CANCELLED: { bg: '#F1F5F9', color: '#475569', border: '#CBD5E1' },
+                            INVALIDATED: { bg: '#FEF2F2', color: '#B91C1C', border: '#FECACA' }
+                          };
+                          const stC = modalStatusColors[rq.status] || { bg: '#F1F5F9', color: '#334155', border: '#CBD5E1' };
                           return `
-                            <div style="padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface-elevated, #F8FAFC); font-size: 12.5px; display: flex; flex-direction: column; gap: 6px;">
-                              <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <strong>${isMutual
-                                  ? `⇄ แลกเวร: ${this.escapeHtml(s?.id || rq.session_id)} ↔ ${this.escapeHtml(ts?.id || rq.target_session_id)} • ${reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id} ↔ ${tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id}`
-                                  : `→ คุมแทน: ${this.escapeHtml(s?.name || rq.session_id)} • ${reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id} → ${tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id}`}</strong>
-                                <span class="badge badge-normal">${this.escapeHtml(statusLabelMap[rq.status] || rq.status)}</span>
+                            <div class="compact-swap-req-card">
+                              <div class="compact-swap-req-top">
+                                <div class="compact-swap-req-title">
+                                  ${isMutual
+                                    ? `แลกเวร ${this.escapeHtml(s?.id || rq.session_id)} ↔ ${this.escapeHtml(ts?.id || rq.target_session_id)} • ${reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id} ↔ ${tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id}`
+                                    : `เปลี่ยนตัว ${this.escapeHtml(s?.id || rq.session_id)} • ${reqP ? appState.formatProctorDisplayName(reqP) : rq.requester_id} → ${tgtP ? appState.formatProctorDisplayName(tgtP) : rq.target_id}`}
+                                </div>
+                                <span class="compact-swap-req-badge" style="background: ${stC.bg}; color: ${stC.color}; border: 1px solid ${stC.border};">
+                                  ${this.escapeHtml(statusLabelMap[rq.status] || rq.status)}
+                                </span>
                               </div>
-                              ${rq.reason ? `<div style="color: var(--text-muted);">เหตุผล: ${this.escapeHtml(rq.reason)}</div>` : ''}
-                              <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-                                <a href="/swap-doc?id=${this.escapeHtml(rq.id)}&role=${isMeTarget && rq.status === 'PENDING_TARGET' ? 'b' : (isMeRequester && rq.status === 'PENDING_REQUESTER_CONFIRM' ? 'a' : 'view')}&token=${this.escapeHtml(isMeTarget && rq.status === 'PENDING_TARGET' ? (rq.sign_token_b || '') : (isMeRequester && rq.status === 'PENDING_REQUESTER_CONFIRM' ? (rq.sign_token_a || '') : (rq.view_token_approver || '')))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-                                  ${isMeTarget && rq.status === 'PENDING_TARGET' ? 'อ่านเอกสาร & เซ็นยินยอม' : 'ดูบันทึกข้อความ'}
-                                </a>
-                                ${isMeRequester && rq.status === 'PENDING_REQUESTER_CONFIRM' ? `<button type="button" class="btn btn-primary btn-sm" data-swap-action="req_ok" data-swap-id="${this.escapeHtml(rq.id)}">ยืนยันส่งคำขอ</button>` : ''}
-                                ${isMeTarget && rq.status === 'PENDING_TARGET' ? `
-                                  <button type="button" class="btn btn-primary btn-sm" data-swap-action="tgt_accept" data-swap-id="${this.escapeHtml(rq.id)}">ยอมรับ</button>
-                                  <button type="button" class="btn btn-secondary btn-sm" data-swap-action="tgt_reject" data-swap-id="${this.escapeHtml(rq.id)}">ปฏิเสธ</button>
-                                ` : ''}
-                                ${isMeRequester && ['PENDING_REQUESTER_CONFIRM', 'PENDING_TARGET', 'PENDING_APPROVAL'].includes(rq.status) ? `<button type="button" class="btn btn-secondary btn-sm" data-swap-action="req_cancel" data-swap-id="${this.escapeHtml(rq.id)}">ยกเลิกคำขอ</button>` : ''}
+                              <div class="compact-swap-req-bottom">
+                                <div class="compact-swap-req-reason">${rq.reason ? `เหตุผล: ${this.escapeHtml(rq.reason)}` : ''}</div>
+                                <div class="compact-swap-req-actions">
+                                  <a href="/swap-doc?id=${this.escapeHtml(rq.id)}&role=${isMeTarget && rq.status === 'PENDING_TARGET' ? 'b' : (isMeRequester && rq.status === 'PENDING_REQUESTER_CONFIRM' ? 'a' : 'view')}&token=${this.escapeHtml(isMeTarget && rq.status === 'PENDING_TARGET' ? (rq.sign_token_b || '') : (isMeRequester && rq.status === 'PENDING_REQUESTER_CONFIRM' ? (rq.sign_token_a || '') : (rq.view_token_approver || '')))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm compact-swap-action-btn">
+                                    ${icon('file-text', 12)} ${isMeTarget && rq.status === 'PENDING_TARGET' ? 'อ่าน & เซ็นยินยอม' : 'ดูบันทึกข้อความ'}
+                                  </a>
+                                  ${isMeRequester && rq.status === 'PENDING_REQUESTER_CONFIRM' ? `<button type="button" class="btn btn-primary btn-sm compact-swap-action-btn" data-swap-action="req_ok" data-swap-id="${this.escapeHtml(rq.id)}">ยืนยันส่ง</button>` : ''}
+                                  ${isMeTarget && rq.status === 'PENDING_TARGET' ? `
+                                    <button type="button" class="btn btn-primary btn-sm compact-swap-action-btn" data-swap-action="tgt_accept" data-swap-id="${this.escapeHtml(rq.id)}">ยอมรับ</button>
+                                    <button type="button" class="btn btn-secondary btn-sm compact-swap-action-btn" data-swap-action="tgt_reject" data-swap-id="${this.escapeHtml(rq.id)}">ปฏิเสธ</button>
+                                  ` : ''}
+                                  ${isMeRequester && ['PENDING_REQUESTER_CONFIRM', 'PENDING_TARGET', 'PENDING_APPROVAL'].includes(rq.status) ? `<button type="button" class="btn btn-secondary btn-sm compact-swap-action-btn" data-swap-action="req_cancel" data-swap-id="${this.escapeHtml(rq.id)}">ยกเลิก</button>` : ''}
+                                </div>
                               </div>
                             </div>
                           `;
@@ -9240,25 +9282,27 @@ export class AppView {
 
                   <div class="form-group" style="margin: 0;">
                     <label class="form-label" style="font-weight: 700; font-size: 13px;">หน่วยงานหลัก (คณะ / สำนัก) <span style="color: var(--danger-500, #dc2626);">*</span></label>
-                    <select class="form-select" name="unit" required>
-                      <option value="">-- เลือกหน่วยงานหลัก --</option>
-                      ${unitOptions.map(u => `
-                        <option value="${this.escapeHtml(u)}" ${currentUnit === u ? 'selected' : ''}>${this.escapeHtml(u)}</option>
-                      `).join('')}
-                      ${(currentUnit && !unitOptions.includes(currentUnit)) ? `<option value="${this.escapeHtml(currentUnit)}" selected>${this.escapeHtml(currentUnit)}</option>` : ''}
-                    </select>
+                    <div style="position: relative;" id="wrap-my-profile-unit-autocomplete">
+                      <input type="text" class="form-input" name="unit" id="input-my-profile-unit" autocomplete="off" value="${this.escapeHtml(currentUnit)}" placeholder="พิมพ์หรือเลือกคณะ / สำนัก..." required style="width: 100%;">
+                      <div id="my-profile-unit-suggestions" class="searchable-dropdown-list" style="display: none;">
+                        ${unitOptions.map(u => `
+                          <button type="button" class="searchable-dropdown-option my-profile-unit-option" data-value="${this.escapeHtml(u)}" data-search="${this.escapeHtml(u.toLowerCase())}">${this.escapeHtml(u)}</button>
+                        `).join('')}
+                        <div id="my-profile-unit-empty" class="searchable-dropdown-empty" style="display: none;">ไม่พบในรายการ (สามารถพิมพ์ระบุเองได้)</div>
+                      </div>
+                    </div>
                   </div>
                   <div class="form-group" style="margin: 0;">
                     <label class="form-label" style="font-weight: 700; font-size: 13px;">หน่วยงานย่อย (สาขาวิชา / งาน)</label>
-                    <select class="form-select" name="subUnitSelect" id="select-my-profile-subunit">
-                      <option value="">-- ไม่ระบุ / เลือกหน่วยงานย่อย --</option>
-                      ${subUnitOptions.map(su => `
-                        <option value="${this.escapeHtml(su)}" ${currentSubUnit === su ? 'selected' : ''}>${this.escapeHtml(su)}</option>
-                      `).join('')}
-                      ${(currentSubUnit && !subUnitOptions.includes(currentSubUnit)) ? `<option value="${this.escapeHtml(currentSubUnit)}" selected>${this.escapeHtml(currentSubUnit)}</option>` : ''}
-                      <option value="__CUSTOM__">+ พิมพ์ระบุหน่วยงานย่อยเอง...</option>
-                    </select>
-                    <input type="text" class="form-input" id="input-my-custom-subunit" name="subUnitCustom" placeholder="พิมพ์ชื่อสาขาวิชา / หน่วยงานย่อย" style="display: none; margin-top: 6px;">
+                    <div style="position: relative;" id="wrap-my-profile-subunit-autocomplete">
+                      <input type="text" class="form-input" name="subUnitSelect" id="input-my-profile-subunit" autocomplete="off" value="${this.escapeHtml(currentSubUnit)}" placeholder="พิมพ์หรือเลือกสาขาวิชา / งาน..." style="width: 100%;">
+                      <div id="my-profile-subunit-suggestions" class="searchable-dropdown-list" style="display: none;">
+                        ${subUnitOptions.map(su => `
+                          <button type="button" class="searchable-dropdown-option my-profile-subunit-option" data-value="${this.escapeHtml(su)}" data-search="${this.escapeHtml(su.toLowerCase())}">${this.escapeHtml(su)}</button>
+                        `).join('')}
+                        <div id="my-profile-subunit-empty" class="searchable-dropdown-empty" style="display: none;">ไม่พบในรายการ (สามารถพิมพ์ระบุเองได้)</div>
+                      </div>
+                    </div>
                   </div>
 
                   <div class="form-group" style="margin: 0;">
@@ -16518,15 +16562,47 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
     // Submit edit my profile (ซิงค์เข้าทะเบียนข้อมูลบุคลากรหน้า Admin โดยตรง)
     const editMyProfileForm = this.root.querySelector('#form-edit-my-profile');
     if (editMyProfileForm) {
-      const subSelect = editMyProfileForm.querySelector('#select-my-profile-subunit');
-      const customSubInput = editMyProfileForm.querySelector('#input-my-custom-subunit');
-      if (subSelect && customSubInput) {
-        subSelect.addEventListener('change', () => {
-          const isCustom = subSelect.value === '__CUSTOM__';
-          customSubInput.style.display = isCustom ? 'block' : 'none';
-          if (isCustom) customSubInput.focus();
+      const setupProfileAutocomplete = (wrapSel, inputSel, listSel, optSel, emptySel) => {
+        const wrap = editMyProfileForm.querySelector(wrapSel);
+        const input = editMyProfileForm.querySelector(inputSel);
+        const list = editMyProfileForm.querySelector(listSel);
+        const emptyEl = editMyProfileForm.querySelector(emptySel);
+        if (!wrap || !input || !list) return;
+        const opts = Array.from(list.querySelectorAll(optSel));
+
+        const filterList = (showAll = false) => {
+          const q = showAll ? '' : String(input.value || '').trim().toLowerCase();
+          let shown = 0;
+          opts.forEach(btn => {
+            const text = btn.getAttribute('data-search') || '';
+            const ok = !q || text.includes(q);
+            btn.style.display = ok ? 'block' : 'none';
+            if (ok) shown++;
+          });
+          if (emptyEl) emptyEl.style.display = shown === 0 ? 'block' : 'none';
+          list.style.display = 'block';
+        };
+
+        input.addEventListener('focus', () => filterList(true));
+        input.addEventListener('click', () => filterList(true));
+        input.addEventListener('input', () => filterList(false));
+
+        opts.forEach(btn => {
+          btn.addEventListener('click', () => {
+            input.value = btn.getAttribute('data-value') || '';
+            list.style.display = 'none';
+          });
         });
-      }
+
+        document.addEventListener('click', (ev) => {
+          if (!wrap.contains(ev.target)) {
+            list.style.display = 'none';
+          }
+        });
+      };
+
+      setupProfileAutocomplete('#wrap-my-profile-unit-autocomplete', '#input-my-profile-unit', '#my-profile-unit-suggestions', '.my-profile-unit-option', '#my-profile-unit-empty');
+      setupProfileAutocomplete('#wrap-my-profile-subunit-autocomplete', '#input-my-profile-subunit', '#my-profile-subunit-suggestions', '.my-profile-subunit-option', '#my-profile-subunit-empty');
 
       const modalThemeBtn = editMyProfileForm.querySelector('#btn-modal-toggle-theme');
       if (modalThemeBtn) {
