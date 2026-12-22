@@ -24796,7 +24796,7 @@ class AppView {
             <div style="padding: 16px 20px; background: ${headerBg}; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
               <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="width: 34px; height: 34px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  ${isErr ? icon('close', 16) : (isWarn ? icon('info', 16) : icon('check', 16))}
+                  ${isErr ? icon('close', 16) : (isWarn ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="6" x2="12" y2="14"></line><circle cx="12" cy="18.5" r="1.2" fill="currentColor" stroke="none"></circle></svg>' : icon('check', 16))}
                 </div>
                 <div>
                   <div style="font-size: 15.5px; font-weight: 800; color: var(--text-main);">${this.escapeHtml(d.title || 'แจ้งผลการดำเนินการ')}</div>
@@ -34215,8 +34215,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         <div class="modal-content" style="max-width: 470px; padding: 0; overflow: hidden;">
           <div style="padding: 15px 20px; background: ${headerBg}; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 32px; height: 32px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                ${isErr ? icon('close', 15) : (isWarn ? icon('info', 15) : icon('check', 15))}
+              <div style="width: 34px; height: 34px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                ${isErr ? icon('close', 16) : (isWarn ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="6" x2="12" y2="14"></line><circle cx="12" cy="18.5" r="1.2" fill="currentColor" stroke="none"></circle></svg>' : icon('check', 16))}
               </div>
               <div>
                 <div style="font-size: 15px; font-weight: 800; color: var(--text-main);">${this.escapeHtml(title)}</div>
@@ -34266,8 +34266,8 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         <div class="modal-content" style="max-width: 480px; padding: 0; overflow: hidden;">
           <div style="padding: 15px 20px; background: ${headerBg}; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 32px; height: 32px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                ${icon('info', 15)}
+              <div style="width: 34px; height: 34px; border-radius: 50%; background: ${accentColor}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="6" x2="12" y2="14"></line><circle cx="12" cy="18.5" r="1.2" fill="currentColor" stroke="none"></circle></svg>
               </div>
               <div>
                 <div style="font-size: 15px; font-weight: 800; color: var(--text-main);">${this.escapeHtml(title)}</div>
