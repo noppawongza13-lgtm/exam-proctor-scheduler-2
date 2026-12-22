@@ -13465,10 +13465,41 @@ body.modal-open {
 
   .seating-blocks-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: var(--block-grid-cols, repeat(2, minmax(0, 1fr))) !important;
     gap: 8px !important;
     width: 100% !important;
     margin-top: 4px !important;
+    align-items: start !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] {
+    gap: 4px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-card {
+    padding: 6px 3px !important;
+    border-radius: 8px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-title {
+    font-size: 9.5px !important;
+    margin-bottom: 4px !important;
+    letter-spacing: -0.2px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-cols {
+    gap: 3px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-col {
+    gap: 4px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 30px !important;
+    font-size: 11px !important;
+    padding: 0 1px !important;
+    letter-spacing: -0.3px !important;
   }
 
   .seating-block-card {
@@ -13651,6 +13682,11 @@ body.modal-open {
   .seating-blocks-grid .seat-cell {
     height: 34px !important;
     font-size: 12px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 28px !important;
+    font-size: 10px !important;
   }
 
   .m-card-schedule {

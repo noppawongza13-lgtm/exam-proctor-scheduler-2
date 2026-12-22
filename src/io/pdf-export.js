@@ -764,9 +764,10 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
       </div>
     `;
   } else if (room.blocks) {
-    // คอลัมน์บล็อก (ห้อง 1, 2, 3, 4, 6, 8, 9)
+    // คอลัมน์บล็อก (ห้อง 1, 2, 3, 4, 8, 9, 10)
+    const blockGridCols = room.blocks.map(b => `minmax(0, ${(b.columns || []).length || 1}fr)`).join(' ');
     desksHtml = `
-      <div class="seating-blocks-grid" style="display: flex; justify-content: center; gap: 44px; width: 100%; margin-top: 10px; flex-wrap: wrap;">
+      <div class="seating-blocks-grid" data-block-count="${room.blocks.length}" style="--block-grid-cols: ${blockGridCols}; display: flex; justify-content: center; gap: 44px; width: 100%; margin-top: 10px; flex-wrap: wrap;">
         ${room.blocks.map(block => `
           <div class="seating-block-card" style="display: flex; flex-direction: column; align-items: center; border: 1.5px dashed #CBD5E1; padding: 16px 24px; border-radius: 12px; background: #F8FAFC; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
             <div class="seating-block-title" style="font-size: 13px; color: #475569; margin-bottom: 10px; font-weight: 700;">${block.name}</div>
