@@ -89,6 +89,14 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
 
   const docDate = formatThaiDateLong(reqRow.created_at || new Date().toISOString());
   const orderNumber = toThaiDigits(state?.settings?.project?.orderNumber || '๕๒๐/๒๕๖๙');
+  const approverP = reqRow.approver_id ? proctorMap.get(String(reqRow.approver_id)) : null;
+  const approverName = approverP
+    ? formatProctorFull(approverP, reqRow.approver_id)
+    : (state?.settings?.approver?.primaryName || 'อาจารย์ ดร.ณัฐพล แสนคำ');
+  const approverTitle = state?.settings?.approver?.primaryTitle || 'ผู้อำนวยการสำนักวิทยบริการและเทคโนโลยีสารสนเทศ';
+  const isApproved = reqRow.status === 'APPROVED';
+  const isDeclined = reqRow.status === 'DECLINED_BY_APPROVER';
+  const approvalTimeText = formatThaiDateTime(reqRow.updated_at || reqRow.created_at);
 
   const canSignA = role === 'a' && reqRow.status === 'PENDING_REQUESTER_CONFIRM' && !reqRow.signature_a;
   const canSignB = role === 'b' && reqRow.status === 'PENDING_TARGET' && !reqRow.signature_b;
@@ -278,10 +286,11 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
       .memo-title { font-size: 28px; padding-top: 14px; }
       .meta-block { font-size: 16px; line-height: 1.9; margin-bottom: 10px; }
       .indent { margin: 0 0 12px; }
-      .sig-grid { margin-top: 30px; font-size: 16px; line-height: 1.8; break-inside: avoid; }
-      .sig-box-preview { min-height: 58px; }
-      .sig-box-preview img { max-height: 56px; }
+      .sig-grid { margin-top: 22px; font-size: 15.5px; line-height: 1.75; break-inside: avoid; }
+      .sig-box-preview { min-height: 52px; }
+      .sig-box-preview img { max-height: 50px; }
       .sig-pending-tag { display: none !important; }
+      .approval-stamp-box { margin-top: 14px !important; padding: 8px 14px !important; font-size: 13.5px !important; line-height: 1.5 !important; break-inside: avoid; }
     }
   </style>
 </head>
@@ -369,6 +378,21 @@ export function renderSwapDocSignaturePage({ reqRow, state, role, token }) {
           ${reqRow.signature_a_at ? `<div style="font-size: 11.5px; color: #475569;">ลงนามเมื่อ ${esc(formatThaiDateTime(reqRow.signature_a_at))}</div>` : ''}
         </div>
       </div>
+
+      ${(isApproved || isDeclined) ? `
+        <div class="approval-stamp-box" style="margin-top: 22px; padding: 10px 16px; border: 1px solid #111111; background: #F8FAFC; font-size: 14.5px; line-height: 1.6; color: #000000;">
+          <div style="font-weight: 700;">
+            ผลการพิจารณาของผู้อนุมัติ:
+            <span style="margin-left: 6px; color: ${isApproved ? '#065F46' : '#B91C1C'};">
+              ${isApproved ? '[ / ] อนุมัติ' : '[ X ] ไม่อนุมัติ'}
+            </span>
+          </div>
+          <div style="margin-top: 2px;">
+            ยืนยันทางอิเล็กทรอนิกส์โดย: ${esc(approverName)} (${esc(approverTitle)})
+          </div>
+          ${approvalTimeText ? `<div style="font-size: 12.5px; color: #334155;">วันที่พิจารณา: ${esc(approvalTimeText)}</div>` : ''}
+        </div>
+      ` : ''}
     </div>
 
     <div id="sign-msg" class="msg-box"></div>
