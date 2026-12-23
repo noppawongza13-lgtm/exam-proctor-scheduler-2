@@ -1316,6 +1316,18 @@ textarea.form-input {
   }
 }
 
+@media (max-width: 640px) {
+  .arch-editor-paper-sheet {
+    padding: 10px 8px 12px 8px;
+  }
+  .arch-viewer-paper-box .arch-freeform-stage {
+    zoom: 0.65;
+  }
+  .arch-more-dropdown {
+    max-width: calc(100vw - 32px);
+  }
+}
+
 .arch-freeform-stage {
   position: relative;
   flex-shrink: 0;

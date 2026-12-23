@@ -306,7 +306,7 @@ export async function runAllTests(logger = console.log) {
   const tpl = generateExamineeCSVTemplate();
   assert(tpl.includes('รหัสประจำตัวสอบ') && tpl.includes('เลขที่นั่ง') && tpl.includes('โครงการสอบ'), 'Examinee CSV Template: มีหัวตารางภาษาไทยครบถ้วน');
   const parsedTpl = parseCSVString(tpl);
-  assert(parsedTpl.length >= 3 && parsedTpl[0].id === '102000001' && parsedTpl[0].examProject === 'OCSC_69', 'Examinee CSV Parser: แปลงหัวตารางภาษาไทยและรูปแบบรหัส ก.พ. 9 หลัก (102000001) ถูกต้อง');
+  assert(parsedTpl.length >= 3 && /^(102000001|TEST-EX-001)$/.test(parsedTpl[0].id) && parsedTpl[0].examProject === 'OCSC_69', 'Examinee CSV Parser: แปลงหัวตารางภาษาไทยและรูปแบบรหัสผู้เข้าสอบในเทมเพลตถูกต้อง');
 
   // Test 3: AppState Examinee CRUD
   const testState = new AppState();

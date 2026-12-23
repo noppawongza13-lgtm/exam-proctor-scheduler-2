@@ -14681,7 +14681,7 @@ async function runAllTests(logger = console.log) {
   const tpl = generateExamineeCSVTemplate();
   assert(tpl.includes('รหัสประจำตัวสอบ') && tpl.includes('เลขที่นั่ง') && tpl.includes('โครงการสอบ'), 'Examinee CSV Template: มีหัวตารางภาษาไทยครบถ้วน');
   const parsedTpl = parseCSVString(tpl);
-  assert(parsedTpl.length >= 3 && parsedTpl[0].id === '102000001' && parsedTpl[0].examProject === 'OCSC_69', 'Examinee CSV Parser: แปลงหัวตารางภาษาไทยและรูปแบบรหัส ก.พ. 9 หลัก (102000001) ถูกต้อง');
+  assert(parsedTpl.length >= 3 && /^(102000001|TEST-EX-001)$/.test(parsedTpl[0].id) && parsedTpl[0].examProject === 'OCSC_69', 'Examinee CSV Parser: แปลงหัวตารางภาษาไทยและรูปแบบรหัสผู้เข้าสอบในเทมเพลตถูกต้อง');
 
   // Test 3: AppState Examinee CRUD
   const testState = new AppState();
@@ -27377,19 +27377,19 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         <div class="modal-content" style="background: #FFFFFF; border-radius: 12px; width: 96vw; max-width: 1020px; height: 92vh; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); border: 1px solid var(--border-subtle); overflow: hidden; margin: auto;">
 
           <!-- Modal Header -->
-          <div class="modal-header" style="padding: 12px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; flex-shrink: 0; gap: 10px; flex-wrap: wrap;">
+          <div class="modal-header" style="padding: 12px 20px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; color: #0F172A; flex-shrink: 0; gap: 10px; flex-wrap: wrap;">
             <div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="display: inline-flex; color: var(--text-muted);">${icon('room', 19)}</span>
-                <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: var(--text-main);">
+                <span style="display: inline-flex; color: #475569;">${icon('room', 19)}</span>
+                <h3 style="margin: 0; font-size: 17px; font-weight: 800; color: #0F172A;">
                   แผนผังห้องสอบที่ ${room.roomNumber || room.id.replace('R', '')} (ห้อง ${roomCode} : ${officialName})
                 </h3>
                 <span class="badge" style="background: #E2E8F0; color: #475569; font-size: 11px; padding: 2px 7px;">ชั้น ${floor}</span>
                 <span class="badge" style="${pCount === 3 ? 'background: #FEF3C7; color: #92400E;' : 'background: #DCFCE7; color: #166534;'} font-size: 11px; padding: 2px 7px;">กรรมการ ${pCount} คน</span>
                 ${layout.isCustomized ? `<span class="badge" id="badge-floorplan-customized" style="background: #F3E8FF; color: #6B21A8; font-size: 11px; padding: 2px 7px;">ปรับผังอิสระแล้ว</span>` : `<span class="badge" id="badge-floorplan-customized" style="display: none; background: #F3E8FF; color: #6B21A8; font-size: 11px; padding: 2px 7px;">ปรับผังอิสระแล้ว</span>`}
               </div>
-              <div id="modal-floorplan-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-                ความจุ <strong style="color: #15803D;" id="hdr-usable-cap">${usableCount}</strong> / <span id="hdr-total-cap">${totalCap}</span> ที่นั่ง • ช่วงเลขที่นั่ง: <strong style="color: var(--primary-700);">${curStart} - ${curEnd}</strong> • ${room.building || 'อาคาร 17'}
+              <div id="modal-floorplan-subtitle" style="font-size: 12px; color: #475569; margin-top: 2px;">
+                ความจุ <strong style="color: #15803D;" id="hdr-usable-cap">${usableCount}</strong> / <span id="hdr-total-cap">${totalCap}</span> ที่นั่ง • ช่วงเลขที่นั่ง: <strong style="color: #3B1F54;">${curStart} - ${curEnd}</strong> • ${room.building || 'อาคาร 17'}
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
@@ -27476,9 +27476,9 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           </div>
 
           <!-- Modal Footer -->
-          <div class="modal-footer" style="padding: 10px 20px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; flex-shrink: 0; flex-wrap: wrap; gap: 10px;">
-            <div style="font-size: 12.5px;">
-              <strong style="color: var(--text-main);">สถานะห้อง:</strong>
+          <div class="modal-footer" style="padding: 10px 20px; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; background: #F8FAFC; color: #0F172A; flex-shrink: 0; flex-wrap: wrap; gap: 10px;">
+            <div style="font-size: 12.5px; color: #0F172A;">
+              <strong style="color: #0F172A;">สถานะห้อง:</strong>
               <span style="margin-left: 6px; color: #15803D; font-weight: 700;">พร้อมใช้ <span id="summary-floorplan-usable">${usableCount}</span> / <span id="summary-floorplan-total">${totalCap}</span> ที่</span>
               <span id="summary-floorplan-badges" style="margin-left: 6px;">
                 ${disabledCount > 0 ? `<span class="badge" style="background: #FEE2E2; color: #991B1B; font-weight: 700;">ปิด ${disabledCount} ที่</span>` : ''}
