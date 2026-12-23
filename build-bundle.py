@@ -31,6 +31,17 @@ files = [
     "src/ui/visitor-portal.js",
     "src/features/pull-staff-modal.js",
     "src/features/login-modal.js",
+    "src/ui/views/profile-views.js",
+    "src/ui/views/dashboard-views.js",
+    "src/ui/views/scheduler-views.js",
+    "src/ui/views/proctors-views.js",
+    "src/ui/views/rooms-views.js",
+    "src/ui/views/master-data-views.js",
+    "src/ui/views/tools-and-settings-views.js",
+    "src/ui/views/modals-render.js",
+    "src/ui/views/events-core-rooms.js",
+    "src/ui/views/events-scheduler-proctors.js",
+    "src/ui/views/events-modals-profile.js",
     "src/ui/app-view.js",
     "src/main.js"
 ]
