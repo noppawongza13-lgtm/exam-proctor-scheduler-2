@@ -12291,11 +12291,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       });
     });
 
-    // Close floating contextmenu on outside click
-    document.addEventListener('click', () => {
-      const oldMenu = document.getElementById('seat-context-menu');
-      if (oldMenu) oldMenu.remove();
-    });
+    // Close floating contextmenu on outside click (bind once to prevent listener leaks across renders)
+    if (!this._seatCtxDismissBound) {
+      this._seatCtxDismissBound = true;
+      document.addEventListener('click', () => {
+        const oldMenu = document.getElementById('seat-context-menu');
+        if (oldMenu) oldMenu.remove();
+      });
+    }
 
     // Save Floorplan Changes
     const btnSaveFloorplan = this.root.querySelector('#btn-save-floorplan-custom');
@@ -16700,11 +16703,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           });
         });
 
-        document.addEventListener('click', (ev) => {
+        const onDocOutsideClick = (ev) => {
+          if (!wrap.isConnected) {
+            document.removeEventListener('click', onDocOutsideClick);
+            return;
+          }
           if (!wrap.contains(ev.target)) {
             list.style.display = 'none';
           }
-        });
+        };
+        document.addEventListener('click', onDocOutsideClick);
       };
 
       setupProfileAutocomplete('#wrap-my-profile-unit-autocomplete', '#input-my-profile-unit', '#my-profile-unit-suggestions', '.my-profile-unit-option', '#my-profile-unit-empty');
@@ -17068,12 +17076,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         });
       });
 
-      document.addEventListener('click', (e) => {
-        if (!previewWrap.isConnected) return;
+      const onPreviewOutsideClick = (e) => {
+        if (!previewWrap.isConnected) {
+          document.removeEventListener('click', onPreviewOutsideClick);
+          return;
+        }
         if (!previewWrap.contains(e.target)) {
           previewListEl.style.display = 'none';
         }
-      });
+      };
+      document.addEventListener('click', onPreviewOutsideClick);
     }
 
     // การ์ดสถิติ 4 กล่องในหน้าจัดการห้องสอบ (คลิกดูรายละเอียดแต่ละกล่องได้)

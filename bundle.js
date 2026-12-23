@@ -5491,7 +5491,7 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
     .seat-cell {
       min-width: 56px !important;
       height: 36px !important;
-      border: 1.5px solid #1e293b;
+      border: 1px solid #1e293b;
       background: #ffffff;
       display: flex;
       align-items: center;
@@ -5499,7 +5499,27 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       font-size: 11.5pt !important;
       font-weight: 700;
       color: #0f172a;
-      border-radius: 4px !important;
+      border-radius: 0 !important;
+    }
+    .pdf-col-cells .pdf-table-seat + .pdf-table-seat {
+      margin-top: -1px;
+    }
+    .pdf-table-block .pdf-table-col + .pdf-table-col .pdf-table-seat {
+      margin-left: -1px;
+    }
+    .pdf-row-group .pdf-table-seat + .pdf-table-seat {
+      margin-left: -1px;
+    }
+    .pdf-blocks-grid.is-bottom-aligned {
+      align-items: flex-end !important;
+    }
+    .projector-screen-badge,
+    .door-badge,
+    .pdf-side-door-tag,
+    .seat-cell-disabled,
+    .seat-cell-accessible {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
     .seat-cell.seat-cell-compact {
       min-width: 34px !important;
@@ -29069,11 +29089,14 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
       });
     });
 
-    // Close floating contextmenu on outside click
-    document.addEventListener('click', () => {
-      const oldMenu = document.getElementById('seat-context-menu');
-      if (oldMenu) oldMenu.remove();
-    });
+    // Close floating contextmenu on outside click (bind once to prevent listener leaks across renders)
+    if (!this._seatCtxDismissBound) {
+      this._seatCtxDismissBound = true;
+      document.addEventListener('click', () => {
+        const oldMenu = document.getElementById('seat-context-menu');
+        if (oldMenu) oldMenu.remove();
+      });
+    }
 
     // Save Floorplan Changes
     const btnSaveFloorplan = this.root.querySelector('#btn-save-floorplan-custom');
@@ -33478,11 +33501,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
           });
         });
 
-        document.addEventListener('click', (ev) => {
+        const onDocOutsideClick = (ev) => {
+          if (!wrap.isConnected) {
+            document.removeEventListener('click', onDocOutsideClick);
+            return;
+          }
           if (!wrap.contains(ev.target)) {
             list.style.display = 'none';
           }
-        });
+        };
+        document.addEventListener('click', onDocOutsideClick);
       };
 
       setupProfileAutocomplete('#wrap-my-profile-unit-autocomplete', '#input-my-profile-unit', '#my-profile-unit-suggestions', '.my-profile-unit-option', '#my-profile-unit-empty');
@@ -33846,12 +33874,16 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
         });
       });
 
-      document.addEventListener('click', (e) => {
-        if (!previewWrap.isConnected) return;
+      const onPreviewOutsideClick = (e) => {
+        if (!previewWrap.isConnected) {
+          document.removeEventListener('click', onPreviewOutsideClick);
+          return;
+        }
         if (!previewWrap.contains(e.target)) {
           previewListEl.style.display = 'none';
         }
-      });
+      };
+      document.addEventListener('click', onPreviewOutsideClick);
     }
 
     // การ์ดสถิติ 4 กล่องในหน้าจัดการห้องสอบ (คลิกดูรายละเอียดแต่ละกล่องได้)

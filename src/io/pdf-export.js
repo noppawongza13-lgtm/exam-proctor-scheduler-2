@@ -1117,7 +1117,7 @@ export function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings
     .seat-cell {
       min-width: 56px !important;
       height: 36px !important;
-      border: 1.5px solid #1e293b;
+      border: 1px solid #1e293b;
       background: #ffffff;
       display: flex;
       align-items: center;
@@ -1125,7 +1125,27 @@ export function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings
       font-size: 11.5pt !important;
       font-weight: 700;
       color: #0f172a;
-      border-radius: 4px !important;
+      border-radius: 0 !important;
+    }
+    .pdf-col-cells .pdf-table-seat + .pdf-table-seat {
+      margin-top: -1px;
+    }
+    .pdf-table-block .pdf-table-col + .pdf-table-col .pdf-table-seat {
+      margin-left: -1px;
+    }
+    .pdf-row-group .pdf-table-seat + .pdf-table-seat {
+      margin-left: -1px;
+    }
+    .pdf-blocks-grid.is-bottom-aligned {
+      align-items: flex-end !important;
+    }
+    .projector-screen-badge,
+    .door-badge,
+    .pdf-side-door-tag,
+    .seat-cell-disabled,
+    .seat-cell-accessible {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
     .seat-cell.seat-cell-compact {
       min-width: 34px !important;
