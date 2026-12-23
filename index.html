@@ -36,26 +36,26 @@
     }
     .etms-splash-emblem {
       position: relative;
-      width: 92px;
-      height: 92px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1.5px solid rgba(229, 168, 35, 0.48);
-      box-shadow: 0 18px 44px rgba(10, 3, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       animation: etmsSplashReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .etms-splash-emblem img {
-      width: 66px;
-      height: 66px;
+      width: 84px;
+      height: 84px;
       object-fit: contain;
       position: relative;
       z-index: 1;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.38));
     }
     .etms-splash-emblem::after {
       content: "";
@@ -129,8 +129,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
     @media (max-width: 480px) {
-      .etms-splash-emblem { width: 82px; height: 82px; border-radius: 20px; margin-bottom: 16px; }
-      .etms-splash-emblem img { width: 58px; height: 58px; }
+      .etms-splash-emblem { width: 76px; height: 76px; margin-bottom: 14px; }
+      .etms-splash-emblem img { width: 72px; height: 72px; }
       .etms-splash-title { font-size: 17.5px; }
       .etms-splash-bar-track { width: 170px; }
     }
