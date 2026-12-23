@@ -308,7 +308,7 @@ export function installToolsAndSettingsViews(AppViewClass) {
                 </div>
                 <span class="badge" style="background: #F3E8FF; color: #3B1F54; border: 1px solid #D8B4FE; font-weight: 700; white-space: nowrap;">3 เอกสาร</span>
               </div>
-              <div style="display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; flex: 1; justify-content: flex-start;">
                 ${renderDocRow({
                   title: 'คำสั่งแต่งตั้งคณะกรรมการกำกับการสอบ (ฉบับตราครุฑ)',
                   tag: 'ก่อนวันสอบ',
@@ -345,7 +345,7 @@ export function installToolsAndSettingsViews(AppViewClass) {
                 </div>
                 <span class="badge" style="background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; font-weight: 700; white-space: nowrap;">3 เอกสาร</span>
               </div>
-              <div style="display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; flex: 1; justify-content: flex-start;">
                 ${renderDocRow({
                   title: 'ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (โต๊ะที่ 1–10)',
                   tag: 'จุดลงทะเบียน',
@@ -400,20 +400,38 @@ export function installToolsAndSettingsViews(AppViewClass) {
                 </div>
                 <span class="badge" style="background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; font-weight: 700; white-space: nowrap;">2 เอกสาร</span>
               </div>
-              <div style="display: flex; flex-direction: column; flex: 1;">
+              <div style="display: flex; flex-direction: column; flex: 1; justify-content: flex-start;">
                 ${renderDocRow({
-                  title: 'ชุดป้ายติดบอร์ดหน้าห้องสอบ (Door Signs ทั้ง 10 ห้อง)',
+                  title: 'ชุดป้ายติดบอร์ดหน้าห้องสอบ (Door Signs & ป้ายระเบียบ ก.พ.)',
                   tag: 'หน้าห้องสอบ',
-                  desc: 'ป้ายติดประกาศหน้าห้องสอบครบทั้ง 10 ห้อง แสดงรหัสห้อง ช่วงเลขที่นั่ง รอบเวลา และข้อมูลประจำห้อง',
+                  desc: 'ป้ายหัวห้องตัวโตระบุเลขที่นั่งครบทั้ง 10 ห้อง พร้อมป้ายห้ามนำเข้าและสิ่งที่อนุญาตตามระเบียบ ก.พ.',
                   actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-door-signs" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ป้ายหน้าห้อง (10 ห้อง)</button>`
                 })}
-                ${renderDocRow({
-                  title: 'ผังที่นั่งสอบมาตรฐาน (Room Seating Plan A4)',
-                  tag: 'ผังคอมพิวเตอร์',
-                  desc: 'ผังจัดวางแถวโต๊ะคอมพิวเตอร์ ประตูทางเข้า-ออก จุดผู้คุมสอบ และตำแหน่งเครื่องที่ปิด/รองรับผู้พิการ',
-                  isLast: true,
-                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-seating-plan" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('layout', 14)} ดู/พิมพ์ผังห้องสอบ</button>`
-                })}
+                <div style="padding: 13px 18px; display: flex; flex-direction: column; gap: 9px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 14px;">
+                    <div style="flex: 1 1 200px; min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px;">
+                        <strong style="font-size: 13.5px; color: var(--text-main);">ผังที่นั่งสอบมาตรฐาน (Room Seating Plan A4)</strong>
+                        <span style="font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; white-space: nowrap;">ผังคอมพิวเตอร์</span>
+                      </div>
+                      <div style="font-size: 12px; color: var(--text-muted); line-height: 1.45;">
+                        แผนผังโต๊ะคอมพิวเตอร์ครบทั้ง 10 ห้อง พร้อมช่องทางเดิน ลูกศร ประตูจริง และตำแหน่งที่นั่งพิเศษ/ปิดที่นั่ง
+                      </div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btn-hub-print-seating-plan" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">
+                      ${icon('layout', 14)} พิมพ์ผังครบ 10 ห้อง
+                    </button>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--bg-surface-elevated); padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border-subtle);">
+                    <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap;">พิมพ์ผังเฉพาะห้อง:</span>
+                    <select class="form-input" id="hub-select-seating-plan-room" style="font-size: 12px; padding: 3px 8px; height: 28px; flex: 1; min-width: 150px;">
+                      ${appState.rooms.map(r => `<option value="${r.id}">${r.name} (${r.capacity} ที่นั่ง)</option>`).join('')}
+                    </select>
+                    <button class="btn btn-secondary btn-sm" id="btn-hub-print-seating-plan-room" style="font-size: 12px; padding: 4px 10px; white-space: nowrap; border-radius: 6px;">
+                      ${icon('print', 12)} พิมพ์ห้องนี้
+                    </button>
+                  </div>
+                </div>
               </div>
             </section>
           ` : ''}
@@ -431,7 +449,7 @@ export function installToolsAndSettingsViews(AppViewClass) {
                 </div>
                 <span class="badge" style="background: #CCFBF1; color: #115E59; border: 1px solid #5EEAD4; font-weight: 700; white-space: nowrap;">3 รูปแบบ</span>
               </div>
-              <div style="display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; flex: 1; justify-content: flex-start;">
                 ${renderDocRow({
                   title: 'ตารางคุมสอบรวมสมบูรณ์ (Excel .xlsx)',
                   tag: 'Excel หลายชีต',

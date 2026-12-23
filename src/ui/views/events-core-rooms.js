@@ -953,17 +953,42 @@ export function installEventsCoreRooms(AppViewClass) {
       });
     }
 
-    const onPrintDoorSignsHub = () => {
-      openPrintableDoorSignsAndSeatingPlan({
-        rooms: appState.rooms,
-        sessions: appState.sessions,
-        settings: appState.settings
-      });
-    };
     const hubPrintDoorSigns = this.root.querySelector('#btn-hub-print-door-signs');
-    if (hubPrintDoorSigns) hubPrintDoorSigns.addEventListener('click', onPrintDoorSignsHub);
+    if (hubPrintDoorSigns) {
+      hubPrintDoorSigns.addEventListener('click', () => {
+        openPrintableDoorSignsAndSeatingPlan({
+          rooms: appState.rooms,
+          sessions: appState.sessions,
+          settings: appState.settings,
+          mode: 'door-signs'
+        });
+      });
+    }
     const hubPrintSeatingPlan = this.root.querySelector('#btn-hub-print-seating-plan');
-    if (hubPrintSeatingPlan) hubPrintSeatingPlan.addEventListener('click', onPrintDoorSignsHub);
+    if (hubPrintSeatingPlan) {
+      hubPrintSeatingPlan.addEventListener('click', () => {
+        openPrintableDoorSignsAndSeatingPlan({
+          rooms: appState.rooms,
+          sessions: appState.sessions,
+          settings: appState.settings,
+          mode: 'seating-plans'
+        });
+      });
+    }
+    const hubPrintSeatingPlanRoom = this.root.querySelector('#btn-hub-print-seating-plan-room');
+    if (hubPrintSeatingPlanRoom) {
+      hubPrintSeatingPlanRoom.addEventListener('click', () => {
+        const sel = this.root.querySelector('#hub-select-seating-plan-room');
+        const rId = sel ? sel.value : null;
+        openPrintableDoorSignsAndSeatingPlan({
+          rooms: appState.rooms,
+          sessions: appState.sessions,
+          settings: appState.settings,
+          targetRoomId: rId,
+          mode: 'seating-plans'
+        });
+      });
+    }
 
     const hubPrintSeatSlipsAll = this.root.querySelector('#btn-hub-print-seat-slips-all');
     if (hubPrintSeatSlipsAll) {
