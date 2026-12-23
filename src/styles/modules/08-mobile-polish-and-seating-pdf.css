@@ -1,0 +1,1100 @@
+/* ==========================================================================
+   Teacher Portal Mobile-First Polish (All Mobile Sizes: 360px - 768px)
+   Strictly scoped to mobile viewports so Desktop (>768px) remains untouched.
+   ========================================================================== */
+body.modal-open {
+  overflow: hidden !important;
+}
+
+@media (max-width: 768px) {
+  /* 1. Toast at top on mobile so it never overlaps login footer or modal actions */
+  .toast-container {
+    top: 12px !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    max-width: none !important;
+  }
+
+  /* 2. Compact Single-Row Top Bar + Clean 2x2 Nav in Teacher Header */
+  .teacher-hero-inner {
+    padding: 8px 10px 8px 10px !important;
+    gap: 8px !important;
+  }
+
+  .teacher-hero-top {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+
+  .teacher-hero-brand {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 8px !important;
+  }
+
+  .teacher-hero-brand-text {
+    min-width: 0 !important;
+  }
+
+  .teacher-hero-uni {
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .teacher-hero-badge {
+    font-size: 9.5px !important;
+    padding: 1px 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+
+  .teacher-hero-controls {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    gap: 6px !important;
+  }
+
+  .teacher-hero-user-pill {
+    display: none !important;
+  }
+
+  .teacher-hero-icon-btn,
+  .teacher-hero-logout-btn {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .teacher-hero-nav-row {
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+  }
+
+  .teacher-nav-pill,
+  .teacher-action-gold-btn {
+    min-height: 40px !important;
+    padding: 8px 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* 3. Balanced 3-Column Compact KPI Row (saves vertical space above fold) */
+  .teacher-kpi-stack {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .teacher-kpi-stack > :last-child {
+    grid-column: auto !important;
+  }
+
+  .teacher-kpi-card {
+    min-height: 68px !important;
+    padding: 8px 6px !important;
+    border-radius: 10px !important;
+    gap: 2px !important;
+  }
+
+  .teacher-kpi-label {
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  .teacher-kpi-val {
+    font-size: 17px !important;
+    line-height: 1.15 !important;
+  }
+
+  .teacher-kpi-val span {
+    font-size: 10.5px !important;
+  }
+
+  /* 4. Comfortable Tap Targets (>= 38-44px) for Schedule, Telegram & Swap Cards */
+  .m-card-seat-btn {
+    min-height: 38px !important;
+    height: auto !important;
+    padding: 7px 11px !important;
+  }
+
+  #btn-teacher-telegram-badge,
+  .tg-connect-text-link {
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    background: rgba(59, 31, 84, 0.06);
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 12px !important;
+    flex-wrap: wrap !important;
+  }
+
+  #btn-teacher-telegram-badge.is-linked,
+  .tg-connect-text-link.is-linked {
+    background: rgba(16, 185, 129, 0.1);
+  }
+
+  #teacher-swap-status-card .btn,
+  .teacher-doc-toolbar-actions .btn {
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+  }
+
+  .teacher-doc-toolbar {
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+
+  .teacher-doc-toolbar-title {
+    font-size: 14.5px !important;
+  }
+
+  .teacher-doc-toolbar-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .teacher-doc-toolbar-actions .btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* 5. All Modals: Comfortable Close Button & No Double Scrollbars */
+  .modal-header #btn-close-modal {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 6. Seating Chart Modal: Zero Horizontal Overflow + Compact 2x2 Metrics on All Subtabs */
+  .room-detail-subnav {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
+    gap: 5px !important;
+  }
+
+  .room-detail-subnav-btn {
+    min-height: 40px !important;
+    padding: 6px 4px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+
+  .room-detail-modal-footer .btn {
+    min-height: 44px !important;
+    height: auto !important;
+    font-size: 13.5px !important;
+  }
+
+  .room-metrics-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .room-metric-box {
+    padding: 8px 10px !important;
+    border-radius: 8px !important;
+    min-width: 0 !important;
+  }
+
+  .room-metric-box .label {
+    font-size: 10.5px !important;
+  }
+
+  .room-metric-box .value {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+
+  .seating-plan-room-box .room-wall-front {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  .seating-plan-room-box .projector-screen-badge {
+    font-size: 12px !important;
+    padding: 5px 12px !important;
+  }
+
+  .seating-plan-room-box .door-badge {
+    font-size: 10.5px !important;
+    padding: 3px 7px !important;
+  }
+
+  .seating-plan-room-box .room-main-area {
+    padding: 10px 8px !important;
+  }
+
+  .seating-plan-room-box .room-desks-container:has(.seating-blocks-grid) {
+    overflow-x: visible !important;
+  }
+
+  .seating-plan-room-box .room-main-area:has(.seating-blocks-grid) .mobile-scroll-hint {
+    display: none !important;
+  }
+
+  .seating-plan-room-box .room-desks-inner:has(.seating-blocks-grid) {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .seating-blocks-grid {
+    display: grid !important;
+    grid-template-columns: var(--block-grid-cols, repeat(2, minmax(0, 1fr))) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 4px !important;
+    align-items: start !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] {
+    gap: 4px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-card {
+    padding: 6px 3px !important;
+    border-radius: 8px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-title {
+    font-size: 9.5px !important;
+    margin-bottom: 4px !important;
+    letter-spacing: -0.2px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-cols {
+    gap: 3px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seating-block-col {
+    gap: 4px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 30px !important;
+    font-size: 11px !important;
+    padding: 0 1px !important;
+    letter-spacing: -0.3px !important;
+  }
+
+  .seating-block-card {
+    padding: 8px 6px !important;
+    border-radius: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .seating-block-title {
+    font-size: 11px !important;
+    margin-bottom: 6px !important;
+    text-align: center !important;
+    line-height: 1.25 !important;
+  }
+
+  .seating-block-cols {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    width: 100% !important;
+  }
+
+  .seating-block-col {
+    gap: 5px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .seating-blocks-grid .seat-cell {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 36px !important;
+    font-size: 13px !important;
+    padding: 0 2px !important;
+  }
+
+  /* 7. Online Swap Modal & Teacher Settings Modal: Full-Height Sheet, Clean Controls */
+  .online-swap-modal-content,
+  .teacher-settings-modal-content {
+    padding: 0 !important;
+    max-height: 92dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .online-swap-modal-content .modal-header,
+  .teacher-settings-modal-content .modal-header {
+    padding: 12px 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .online-swap-modal-body {
+    padding: 14px !important;
+    max-height: none !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .teacher-settings-modal-content > form {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .teacher-settings-modal-content .modal-body {
+    padding: 14px !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .teacher-settings-modal-content .modal-footer {
+    padding: 10px 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .teacher-settings-modal-content #btn-toggle-theme-modal {
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 8px 12px !important;
+  }
+
+  .online-swap-mode-bar > .btn {
+    min-height: 40px !important;
+    height: auto !important;
+    padding: 8px 6px !important;
+    font-size: 12.5px !important;
+  }
+
+  .online-swap-select {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 6px 32px 6px 10px !important;
+    font-size: 12.5px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .online-swap-target-option {
+    min-height: 42px !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+
+  .online-swap-sig-btn {
+    min-height: 38px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .online-swap-sig-canvas {
+    height: 135px !important;
+  }
+
+  .online-swap-submit-row {
+    width: 100% !important;
+  }
+
+  .online-swap-submit-btn {
+    width: 100% !important;
+    min-height: 44px !important;
+    height: auto !important;
+    font-size: 14px !important;
+  }
+
+  .online-swap-modal-body a.btn,
+  .online-swap-modal-body button[data-swap-action] {
+    min-height: 38px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+  }
+}
+
+/* Compact Phones (e.g. iPhone SE 375px, Galaxy 360px) */
+@media (max-width: 375px) {
+  .teacher-hero-uni {
+    font-size: 12.5px !important;
+  }
+
+  .teacher-nav-pill,
+  .teacher-action-gold-btn {
+    font-size: 11.5px !important;
+    padding: 7px 6px !important;
+  }
+
+  .teacher-kpi-val {
+    font-size: 15.5px !important;
+  }
+
+  #btn-teacher-telegram-badge {
+    font-size: 11px !important;
+    padding: 5px 8px !important;
+  }
+
+  .room-detail-subnav-btn {
+    font-size: 11px !important;
+    padding: 6px 3px !important;
+  }
+
+  .seating-blocks-grid {
+    gap: 6px !important;
+  }
+
+  .seating-block-card {
+    padding: 6px 4px !important;
+  }
+
+  .seating-blocks-grid .seat-cell {
+    height: 34px !important;
+    font-size: 12px !important;
+  }
+
+  .seating-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 28px !important;
+    font-size: 10px !important;
+  }
+
+  .m-card-schedule {
+    padding: 10px !important;
+  }
+
+  .m-card-round-title {
+    font-size: 13px !important;
+  }
+}
+
+/* Large Phones & Small Tablets (414px - 768px) */
+@media (min-width: 414px) and (max-width: 768px) {
+  .teacher-portal-main {
+    padding: 12px 14px !important;
+  }
+
+  .teacher-kpi-val {
+    font-size: 18.5px !important;
+  }
+
+  .seating-blocks-grid .seat-cell {
+    height: 38px !important;
+    font-size: 13.5px !important;
+  }
+}
+
+/* ==========================================================================
+   Unified Form Controls (38px Sleek Standard), Compact Swap Cards,
+   Day-Grouped Mobile Schedule, & Searchable Profile Autocomplete
+   ========================================================================== */
+
+/* 1. Standardize all .form-input & .form-select to a sleek 38px across ALL pages & modals */
+.form-input,
+.form-select,
+.online-swap-select,
+input.form-input[type="text"],
+input.form-input[type="email"],
+input.form-input[type="tel"],
+input.form-input[type="number"],
+input.form-input[type="password"],
+input.form-input[type="search"],
+input.form-input[type="date"],
+input.form-input[type="time"],
+select.form-select {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 6px 10px !important;
+  font-size: 13.5px !important;
+  line-height: 1.35 !important;
+  box-sizing: border-box !important;
+}
+
+.form-select,
+.online-swap-select {
+  padding-right: 30px !important;
+}
+
+textarea.form-input {
+  height: auto !important;
+  min-height: 76px !important;
+  padding: 8px 10px !important;
+}
+
+/* 2. Compact Swap Request Cards (shared identically by Home & Online Swap Modal) */
+.compact-swap-req-card {
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  border-radius: 9px;
+  background: var(--bg-surface-elevated, #FAF9FC);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compact-swap-req-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compact-swap-req-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main, #1E293B);
+  line-height: 1.35;
+  min-width: 0;
+  flex: 1;
+}
+
+.compact-swap-req-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.compact-swap-req-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-swap-req-reason {
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.compact-swap-req-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.compact-swap-action-btn {
+  min-height: 32px !important;
+  height: auto !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+/* 3. Clear Exam-Day Grouping for Mobile Schedule Cards */
+.m-schedule-day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m-schedule-day-group + .m-schedule-day-group {
+  padding-top: 12px;
+  border-top: 2px dashed var(--border-subtle, #DDD3EE);
+}
+
+.m-schedule-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(59, 31, 84, 0.08) 0%, rgba(229, 168, 35, 0.12) 100%);
+  border: 1px solid rgba(59, 31, 84, 0.14);
+}
+
+.m-schedule-day-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.m-schedule-day-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3B1F54;
+  flex-shrink: 0;
+}
+
+.m-schedule-day-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #3B1F54;
+}
+
+.m-schedule-day-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6B21A8;
+  background: #FFFFFF;
+  border: 1px solid #DDD3EE;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.m-schedule-day-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 4. Right-Aligned Signature Action Buttons */
+.online-swap-sig-actions {
+  margin-left: auto !important;
+  justify-content: flex-end !important;
+}
+
+/* 5. Searchable Dropdown Autocomplete (Unit & SubUnit in Settings Modal) */
+.searchable-dropdown-list {
+  max-height: 190px;
+  overflow-y: auto;
+  border: 1px solid #DDD3EE;
+  border-radius: 8px;
+  margin-top: 4px;
+  background: var(--bg-surface, #FFFFFF);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  z-index: 30;
+}
+
+.searchable-dropdown-option {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  min-height: 36px;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle, #F1F5F9);
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-main, #1E293B);
+  display: block;
+}
+
+.searchable-dropdown-option:hover,
+.searchable-dropdown-option:focus {
+  background: #F5F2F9;
+  color: #3B1F54;
+}
+
+.searchable-dropdown-empty {
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+  text-align: center;
+}
+
+/* Mobile-specific refinements for the new compact cards & settings dark-mode toggle */
+@media (max-width: 768px) {
+  .online-swap-sig-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
+  }
+
+  .online-swap-sig-btn {
+    min-height: 34px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+
+  #teacher-swap-status-card .compact-swap-action-btn,
+  .online-swap-modal-body .compact-swap-action-btn {
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+
+  .teacher-settings-modal-content #btn-modal-toggle-theme {
+    min-height: 36px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+  }
+}
+
+/* ==========================================================================
+   PDF-Faithful 10-Room Seating Plan Styles (Shared Viewer + Admin Editor)
+   Connected table cells + clear walkway aisles with directional arrows (↓/→)
+   ========================================================================== */
+.pdf-col-cells .pdf-table-seat + .pdf-table-seat {
+  margin-top: -1px;
+}
+
+.pdf-table-block .pdf-table-col + .pdf-table-col .pdf-table-seat {
+  margin-left: -1px;
+}
+
+.pdf-row-group .pdf-table-seat + .pdf-table-seat {
+  margin-left: -1px;
+}
+
+.pdf-table-seat:not(.pdf-seat-blank):not(.is-seat-selected):hover {
+  background: #F5F2F9 !important;
+  color: #3B1F54 !important;
+  border-color: #3B1F54 !important;
+  z-index: 2;
+}
+
+.seat-cell.pdf-table-seat.is-seat-selected,
+.seat-cell.pdf-table-seat.is-seat-selected:hover {
+  background: #3B1F54 !important;
+  color: #FFFFFF !important;
+  border-color: #3B1F54 !important;
+  box-shadow: inset 0 0 0 2px #E5A823 !important;
+  z-index: 5 !important;
+}
+
+.seat-cell.pdf-table-seat.seat-cell-disabled.is-seat-selected,
+.seat-cell.pdf-table-seat.seat-cell-disabled.is-seat-selected:hover {
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  border-color: #991B1B !important;
+  box-shadow: inset 0 0 0 2px #FECACA !important;
+}
+
+.seat-cell.pdf-table-seat.seat-cell-accessible.is-seat-selected,
+.seat-cell.pdf-table-seat.seat-cell-accessible.is-seat-selected:hover {
+  background: #1D4ED8 !important;
+  color: #FFFFFF !important;
+  border-color: #1E3A8A !important;
+  box-shadow: inset 0 0 0 2px #93C5FD !important;
+}
+
+.pdf-blocks-grid.is-bottom-aligned {
+  align-items: flex-end !important;
+}
+
+/* Admin Interactive Seating Editor: Connected Table Cells (keeps 100% Drag/Drop/Click) */
+.admin-pdf-room-box .interactive-seat-node {
+  position: relative !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  min-width: 56px !important;
+  border-width: 1px !important;
+  z-index: 1;
+}
+
+.admin-pdf-room-box .interactive-seat-node:not(.seat-is-selected):hover {
+  background: #F5F2F9 !important;
+  border-color: #3B1F54 !important;
+  z-index: 3 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.seat-is-selected,
+.admin-pdf-room-box .interactive-seat-node.seat-is-selected:hover {
+  background: #3B1F54 !important;
+  border-color: #3B1F54 !important;
+  outline: none !important;
+  box-shadow: inset 0 0 0 2px #E5A823 !important;
+  z-index: 6 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.seat-is-selected .seat-node-num,
+.admin-pdf-room-box .interactive-seat-node.seat-is-selected .seat-node-icon {
+  color: #FFFFFF !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.seat-is-selected .seat-node-badge {
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: #FDE047 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.seat-status-disabled.seat-is-selected,
+.admin-pdf-room-box .interactive-seat-node.seat-status-disabled.seat-is-selected:hover {
+  background: #DC2626 !important;
+  border-color: #991B1B !important;
+  box-shadow: inset 0 0 0 2px #FECACA !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.seat-status-disabled.seat-is-selected .seat-node-badge {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.seat-status-accessible.seat-is-selected,
+.admin-pdf-room-box .interactive-seat-node.seat-status-accessible.seat-is-selected:hover {
+  background: #1D4ED8 !important;
+  border-color: #1E3A8A !important;
+  box-shadow: inset 0 0 0 2px #93C5FD !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.seat-status-accessible.seat-is-selected .seat-node-badge {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+}
+
+.admin-pdf-col-list .interactive-seat-node + .interactive-seat-node {
+  margin-top: -1px !important;
+}
+
+.admin-pdf-block-unit .admin-pdf-seat-col + .admin-pdf-seat-col .interactive-seat-node {
+  margin-left: -1px !important;
+}
+
+.admin-pdf-row-group .interactive-seat-node + .interactive-seat-node {
+  margin-left: -1px !important;
+}
+
+.admin-pdf-room-box .admin-pdf-blocks-container.is-bottom-aligned {
+  align-items: flex-end !important;
+}
+
+@media (max-width: 768px) {
+  .pdf-style-room-box .room-wall-front {
+    padding: 6px 6px !important;
+    min-height: 38px !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+
+  .pdf-style-room-box .room-wall-front .projector-slot {
+    order: 0 !important;
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+  }
+
+  .pdf-style-room-box .room-wall-front .door-slot {
+    order: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  .pdf-style-room-box .projector-screen-badge {
+    font-size: 10.5px !important;
+    padding: 4px 8px !important;
+    gap: 4px !important;
+  }
+
+  .pdf-style-room-box .door-badge {
+    font-size: 8.5px !important;
+    padding: 3px 5px !important;
+  }
+
+  .pdf-style-room-box .room-main-area {
+    padding: 8px 4px !important;
+  }
+
+  .pdf-side-wall-rail {
+    padding: 10px 2px !important;
+  }
+
+  .pdf-side-door-tag {
+    font-size: 8.5px !important;
+    padding: 4px 2px !important;
+  }
+
+  .pdf-blocks-grid {
+    display: grid !important;
+    grid-template-columns: var(--block-grid-cols) !important;
+    gap: 0 !important;
+    width: 100% !important;
+    margin-top: 2px !important;
+    align-items: stretch !important;
+  }
+
+  /* Room 1 (17108, 2 blocks / 4 cols): keep sleek proportions + generous center walkway instead of stretching fat */
+  .pdf-blocks-grid[data-block-count="2"] {
+    max-width: 256px !important;
+    margin: 4px auto 0 auto !important;
+    grid-template-columns: 18px minmax(0, 1fr) 32px minmax(0, 1fr) !important;
+  }
+
+  .pdf-blocks-grid.is-bottom-aligned {
+    align-items: end !important;
+  }
+
+  /* Horizontal row rooms (Rooms 5, 6, 7): crisp compact cells on mobile */
+  .pdf-rows-layout {
+    gap: 8px !important;
+    margin-top: 6px !important;
+  }
+
+  .pdf-rows-layout .pdf-row-line {
+    gap: 5px !important;
+  }
+
+  .pdf-rows-layout .trapezoid-row-label {
+    width: 34px !important;
+    font-size: 9.5px !important;
+  }
+
+  .pdf-rows-layout .pdf-row-arrow {
+    width: 12px !important;
+    height: 9px !important;
+  }
+
+  .pdf-rows-layout .pdf-center-aisle {
+    min-width: 16px !important;
+  }
+
+  .pdf-rows-layout .seat-cell.pdf-table-seat {
+    min-width: 28px !important;
+    height: 26px !important;
+    font-size: 10px !important;
+    padding: 0 2px !important;
+  }
+
+  .pdf-rows-layout .pdf-row-group[aria-hidden="true"] .seat-cell.pdf-table-seat {
+    min-width: 28px !important;
+    height: 26px !important;
+  }
+
+  .pdf-style-room-box .room-main-area:has(.trapezoid-rows-wrapper) .mobile-scroll-hint {
+    display: inline-flex !important;
+  }
+
+  .pdf-blocks-grid .pdf-block-unit {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .pdf-blocks-grid .pdf-table-block {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+
+  .pdf-blocks-grid .pdf-table-col {
+    gap: 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .pdf-blocks-grid .pdf-col-header {
+    font-size: 9px !important;
+    padding: 0 1px 3px 1px !important;
+  }
+
+  .pdf-blocks-grid .pdf-walkway-lane {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 18px 0 4px 0 !important;
+  }
+
+  .pdf-blocks-grid .pdf-walkway-arrow {
+    width: 10px !important;
+    height: 16px !important;
+  }
+
+  .pdf-blocks-grid .seat-cell {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 30px !important;
+    font-size: 11px !important;
+    padding: 0 1px !important;
+    border-radius: 0 !important;
+  }
+
+  .pdf-blocks-grid[data-block-count="3"] .pdf-col-header {
+    font-size: 8px !important;
+    letter-spacing: -0.3px !important;
+  }
+
+  .pdf-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 28px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .pdf-blocks-grid[data-block-count="3"] .pdf-col-header {
+    font-size: 7.5px !important;
+  }
+
+  .pdf-blocks-grid[data-block-count="3"] .seat-cell {
+    height: 26px !important;
+    font-size: 9.5px !important;
+  }
+
+  .pdf-blocks-grid .pdf-walkway-arrow {
+    width: 8px !important;
+    height: 14px !important;
+  }
+}
+
+/* Dark Mode support for new Mobile Day Headers, Compact Swap Cards & Searchable Dropdowns */
+[data-theme="dark"] .m-schedule-day-header {
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.16) 0%, rgba(229, 168, 35, 0.14) 100%);
+  border-color: rgba(167, 139, 250, 0.28);
+}
+
+[data-theme="dark"] .m-schedule-day-dot {
+  background: #FDE047;
+}
+
+[data-theme="dark"] .m-schedule-day-title {
+  color: #F3E8FF;
+}
+
+[data-theme="dark"] .m-schedule-day-count {
+  background: rgba(15, 23, 42, 0.7);
+  color: #E9D5FF;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
+[data-theme="dark"] .compact-swap-req-card {
+  background: var(--bg-surface-elevated, #1E293B);
+  border-color: var(--border-subtle, #334155);
+}
+
+[data-theme="dark"] .searchable-dropdown-list {
+  background: var(--bg-surface, #1E293B);
+  border-color: var(--border-subtle, #334155);
+}
+
+[data-theme="dark"] .searchable-dropdown-option {
+  color: var(--text-main, #F1F5F9);
+  border-bottom-color: rgba(148, 163, 184, 0.18);
+}
+
+[data-theme="dark"] .searchable-dropdown-option:hover,
+[data-theme="dark"] .searchable-dropdown-option:focus {
+  background: rgba(167, 139, 250, 0.16);
+  color: #F3E8FF;
+}
+
+/* Examinees Feature Styles */

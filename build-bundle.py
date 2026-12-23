@@ -63,11 +63,24 @@ if remaining:
 else:
     print("SUCCESS: Zero imports remain in bundle.js!")
 
-# CSS Bundling: Embed examinees.css directly into app.css to ensure 100% reliability
-css_main = Path("src/styles/app.css").read_text(encoding="utf-8")
-if "/* === Module: src/features/examinees.css === */" in css_main:
-    css_main = css_main.split("/* === Module: src/features/examinees.css === */")[0]
-css_main_clean = re.sub(r"@import\s+['\"].*?examinees\.css['\"];\s*", "", css_main)
+# CSS Bundling: Assemble modular CSS files in exact cascade order + examinees.css
+css_modules = [
+    "src/styles/modules/01-tokens-and-base.css",
+    "src/styles/modules/02-components-and-tables.css",
+    "src/styles/modules/03-scheduler-and-dnd.css",
+    "src/styles/modules/04-visitor-and-public.css",
+    "src/styles/modules/05-mobile-base-and-proctors.css",
+    "src/styles/modules/06-settings-staff-and-board.css",
+    "src/styles/modules/07-teacher-portal.css",
+    "src/styles/modules/08-mobile-polish-and-seating-pdf.css",
+]
+if all(Path(m).exists() for m in css_modules):
+    css_main_clean = "".join(Path(m).read_text(encoding="utf-8") for m in css_modules)
+else:
+    css_main = Path("src/styles/app.css").read_text(encoding="utf-8")
+    if "/* === Module: src/features/examinees.css === */" in css_main:
+        css_main = css_main.split("/* === Module: src/features/examinees.css === */")[0]
+    css_main_clean = re.sub(r"@import\s+['\"].*?examinees\.css['\"];\s*", "", css_main)
 css_examinees = Path("src/features/examinees.css").read_text(encoding="utf-8")
 full_css = css_main_clean.rstrip() + "\n\n/* === Module: src/features/examinees.css === */\n" + css_examinees + "\n"
 
