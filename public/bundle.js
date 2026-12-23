@@ -5295,6 +5295,282 @@ function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
  * @param {typeof import('../data/settings.js').DEFAULT_SETTINGS} params.settings
  * @param {string} [params.targetRoomId] - พิมพ์เฉพาะห้องที่ระบุ หรือทั้งหมด
  */
+/**
+ * วาดแผนผังห้องสอบสำหรับหน้าพิมพ์ A4 แนวนอน (Architectural Blueprint Style ตรงตามเอกสาร PDF ทั้ง 10 ห้อง)
+ * ใช้เฉพาะในหน้าพิมพ์เอกสารเท่านั้น ไม่กระทบ UI หน้าเว็บหรือมือถือ
+ */
+function renderArchitecturalPrintSeatingPlan(room) {
+  const isFrontBoth = room.doorPosition === 'front-both';
+  const isRightSide = room.doorPosition === 'right-side-two' || room.doorPosition === 'right-side';
+  const isLeftSide = room.doorPosition === 'left-side-two' || room.doorPosition === 'left-side';
+  const isSlantedRight = room.layoutType === 'trapezoid-rows' || room.roomCode === '17201' || room.id === 'R05';
+
+  const disabledSet = new Set(room.disabledSeats || []);
+  const accessibleSet = new Set(room.accessibleSeats || []);
+
+  // คำนวณเลขที่นั่งจริงต่อเนื่อง (ซิงค์กับที่นั่งที่ปิด/เปิดในระบบ)
+  let activeExamineeSeq = room.seatStart !== undefined ? room.seatStart : 1;
+  const deskToExamineeMap = new Map();
+  if ((room.layoutType === 'trapezoid-rows' || room.layoutType === 'grid-rows' || room.layoutType === 'staggered-rows') && room.rows) {
+    room.rows.forEach(r => {
+      (r.left || []).forEach(d => { if (!disabledSet.has(d)) deskToExamineeMap.set(d, activeExamineeSeq++); });
+      (r.right || []).forEach(d => { if (!disabledSet.has(d)) deskToExamineeMap.set(d, activeExamineeSeq++); });
+    });
+  } else if (room.blocks) {
+    room.blocks.forEach(b => {
+      (b.columns || []).forEach(col => {
+        col.forEach(d => { if (!disabledSet.has(d)) deskToExamineeMap.set(d, activeExamineeSeq++); });
+      });
+    });
+  }
+
+  // SVG ไอคอนโปรเจคเตอร์แบบเส้นลายเส้นเหมือน PDF ต้นฉบับ
+  const projectorSvg = `<svg width="64" height="30" viewBox="0 0 64 30" fill="none" aria-hidden="true">
+    <rect x="2" y="4" width="60" height="22" rx="3" stroke="#334155" stroke-width="1.8" fill="#E5E7EB"/>
+    <line x1="6" y1="9" x2="26" y2="9" stroke="#334155" stroke-width="1.5"/>
+    <line x1="6" y1="13" x2="26" y2="13" stroke="#334155" stroke-width="1.5"/>
+    <line x1="6" y1="17" x2="26" y2="17" stroke="#334155" stroke-width="1.5"/>
+    <line x1="6" y1="21" x2="26" y2="21" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="43" cy="15" r="8" stroke="#334155" stroke-width="1.8" fill="#FFFFFF"/>
+    <circle cx="43" cy="15" r="4.5" stroke="#334155" stroke-width="1.5"/>
+    <circle cx="43" cy="15" r="1.8" fill="#334155"/>
+    <circle cx="56" cy="9" r="1.8" stroke="#334155" stroke-width="1.2"/>
+    <rect x="8" y="26" width="6" height="3" fill="#334155"/>
+    <rect x="50" y="26" width="6" height="3" fill="#334155"/>
+  </svg>`;
+
+  // SVG ประตูโค้งสถาปัตยกรรม (Quarter-circle swing door)
+  const frontDoorLeftSvg = `<svg width="64" height="44" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+    <rect x="2" y="0" width="4" height="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <rect x="44" y="0" width="4" height="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <line x1="44" y1="6" x2="44" y2="42" stroke="#64748B" stroke-width="1.4"/>
+    <path d="M 6 6 A 38 38 0 0 0 44 42" stroke="#64748B" stroke-width="1.2" fill="none"/>
+  </svg>`;
+  const frontDoorRightSvg = `<svg width="64" height="44" viewBox="0 0 64 44" fill="none" aria-hidden="true">
+    <rect x="16" y="0" width="4" height="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <rect x="58" y="0" width="4" height="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <line x1="20" y1="6" x2="20" y2="42" stroke="#64748B" stroke-width="1.4"/>
+    <path d="M 58 6 A 38 38 0 0 1 20 42" stroke="#64748B" stroke-width="1.2" fill="none"/>
+  </svg>`;
+  const sideDoorRightTopSvg = `<svg width="44" height="60" viewBox="0 0 44 60" fill="none" aria-hidden="true">
+    <rect x="36" y="4" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <rect x="36" y="50" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <line x1="38" y1="8" x2="2" y2="8" stroke="#64748B" stroke-width="1.4"/>
+    <path d="M 2 8 A 38 42 0 0 0 38 50" stroke="#64748B" stroke-width="1.2" fill="none"/>
+  </svg>`;
+  const sideDoorRightBottomSvg = `<svg width="44" height="60" viewBox="0 0 44 60" fill="none" aria-hidden="true">
+    <rect x="36" y="4" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <rect x="36" y="50" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <line x1="38" y1="50" x2="2" y2="50" stroke="#64748B" stroke-width="1.4"/>
+    <path d="M 2 50 A 38 42 0 0 1 38 8" stroke="#64748B" stroke-width="1.2" fill="none"/>
+  </svg>`;
+  const sideDoorLeftTopSvg = `<svg width="44" height="60" viewBox="0 0 44 60" fill="none" aria-hidden="true">
+    <rect x="0" y="4" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <rect x="0" y="50" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <line x1="6" y1="8" x2="42" y2="8" stroke="#64748B" stroke-width="1.4"/>
+    <path d="M 42 8 A 38 42 0 0 1 6 50" stroke="#64748B" stroke-width="1.2" fill="none"/>
+  </svg>`;
+  const sideDoorLeftBottomSvg = `<svg width="44" height="60" viewBox="0 0 44 60" fill="none" aria-hidden="true">
+    <rect x="0" y="4" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <rect x="0" y="50" width="8" height="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <line x1="6" y1="50" x2="42" y2="50" stroke="#64748B" stroke-width="1.4"/>
+    <path d="M 42 50 A 38 42 0 0 0 6 8" stroke="#64748B" stroke-width="1.2" fill="none"/>
+  </svg>`;
+
+  // ลูกศรทางเดินสีเทาอ่อนขอบบางตาม PDF
+  const arrowDownSvg = `<svg width="20" height="32" viewBox="0 0 20 32" fill="none" aria-hidden="true"><path d="M7 1H13V19H18.5L10 30L1.5 19H7V1Z" fill="#F3F4F6" stroke="#CBD5E1" stroke-width="1.2"/></svg>`;
+  const arrowRightSvg = `<svg width="28" height="18" viewBox="0 0 28 18" fill="none" aria-hidden="true"><path d="M1 6H17V1.5L26.5 9L17 16.5V12H1V6Z" fill="#F3F4F6" stroke="#CBD5E1" stroke-width="1.2"/></svg>`;
+
+  const renderPrintSeat = (s, extraCls = '') => {
+    const isDisabled = disabledSet.has(s);
+    const isAcc = accessibleSet.has(s);
+    const assignedSeat = isDisabled ? '—' : (deskToExamineeMap.get(s) || s);
+    let cls = `arch-seat ${extraCls}`;
+    if (isDisabled) cls += ' is-disabled';
+    else if (isAcc) cls += ' is-accessible';
+    return `<div class="${cls}">${assignedSeat}</div>`;
+  };
+
+  let bodyHtml = '';
+
+  if (room.layoutType === 'trapezoid-rows' && room.rows) {
+    // ห้อง 5 (17201 หงส์พันธ์ สโลป 80 ที่นั่ง 6 แถวขยายออก)
+    bodyHtml = `
+      <div class="arch-trapezoid-wrap">
+        ${room.rows.map(r => `
+          <div class="arch-trap-row">
+            <div class="arch-trap-left-meta">
+              <span class="arch-row-tag">แถวที่ ${r.rowNum}</span>
+              <span class="arch-trap-arrow">${arrowRightSvg}</span>
+            </div>
+            <div class="arch-row-cells">
+              ${r.left.map(s => renderPrintSeat(s, 'is-trap')).join('')}
+            </div>
+            <div class="arch-trap-aisle"></div>
+            <div class="arch-row-cells">
+              ${r.right.map(s => renderPrintSeat(s, 'is-trap')).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if ((room.layoutType === 'grid-rows' || room.layoutType === 'staggered-rows') && room.rows) {
+    // ห้อง 6 (17205 สุตปัญญา สับหว่าง 6 แถว) และ ห้อง 7 (17206 วงษ์แก้ว 5 แถว)
+    bodyHtml = `
+      <div class="arch-hrows-wrap">
+        ${room.rows.map(r => {
+          const onlyRight = !r.left && r.right;
+          return `
+            <div class="arch-hrow-line">
+              <div class="arch-hrow-label">${onlyRight ? '' : `แถวที่ ${r.rowNum}`}</div>
+              <div class="arch-hrow-arrow">${r.left ? arrowRightSvg : ''}</div>
+              ${r.left ? `
+                <div class="arch-row-cells">
+                  ${r.left.map(s => renderPrintSeat(s, 'is-hrow')).join('')}
+                </div>
+              ` : `
+                <div class="arch-row-cells is-phantom" aria-hidden="true">
+                  <div class="arch-seat is-hrow">000</div><div class="arch-seat is-hrow">000</div><div class="arch-seat is-hrow">000</div><div class="arch-seat is-hrow">000</div>
+                </div>
+              `}
+              <div class="arch-hrow-mid">
+                ${onlyRight ? `<span class="arch-row-tag" style="margin-right: 4px;">แถวที่ ${r.rowNum}</span>` : ''}
+                ${r.right ? arrowRightSvg : ''}
+              </div>
+              ${r.right ? `
+                <div class="arch-row-cells">
+                  ${r.right.map(s => renderPrintSeat(s, 'is-hrow')).join('')}
+                </div>
+              ` : `
+                <div class="arch-row-cells is-phantom" aria-hidden="true">
+                  <div class="arch-seat is-hrow">000</div><div class="arch-seat is-hrow">000</div><div class="arch-seat is-hrow">000</div><div class="arch-seat is-hrow">000</div>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (room.blocks) {
+    // ห้อง 1, 2, 3, 4, 8, 9, 10 (ผังคอลัมน์ 2 หรือ 3 บล็อกตาม PDF)
+    const isRoom9 = room.roomCode === '17212' || room.id === 'R09';
+    const isRoom4 = room.roomCode === '17111' || room.id === 'R04';
+    const is2Block = room.blocks.length === 2;
+    let runningRow = 1;
+
+    const walkwayHtml = `
+      <div class="arch-walkway ${is2Block ? 'is-wide' : ''}">
+        ${arrowDownSvg}
+        ${arrowDownSvg}
+      </div>
+    `;
+
+    bodyHtml = `
+      <div class="arch-blocks-wrap ${isRoom9 ? 'is-bottom-aligned' : ''} ${is2Block ? 'is-two-block' : ''}">
+        ${room.blocks.map((block, bIdx) => {
+          const colsHtml = block.columns.map(col => {
+            const rLabel = `แถวที่ ${runningRow++}`;
+            return `
+              <div class="arch-col">
+                <div class="arch-col-vlabel">${rLabel}</div>
+                <div class="arch-col-cells">
+                  ${col.map(s => renderPrintSeat(s, is2Block ? 'is-2blk' : 'is-3blk')).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const blankColHtml = (isRoom4 && bIdx === room.blocks.length - 1 && block.columns.length === 1)
+            ? `
+              <div class="arch-col">
+                <div class="arch-col-vlabel" style="visibility: hidden;">แถวที่ 6</div>
+                <div class="arch-col-cells">
+                  ${block.columns[0].map(() => `<div class="arch-seat is-3blk is-blank"></div>`).join('')}
+                </div>
+              </div>
+            `
+            : '';
+
+          return `
+            ${walkwayHtml}
+            <div class="arch-block-table">
+              ${colsHtml}
+              ${blankColHtml}
+            </div>
+          `;
+        }).join('')}
+        ${isLeftSide ? walkwayHtml : ''}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="arch-blueprint-canvas ${isLeftSide ? 'has-left-wall' : ''} ${isRightSide ? 'has-right-wall' : ''} ${isSlantedRight ? 'has-slanted-right' : ''}">
+      <!-- ผนังด้านหน้า (Double-line Wall + ประตูหน้าสำหรับห้อง 1-4) -->
+      <div class="arch-top-wall-wrap">
+        ${isFrontBoth ? `
+          <div class="arch-front-door-labels">
+            <span class="arch-door-text" style="margin-left: 34px;">ประตูทางเข้า/ออก</span>
+            <span class="arch-door-text" style="margin-right: 34px;">ประตูทางเข้า/ออก</span>
+          </div>
+        ` : ''}
+        <div class="arch-double-wall-h"></div>
+        <div class="arch-front-fixtures">
+          <div class="arch-front-door-slot is-left">${isFrontBoth ? frontDoorLeftSvg : ''}</div>
+          <div class="arch-projector-bar">
+            ${projectorSvg}
+            <span>จอโปรเจคเตอร์</span>
+          </div>
+          <div class="arch-front-door-slot is-right">${isFrontBoth ? frontDoorRightSvg : ''}</div>
+        </div>
+      </div>
+
+      <!-- พื้นที่ผังโต๊ะ + ผนังประตูซ้าย/ขวา -->
+      <div class="arch-room-floor">
+        ${isLeftSide ? `
+          <div class="arch-side-wall is-left">
+            <div class="arch-side-door-labels is-left">
+              <span class="arch-door-text-v">ประตูทางเข้า/ออก</span>
+              <span class="arch-door-text-v">ประตูทางเข้า/ออก</span>
+            </div>
+            <div class="arch-double-wall-v"></div>
+            <div class="arch-side-door-swings is-left">
+              ${sideDoorLeftTopSvg}
+              ${sideDoorLeftBottomSvg}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="arch-desks-stage">
+          ${bodyHtml}
+        </div>
+
+        ${isRightSide ? `
+          <div class="arch-side-wall is-right ${isSlantedRight ? 'is-slanted' : ''}">
+            <div class="arch-side-door-swings is-right">
+              ${sideDoorRightTopSvg}
+              ${sideDoorRightBottomSvg}
+            </div>
+            <div class="arch-double-wall-v"></div>
+            <div class="arch-side-door-labels is-right">
+              <span class="arch-door-text-v">ประตูทางเข้า/ออก</span>
+              ${isSlantedRight ? '' : '<span class="arch-door-text-v">ประตูทางเข้า/ออก</span>'}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      ${(disabledSet.size > 0 || accessibleSet.size > 0) ? `
+        <div class="arch-legend-bar">
+          <span><i class="arch-leg-box"></i> ใช้งานปกติ</span>
+          ${disabledSet.size > 0 ? `<span><i class="arch-leg-box is-disabled"></i> ปิดที่นั่ง (${disabledSet.size} ที่)</span>` : ''}
+          ${accessibleSet.size > 0 ? `<span><i class="arch-leg-box is-accessible"></i> ที่นั่งพิเศษ (${accessibleSet.size} ที่)</span>` : ''}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
 function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targetRoomId = null, mode = 'all' }) {
   const targetRooms = targetRoomId
     ? rooms.filter(r => r.id === targetRoomId)
@@ -5324,8 +5600,12 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     @page {
-      size: A4 portrait;
-      margin: 12mm 15mm;
+      size: ${mode === 'seating-plans' ? 'A4 landscape' : 'A4 portrait'};
+      margin: ${mode === 'seating-plans' ? '10mm 12mm' : '12mm 15mm'};
+    }
+    @page seating-landscape {
+      size: A4 landscape;
+      margin: 10mm 12mm;
     }
     * {
       box-sizing: border-box;
@@ -5349,6 +5629,16 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       display: flex;
       flex-direction: column;
       position: relative;
+    }
+    .page-sheet.is-landscape {
+      page: seating-landscape;
+      max-width: 297mm;
+      width: 297mm;
+      min-height: 204mm;
+      padding: 16px 28px 18px 28px;
+    }
+    .page-sheet:last-of-type {
+      page-break-after: auto;
     }
     .order-table-scroll {
       width: 100%;
@@ -5380,9 +5670,18 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       body { background: white; }
       .page-sheet {
         margin: 0;
-        padding: 20px;
+        padding: 16px;
         box-shadow: none;
         page-break-after: always;
+      }
+      .page-sheet.is-landscape {
+        width: 100%;
+        max-width: none;
+        min-height: 0;
+        padding: 4mm 6mm;
+      }
+      .page-sheet:last-of-type {
+        page-break-after: auto;
       }
       .no-print { display: none !important; }
     }
@@ -5581,10 +5880,331 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
     .door-badge,
     .pdf-side-door-tag,
     .seat-cell-disabled,
-    .seat-cell-accessible {
+    .seat-cell-accessible,
+    .arch-projector-bar,
+    .arch-seat.is-disabled,
+    .arch-seat.is-accessible {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+
+    /* ======================================================================
+       Architectural Blueprint Seating Plan (1:1 Official 10-Room PDF Print)
+       ====================================================================== */
+    .arch-plan-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .arch-plan-header h2 {
+      margin: 0;
+      font-size: 20pt;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.25;
+    }
+    .arch-plan-header p {
+      margin: 4px 0 0 0;
+      font-size: 13.5pt;
+      font-weight: 500;
+      color: #1e293b;
+    }
+    .arch-blueprint-canvas {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 4px 10px;
+    }
+    .arch-top-wall-wrap {
+      width: 100%;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .arch-front-door-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .arch-door-text {
+      font-size: 11.5pt;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .arch-double-wall-h {
+      width: 100%;
+      height: 7px;
+      border-top: 1.4px solid #475569;
+      border-bottom: 1.4px solid #475569;
+      background: #ffffff;
+    }
+    .arch-front-fixtures {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-top: -1px;
+    }
+    .arch-front-door-slot {
+      width: 140px;
+      display: flex;
+      justify-content: center;
+    }
+    .arch-projector-bar {
+      background: #e5e7eb;
+      padding: 8px 46px;
+      min-width: 340px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #64748b;
+      margin: 0 auto;
+    }
+    .arch-room-floor {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      position: relative;
+      padding-top: 4px;
+    }
+    .arch-desks-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+    }
+    .arch-side-wall {
+      display: flex;
+      align-items: stretch;
+      margin-top: -56px;
+      position: relative;
+    }
+    .arch-side-wall.is-slanted {
+      transform: skewX(12deg);
+      margin-right: 14px;
+    }
+    .arch-double-wall-v {
+      width: 7px;
+      border-left: 1.4px solid #475569;
+      border-right: 1.4px solid #475569;
+      background: #ffffff;
+    }
+    .arch-side-door-swings {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 0 18px 0;
+    }
+    .arch-side-door-swings.is-right { margin-right: -4px; }
+    .arch-side-door-swings.is-left { margin-left: -4px; }
+    .arch-side-door-labels {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 6px 18px 6px;
+    }
+    .arch-door-text-v {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 11pt;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    /* Column Blocks (Rooms 1-4, 8-10) */
+    .arch-blocks-wrap {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .arch-blocks-wrap.is-bottom-aligned {
+      align-items: flex-end;
+    }
+    .arch-walkway {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      align-self: stretch;
+      padding: 58px 16px 8px 16px;
+      min-width: 54px;
+    }
+    .arch-walkway.is-wide {
+      padding: 58px 34px 8px 34px;
+      min-width: 96px;
+    }
+    .arch-block-table {
+      display: flex;
+      gap: 0;
+    }
+    .arch-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .arch-col-vlabel {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 10.5pt;
+      color: #64748b;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-bottom: 6px;
+      white-space: nowrap;
+    }
+    .arch-col-cells {
+      display: flex;
+      flex-direction: column;
+    }
+    .arch-seat {
+      width: 68px;
+      height: 36px;
+      border: 1px solid #1e293b;
+      background: #ffffff;
+      color: #000000;
+      font-size: 14.5pt;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .arch-seat.is-2blk {
+      width: 78px;
+      height: 38px;
+      font-size: 15pt;
+    }
+    .arch-seat.is-3blk {
+      width: 68px;
+      height: 36px;
+      font-size: 14.5pt;
+    }
+    .arch-col-cells .arch-seat + .arch-seat {
+      margin-top: -1px;
+    }
+    .arch-block-table .arch-col + .arch-col .arch-seat {
+      margin-left: -1px;
+    }
+    .arch-seat.is-disabled {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #dc2626;
+      font-weight: 700;
+    }
+    .arch-seat.is-accessible {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #2563eb;
+      font-weight: 700;
+    }
+
+    /* Trapezoid Slope Room 5 (17201 - 80 seats, 6 expanding rows) */
+    .arch-trapezoid-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+    .arch-trap-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .arch-trap-left-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .arch-row-tag {
+      font-size: 11pt;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .arch-trap-aisle {
+      width: 48px;
+    }
+    .arch-row-cells {
+      display: inline-flex;
+      gap: 0;
+    }
+    .arch-row-cells .arch-seat + .arch-seat {
+      margin-left: -1px;
+    }
+    .arch-seat.is-trap {
+      width: 39px;
+      height: 36px;
+      font-size: 13pt;
+    }
+
+    /* Horizontal Row Rooms 6 & 7 (17205 staggered, 17206 grid) */
+    .arch-hrows-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+    .arch-hrow-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .arch-hrow-label {
+      width: 52px;
+      text-align: right;
+      font-size: 11.5pt;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .arch-hrow-arrow {
+      width: 28px;
+      display: inline-flex;
+      justify-content: center;
+    }
+    .arch-hrow-mid {
+      min-width: 72px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .arch-seat.is-hrow {
+      width: 62px;
+      height: 42px;
+      font-size: 15pt;
+    }
+    .arch-row-cells.is-phantom {
+      visibility: hidden;
+    }
+    .arch-legend-bar {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-size: 10.5pt;
+      color: #475569;
+      margin-top: 6px;
+    }
+    .arch-leg-box {
+      display: inline-block;
+      width: 13px;
+      height: 11px;
+      border: 1px solid #1e293b;
+      background: #ffffff;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    .arch-leg-box.is-disabled { background: #fee2e2; border-color: #dc2626; }
+    .arch-leg-box.is-accessible { background: #eff6ff; border-color: #2563eb; }
 
     /* แผ่นที่ 3 & 4: ป้ายระเบียบ ก.พ. (ห้ามนำเข้า / สิ่งที่อนุญาต) */
     .reg-poster {
@@ -5711,17 +6331,17 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
     }
 
     if (includeSeatingPlans) {
-      // แผ่นที่ 2: แผนผังห้องสอบ (Seating Plan)
+      const usableCap = (room.capacity || 0) - (room.disabledSeats || []).length;
+      const seatStart = room.seatStart || 1;
+      const seatEnd = room.seatEnd || (seatStart + (room.capacity || 0) - 1);
+      // แผ่นที่ 2: แผนผังห้องสอบ (Architectural Blueprint A4 Landscape ตรงตาม PDF ทั้ง 10 ห้อง)
       html += `
-  <div class="page-sheet">
-    <div class="plan-header">
-      <h2>แผนผังห้องสอบที่ ${room.roomNumber || room.id.replace('R', '')} (ห้อง ${room.roomCode || room.name})</h2>
-      <p>จำนวน ${room.capacity} ที่นั่ง เริ่มที่ ${room.seatStart || 1} ถึง ${room.seatEnd || room.capacity}</p>
+  <div class="page-sheet is-landscape">
+    <div class="arch-plan-header">
+      <h2><u>แผนผังห้องสอบที่ ${room.roomNumber || room.id.replace('R', '')}</u> (ห้อง ${room.roomCode || room.name})</h2>
+      <p>จำนวน ${usableCap} ที่นั่ง เริ่มที่ ${seatStart} ถึง ${seatEnd}</p>
     </div>
-    ${renderSeatingPlanInnerDiagram(room)}
-    <div style="margin-top: 10px; font-size: 10.5pt; color: #64748b; text-align: center;">
-      * หมายเหตุ: กรรมการคุมสอบกรุณาตรวจสอบผู้เข้าสอบให้นั่งตรงตามเลขที่นั่งสอบที่กำหนดไว้ในผังห้องสอบนี้
-    </div>
+    ${renderArchitecturalPrintSeatingPlan(room)}
   </div>
 `;
     }
