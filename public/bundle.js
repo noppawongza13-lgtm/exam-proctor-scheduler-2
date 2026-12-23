@@ -22871,8 +22871,8 @@ function installToolsAndSettingsViews(AppViewClass) {
     const roomCount = (appState.rooms || []).length;
 
     const categories = [
-      { id: 'all', label: 'ทั้งหมดทุกหมวด', count: 12, iconName: 'grid' },
-      { id: 'proctor', label: '1. เอกสารผู้คุมสอบ', count: 4, iconName: 'clipboard' },
+      { id: 'all', label: 'ทั้งหมดทุกหมวด', count: 11, iconName: 'grid' },
+      { id: 'proctor', label: '1. เอกสารผู้คุมสอบ', count: 3, iconName: 'clipboard' },
       { id: 'examinee', label: '2. เอกสารผู้เข้าสอบ', count: 3, iconName: 'users' },
       { id: 'room', label: '3. ป้ายห้อง & ผังที่นั่ง', count: 2, iconName: 'building' },
       { id: 'digital', label: '4. ไฟล์ Excel / CSV', count: 3, iconName: 'download' }
@@ -22953,10 +22953,10 @@ function installToolsAndSettingsViews(AppViewClass) {
                   <span style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; background: #3B1F54; color: #FFFFFF; flex-shrink: 0;">${icon('clipboard', 15)}</span>
                   <div style="min-width: 0;">
                     <div style="font-size: 14.5px; font-weight: 700; color: #3B1F54;">1. เอกสารสำหรับกรรมการคุมสอบ</div>
-                    <div style="font-size: 11.5px; color: #6B21A8;">คำสั่งแต่งตั้ง ใบเซ็นปฏิบัติงาน ตารางส่วนตัว และสลับเวร</div>
+                    <div style="font-size: 11.5px; color: #6B21A8;">คำสั่งแต่งตั้ง ใบเซ็นปฏิบัติงาน และสลับเวร</div>
                   </div>
                 </div>
-                <span class="badge" style="background: #F3E8FF; color: #3B1F54; border: 1px solid #D8B4FE; font-weight: 700; white-space: nowrap;">4 เอกสาร</span>
+                <span class="badge" style="background: #F3E8FF; color: #3B1F54; border: 1px solid #D8B4FE; font-weight: 700; white-space: nowrap;">3 เอกสาร</span>
               </div>
               <div style="display: flex; flex-direction: column; flex: 1; justify-content: space-between;">
                 ${renderDocRow({
@@ -22970,12 +22970,6 @@ function installToolsAndSettingsViews(AppViewClass) {
                   tag: 'วันสอบ',
                   desc: 'แบบฟอร์มลงลายมือชื่อปฏิบัติหน้าที่รายห้องและรายรอบ พร้อมสรุปยอดภาระงาน',
                   actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-signoff" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ใบลงนาม (PDF)</button>`
-                })}
-                ${renderDocRow({
-                  title: 'ตารางคุมสอบส่วนบุคคล (Personal Duty Sheet)',
-                  tag: 'รายบุคคล',
-                  desc: 'สรุปวัน เวลา ห้องสอบ และหน้าที่ที่ได้รับมอบหมายเฉพาะรายบุคคล',
-                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-my-schedule" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('user', 14)} พิมพ์ตารางของฉัน (PDF)</button>`
                 })}
                 ${renderDocRow({
                   title: 'บันทึกข้อความขอเปลี่ยนตัว / สลับหน้าที่ (Swap Memo)',
@@ -23006,7 +23000,7 @@ function installToolsAndSettingsViews(AppViewClass) {
                   title: 'ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (โต๊ะที่ 1–10)',
                   tag: 'จุดลงทะเบียน',
                   desc: 'ใบลงชื่อรับบัตรประจำโต๊ะหน้าอาคาร แยกตามโต๊ะและห้องสอบ อาคาร 17 (เปิดหน้าใหม่)',
-                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-preview-examinee-reg" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ใบรับบัตร (PDF)</button>`
+                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-preview-examinee-reg" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ลงทะเบียน (PDF)</button>`
                 })}
                 ${renderDocRow({
                   title: 'ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ (Attendance Sign-in)',
