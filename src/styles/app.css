@@ -14299,6 +14299,435 @@ textarea.form-input {
   color: #F3E8FF;
 }
 
+/* ==========================================================================
+   Architectural PDF Freeform Room Editor & Viewer (1:1 Official 10-Room PDF)
+   ========================================================================== */
+.arch-mode-toggle {
+  display: inline-flex;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.arch-mode-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.arch-mode-btn.is-active {
+  background: #3B1F54;
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(59, 31, 84, 0.25);
+}
+
+.arch-snap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.arch-snap-toggle .arch-snap-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94A3B8;
+}
+
+.arch-snap-toggle.is-on {
+  border-color: #C4B5FD;
+  background: #FAF5FF;
+  color: #3B1F54;
+}
+
+.arch-snap-toggle.is-on .arch-snap-dot {
+  background: #10B981;
+}
+
+.arch-editor-paper-sheet {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  padding: 14px 18px 16px 18px;
+  width: 100%;
+  max-width: 960px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.arch-paper-header {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.arch-paper-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.3;
+}
+
+.arch-paper-sub {
+  font-size: 12.5px;
+  color: #334155;
+  margin-top: 2px;
+}
+
+.arch-stage-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.arch-freeform-stage {
+  position: relative;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+.arch-freeform-stage.has-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.arch-stage-wall-h {
+  position: absolute;
+  height: 7px;
+  border-top: 1.4px solid #475569;
+  border-bottom: 1.4px solid #475569;
+  background: #FFFFFF;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.arch-stage-wall-v {
+  position: absolute;
+  width: 7px;
+  border-left: 1.4px solid #475569;
+  border-right: 1.4px solid #475569;
+  background: #FFFFFF;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.arch-stage-right-wall-group {
+  position: absolute;
+  right: 0;
+  width: 80px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.arch-stage-right-wall-group.is-slanted {
+  transform: skewX(11deg);
+  transform-origin: top right;
+  right: 34px;
+}
+
+.arch-stage-fixture {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  line-height: 0;
+}
+
+.arch-stage-projector {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #E5E7EB;
+  padding: 7px 38px;
+  min-width: 310px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #64748B;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.arch-stage-door-label {
+  position: absolute;
+  font-size: 11.5px;
+  color: #64748B;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.arch-stage-door-label.is-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.arch-stage-bounds-box {
+  position: absolute;
+  border: 1.5px dashed rgba(148, 163, 184, 0.35);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 1;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.arch-freeform-stage.is-dragging-active .arch-stage-bounds-box {
+  border-color: rgba(59, 31, 84, 0.55);
+  background: rgba(59, 31, 84, 0.025);
+}
+
+.arch-align-guide {
+  position: absolute;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.arch-align-guide.is-v {
+  top: 76px;
+  bottom: 10px;
+  width: 0;
+  border-left: 1.5px dashed #E5A823;
+}
+
+.arch-align-guide.is-h {
+  left: 12px;
+  right: 12px;
+  height: 0;
+  border-top: 1.5px dashed #E5A823;
+}
+
+.arch-stage-decor-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.arch-stage-label {
+  position: absolute;
+  font-size: 11.5px;
+  color: #64748B;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.arch-stage-label.is-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.arch-stage-arrow {
+  position: absolute;
+  line-height: 0;
+}
+
+.arch-stage-blank-cell {
+  position: absolute;
+  border: 1px solid #94A3B8;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.arch-stage-seats-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+/* Freeform Interactive Seat Node (1:1 PDF Cell + Tactile Drag States) */
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat {
+  position: absolute !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: 1px solid #1E293B !important;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: grab !important;
+  touch-action: none;
+  box-sizing: border-box !important;
+  transition: box-shadow 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  z-index: 6;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat .seat-node-num {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: #0F172A !important;
+  line-height: 1 !important;
+  pointer-events: none;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.is-compact .seat-node-num {
+  font-size: 11.5px !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat .arch-seat-pip {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 9px;
+  line-height: 1;
+  color: #2563EB;
+  pointer-events: none;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-status-disabled {
+  background: #FEE2E2 !important;
+  border-color: #DC2626 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-status-disabled .seat-node-num {
+  color: #B91C1C !important;
+  font-weight: 800 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-status-accessible {
+  background: #EFF6FF !important;
+  border-color: #2563EB !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-status-accessible .seat-node-num {
+  color: #1D4ED8 !important;
+  font-weight: 700 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat:not(.seat-is-selected):hover {
+  background: #F5F2F9 !important;
+  border-color: #3B1F54 !important;
+  z-index: 15 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-is-selected,
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-is-selected:hover {
+  background: #3B1F54 !important;
+  border-color: #3B1F54 !important;
+  box-shadow: inset 0 0 0 2px #E5A823, 0 2px 8px rgba(59, 31, 84, 0.35) !important;
+  z-index: 20 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-is-selected .seat-node-num,
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-is-selected .arch-seat-pip {
+  color: #FFFFFF !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-is-dragging {
+  cursor: grabbing !important;
+  opacity: 0.94 !important;
+  box-shadow: 0 8px 20px rgba(59, 31, 84, 0.32), 0 0 0 2px #E5A823 !important;
+  z-index: 50 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-drop-target {
+  background: #FEF3C7 !important;
+  border-color: #D97706 !important;
+  box-shadow: inset 0 0 0 2px #F59E0B !important;
+  z-index: 25 !important;
+}
+
+.admin-pdf-room-box .interactive-seat-node.arch-freeform-seat.seat-just-moved {
+  box-shadow: 0 0 0 2.5px #10B981 !important;
+  z-index: 22 !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Teacher / Visitor Custom Freeform View (Scaled Read-Only) */
+.arch-viewer-seat {
+  position: absolute;
+  border: 1px solid #1E293B;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.arch-viewer-seat.is-compact {
+  font-size: 11px;
+}
+
+.arch-viewer-seat.seat-cell-disabled {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #B91C1C;
+  font-weight: 800;
+}
+
+.arch-viewer-seat.seat-cell-accessible {
+  background: #EFF6FF;
+  border-color: #2563EB;
+  color: #1D4ED8;
+  font-weight: 700;
+}
+
+.arch-viewer-seat:not(.is-seat-selected):hover {
+  background: #F5F2F9;
+  border-color: #3B1F54;
+  z-index: 12;
+}
+
+.arch-viewer-seat.is-seat-selected,
+.arch-viewer-seat.is-seat-selected:hover {
+  background: #3B1F54 !important;
+  color: #FFFFFF !important;
+  border-color: #3B1F54 !important;
+  box-shadow: inset 0 0 0 2px #E5A823 !important;
+  z-index: 20;
+}
+
 /* Examinees Feature Styles */
 
 /* === Module: src/features/examinees.css === */

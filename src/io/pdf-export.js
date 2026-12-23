@@ -9,6 +9,7 @@ import { formatThaiDate, formatThaiTimeRange, formatThaiTime } from '../utils/th
 import { getSessionDutyTime } from '../data/models.js';
 import { BRU_LOGO_DATA_URI, THAI_GARUDA_LOGO_DATA_URI } from '../data/branding.js';
 import { icon } from '../ui/icons.js';
+import { computeFreeformSeatNumberMap, renderArchRoomShellHtml } from './floorplan-layout.js';
 
 /**
  * เปิดหน้าต่างใบลงนามผู้คุมสอบพร้อมพิมพ์ (Printable Sign-off Sheets)
@@ -649,8 +650,60 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
   const isRightSide = room.doorPosition === 'right-side-two' || room.doorPosition === 'right-side';
   const isLeftSide = room.doorPosition === 'left-side-two' || room.doorPosition === 'left-side';
 
-  const disabledSet = new Set(room.disabledSeats || []);
-  const accessibleSet = new Set(room.accessibleSeats || []);
+  const disabledSet = new Set((room.disabledSeats || []).map(Number));
+  const accessibleSet = new Set((room.accessibleSeats || []).map(Number));
+
+  // หากผู้ดูแลปรับจัดวางผังอิสระ (Freeform Layout) แสดงตำแหน่งตรงตามที่ลากจัดวางไว้ทันที (WYSIWYG)
+  if (room.freeformLayout && room.freeformLayout.isCustomized && Array.isArray(room.freeformLayout.seats) && room.freeformLayout.seats.length > 0) {
+    const fSeats = room.freeformLayout.seats;
+    const seatMap = computeFreeformSeatNumberMap(room, fSeats);
+    const seatsHtml = fSeats.map(s => {
+      const dId = Number(s.deskId);
+      const isDis = disabledSet.has(dId);
+      const isAcc = accessibleSet.has(dId);
+      const assignedSeat = isDis ? '—' : String(seatMap.get(dId) ?? dId);
+      const isHl = highlightSeat !== null && !isDis && (String(assignedSeat) === String(highlightSeat) || String(dId) === String(highlightSeat));
+      const status = isDis ? 'disabled' : (isAcc ? 'accessible' : 'normal');
+      const cls = `seat-cell arch-viewer-seat ${s.w <= 42 ? 'is-compact' : ''} ${isDis ? 'seat-cell-disabled' : (isAcc ? 'seat-cell-accessible' : '')} ${isHl ? 'is-seat-selected' : ''}`;
+      return `
+        <div class="${cls}"
+             data-seat="${isDis ? '' : assignedSeat}"
+             data-desk-id="${dId}"
+             data-status="${status}"
+             data-room-id="${room.id}"
+             style="left: ${s.x}px; top: ${s.y}px; width: ${s.w}px; height: ${s.h}px;"
+             title="${isDis ? `โต๊ะตัวที่ ${dId} (ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${dId}) • คลิกเพื่อดูรายละเอียด`}">
+          ${assignedSeat}
+        </div>
+      `;
+    }).join('');
+
+    const stageHtml = renderArchRoomShellHtml(room, {
+      seatsHtml,
+      labels: room.freeformLayout.labels || [],
+      arrows: room.freeformLayout.arrows || [],
+      blanks: room.freeformLayout.blanks || [],
+      showGrid: false,
+      showBoundsHint: false
+    });
+
+    return `
+      <div class="seating-plan-room-box pdf-style-room-box" style="width: 100%; box-sizing: border-box; border: 1.5px solid var(--border-subtle, #CBD5E1); border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.05); overflow: hidden; padding: 10px 8px;">
+        <div class="arch-stage-scroll-wrap">
+          ${stageHtml}
+        </div>
+        ${(disabledSet.size > 0 || accessibleSet.size > 0) ? `
+          <div style="display: flex; justify-content: center; gap: 16px; margin-top: 10px; font-size: 11.5px; color: #64748B; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed #E2E8F0; width: 100%;">
+            <span style="display: flex; align-items: center; gap: 5px;">
+              <span style="width: 14px; height: 12px; border: 1px solid #475569; display: inline-block; background: #FFFFFF;"></span> ใช้งานปกติ
+            </span>
+            ${disabledSet.size > 0 ? `<span style="display: flex; align-items: center; gap: 5px;"><span style="width: 14px; height: 12px; border: 1px solid #EF4444; display: inline-block; background: #FEE2E2;"></span> ปิดที่นั่ง (${disabledSet.size} ที่)</span>` : ''}
+            ${accessibleSet.size > 0 ? `<span style="display: flex; align-items: center; gap: 5px;"><span style="width: 14px; height: 12px; border: 1px solid #3B82F6; display: inline-block; background: #EFF6FF;"></span> ที่นั่งพิเศษ (${accessibleSet.size} ที่)</span>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
 
   // Pre-calculate active sequential numbering for usable desks (so printed door sign & seating plan match examinee cards)
   let activeExamineeSeq = room.seatStart !== undefined ? room.seatStart : 1;
@@ -931,8 +984,42 @@ function renderArchitecturalPrintSeatingPlan(room) {
   const isLeftSide = room.doorPosition === 'left-side-two' || room.doorPosition === 'left-side';
   const isSlantedRight = room.layoutType === 'trapezoid-rows' || room.roomCode === '17201' || room.id === 'R05';
 
-  const disabledSet = new Set(room.disabledSeats || []);
-  const accessibleSet = new Set(room.accessibleSeats || []);
+  const disabledSet = new Set((room.disabledSeats || []).map(Number));
+  const accessibleSet = new Set((room.accessibleSeats || []).map(Number));
+
+  // หากห้องนี้มีการจัดวางผังอิสระ (Freeform Layout) พิมพ์ตามพิกัดที่ลากจัดวางไว้ 1:1
+  if (room.freeformLayout && room.freeformLayout.isCustomized && Array.isArray(room.freeformLayout.seats) && room.freeformLayout.seats.length > 0) {
+    const fSeats = room.freeformLayout.seats;
+    const seatMap = computeFreeformSeatNumberMap(room, fSeats);
+    const seatsHtml = fSeats.map(s => {
+      const dId = Number(s.deskId);
+      const isDis = disabledSet.has(dId);
+      const isAcc = accessibleSet.has(dId);
+      const assignedSeat = isDis ? '—' : String(seatMap.get(dId) ?? dId);
+      const cls = `arch-print-freeform-seat ${s.w <= 42 ? 'is-compact' : ''} ${isDis ? 'is-disabled' : (isAcc ? 'is-accessible' : '')}`;
+      return `<div class="${cls}" style="left: ${s.x}px; top: ${s.y}px; width: ${s.w}px; height: ${s.h}px;">${assignedSeat}</div>`;
+    }).join('');
+
+    return `
+      <div class="arch-print-freeform-wrap">
+        ${renderArchRoomShellHtml(room, {
+          seatsHtml,
+          labels: room.freeformLayout.labels || [],
+          arrows: room.freeformLayout.arrows || [],
+          blanks: room.freeformLayout.blanks || [],
+          showGrid: false,
+          showBoundsHint: false
+        })}
+        ${(disabledSet.size > 0 || accessibleSet.size > 0) ? `
+          <div class="arch-legend-bar">
+            <span><i class="arch-leg-box"></i> ใช้งานปกติ</span>
+            ${disabledSet.size > 0 ? `<span><i class="arch-leg-box is-disabled"></i> ปิดที่นั่ง (${disabledSet.size} ที่)</span>` : ''}
+            ${accessibleSet.size > 0 ? `<span><i class="arch-leg-box is-accessible"></i> ที่นั่งพิเศษ (${accessibleSet.size} ที่)</span>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
 
   // คำนวณเลขที่นั่งจริงต่อเนื่อง (ซิงค์กับที่นั่งที่ปิด/เปิดในระบบ)
   let activeExamineeSeq = room.seatStart !== undefined ? room.seatStart : 1;
@@ -1854,6 +1941,125 @@ export function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings
     }
     .arch-leg-box.is-disabled { background: #fee2e2; border-color: #dc2626; }
     .arch-leg-box.is-accessible { background: #eff6ff; border-color: #2563eb; }
+
+    /* Freeform Architectural Print Stage (WYSIWYG 920x540 -> fits A4 Landscape cleanly) */
+    .arch-print-freeform-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .arch-freeform-stage {
+      position: relative;
+      background: #ffffff;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .arch-stage-wall-h {
+      position: absolute;
+      height: 7px;
+      border-top: 1.4px solid #475569;
+      border-bottom: 1.4px solid #475569;
+      background: #ffffff;
+      z-index: 2;
+    }
+    .arch-stage-wall-v {
+      position: absolute;
+      width: 7px;
+      border-left: 1.4px solid #475569;
+      border-right: 1.4px solid #475569;
+      background: #ffffff;
+      z-index: 2;
+    }
+    .arch-stage-right-wall-group {
+      position: absolute;
+      right: 0;
+      width: 80px;
+      z-index: 2;
+    }
+    .arch-stage-right-wall-group.is-slanted {
+      transform: skewX(11deg);
+      transform-origin: top right;
+      right: 34px;
+    }
+    .arch-stage-fixture {
+      position: absolute;
+      z-index: 2;
+      line-height: 0;
+    }
+    .arch-stage-projector {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #e5e7eb;
+      padding: 7px 38px;
+      min-width: 310px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 15pt;
+      font-weight: 700;
+      color: #64748b;
+      z-index: 2;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .arch-stage-door-label {
+      position: absolute;
+      font-size: 11pt;
+      color: #64748b;
+      font-weight: 500;
+      white-space: nowrap;
+      z-index: 3;
+    }
+    .arch-stage-door-label.is-vertical {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+    .arch-stage-decor-layer,
+    .arch-stage-seats-layer {
+      position: absolute;
+      inset: 0;
+    }
+    .arch-stage-label {
+      position: absolute;
+      font-size: 10.5pt;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .arch-stage-label.is-vertical {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+    .arch-stage-arrow {
+      position: absolute;
+      line-height: 0;
+    }
+    .arch-stage-blank-cell {
+      position: absolute;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+    }
+    .arch-print-freeform-seat {
+      position: absolute;
+      border: 1px solid #1e293b;
+      background: #ffffff;
+      color: #000000;
+      font-size: 13.5pt;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .arch-print-freeform-seat.is-compact { font-size: 11pt; }
+    .arch-print-freeform-seat.is-disabled { background: #fee2e2; color: #b91c1c; border-color: #dc2626; font-weight: 700; }
+    .arch-print-freeform-seat.is-accessible { background: #eff6ff; color: #1d4ed8; border-color: #2563eb; font-weight: 700; }
 
     /* แผ่นที่ 3 & 4: ป้ายระเบียบ ก.พ. (ห้ามนำเข้า / สิ่งที่อนุญาต) */
     .reg-poster {

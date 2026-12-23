@@ -201,7 +201,7 @@ export class AppState {
           let healedAny = false;
           this.rooms.forEach(r => {
             const cfg = (REAL_EXAM_ROOM_CONFIGS || []).find(c => c.code === (r.roomCode || r.code || r.id));
-            if (cfg && cfg.blocks && r.blocks) {
+            if (cfg && cfg.blocks && r.blocks && !r.freeformLayout) {
               let curCount = 0;
               r.blocks.forEach(b => { if (b.columns) b.columns.forEach(col => curCount += col.length); });
               if (curCount < cfg.capacity) {
@@ -657,7 +657,7 @@ export class AppState {
         this.rooms = serverState.rooms;
         this.rooms.forEach(r => {
           const cfg = (REAL_EXAM_ROOM_CONFIGS || []).find(c => c.code === (r.roomCode || r.code || r.id));
-          if (cfg && cfg.blocks && r.blocks) {
+          if (cfg && cfg.blocks && r.blocks && !r.freeformLayout) {
             let curCount = 0;
             r.blocks.forEach(b => { if (b.columns) b.columns.forEach(col => curCount += col.length); });
             if (curCount < cfg.capacity) {
