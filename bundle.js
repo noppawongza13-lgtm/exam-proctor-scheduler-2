@@ -5583,12 +5583,14 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
 
   const includeDoorSigns = mode === 'all' || mode === 'door-signs';
   const includeSeatingPlans = mode === 'all' || mode === 'seating-plans';
-  const includeRegulations = mode === 'all' || mode === 'door-signs';
+  const includeRegulations = mode === 'all' || mode === 'regulations';
   const docTitle = mode === 'door-signs'
-    ? 'ชุดป้ายติดบอร์ดหน้าห้องสอบและป้ายระเบียบ (สำนักงาน ก.พ.)'
-    : (mode === 'seating-plans'
-      ? 'แผนผังที่นั่งสอบมาตรฐาน A4 (สำนักงาน ก.พ.)'
-      : 'ชุดป้ายติดบอร์ดหน้าห้องสอบและผังที่นั่งสอบ (สำนักงาน ก.พ.)');
+    ? 'ชุดป้ายติดบอร์ดหน้าห้องสอบ (ทั้ง 10 ห้อง)'
+    : (mode === 'regulations'
+      ? 'ป้ายระเบียบการเข้าห้องสอบ (ห้ามนำเข้า / สิ่งที่อนุญาต)'
+      : (mode === 'seating-plans'
+        ? 'แผนผังที่นั่งสอบมาตรฐาน A4 (สำนักงาน ก.พ.)'
+        : 'ชุดป้ายติดบอร์ดหน้าห้องสอบและผังที่นั่งสอบ (สำนักงาน ก.พ.)'));
 
   let html = `<!DOCTYPE html>
 <html lang="th">
@@ -5667,21 +5669,38 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
     }
 
     @media print {
-      body { background: white; }
-      .page-sheet {
+      html, body {
+        background: white;
         margin: 0;
-        padding: 16px;
-        box-shadow: none;
+        padding: 0;
+      }
+      .page-sheet {
+        margin: 0 !important;
+        padding: 10mm 10mm !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        height: 268mm !important;
+        max-height: 268mm !important;
+        overflow: hidden !important;
+        box-shadow: none !important;
         page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
       .page-sheet.is-landscape {
-        width: 100%;
-        max-width: none;
-        min-height: 0;
-        padding: 4mm 6mm;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        height: 186mm !important;
+        max-height: 186mm !important;
+        padding: 2mm 4mm !important;
+        overflow: hidden !important;
       }
       .page-sheet:last-of-type {
-        page-break-after: auto;
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
       .no-print { display: none !important; }
     }
@@ -5883,7 +5902,11 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
     .seat-cell-accessible,
     .arch-projector-bar,
     .arch-seat.is-disabled,
-    .arch-seat.is-accessible {
+    .arch-seat.is-accessible,
+    .reg-poster,
+    .reg-title-box,
+    .reg-icon-box,
+    .ocsc-badge {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
@@ -5893,18 +5916,18 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
        ====================================================================== */
     .arch-plan-header {
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
     .arch-plan-header h2 {
       margin: 0;
-      font-size: 20pt;
+      font-size: 18.5pt;
       font-weight: 700;
       color: #000000;
-      line-height: 1.25;
+      line-height: 1.2;
     }
     .arch-plan-header p {
-      margin: 4px 0 0 0;
-      font-size: 13.5pt;
+      margin: 3px 0 0 0;
+      font-size: 12.5pt;
       font-weight: 500;
       color: #1e293b;
     }
@@ -6064,12 +6087,12 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       flex-direction: column;
     }
     .arch-seat {
-      width: 68px;
-      height: 36px;
+      width: 64px;
+      height: 33px;
       border: 1px solid #1e293b;
       background: #ffffff;
       color: #000000;
-      font-size: 14.5pt;
+      font-size: 13.5pt;
       font-weight: 500;
       display: flex;
       align-items: center;
@@ -6077,14 +6100,14 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       line-height: 1;
     }
     .arch-seat.is-2blk {
-      width: 78px;
-      height: 38px;
-      font-size: 15pt;
+      width: 74px;
+      height: 34px;
+      font-size: 14pt;
     }
     .arch-seat.is-3blk {
-      width: 68px;
-      height: 36px;
-      font-size: 14.5pt;
+      width: 64px;
+      height: 33px;
+      font-size: 13.5pt;
     }
     .arch-col-cells .arch-seat + .arch-seat {
       margin-top: -1px;
@@ -6130,7 +6153,7 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       white-space: nowrap;
     }
     .arch-trap-aisle {
-      width: 48px;
+      width: 30px;
     }
     .arch-row-cells {
       display: inline-flex;
@@ -6140,9 +6163,9 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       margin-left: -1px;
     }
     .arch-seat.is-trap {
-      width: 39px;
-      height: 36px;
-      font-size: 13pt;
+      width: 34px;
+      height: 33px;
+      font-size: 11.5pt;
     }
 
     /* Horizontal Row Rooms 6 & 7 (17205 staggered, 17206 grid) */
@@ -6232,29 +6255,31 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
     }
     .reg-title-box h1 {
       margin: 0;
-      font-size: 30pt;
+      font-size: 25pt;
       font-weight: 800;
       color: #dc2626;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
+      line-height: 1.25;
     }
     .reg-poster.allowed .reg-title-box h1 {
       color: #16a34a;
     }
     .reg-body-grid {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 24px;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
       align-items: center;
       flex: 1;
+      padding-bottom: 36px;
     }
     .reg-icon-box {
       border: 2px solid #cbd5e1;
       border-radius: 10px;
-      padding: 16px;
+      padding: 12px;
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       background: #f8fafc;
     }
     .reg-cross-line {
@@ -6266,14 +6291,14 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
       pointer-events: none;
     }
     .reg-desc-text {
-      font-size: 15.5pt;
-      line-height: 1.6;
+      font-size: 14.5pt;
+      line-height: 1.65;
       color: #1e293b;
       font-weight: 600;
     }
     .reg-allowed-list {
-      font-size: 16pt;
-      line-height: 1.8;
+      font-size: 15pt;
+      line-height: 1.7;
       color: #0f172a;
       font-weight: 700;
       padding-left: 0;
@@ -6304,7 +6329,7 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
 </head>
 <body>
   <div class="no-print" style="position: fixed; top: 12px; right: 12px; background: white; padding: 10px 16px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; display: flex; gap: 10px; align-items: center; border: 1px solid #e2e8f0;">
-    <span style="font-weight: 700; font-size: 13.5px; color: #1e293b;">${docTitle} (${targetRooms.length} ห้อง)</span>
+    <span style="font-weight: 700; font-size: 13.5px; color: #1e293b;">${docTitle}${mode === 'regulations' ? ' (2 แผ่น)' : ` (${targetRooms.length} ห้อง)`}</span>
     <button onclick="window.print()" style="padding: 7px 14px; background: #3B1F54; color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px;">สั่งพิมพ์เอกสาร (PDF)</button>
   </div>
 `;
@@ -6361,15 +6386,15 @@ function openPrintableDoorSignsAndSeatingPlan({ rooms, sessions, settings, targe
             <line x1="0" y1="0" x2="100" y2="100" stroke="#dc2626" stroke-width="3" />
             <line x1="100" y1="0" x2="0" y2="100" stroke="#dc2626" stroke-width="3" />
           </svg>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; font-size: 12pt; font-weight: 700; color: #475569; position: relative; z-index: 1;">
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">📱 โทรศัพท์มือถือ</div>
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">⌚ นาฬิกาทุกชนิด</div>
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">📷 กล้องถ่ายภาพ</div>
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">🎙️ เครื่องบันทึกเสียง</div>
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">🧮 เครื่องคำนวณ</div>
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">📚 หนังสือ / ตำรา</div>
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">👜 กระเป๋า / เป้</div>
-            <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">📻 วิทยุสื่อสาร</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; font-size: 11pt; font-weight: 700; color: #475569; position: relative; z-index: 1;">
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">📱 โทรศัพท์มือถือ</div>
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">⌚ นาฬิกาทุกชนิด</div>
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">📷 กล้องถ่ายภาพ</div>
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">🎙️ เครื่องบันทึกเสียง</div>
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">🧮 เครื่องคำนวณ</div>
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">📚 หนังสือ / ตำรา</div>
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">👜 กระเป๋า / เป้</div>
+            <div style="background: white; padding: 7px 5px; border-radius: 6px; border: 1px solid #cbd5e1;">📻 วิทยุสื่อสาร</div>
           </div>
         </div>
         <div>
@@ -23556,10 +23581,10 @@ function installToolsAndSettingsViews(AppViewClass) {
     const roomCount = (appState.rooms || []).length;
 
     const categories = [
-      { id: 'all', label: 'ทั้งหมดทุกหมวด', count: 11, iconName: 'grid' },
+      { id: 'all', label: 'ทั้งหมดทุกหมวด', count: 12, iconName: 'grid' },
       { id: 'proctor', label: '1. เอกสารผู้คุมสอบ', count: 3, iconName: 'clipboard' },
       { id: 'examinee', label: '2. เอกสารผู้เข้าสอบ', count: 3, iconName: 'users' },
-      { id: 'room', label: '3. ป้ายห้อง & ผังที่นั่ง', count: 2, iconName: 'building' },
+      { id: 'room', label: '3. ป้ายห้อง & ผังที่นั่ง', count: 3, iconName: 'building' },
       { id: 'digital', label: '4. ไฟล์ Excel / CSV', count: 3, iconName: 'download' }
     ];
 
@@ -23733,14 +23758,20 @@ function installToolsAndSettingsViews(AppViewClass) {
                     <div style="font-size: 11.5px; color: #1D4ED8;">ป้ายติดบอร์ดหน้าห้องและผังโต๊ะคอมพิวเตอร์ทั้ง 10 ห้อง</div>
                   </div>
                 </div>
-                <span class="badge" style="background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; font-weight: 700; white-space: nowrap;">2 เอกสาร</span>
+                <span class="badge" style="background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; font-weight: 700; white-space: nowrap;">3 เอกสาร</span>
               </div>
               <div style="display: flex; flex-direction: column; flex: 1; justify-content: flex-start;">
                 ${renderDocRow({
-                  title: 'ชุดป้ายติดบอร์ดหน้าห้องสอบ (Door Signs & ป้ายระเบียบ ก.พ.)',
+                  title: 'ชุดป้ายหัวห้องสอบ (Door Signs ทั้ง 10 ห้อง)',
                   tag: 'หน้าห้องสอบ',
-                  desc: 'ป้ายหัวห้องตัวโตระบุเลขที่นั่งครบทั้ง 10 ห้อง พร้อมป้ายห้ามนำเข้าและสิ่งที่อนุญาตตามระเบียบ ก.พ.',
+                  desc: 'ป้ายหัวห้องตัวโตระบุเลขห้อง ช่วงเลขที่นั่ง และความจุครบทั้ง 10 ห้อง สำหรับติดหน้าประตู',
                   actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-door-signs" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ป้ายหน้าห้อง (10 ห้อง)</button>`
+                })}
+                ${renderDocRow({
+                  title: 'ป้ายระเบียบการเข้าห้องสอบ (ห้ามนำเข้า / สิ่งที่อนุญาต)',
+                  tag: 'ระเบียบ ก.พ.',
+                  desc: 'แยกพิมพ์เฉพาะป้ายห้ามนำเข้าและป้ายสิ่งที่อนุญาต (2 แผ่น A4) สั่งพิมพ์ซ้ำหลายชุดได้สะดวก',
+                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-regulations" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ป้ายระเบียบ (2 แผ่น)</button>`
                 })}
                 <div style="padding: 13px 18px; display: flex; flex-direction: column; gap: 9px;">
                   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 14px;">
@@ -28244,6 +28275,17 @@ function installEventsCoreRooms(AppViewClass) {
           sessions: appState.sessions,
           settings: appState.settings,
           mode: 'door-signs'
+        });
+      });
+    }
+    const hubPrintRegulations = this.root.querySelector('#btn-hub-print-regulations');
+    if (hubPrintRegulations) {
+      hubPrintRegulations.addEventListener('click', () => {
+        openPrintableDoorSignsAndSeatingPlan({
+          rooms: appState.rooms,
+          sessions: appState.sessions,
+          settings: appState.settings,
+          mode: 'regulations'
         });
       });
     }

@@ -221,10 +221,10 @@ export function installToolsAndSettingsViews(AppViewClass) {
     const roomCount = (appState.rooms || []).length;
 
     const categories = [
-      { id: 'all', label: 'ทั้งหมดทุกหมวด', count: 11, iconName: 'grid' },
+      { id: 'all', label: 'ทั้งหมดทุกหมวด', count: 12, iconName: 'grid' },
       { id: 'proctor', label: '1. เอกสารผู้คุมสอบ', count: 3, iconName: 'clipboard' },
       { id: 'examinee', label: '2. เอกสารผู้เข้าสอบ', count: 3, iconName: 'users' },
-      { id: 'room', label: '3. ป้ายห้อง & ผังที่นั่ง', count: 2, iconName: 'building' },
+      { id: 'room', label: '3. ป้ายห้อง & ผังที่นั่ง', count: 3, iconName: 'building' },
       { id: 'digital', label: '4. ไฟล์ Excel / CSV', count: 3, iconName: 'download' }
     ];
 
@@ -398,14 +398,20 @@ export function installToolsAndSettingsViews(AppViewClass) {
                     <div style="font-size: 11.5px; color: #1D4ED8;">ป้ายติดบอร์ดหน้าห้องและผังโต๊ะคอมพิวเตอร์ทั้ง 10 ห้อง</div>
                   </div>
                 </div>
-                <span class="badge" style="background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; font-weight: 700; white-space: nowrap;">2 เอกสาร</span>
+                <span class="badge" style="background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; font-weight: 700; white-space: nowrap;">3 เอกสาร</span>
               </div>
               <div style="display: flex; flex-direction: column; flex: 1; justify-content: flex-start;">
                 ${renderDocRow({
-                  title: 'ชุดป้ายติดบอร์ดหน้าห้องสอบ (Door Signs & ป้ายระเบียบ ก.พ.)',
+                  title: 'ชุดป้ายหัวห้องสอบ (Door Signs ทั้ง 10 ห้อง)',
                   tag: 'หน้าห้องสอบ',
-                  desc: 'ป้ายหัวห้องตัวโตระบุเลขที่นั่งครบทั้ง 10 ห้อง พร้อมป้ายห้ามนำเข้าและสิ่งที่อนุญาตตามระเบียบ ก.พ.',
+                  desc: 'ป้ายหัวห้องตัวโตระบุเลขห้อง ช่วงเลขที่นั่ง และความจุครบทั้ง 10 ห้อง สำหรับติดหน้าประตู',
                   actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-door-signs" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ป้ายหน้าห้อง (10 ห้อง)</button>`
+                })}
+                ${renderDocRow({
+                  title: 'ป้ายระเบียบการเข้าห้องสอบ (ห้ามนำเข้า / สิ่งที่อนุญาต)',
+                  tag: 'ระเบียบ ก.พ.',
+                  desc: 'แยกพิมพ์เฉพาะป้ายห้ามนำเข้าและป้ายสิ่งที่อนุญาต (2 แผ่น A4) สั่งพิมพ์ซ้ำหลายชุดได้สะดวก',
+                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-regulations" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ป้ายระเบียบ (2 แผ่น)</button>`
                 })}
                 <div style="padding: 13px 18px; display: flex; flex-direction: column; gap: 9px;">
                   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 14px;">

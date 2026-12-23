@@ -964,6 +964,17 @@ export function installEventsCoreRooms(AppViewClass) {
         });
       });
     }
+    const hubPrintRegulations = this.root.querySelector('#btn-hub-print-regulations');
+    if (hubPrintRegulations) {
+      hubPrintRegulations.addEventListener('click', () => {
+        openPrintableDoorSignsAndSeatingPlan({
+          rooms: appState.rooms,
+          sessions: appState.sessions,
+          settings: appState.settings,
+          mode: 'regulations'
+        });
+      });
+    }
     const hubPrintSeatingPlan = this.root.querySelector('#btn-hub-print-seating-plan');
     if (hubPrintSeatingPlan) {
       hubPrintSeatingPlan.addEventListener('click', () => {
