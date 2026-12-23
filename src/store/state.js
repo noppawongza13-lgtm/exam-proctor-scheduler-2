@@ -111,8 +111,9 @@ export class AppState {
     this._pendingSyncHooks = new Set();
     this._conflictHooks = new Set();
     this._syncChannel = null;
+    this._serverSyncReady = typeof window === 'undefined' || typeof fetch !== 'function';
 
-    // โหลดข้อมูลเริ่มต้นหรือจาก LocalStorage
+    // โหลดข้อมูลเริ่มต้นหรือจาก LocalStorage (ห้ามส่ง seed ทับเซิร์ฟเวอร์ก่อนซิงค์รอบแรกเสร็จ)
     this.loadInitialData();
 
     // ซิงค์ข้ามแท็บ/หน้าต่างด้วย BroadcastChannel (สำรองด้วย storage event) และซิงค์เซิร์ฟเวอร์เฉพาะแท็บต้นเหตุ
@@ -193,7 +194,7 @@ export class AppState {
           this.swapDocIssued = false;
           this.hasUnconfirmedChanges = false;
           this.lastConfirmedAt = null;
-          this.persist();
+          this.persist({ skipConflictCheck: true, skipServerSync: true });
         }
 
         // ตรวจสอบความสมบูรณ์ของผังที่นั่งห้องสอบ (กู้คืนโต๊ะเดิมหากมีกรณีโต๊ะสูญหายจากการบันทึก)
@@ -222,7 +223,7 @@ export class AppState {
             }
           });
           if (healedAny) {
-            this.persist();
+            this.persist({ skipConflictCheck: true, skipServerSync: true });
           }
         }
 
@@ -294,7 +295,7 @@ export class AppState {
         const proctorInitMigrated = this.migrateProctorsStructure();
         const allocSorted = this.sortRoomAllocations();
         if (examineeMigrated || rulesMigrated || proctorInitMigrated || allocSorted) {
-          this.persist({ skipConflictCheck: true });
+          this.persist({ skipConflictCheck: true, skipServerSync: true });
         }
         return;
       } catch (e) {
@@ -302,7 +303,7 @@ export class AppState {
       }
     }
 
-    // สร้างข้อมูลเริ่มต้น (42 บุคลากรจริง มรภ.บุรีรัมย์ / 10 ห้องสอบ CBT 520 ที่นั่ง อาคาร 17 / 6 รอบสอบ)
+    // สร้างข้อมูลเริ่มต้นชั่วคราว (ห้าม POST ทับฐานข้อมูลเซิร์ฟเวอร์ — รอ syncWithServer(true) ดึงข้อมูลจริงจาก PostgreSQL)
     const seed = generateSeedData({ seed: 42, proctorCount: 52 });
     this.rooms = seed.rooms;
     this.proctors = seed.proctors;
@@ -327,10 +328,12 @@ export class AppState {
       subUnits: [...ORG_SUB_UNITS],
       suspectedDuplicates: [...ORG_SUSPECTED_DUPLICATES]
     };
+    this.updatedAt = 0;
+    this.dataRevision = 0;
     this.migrateProctorsStructure();
 
     this.logAudit('SYSTEM', 'INITIALIZE', 'APP', 'init', null, 'สร้างข้อมูลเริ่มต้นสำเร็จ (บุคลากรจริง มรภ.บุรีรัมย์ 42 ท่าน / 10 ห้อง CBT 520 ที่นั่ง / 6 รอบ)');
-    this.persist({ skipConflictCheck: true });
+    this.persist({ skipConflictCheck: true, skipServerSync: true, preserveZeroUpdatedAt: true });
   }
 
   subscribe(listener) {
@@ -520,8 +523,8 @@ export class AppState {
         return false;
       }
 
-      this.dataRevision = Math.max(this.dataRevision || 0, diskRev) + 1;
-      this.updatedAt = Date.now();
+      this.dataRevision = options.preserveZeroUpdatedAt ? 0 : (Math.max(this.dataRevision || 0, diskRev) + 1);
+      this.updatedAt = options.preserveZeroUpdatedAt ? 0 : Date.now();
       const savedRev = this.dataRevision;
       const stateToSave = {
         rooms: this.rooms,
@@ -554,8 +557,9 @@ export class AppState {
       this.pendingExternalRevision = null;
       this.broadcastRevisionSignal(savedRev, this.updatedAt);
 
-      // เฉพาะแท็บต้นเหตุที่แก้ไขเท่านั้นที่ส่งข้อมูลไปยังเซิร์ฟเวอร์
-      if (typeof window !== 'undefined' && typeof fetch === 'function') {
+      // เฉพาะแท็บต้นเหตุที่แก้ไขเท่านั้นที่ส่งข้อมูลไปยังเซิร์ฟเวอร์ (และห้ามส่งระหว่าง boot/seed ก่อนซิงค์เซิร์ฟเวอร์เสร็จ)
+      const allowServerPost = !options.skipServerSync && this._serverSyncReady !== false;
+      if (allowServerPost && typeof window !== 'undefined' && typeof fetch === 'function') {
         if (this._syncTimer) clearTimeout(this._syncTimer);
         this._syncTimer = setTimeout(() => {
           this._syncTimer = null;
@@ -752,6 +756,8 @@ export class AppState {
       this.emitListenersOnly();
     } catch (err) {
       // โหมดออฟไลน์
+    } finally {
+      this._serverSyncReady = true;
     }
   }
 

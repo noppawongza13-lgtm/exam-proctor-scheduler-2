@@ -1288,9 +1288,32 @@ textarea.form-input {
 .arch-stage-scroll-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   justify-content: center;
   padding: 2px 0;
+}
+
+.arch-mobile-scroll-hint {
+  display: none;
+  text-align: center;
+  font-size: 11px;
+  color: #64748B;
+  background: #F1F5F9;
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin: 4px auto 6px auto;
+  width: fit-content;
+  font-weight: 600;
+}
+
+@media (max-width: 980px) {
+  .arch-stage-scroll-wrap {
+    justify-content: flex-start;
+  }
+  .arch-mobile-scroll-hint {
+    display: block;
+  }
 }
 
 .arch-freeform-stage {
