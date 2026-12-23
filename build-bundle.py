@@ -101,7 +101,7 @@ if Path("public/styles").exists():
 if Path("public/features").exists():
     Path("public/features/examinees.css").write_text(css_examinees, encoding="utf-8")
 
-# 1. Clean, concise, modular index.html (under 45 lines)
+# 1. Clean, concise, modular index.html with instant BRU Purple & Gold Shimmer Splash Loader
 clean_html = """<!DOCTYPE html>
 <html lang="th" data-theme="light">
 <head>
@@ -114,7 +114,137 @@ clean_html = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles/app.css?v=6.3">
+  <style>
+    #etms-boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      font-family: 'Sarabun', 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 50% 36%, rgba(229, 168, 35, 0.16) 0%, rgba(229, 168, 35, 0) 56%),
+        linear-gradient(145deg, #1E0E2E 0%, #3B1F54 52%, #261239 100%);
+      color: #FFFFFF;
+      opacity: 1;
+      transition: opacity 0.36s ease, transform 0.36s ease;
+    }
+    #etms-boot-splash.is-hidden {
+      opacity: 0;
+      transform: scale(1.015);
+      pointer-events: none;
+    }
+    .etms-splash-emblem {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(229, 168, 35, 0.48);
+      box-shadow: 0 18px 44px rgba(10, 3, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 20px;
+      animation: etmsSplashReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .etms-splash-emblem img {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+    }
+    .etms-splash-emblem::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      z-index: 2;
+      background: linear-gradient(
+        112deg,
+        rgba(253, 224, 71, 0) 28%,
+        rgba(253, 224, 71, 0.36) 49%,
+        rgba(255, 255, 255, 0.52) 52%,
+        rgba(253, 224, 71, 0) 72%
+      );
+      transform: translateX(-115%);
+      animation: etmsGoldShimmer 2.0s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .etms-splash-uni {
+      font-size: 13px;
+      font-weight: 600;
+      color: #FDE68A;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+      animation: etmsSplashReveal 0.5s 0.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .etms-splash-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+      margin: 0 0 18px 0;
+      line-height: 1.3;
+      animation: etmsSplashReveal 0.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .etms-splash-bar-track {
+      width: 196px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 12px;
+      animation: etmsSplashReveal 0.5s 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .etms-splash-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -45%;
+      width: 48%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(229, 168, 35, 0.2) 0%, #FDE047 50%, #E5A823 100%);
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.55);
+      animation: etmsBarGlide 1.35s ease-in-out infinite;
+    }
+    .etms-splash-sub {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.72);
+      letter-spacing: 0.01em;
+      animation: etmsSplashReveal 0.5s 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes etmsGoldShimmer {
+      0% { transform: translateX(-115%); }
+      55%, 100% { transform: translateX(125%); }
+    }
+    @keyframes etmsBarGlide {
+      0% { left: -48%; }
+      100% { left: 105%; }
+    }
+    @keyframes etmsSplashReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 480px) {
+      .etms-splash-emblem { width: 82px; height: 82px; border-radius: 20px; margin-bottom: 16px; }
+      .etms-splash-emblem img { width: 58px; height: 58px; }
+      .etms-splash-title { font-size: 17.5px; }
+      .etms-splash-bar-track { width: 170px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .etms-splash-emblem::after, .etms-splash-bar-fill { animation: none; }
+      .etms-splash-bar-fill { left: 26%; }
+    }
+  </style>
   <script>
+    window.__etmsBootStart = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
     (function(){
       try {
         var t = localStorage.getItem('bru_ui_theme');
@@ -132,15 +262,29 @@ clean_html = """<!DOCTYPE html>
         }
       } catch(e){}
     })();
+    window.setTimeout(function() {
+      var sp = document.getElementById('etms-boot-splash');
+      if (sp && !sp.classList.contains('is-hidden')) {
+        sp.classList.add('is-hidden');
+        window.setTimeout(function() { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400);
+      }
+    }, 5000);
   </script>
 </head>
 <body>
-  <div id="app">
-    <div style="display: flex; height: 100vh; align-items: center; justify-content: center; font-size: 18px; color: var(--text-muted);">
-      กำลังโหลดระบบบริหารจัดการศูนย์สอบ ETMS...
+  <div id="etms-boot-splash" role="status" aria-live="polite" aria-label="กำลังโหลดระบบบริหารจัดการศูนย์สอบ ETMS">
+    <div class="etms-splash-emblem">
+      <img src="src/assets/bru-logo-thumb.png" alt="ตรามหาวิทยาลัยราชภัฏบุรีรัมย์">
     </div>
+    <div class="etms-splash-uni">มหาวิทยาลัยราชภัฏบุรีรัมย์</div>
+    <h1 class="etms-splash-title">ระบบบริหารจัดการศูนย์สอบ ETMS</h1>
+    <div class="etms-splash-bar-track" aria-hidden="true">
+      <div class="etms-splash-bar-fill"></div>
+    </div>
+    <div class="etms-splash-sub">กำลังเตรียมข้อมูลศูนย์สอบ...</div>
   </div>
-  <script src="bundle.js?v=6.2"></script>
+  <div id="app"></div>
+  <script src="bundle.js?v=6.3"></script>
 </body>
 </html>
 """
