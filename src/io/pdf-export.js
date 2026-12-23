@@ -653,10 +653,11 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
   const disabledSet = new Set((room.disabledSeats || []).map(Number));
   const accessibleSet = new Set((room.accessibleSeats || []).map(Number));
 
-  // หากผู้ดูแลปรับจัดวางผังอิสระ (Freeform Layout) แสดงตำแหน่งตรงตามที่ลากจัดวางไว้ทันที (WYSIWYG)
-  if (room.freeformLayout && room.freeformLayout.isCustomized && Array.isArray(room.freeformLayout.seats) && room.freeformLayout.seats.length > 0) {
+  // หากผู้ดูแลปรับจัดวางผังอิสระ/สลับโต๊ะ/เพิ่ม-ลบที่นั่ง (Freeform Layout) แสดงตำแหน่งและลำดับตรงกันทันที (WYSIWYG)
+  if (room.freeformLayout && (room.freeformLayout.isCustomized || room.freeformLayout.hasEdits) && Array.isArray(room.freeformLayout.seats) && room.freeformLayout.seats.length > 0) {
     const fSeats = room.freeformLayout.seats;
     const seatMap = computeFreeformSeatNumberMap(room, fSeats);
+    const roomCodeAttr = room.roomCode || room.code || room.id;
     const seatsHtml = fSeats.map(s => {
       const dId = Number(s.deskId);
       const isDis = disabledSet.has(dId);
@@ -668,9 +669,11 @@ export function renderSeatingPlanInnerDiagram(room, highlightSeat = null) {
       return `
         <div class="${cls}"
              data-seat="${isDis ? '' : assignedSeat}"
+             data-desk="${dId}"
              data-desk-id="${dId}"
-             data-status="${status}"
+             data-room="${roomCodeAttr}"
              data-room-id="${room.id}"
+             data-status="${status}"
              style="left: ${s.x}px; top: ${s.y}px; width: ${s.w}px; height: ${s.h}px;"
              title="${isDis ? `โต๊ะตัวที่ ${dId} (ปิดที่นั่ง / ชำรุด)` : `ที่นั่งสอบ #${assignedSeat} (โต๊ะที่ ${dId}) • คลิกเพื่อดูรายละเอียด`}">
           ${assignedSeat}
@@ -987,8 +990,8 @@ function renderArchitecturalPrintSeatingPlan(room) {
   const disabledSet = new Set((room.disabledSeats || []).map(Number));
   const accessibleSet = new Set((room.accessibleSeats || []).map(Number));
 
-  // หากห้องนี้มีการจัดวางผังอิสระ (Freeform Layout) พิมพ์ตามพิกัดที่ลากจัดวางไว้ 1:1
-  if (room.freeformLayout && room.freeformLayout.isCustomized && Array.isArray(room.freeformLayout.seats) && room.freeformLayout.seats.length > 0) {
+  // หากห้องนี้มีการจัดวางผังอิสระ/สลับโต๊ะ/เพิ่ม-ลบที่นั่ง (Freeform Layout) พิมพ์ตามพิกัดและลำดับที่บันทึกไว้ 1:1
+  if (room.freeformLayout && (room.freeformLayout.isCustomized || room.freeformLayout.hasEdits) && Array.isArray(room.freeformLayout.seats) && room.freeformLayout.seats.length > 0) {
     const fSeats = room.freeformLayout.seats;
     const seatMap = computeFreeformSeatNumberMap(room, fSeats);
     const seatsHtml = fSeats.map(s => {
@@ -3292,10 +3295,15 @@ export function openPrintableSeatSlips(appState, filterRoomId = null) {
     const floor = r.floor || 1;
     const building = r.building || 'อาคาร 17';
     const buildingFull = building.includes('อาคาร') ? (building.includes('นวัตปัญญา') ? building : `อาคารนวัตปัญญา (${building})`) : `อาคารนวัตปัญญา (อาคาร ${building})`;
-    const disabledSet = new Set(r.disabledSeats || []);
-    const accessibleSet = new Set(r.accessibleSeats || []);
+    const disabledSet = new Set((r.disabledSeats || []).map(Number));
+    const accessibleSet = new Set((r.accessibleSeats || []).map(Number));
     const orderedUsableDesks = [];
-    if ((r.layoutType === 'trapezoid-rows' || r.layoutType === 'grid-rows' || r.layoutType === 'staggered-rows') && r.rows) {
+    if (r.freeformLayout && Array.isArray(r.freeformLayout.seats) && r.freeformLayout.seats.length > 0) {
+      r.freeformLayout.seats.forEach(s => {
+        const dId = Number(s.deskId);
+        if (!disabledSet.has(dId)) orderedUsableDesks.push(dId);
+      });
+    } else if ((r.layoutType === 'trapezoid-rows' || r.layoutType === 'grid-rows' || r.layoutType === 'staggered-rows') && r.rows) {
       r.rows.forEach(row => {
         (row.left || []).forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });
         (row.right || []).forEach(d => { if (!disabledSet.has(d)) orderedUsableDesks.push(d); });

@@ -2348,16 +2348,33 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-reset-room-floorplan" style="font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1px solid var(--border-subtle); color: #B91C1C;" title="คืนค่าผังมาตรฐานตามเอกสาร PDF ต้นฉบับ">
-                <span>↺</span>
-                <span>คืนค่าผังเดิม</span>
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-modal-resequence-seats" style="font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: #FFFFFF; border: 1px solid var(--border-subtle);" title="จัดเรียงเลขที่นั่งโต๊ะที่พร้อมใช้ใหม่">
-                <span>เรียงเลขที่นั่ง 1..N</span>
-              </button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-modal-add-seat-top" style="background: #16A34A !important; border: 1px solid #15803D !important; font-weight: 700; font-size: 11.5px; padding: 5px 11px; border-radius: 6px; box-shadow: 0 1px 3px rgba(22,163,74,0.3); cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+              <div class="arch-history-group" role="group" aria-label="ย้อนกลับและทำซ้ำ">
+                <button type="button" class="btn btn-secondary btn-sm arch-icon-btn" id="btn-modal-undo-floorplan" disabled aria-label="ย้อนกลับ (Undo)" title="ย้อนกลับ (Ctrl+Z)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm arch-icon-btn" id="btn-modal-redo-floorplan" disabled aria-label="ทำซ้ำ (Redo)" title="ทำซ้ำ (Ctrl+Y)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+                </button>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-modal-add-seat-top" style="background: #16A34A !important; border: 1px solid #15803D !important; font-weight: 700; font-size: 11.5px; padding: 5px 11px; border-radius: 6px; box-shadow: 0 1px 3px rgba(22,163,74,0.3); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; height: 32px;">
                 <span>+ เพิ่มที่นั่งสอบ</span>
               </button>
+              <div class="arch-more-menu-wrap" style="position: relative;">
+                <button type="button" class="btn btn-secondary btn-sm arch-icon-btn" id="btn-modal-more-floorplan" aria-label="เครื่องมือเพิ่มเติม" aria-haspopup="true" aria-expanded="false" title="เครื่องมือจัดผังเพิ่มเติม (เรียงเลข / คืนค่าผังเดิม)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                </button>
+                <div class="arch-more-dropdown" id="floorplan-more-menu" style="display: none;">
+                  <button type="button" class="arch-more-item" id="btn-modal-resequence-seats">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h13"/><path d="M3 12h9"/><path d="M3 18h5"/><path d="M17 8l3 3 3-3"/><path d="M20 11V4"/></svg>
+                    <span>เรียงเลขที่นั่ง 1..N</span>
+                  </button>
+                  <div class="arch-more-divider"></div>
+                  <button type="button" class="arch-more-item is-danger" id="btn-modal-reset-room-floorplan">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>คืนค่าผังเดิม (PDF มาตรฐาน)</span>
+                  </button>
+                </div>
+              </div>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-close-room-floorplan-modal" aria-label="ปิด" title="ปิดหน้าต่าง" style="min-width: 32px; height: 32px; padding: 0; border-radius: 6px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
                 ${icon('close', 14)}
               </button>

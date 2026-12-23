@@ -14311,6 +14311,100 @@ textarea.form-input {
   gap: 2px;
 }
 
+.arch-history-group {
+  display: inline-flex;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle, #CBD5E1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.arch-history-group .arch-icon-btn {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.arch-history-group .arch-icon-btn + .arch-icon-btn {
+  border-left: 1px solid var(--border-subtle, #E2E8F0) !important;
+}
+
+.arch-icon-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  border-radius: 6px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  color: #334155 !important;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.arch-icon-btn:hover:not(:disabled) {
+  background: #F1F5F9 !important;
+  color: #3B1F54 !important;
+}
+
+.arch-icon-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed !important;
+}
+
+.arch-more-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 210px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  padding: 5px;
+  z-index: 100050;
+}
+
+.arch-more-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1E293B;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.arch-more-item:hover {
+  background: #F5F2F9;
+  color: #3B1F54;
+}
+
+.arch-more-item.is-danger {
+  color: #B91C1C;
+}
+
+.arch-more-item.is-danger:hover {
+  background: #FEF2F2;
+  color: #991B1B;
+}
+
+.arch-more-divider {
+  height: 1px;
+  background: #E2E8F0;
+  margin: 4px 2px;
+}
+
 .arch-mode-btn {
   border: none;
   background: transparent;
