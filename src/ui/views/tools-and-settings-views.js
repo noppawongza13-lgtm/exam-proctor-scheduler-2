@@ -313,7 +313,7 @@ export function installToolsAndSettingsViews(AppViewClass) {
                   title: 'คำสั่งแต่งตั้งคณะกรรมการกำกับการสอบ (ฉบับตราครุฑ)',
                   tag: 'ก่อนวันสอบ',
                   desc: 'คำสั่ง มรภ.บุรีรัมย์ ตราครุฑทางการ พร้อมตารางมอบหมายกรรมการรายห้องและรอบสอบ',
-                  actionHtml: `<button class="btn btn-primary btn-sm" id="btn-hub-print-appointment-order" style="white-space: nowrap; font-weight: 700; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์คำสั่ง (PDF)</button>`
+                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-print-appointment-order" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์คำสั่ง (PDF)</button>`
                 })}
                 ${renderDocRow({
                   title: 'ใบลงนามปฏิบัติหน้าที่ผู้คุมสอบ (Sign-off Sheet)',
@@ -356,7 +356,7 @@ export function installToolsAndSettingsViews(AppViewClass) {
                   title: 'ใบรายชื่อลงทะเบียนรับบัตรที่นั่งสอบ (โต๊ะที่ 1–10)',
                   tag: 'จุดลงทะเบียน',
                   desc: 'ใบลงชื่อรับบัตรประจำโต๊ะหน้าอาคาร แยกตามโต๊ะและห้องสอบ อาคาร 17 (เปิดหน้าใหม่)',
-                  actionHtml: `<button class="btn btn-primary btn-sm" id="btn-hub-preview-examinee-reg" style="white-space: nowrap; font-weight: 700; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ใบรับบัตร (PDF)</button>`
+                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-preview-examinee-reg" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('print', 14)} พิมพ์ใบรับบัตร (PDF)</button>`
                 })}
                 ${renderDocRow({
                   title: 'ใบเซ็นชื่อผู้มีสิทธิเข้ารับการทดสอบ (Attendance Sign-in)',
@@ -375,7 +375,7 @@ export function installToolsAndSettingsViews(AppViewClass) {
                         พิมพ์บัตรตัด 8 ใบ/หน้า A4 เลขที่นั่ง 1–520 ระบุห้อง ชั้น และสัญลักษณ์ที่นั่งพิเศษ
                       </div>
                     </div>
-                    <button class="btn btn-primary btn-sm" id="btn-hub-print-seat-slips-all" style="white-space: nowrap; font-weight: 700; padding: 6px 12px; border-radius: 6px;">
+                    <button class="btn btn-secondary btn-sm" id="btn-hub-print-seat-slips-all" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">
                       ${icon('print', 14)} พิมพ์ครบทุกห้อง (520 ใบ)
                     </button>
                   </div>
@@ -442,7 +442,7 @@ export function installToolsAndSettingsViews(AppViewClass) {
                   title: 'ตารางคุมสอบรวมสมบูรณ์ (Excel .xlsx)',
                   tag: 'Excel หลายชีต',
                   desc: 'ส่งออกตารางจัดผู้คุมสอบทุกรอบ ทุกห้องสอบ พร้อมสถิติโควต้าและสรุปภาระงานรายบุคคล',
-                  actionHtml: `<button class="btn btn-primary btn-sm" id="btn-hub-export-excel" style="white-space: nowrap; font-weight: 700; padding: 6px 12px; border-radius: 6px;">${icon('file-text', 14)} ดาวน์โหลด Excel</button>`
+                  actionHtml: `<button class="btn btn-secondary btn-sm" id="btn-hub-export-excel" style="white-space: nowrap; font-weight: 600; padding: 6px 12px; border-radius: 6px;">${icon('file-text', 14)} ดาวน์โหลด Excel</button>`
                 })}
                 ${renderDocRow({
                   title: 'ข้อมูลผู้คุมสอบและภาระงาน (Proctors CSV)',
