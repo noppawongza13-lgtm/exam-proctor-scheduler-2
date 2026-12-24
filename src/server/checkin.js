@@ -625,3 +625,144 @@ export async function handleTelegramCheckinCallback({
     notifyText: `✅ <b>บันทึกรายงานตัวเรียบร้อยแล้ว (${escapeHtml(timeStr)} น.)</b>\n<b>${escapeHtml(fullName)}</b>\n🗓 ${escapeHtml(sessionLabel)} • ห้อง <b>${escapeHtml(roomLabel)}</b>\nสถานะบนกระดานผู้ดูแลระบบเปลี่ยนเป็นสีเขียวพร้อมสอบเรียบร้อยครับ`
   };
 }
+
+export async function notifyEmergencySubstitute({
+  pool,
+  state,
+  sessionId,
+  roomId = null,
+  role = 'assistant',
+  oldProctorId = null,
+  newProctorId,
+  sendTelegramMessageFn,
+  isTelegramConfiguredFn,
+  publicBaseUrl = '',
+  fallbackFile = DEFAULT_CHECKIN_FILE
+} = {}) {
+  if (!isExamDayCheckinEnabled(state)) {
+    return {
+      ok: false,
+      disabled: true,
+      error: 'ระบบเช็คอินวันสอบจริงถูกปิดใช้งานอยู่ (ไม่ส่งแจ้งเตือนฉุกเฉิน)'
+    };
+  }
+
+  const sid = String(sessionId || '').trim();
+  const newPid = String(newProctorId || '').trim();
+  const oldPid = oldProctorId ? String(oldProctorId).trim() : '';
+  if (!sid || !newPid) {
+    return { ok: false, error: 'กรุณาระบุรอบสอบและรหัสผู้คุมคนใหม่' };
+  }
+
+  // ล้างสถานะเช็คอินเดิมของผู้คุมคนเก่าในรอบนี้ (ถ้ามีและไม่ใช่คนเดียวกัน)
+  let oldCleared = false;
+  if (oldPid && oldPid !== newPid) {
+    const clr = await markCheckin({
+      pool,
+      state,
+      sessionId: sid,
+      proctorId: oldPid,
+      status: 'clear',
+      bypassFlag: true,
+      fallbackFile
+    });
+    oldCleared = Boolean(clr?.ok);
+  }
+
+  const configured = typeof isTelegramConfiguredFn === 'function' ? Boolean(isTelegramConfiguredFn()) : false;
+  const proctors = Array.isArray(state?.proctors) ? state.proctors : [];
+  const sessions = Array.isArray(state?.sessions) ? state.sessions : [];
+  const rooms = Array.isArray(state?.rooms) ? state.rooms : [];
+
+  const session = sessions.find(s => String(s.id) === sid) || null;
+  const room = roomId ? (rooms.find(r => String(r.id) === String(roomId)) || null) : null;
+  const newProctor = proctors.find(p => String(p.id) === newPid) || null;
+  const oldProctor = oldPid ? (proctors.find(p => String(p.id) === oldPid) || null) : null;
+
+  const sessionTitle = session?.name || sid;
+  const dateLabel = formatThaiDateShort(session?.date);
+  const timeRange = (session?.startTime && session?.endTime)
+    ? `${formatThaiTimeHHMM(session.startTime)}–${formatThaiTimeHHMM(session.endTime)} น.`
+    : '';
+  const roomLabel = room ? (room.roomCode || room.name || room.id) : (role === 'reserve' ? 'กองอำนวยการ (สำรอง)' : (roomId || '-'));
+  const floorLabel = room?.floor ? ` (ชั้น ${room.floor})` : '';
+  const roleLabel = formatRoleLabel(role);
+  const newFullName = formatName(newProctor, newPid);
+  const oldFullName = oldPid ? formatName(oldProctor, oldPid) : '';
+
+  const linkMap = new Map();
+  if (pool) {
+    try {
+      const ids = [newPid, oldPid].filter(Boolean);
+      const linkRes = await pool.query(
+        'SELECT proctor_id, chat_id FROM telegram_links WHERE proctor_id = ANY($1::varchar[])',
+        [ids]
+      );
+      for (const row of linkRes.rows) {
+        linkMap.set(String(row.proctor_id), String(row.chat_id));
+      }
+    } catch (e) {}
+  }
+
+  const newChatId = linkMap.get(newPid) || '';
+  const oldChatId = (oldPid && oldPid !== newPid) ? (linkMap.get(oldPid) || '') : '';
+  let newNotified = false;
+  let oldNotified = false;
+
+  if (configured && typeof sendTelegramMessageFn === 'function') {
+    // 1. แจ้งผู้คุมคนใหม่ พร้อมปุ่มกดรับทราบและรายงานตัวทันที
+    if (newChatId) {
+      const newLines = [
+        `<b>🚨 แจ้งมอบหมายปฏิบัติหน้าที่คุมสอบแทน (กรณีเร่งด่วน)</b>`,
+        `เรียน <b>${escapeHtml(newFullName)}</b>`,
+        `ผู้ดูแลศูนย์สอบได้มอบหมายให้ท่านปฏิบัติหน้าที่คุมสอบแทนในรอบนี้:`,
+        '',
+        `🗓 <b>${escapeHtml(sessionTitle)}</b> (${escapeHtml(dateLabel)}${timeRange ? ` • ${escapeHtml(timeRange)}` : ''})`,
+        `🚪 ห้องสอบ: <b>${escapeHtml(roomLabel)}${escapeHtml(floorLabel)}</b>`,
+        `👤 หน้าที่: <b>${escapeHtml(roleLabel)}</b>`,
+        '',
+        `กรุณากดปุ่มด้านล่างเพื่อรับทราบและรายงานตัวเมื่อถึงห้องสอบ:`
+      ];
+      if (publicBaseUrl) {
+        newLines.push(`<a href="${escapeHtml(publicBaseUrl)}">เปิดระบบ ETMS บนเว็บ</a>`);
+      }
+      const keyboard = [
+        [{ text: '✅ รับทราบและรายงานตัวถึงห้องสอบ', callback_data: `checkin_ok:${sid}:${newPid}` }],
+        [{ text: '🕒 รับทราบ (กำลังเดินทาง)', callback_data: `checkin_late:${sid}:${newPid}` }]
+      ];
+      const sendNew = await sendTelegramMessageFn(newChatId, newLines.join('\n'), keyboard);
+      newNotified = Boolean(sendNew?.ok);
+    }
+
+    // 2. แจ้งผู้คุมคนเดิมว่าถูกเปลี่ยนตัวและถอดชื่อออกจากรอบนี้แล้ว
+    if (oldChatId) {
+      const oldLines = [
+        `<b>ℹ️ แจ้งการเปลี่ยนแปลงผู้ปฏิบัติหน้าที่คุมสอบ</b>`,
+        `เรียน <b>${escapeHtml(oldFullName)}</b>`,
+        '',
+        `ผู้ดูแลศูนย์สอบได้ดำเนินการเปลี่ยนตัวและถอดชื่อท่านออกจากการปฏิบัติหน้าที่ในรอบนี้เรียบร้อยแล้ว:`,
+        `🗓 <b>${escapeHtml(sessionTitle)}</b> (${escapeHtml(dateLabel)}${timeRange ? ` • ${escapeHtml(timeRange)}` : ''})`,
+        `🚪 ห้องสอบ: <b>${escapeHtml(roomLabel)}${escapeHtml(floorLabel)}</b>`,
+        `👤 ผู้ปฏิบัติหน้าที่แทน: <b>${escapeHtml(newFullName)}</b>`,
+        '',
+        `ท่านไม่ต้องเข้าปฏิบัติหน้าที่ในรอบและห้องสอบดังกล่าวแล้วครับ`
+      ];
+      const sendOld = await sendTelegramMessageFn(oldChatId, oldLines.join('\n'));
+      oldNotified = Boolean(sendOld?.ok);
+    }
+  }
+
+  return {
+    ok: true,
+    configured,
+    sessionId: sid,
+    roomId,
+    oldProctorId: oldPid || null,
+    newProctorId: newPid,
+    oldCleared,
+    newLinked: Boolean(newChatId),
+    oldLinked: Boolean(oldChatId),
+    newNotified,
+    oldNotified
+  };
+}

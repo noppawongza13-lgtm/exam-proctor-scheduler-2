@@ -12,7 +12,8 @@ import {
   setCheckinSessionOpen,
   parseCheckinCallbackData,
   broadcastCheckinPrompts,
-  handleTelegramCheckinCallback
+  handleTelegramCheckinCallback,
+  notifyEmergencySubstitute
 } from '../src/server/checkin.js';
 
 function makeTempFile(name) {
@@ -232,6 +233,78 @@ describe('M13: Live Exam-Day Check-in System & Feature Flag', () => {
       assert.equal(closed.ok, true);
       assert.deepEqual(closed.openSessions, []);
       assert.deepEqual(await getOpenCheckinSessions({ pool: null, fallbackFile: tmpFile }), []);
+    } finally {
+      if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+      const sf = tmpFile.replace(/\.json$/i, '_sessions.json');
+      if (fs.existsSync(sf)) fs.unlinkSync(sf);
+    }
+  });
+
+  it('เปลี่ยนตัวผู้คุมฉุกเฉิน: ส่งแจ้งเตือน Telegram หาคนใหม่ (พร้อมปุ่มเช็คอิน) + แจ้งคนเก่า และไม่ส่งเมื่อปิด Feature Flag', async () => {
+    const tmpFile = makeTempFile('emerg');
+    const stateOn = makeSampleState(true);
+    const stateOff = makeSampleState(false);
+    const mockPool = {
+      query: async (sql) => {
+        if (sql.includes('FROM telegram_links')) {
+          return {
+            rows: [
+              { proctor_id: 'TEST_TEACHER_1', chat_id: '111' },
+              { proctor_id: 'TEST_TEACHER_2', chat_id: '222' }
+            ]
+          };
+        }
+        throw new Error('force json fallback');
+      }
+    };
+
+    try {
+      // ปิด Feature Flag -> ห้ามส่งแจ้งเตือนฉุกเฉิน
+      const sentOff = [];
+      const offRes = await notifyEmergencySubstitute({
+        pool: mockPool,
+        state: stateOff,
+        sessionId: 'S01',
+        roomId: 'R01',
+        role: 'chief',
+        oldProctorId: 'TEST_TEACHER_1',
+        newProctorId: 'TEST_TEACHER_2',
+        sendTelegramMessageFn: async (chatId, html, kb) => { sentOff.push({ chatId, html, kb }); return { ok: true }; },
+        isTelegramConfiguredFn: () => true,
+        fallbackFile: tmpFile
+      });
+      assert.equal(offRes.ok, false);
+      assert.equal(offRes.disabled, true);
+      assert.equal(sentOff.length, 0);
+
+      // เปิด Feature Flag -> ล้างเช็คอินคนเก่า + ส่งหาคนใหม่ (มีปุ่ม) + ส่งแจ้งคนเก่า
+      await markCheckin({ pool: null, state: stateOn, sessionId: 'S01', proctorId: 'TEST_TEACHER_1', status: 'checked_in', fallbackFile: tmpFile });
+      const sentOn = [];
+      const onRes = await notifyEmergencySubstitute({
+        pool: mockPool,
+        state: stateOn,
+        sessionId: 'S01',
+        roomId: 'R01',
+        role: 'chief',
+        oldProctorId: 'TEST_TEACHER_1',
+        newProctorId: 'TEST_TEACHER_2',
+        sendTelegramMessageFn: async (chatId, html, kb) => { sentOn.push({ chatId, html, kb }); return { ok: true }; },
+        isTelegramConfiguredFn: () => true,
+        fallbackFile: tmpFile
+      });
+      assert.equal(onRes.ok, true);
+      assert.equal(onRes.oldCleared, true);
+      assert.equal(onRes.newNotified, true);
+      assert.equal(onRes.oldNotified, true);
+      assert.equal(sentOn.length, 2);
+      assert.equal(sentOn[0].chatId, '222');
+      assert.equal(sentOn[0].kb[0][0].callback_data, 'checkin_ok:S01:TEST_TEACHER_2');
+      assert.equal(sentOn[0].kb[1][0].callback_data, 'checkin_late:S01:TEST_TEACHER_2');
+      assert.equal(sentOn[1].chatId, '111');
+      assert.equal(sentOn[1].kb, undefined);
+
+      const afterCheckins = await getCheckins({ pool: null, sessionId: 'S01', fallbackFile: tmpFile });
+      assert.equal(afterCheckins.checkins.length, 0);
     } finally {
       if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
       const sf = tmpFile.replace(/\.json$/i, '_sessions.json');

@@ -29,7 +29,8 @@ import {
   markCheckin,
   resetSessionCheckins,
   setCheckinSessionOpen,
-  broadcastCheckinPrompts
+  broadcastCheckinPrompts,
+  notifyEmergencySubstitute
 } from './src/server/checkin.js';
 import { renderSwapDocSignaturePage } from './src/server/swap-doc-html.js';
 import { analyzeWorkloadWithPython } from './src/server/analytics-bridge.js';
@@ -577,6 +578,32 @@ const server = http.createServer(async (req, res) => {
         state,
         sessionId,
         onlyPending: onlyPending !== false,
+        sendTelegramMessageFn: sendTelegramMessage,
+        isTelegramConfiguredFn: isTelegramConfigured,
+        publicBaseUrl: getPublicBaseUrl()
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/telegram/notify-emergency-replace' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { sessionId, roomId, role, oldProctorId, newProctorId } = JSON.parse(body || '{}');
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const state = await getAppState(stateFile);
+      const result = await notifyEmergencySubstitute({
+        pool,
+        state,
+        sessionId,
+        roomId: roomId || null,
+        role: role || 'assistant',
+        oldProctorId: oldProctorId || null,
+        newProctorId,
         sendTelegramMessageFn: sendTelegramMessage,
         isTelegramConfiguredFn: isTelegramConfigured,
         publicBaseUrl: getPublicBaseUrl()

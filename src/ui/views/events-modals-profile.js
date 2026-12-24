@@ -196,12 +196,37 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
-    // Modal: Confirm Assign candidate (รองรับการสลับตัว swap)
+    // ตัวช่วยส่งแจ้งเตือน Telegram เมื่อแอดมินเปลี่ยนตัวผู้คุมฉุกเฉินจากตารางเช็คอิน (ทำงานเฉพาะเมื่อเปิดฟีเจอร์เช็คอินวันสอบจริง)
+    const triggerEmergencyReplaceNotify = async ({ sessionId, roomId, role, oldProctorId, newProctorId }) => {
+      if (!appState.isExamDayCheckinEnabled() || !sessionId || !newProctorId) return;
+      try {
+        const res = await fetch('/api/telegram/notify-emergency-replace', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId, roomId, role, oldProctorId, newProctorId })
+        }).then(r => r.json());
+        if (res?.ok) {
+          if (res.newNotified && res.oldNotified) {
+            this.showToast('เปลี่ยนตัวเรียบร้อย — ส่งแจ้งเตือน Telegram หาผู้คุมคนใหม่และผู้คุมคนเดิมแล้ว', 'success');
+          } else if (res.newNotified) {
+            this.showToast('เปลี่ยนตัวเรียบร้อย — ส่งแจ้งเตือน Telegram พร้อมปุ่มรายงานตัวหาผู้คุมคนใหม่แล้ว', 'success');
+          } else if (res.oldNotified) {
+            this.showToast('เปลี่ยนตัวเรียบร้อย — แจ้งผู้คุมคนเดิมทาง Telegram แล้ว (ผู้คุมคนใหม่ยังไม่เชื่อม Telegram)', 'info');
+          } else {
+            this.showToast('เปลี่ยนตัวผู้คุมเรียบร้อยแล้ว (ทั้งสองท่านยังไม่ได้เชื่อม Telegram)', 'info');
+          }
+          await this.ensureCheckinsLoaded(true);
+        }
+      } catch (e) {}
+    };
+
+    // Modal: Confirm Assign candidate (รองรับการสลับตัว swap + แจ้งเตือน Telegram กรณีเปลี่ยนตัวฉุกเฉิน)
     this.root.querySelectorAll('[data-action="confirm-assign"]').forEach(btn => {
       btn.addEventListener('click', () => {
         const pId = btn.getAttribute('data-proctor-id');
         const doSwap = btn.getAttribute('data-swap') === 'true';
         const data = this.activeModal.data;
+        const oldProctorId = data.currentAssign?.proctorId || null;
         appState.assignProctorManually({
           sessionId: data.sessionId,
           allocationId: data.allocationId,
@@ -209,9 +234,22 @@ export function installEventsModalsProfile(AppViewClass) {
           proctorId: pId,
           role: data.role,
           orderIndex: data.orderIndex || null,
-          reason: doSwap ? 'สลับตัวผู้คุมระหว่างห้อง' : 'เลือกด้วยตนเองจากรายการ',
+          reason: data.fromCheckinEmergency ? 'เปลี่ยนตัวผู้คุมฉุกเฉินจากตารางเช็คอิน' : (doSwap ? 'สลับตัวผู้คุมระหว่างห้อง' : 'เลือกด้วยตนเองจากรายการ'),
           doSwap
         });
+        if (data.fromCheckinEmergency && appState.isExamDayCheckinEnabled()) {
+          const returnSid = data.returnCheckinSessionId || data.sessionId;
+          this.activeModal = { type: 'checkin-session-board', data: { sessionId: returnSid } };
+          this.render();
+          triggerEmergencyReplaceNotify({
+            sessionId: data.sessionId,
+            roomId: data.roomId,
+            role: data.role,
+            oldProctorId,
+            newProctorId: pId
+          });
+          return;
+        }
         this.activeModal = null;
         this.render();
       });
@@ -221,9 +259,23 @@ export function installEventsModalsProfile(AppViewClass) {
     const autoPickBtn = this.root.querySelector('#btn-auto-pick-slot');
     if (autoPickBtn && this.activeModal?.type === 'edit-slot') {
       autoPickBtn.addEventListener('click', () => {
-        const { sessionId, allocationId, roomId, role, currentAssign, orderIndex } = this.activeModal.data;
+        const { sessionId, allocationId, roomId, role, currentAssign, orderIndex, fromCheckinEmergency, returnCheckinSessionId } = this.activeModal.data;
+        const oldProctorId = currentAssign?.proctorId || null;
         const res = appState.autoPickProctorForSlot(sessionId, allocationId, roomId, role, currentAssign?.id, orderIndex || null);
         if (res.success) {
+          if (fromCheckinEmergency && appState.isExamDayCheckinEnabled()) {
+            const returnSid = returnCheckinSessionId || sessionId;
+            this.activeModal = { type: 'checkin-session-board', data: { sessionId: returnSid } };
+            this.render();
+            triggerEmergencyReplaceNotify({
+              sessionId,
+              roomId,
+              role,
+              oldProctorId,
+              newProctorId: res.proctor.id
+            });
+            return;
+          }
           this.activeModal = null;
           this.render();
           this.showOfficialAlert(`สุ่มเลือก "${res.proctor.firstName} ${res.proctor.lastName}" (${res.proctor.academicTitle || ''}) เข้าคุมตำแหน่งนี้เรียบร้อยแล้ว!\nเหตุผล: ${res.reason || 'ผ่านเกณฑ์ Hard Rules H1-H8 สมบูรณ์'}`);
@@ -2472,7 +2524,15 @@ export function installEventsModalsProfile(AppViewClass) {
               const currentAssign = (appState.assignments || []).find(a => String(a.id) === String(assignId)) || null;
               this.activeModal = {
                 type: 'edit-slot',
-                data: { sessionId, allocationId, roomId, role, currentAssign }
+                data: {
+                  sessionId,
+                  allocationId,
+                  roomId,
+                  role,
+                  currentAssign,
+                  fromCheckinEmergency: true,
+                  returnCheckinSessionId: sessionId
+                }
               };
               this.render();
               return;
