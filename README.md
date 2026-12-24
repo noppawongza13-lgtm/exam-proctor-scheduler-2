@@ -71,10 +71,12 @@
    * ลากจัดวางโต๊ะได้อิสระภายในขอบเขตห้อง รองรับ **ลากทีละโต๊ะ** (วางทับเพื่อสลับตำแหน่ง) และ **ลากทั้งแถว/บล็อก**, ระบบ **ดูดเข้ากริด (Snap-to-Grid) + เส้นไกด์จัดแนว**, ปุ่ม **ย้อนกลับ/ทำซ้ำ (`↶`/`↷`, `Ctrl+Z`/`Ctrl+Y`)**, ปุ่ม **`+ เพิ่มที่นั่งสอบ`**, เมนู **`⋯`** (เรียงเลข 1..N / คืนค่าผังเดิม) และซิงค์แบบ WYSIWYG ไปยังหน้าอาจารย์ ผังอาคาร 17 บัตรติดโต๊ะ และหน้าพิมพ์ A4 ทันที
 
 ### ฉ. ระบบเช็คอินวันสอบจริงแบบเรียลไทม์ (Live Exam-Day Check-in + Feature Flag เปิด-ปิดได้)
-* **สวิตช์เปิด-ปิดได้ในหน้าตั้งค่า (Feature Flag):** แอดมินสามารถเปิดหรือปิดระบบนี้ได้ที่ **ตั้งค่าระบบ ➔ ฟีเจอร์วันสอบจริง** (`enableExamDayCheckin`) — หากกด **ปิด** เมนูเช็คอินของ Admin และปุ่มเช็คอินในหน้าอาจารย์ (ทั้งคอมพิวเตอร์และมือถือ) จะถูกซ่อนออกจากทุกหน้าจอทันทีโดยไม่ต้องลบโค้ด และซิงก์สถานะข้ามอุปกรณ์อัตโนมัติ
-* **กระดานเช็คอินวันสอบจริงฝั่ง Admin (`เช็คอินวันสอบจริง`):** แสดงการ์ดสถานะห้องสอบทั้ง 10 ห้องแบบเรียลไทม์ (สีเขียว = ครบทุกคนพร้อมสอบ / สีเหลือง = มาแล้วบางส่วนหรือกำลังเดินทาง / สีเทา = รอรายงานตัว) อัปเดตสดอัตโนมัติทุก 4 วินาที, รองรับเช็คอินแทน/ยกเลิก, ปุ่ม **`เปลี่ยนตัว`** เชื่อมเข้าหน้าสลับผู้คุมทันที, และปุ่ม **`ล้างเช็คอินรอบนี้`** สำหรับเริ่มรอบใหม่
-* **เชื่อม Telegram Bot ครบวงจร:** แอดมินกดปุ่ม **`ส่งแจ้งเตือนเรียกเช็คอินทาง Telegram`** เพื่อส่งข้อความแจ้งเตือนพร้อมปุ่มกด **`✅ รายงานตัวถึงห้องสอบแล้ว`** และ **`🕒 กำลังเดินทาง (ถึงช้าเล็กน้อย)`** ไปยังกรรมการที่เชื่อม Telegram ไว้ เมื่ออาจารย์กดปุ่มในแชท Telegram สถานะบนกระดาน Admin จะเปลี่ยนเป็นสีเขียวพร้อมเวลาทันที
-* **ปุ่มรายงานตัวฝั่งอาจารย์ (คอมพิวเตอร์ & มือถือ):** แสดงปุ่ม **`✓ เช็คอินเข้าห้องสอบ`** และ **`🕒 มาสาย`** บนแต่ละรอบสอบในหน้าตารางคุมสอบของฉัน (แสดงเฉพาะเมื่อแอดมินเปิดใช้งานฟีเจอร์นี้ไว้)
+* **สวิตช์เปิด-ปิดได้ในหน้าตั้งค่า (Feature Flag):** แอดมินสามารถเปิดหรือปิดระบบนี้ได้ที่ **ตั้งค่าระบบ ➔ ฟีเจอร์วันสอบจริง** (`enableExamDayCheckin`) — หากกด **ปิด** กล่องเช็คอินในหน้า Admin, ตัวเลือกเรียกเช็คอินในปุ่ม Telegram และปุ่มเช็คอินในหน้าอาจารย์ (ทั้งคอมพิวเตอร์และมือถือ) จะถูกซ่อนออกจากทุกหน้าจอทันทีโดยไม่ต้องลบโค้ด
+* **การ์ดเช็คอินวันสอบจริงในหน้าข้อมูลผู้ดูแลระบบ:** แสดงเฉพาะรอบสอบที่เปิดรับเช็คอินแล้วเป็นแถวกระชับ (สไตล์เดียวกับกล่องคำขอสลับตัวออนไลน์) — **ดับเบิลคลิกที่แถวหรือกดไอคอนรูปตา (`👁`)** เพื่อเปิดหน้าต่าง **Modal ตาราง 10 ห้องชั้นเดียวจบ** พร้อมกล่อง KPI กะทัดรัด ป้ายสถานะ (`รอรายงานตัว` / `🕒 กำลังเดินทาง` / `✓ เช็คอินแล้ว HH:MM`) และเมนู **`⋯` (3 จุด)** สำหรับเช็คอินแทน, ยกเลิก หรือ **เปลี่ยนตัวผู้คุม (ฉุกเฉิน)**
+* **เชื่อม Telegram Bot ครบวงจร:**
+  * ปุ่ม **`ส่งแจ้งเตือน (Telegram)`** ในหน้า Admin รองรับ 2 โหมด (**แจ้งเตือนตารางคุมสอบ** และ **เรียกเช็คอินวันสอบจริง**) พอกดส่งเรียกเช็คอินรอบใด ระบบจะเปิดปุ่มรายงานตัวบนหน้าเว็บอาจารย์ **เฉพาะรอบนั้น** อัตโนมัติ (ป้องกันการกดเช็คอินข้ามวัน)
+  * เมื่อแอดมินกด **เปลี่ยนตัวผู้คุม (ฉุกเฉิน)** จากตารางเช็คอิน ระบบจะส่ง Telegram แจ้ง **ผู้คุมคนใหม่** พร้อมปุ่ม **`✅ รับทราบและรายงานตัวถึงห้องสอบ`** และแจ้ง **ผู้คุมคนเดิม** ว่าถูกถอดชื่อออกจากรอบดังกล่าวทันที
+* **ระบบสำรองและกู้คืนข้อมูลทั้งศูนย์สอบแบบ 1 คลิก (Backup / Restore JSON):** ในหน้า **ตั้งค่าระบบ ➔ ข้อมูลและการสำรอง** แอดมินสามารถดาวน์โหลดไฟล์สำรองข้อมูลทั้งศูนย์สอบ (`.json`), กู้คืนข้อมูลจากไฟล์สำรองพร้อมตรวจโครงสร้างและยืนยันก่อนทับ, และตรวจสอบสถานะการเชื่อมต่อ PostgreSQL ได้ทันที
 
 ---
 
@@ -122,7 +124,7 @@
    npm run db:setup
    ```
    *(คำสั่งนี้จะรัน [`scripts/migrate-to-postgres.js`](scripts/migrate-to-postgres.js) เพื่อสร้างฐานข้อมูล `etms` อัตโนมัติ, สร้างตารางตาม [`scripts/schema.sql`](scripts/schema.sql), และนำเข้าข้อมูลหลัก ได้แก่ `app_state`, `master_personnel` 801 คน, `proctors`, `rooms`, `sessions`, `assignments`, `examinees` 520 คน และ `audit_logs` — ส่วนตารางระบบ Telegram 3 ตาราง ได้แก่ `telegram_links`, `telegram_link_tokens`, `swap_requests` จะถูกสร้างให้อัตโนมัติทันทีเมื่อเปิดเซิร์ฟเวอร์)*
-3. **หรือเลือกนำเข้าจากไฟล์ Backup SQL ล่าสุดโดยตรง (ครบทั้ง 11 ตาราง ผ่าน `psql` / pgAdmin 4):**
+3. **หรือเลือกนำเข้าจากไฟล์ Backup SQL ล่าสุดโดยตรง (ครบทั้ง 13 ตาราง ผ่าน `psql` / pgAdmin 4):**
    สร้างฐานข้อมูลชื่อ `etms` แล้วนำเข้าจากไฟล์สำรองล่าสุด:
    ```powershell
    psql -h localhost -p 5432 -U postgres -d etms -f scripts/etms_backup.sql
@@ -158,7 +160,7 @@
 
 ## 5. การรันชุดทดสอบและสร้างไฟล์บันเดิล
 
-* **รันชุดทดสอบอัตโนมัติครบทั้งระบบ M1–M13 และ E2E API (74 กรณีทดสอบ):**
+* **รันชุดทดสอบอัตโนมัติครบทั้งระบบ M1–M13 และ E2E API (76 กรณีทดสอบ):**
   ```powershell
   npm test
   ```
@@ -192,7 +194,7 @@
 │   └── python_analytics/      # บริการ Python วิเคราะห์ Jain's Fairness Index & สถิติภาระงาน
 ├── scripts/
 │   ├── schema.sql             # โครงสร้างตาราง PostgreSQL (etms)
-│   ├── etms_backup.sql        # ไฟล์สำรองฐานข้อมูล PostgreSQL ล่าสุด (pg_dump ครบ 11 ตาราง)
+│   ├── etms_backup.sql        # ไฟล์สำรองฐานข้อมูล PostgreSQL ล่าสุด (pg_dump ครบ 13 ตาราง)
 │   ├── migrate-to-postgres.js # สคริปต์นำเข้าข้อมูลจาก shared_state.json สู่ PostgreSQL
 │   ├── test-postgres.js       # สคริปต์ทดสอบเชื่อมต่อและสร้าง DB etms
 │   └── sync-sso.js            # สคริปต์ซิงค์บุคลากรจาก BRU SSO
@@ -211,7 +213,7 @@
 │   └── ui/                    # ส่วนติดต่อผู้ใช้หลัก (`app-view.js` + `views/*.js` 12 โมดูลย่อย), ผังอาคาร 17
 └── tests/
     ├── run-tests.js           # ชุดทดสอบหลัก 40 รายการ + Benchmark Matrix
-    └── m1..m13-*.test.js      # ชุดทดสอบรายโมดูล, E2E API, Python Analytics, Telegram Swap และ Exam-Day Check-in (`npm test` 74 กรณี)
+    └── m1..m13-*.test.js      # ชุดทดสอบรายโมดูล, E2E API, Python Analytics, Telegram Swap, Exam-Day Check-in และ Backup/Restore (`npm test` 76 กรณี)
 ```
 
 ---
@@ -313,7 +315,10 @@
 
 ### วันที่ 24 ธ.ค. 2569 (ล่าสุด)
 * **เพิ่มระบบเช็คอินวันสอบจริงแบบเรียลไทม์ (Live Exam-Day Check-in + Feature Flag):**
-  * **Backend & Database ([`src/server/checkin.js`](src/server/checkin.js), [`server.js`](server.js), [`scripts/schema.sql`](scripts/schema.sql)):** สร้างตาราง PostgreSQL `exam_checkins` อัตโนมัติ (พร้อม JSON Fallback `data/checkins.json`) และเพิ่ม REST APIs (`GET /api/checkins`, `POST /api/checkins/mark`, `POST /api/checkins/reset`, `POST /api/telegram/notify-checkin`)
-  * **Telegram Bot Integration ([`src/server/telegram.js`](src/server/telegram.js)):** รองรับการยิงข้อความเรียกเช็คอินพร้อมปุ่มกด `✅ รายงานตัวถึงห้องสอบแล้ว` และ `🕒 กำลังเดินทาง (ถึงช้าเล็กน้อย)` และการรับ `callback_query` อัปเดตสถานะเข้ากระดาน Admin ทันที
-  * **Admin Live Check-in Board & Feature Flag ([`src/ui/views/checkin-views.js`](src/ui/views/checkin-views.js), [`src/ui/views/tools-and-settings-views.js`](src/ui/views/tools-and-settings-views.js), [`src/ui/views/profile-views.js`](src/ui/views/profile-views.js)):** เพิ่มสวิตช์เปิด-ปิด **`ระบบเช็คอินวันสอบจริง`** ในหน้าตั้งค่า Admin (ปิดแล้วซ่อนจากทุกหน้าจอทันทีโดยไม่ลบข้อมูล), เพิ่มหน้ากระดานเช็คอิน 10 ห้องอัปเดตสดทุก 4 วินาที, และเพิ่มปุ่มเช็คอิน/มาสายในหน้าอาจารย์ทั้งคอมพิวเตอร์และมือถือ (รองรับ Dark Mode)
-  * **ชุดทดสอบเพิ่มเติม ([`tests/m13-exam-checkin.test.js`](tests/m13-exam-checkin.test.js)):** เพิ่ม 4 กรณีทดสอบครอบคลุม Feature Flag, CRUD/Reset, และการส่ง-รับปุ่มกด Telegram (`npm test` ผ่านครบ **74/74 รายการ**)
+  * **Backend & Database ([`src/server/checkin.js`](src/server/checkin.js), [`server.js`](server.js), [`scripts/schema.sql`](scripts/schema.sql)):** สร้างตาราง PostgreSQL `exam_checkins` และ `exam_checkin_sessions` อัตโนมัติ (พร้อม JSON Fallback) และเพิ่ม REST APIs (`GET /api/checkins`, `POST /api/checkins/mark`, `POST /api/checkins/reset`, `POST /api/checkins/session-toggle`, `POST /api/telegram/notify-checkin`, `POST /api/telegram/notify-emergency-replace`)
+  * **Telegram Bot Integration ([`src/server/telegram.js`](src/server/telegram.js)):** รวมปุ่มแจ้งเตือน Telegram 2 โหมด (**แจ้งเตือนตารางคุมสอบ** / **เรียกเช็คอินวันสอบจริง**) ขนาดหน้าต่างเท่ากัน, รองรับปุ่มกด `✅ รายงานตัวถึงห้องสอบแล้ว` และ `🕒 กำลังเดินทาง`, และส่งแจ้งเตือน Telegram อัตโนมัติหาผู้คุมคนใหม่+คนเดิมเมื่อเปลี่ยนตัวฉุกเฉิน
+  * **Admin Check-in Card, 1-Level Modal & Teacher Portal ([`src/ui/views/checkin-views.js`](src/ui/views/checkin-views.js), [`src/ui/views/tools-and-settings-views.js`](src/ui/views/tools-and-settings-views.js), [`src/ui/views/profile-views.js`](src/ui/views/profile-views.js)):** เพิ่มสวิตช์เปิด-ปิดในหน้าตั้งค่า, วางกล่องเช็คอินในหน้าข้อมูลผู้ดูแลระบบแบบแถวกระชับ (ดับเบิลคลิกหรือกด `👁` เปิด Modal ตาราง 10 ห้องชั้นเดียวจบ + ป้ายสถานะ + เมนู `⋯`), หน้าอาจารย์ขึ้นปุ่มรายงานตัวเฉพาะรอบที่เปิดเช็คอินแล้วพร้อมตารางพอดีจอไร้ Scrollbar แนวนอน
+* **เพิ่มระบบสำรอง/กู้คืนข้อมูลทั้งศูนย์สอบแบบ 1 คลิก & อัปเดตไฟล์ Backup PostgreSQL ล่าสุด:**
+  * เปิดใช้งานหมวด **ตั้งค่าระบบ ➔ ข้อมูลและการสำรอง** ([`state.js`](src/store/state.js), [`tools-and-settings-views.js`](src/ui/views/tools-and-settings-views.js)) รองรับดาวน์โหลดไฟล์สำรอง `.json`, ตรวจโครงสร้างและกู้คืนพร้อมซิงก์ PostgreSQL, และตรวจสถานะฐานข้อมูล
+  * อัปเดตไฟล์สำรองฐานข้อมูล [`scripts/etms_backup.sql`](scripts/etms_backup.sql) เป็นข้อมูลล่าสุดวันที่ 24 ธ.ค. 2569 ครบทั้ง **13 ตาราง**
+  * **ชุดทดสอบ ([`tests/m13-exam-checkin.test.js`](tests/m13-exam-checkin.test.js)):** `npm test` ผ่านครบ **76/76 รายการ**

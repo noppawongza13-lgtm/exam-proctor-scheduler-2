@@ -3782,6 +3782,128 @@ export class AppState {
     this.logAudit('ADMIN', 'RESET_SETTINGS', 'SETTINGS', 'default', null, 'รีเซ็ตการตั้งค่าเป็นค่ามาตรฐาน');
     this.notify();
   }
+
+  // --- สำรองและกู้คืนข้อมูลทั้งศูนย์สอบ (1-Click JSON Backup & Restore) ---
+  exportBackupPayload() {
+    const data = {
+      rooms: JSON.parse(JSON.stringify(this.rooms || [])),
+      proctors: JSON.parse(JSON.stringify(this.proctors || [])),
+      masterStaff: JSON.parse(JSON.stringify(this.masterStaff || [])),
+      sessions: JSON.parse(JSON.stringify(this.sessions || [])),
+      allocations: JSON.parse(JSON.stringify(this.allocations || [])),
+      unavailabilities: JSON.parse(JSON.stringify(this.unavailabilities || [])),
+      assignments: JSON.parse(JSON.stringify(this.assignments || [])),
+      confirmedAssignments: JSON.parse(JSON.stringify(this.confirmedAssignments || [])),
+      pendingSwaps: JSON.parse(JSON.stringify(this.pendingSwaps || [])),
+      swapDocIssued: Boolean(this.swapDocIssued),
+      swapDocHistory: JSON.parse(JSON.stringify((this.swapDocHistory || []).slice(0, 30))),
+      hasUnconfirmedChanges: Boolean(this.hasUnconfirmedChanges),
+      lastConfirmedAt: this.lastConfirmedAt || null,
+      settings: JSON.parse(JSON.stringify(this.settings || cloneSettings(DEFAULT_SETTINGS))),
+      orgUnits: JSON.parse(JSON.stringify(this.orgUnits || {})),
+      versions: JSON.parse(JSON.stringify(this.versions || [])),
+      examinees: JSON.parse(JSON.stringify(this.examinees || [])),
+      currentStatus: this.currentStatus || 'draft'
+    };
+    return {
+      format: 'ETMS_BACKUP_V1',
+      exportedAt: new Date().toISOString(),
+      exportedBy: this.currentUser?.id || 'ADMIN',
+      university: this.settings?.project?.universityName || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+      summary: {
+        rooms: data.rooms.length,
+        proctors: data.proctors.length,
+        masterStaff: data.masterStaff.length,
+        sessions: data.sessions.length,
+        assignments: data.assignments.length,
+        confirmedAssignments: data.confirmedAssignments.length,
+        examinees: data.examinees.length
+      },
+      data
+    };
+  }
+
+  validateBackupPayload(rawObj) {
+    if (!rawObj || typeof rawObj !== 'object') {
+      return { valid: false, error: 'โครงสร้างไฟล์ไม่ถูกต้อง (ไม่ใช่ไฟล์ JSON ของระบบ ETMS)' };
+    }
+    const src = (rawObj.format === 'ETMS_BACKUP_V1' && rawObj.data && typeof rawObj.data === 'object')
+      ? rawObj.data
+      : rawObj;
+    if (!Array.isArray(src.rooms) || !Array.isArray(src.proctors) || !Array.isArray(src.sessions)) {
+      return { valid: false, error: 'ไม่พบข้อมูลหลัก (ห้องสอบ / ผู้คุมสอบ / รอบสอบ) ในไฟล์สำรองนี้' };
+    }
+    if (src.rooms.length === 0 || src.sessions.length === 0) {
+      return { valid: false, error: 'ไฟล์สำรองไม่มีข้อมูลห้องสอบหรือรอบสอบที่สมบูรณ์' };
+    }
+    return {
+      valid: true,
+      exportedAt: rawObj.exportedAt || null,
+      summary: {
+        rooms: src.rooms.length,
+        proctors: src.proctors.length,
+        masterStaff: Array.isArray(src.masterStaff) ? src.masterStaff.length : 0,
+        sessions: src.sessions.length,
+        assignments: Array.isArray(src.assignments) ? src.assignments.length : 0,
+        confirmedAssignments: Array.isArray(src.confirmedAssignments) ? src.confirmedAssignments.length : 0,
+        examinees: Array.isArray(src.examinees) ? src.examinees.length : 0
+      },
+      data: src
+    };
+  }
+
+  restoreFromBackupPayload(rawObj) {
+    if (!this.isAdmin()) {
+      return { ok: false, error: 'เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถกู้คืนข้อมูลได้' };
+    }
+    const checked = this.validateBackupPayload(rawObj);
+    if (!checked.valid) {
+      return { ok: false, error: checked.error };
+    }
+    const src = checked.data;
+    this.pushUndo('กู้คืนข้อมูลจากไฟล์สำรอง (.json)');
+
+    this.rooms = JSON.parse(JSON.stringify(src.rooms));
+    this.proctors = JSON.parse(JSON.stringify(src.proctors));
+    if (Array.isArray(src.masterStaff)) this.masterStaff = JSON.parse(JSON.stringify(src.masterStaff));
+    this.sessions = JSON.parse(JSON.stringify(src.sessions));
+    if (Array.isArray(src.allocations)) this.allocations = JSON.parse(JSON.stringify(src.allocations));
+    if (Array.isArray(src.unavailabilities)) this.unavailabilities = JSON.parse(JSON.stringify(src.unavailabilities));
+    this.assignments = Array.isArray(src.assignments) ? JSON.parse(JSON.stringify(src.assignments)) : [];
+    this.confirmedAssignments = Array.isArray(src.confirmedAssignments) ? JSON.parse(JSON.stringify(src.confirmedAssignments)) : [];
+    this.pendingSwaps = Array.isArray(src.pendingSwaps) ? JSON.parse(JSON.stringify(src.pendingSwaps)) : [];
+    this.swapDocIssued = Boolean(src.swapDocIssued);
+    this.swapDocHistory = Array.isArray(src.swapDocHistory) ? JSON.parse(JSON.stringify(src.swapDocHistory)) : [];
+    this.hasUnconfirmedChanges = Boolean(src.hasUnconfirmedChanges);
+    this.lastConfirmedAt = src.lastConfirmedAt || null;
+    if (src.settings && typeof src.settings === 'object') {
+      this.settings = JSON.parse(JSON.stringify(src.settings));
+    }
+    if (src.orgUnits && typeof src.orgUnits === 'object') {
+      this.orgUnits = JSON.parse(JSON.stringify(src.orgUnits));
+    }
+    if (Array.isArray(src.versions)) this.versions = JSON.parse(JSON.stringify(src.versions));
+    if (Array.isArray(src.examinees)) this.examinees = JSON.parse(JSON.stringify(src.examinees));
+    if (src.currentStatus) this.currentStatus = src.currentStatus;
+
+    this.migrateExamineesStructure();
+    this.ensureDefaultRuleSettings();
+    this.migrateProctorsStructure();
+    this.sortRoomAllocations();
+
+    this.logAudit(
+      this.currentUser?.id || 'ADMIN',
+      'RESTORE_BACKUP',
+      'SYSTEM',
+      'json_backup',
+      null,
+      checked.summary,
+      `กู้คืนข้อมูลทั้งศูนย์สอบจากไฟล์สำรอง (ผู้คุม ${checked.summary.proctors} คน, ตาราง ${checked.summary.assignments} ตำแหน่ง, ผู้เข้าสอบ ${checked.summary.examinees} คน)`
+    );
+    this.persist({ skipConflictCheck: true });
+    this.emitListenersOnly();
+    return { ok: true, summary: checked.summary };
+  }
 }
 
 // Global Singleton Instance

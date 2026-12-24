@@ -13699,6 +13699,128 @@ class AppState {
     this.logAudit('ADMIN', 'RESET_SETTINGS', 'SETTINGS', 'default', null, 'รีเซ็ตการตั้งค่าเป็นค่ามาตรฐาน');
     this.notify();
   }
+
+  // --- สำรองและกู้คืนข้อมูลทั้งศูนย์สอบ (1-Click JSON Backup & Restore) ---
+  exportBackupPayload() {
+    const data = {
+      rooms: JSON.parse(JSON.stringify(this.rooms || [])),
+      proctors: JSON.parse(JSON.stringify(this.proctors || [])),
+      masterStaff: JSON.parse(JSON.stringify(this.masterStaff || [])),
+      sessions: JSON.parse(JSON.stringify(this.sessions || [])),
+      allocations: JSON.parse(JSON.stringify(this.allocations || [])),
+      unavailabilities: JSON.parse(JSON.stringify(this.unavailabilities || [])),
+      assignments: JSON.parse(JSON.stringify(this.assignments || [])),
+      confirmedAssignments: JSON.parse(JSON.stringify(this.confirmedAssignments || [])),
+      pendingSwaps: JSON.parse(JSON.stringify(this.pendingSwaps || [])),
+      swapDocIssued: Boolean(this.swapDocIssued),
+      swapDocHistory: JSON.parse(JSON.stringify((this.swapDocHistory || []).slice(0, 30))),
+      hasUnconfirmedChanges: Boolean(this.hasUnconfirmedChanges),
+      lastConfirmedAt: this.lastConfirmedAt || null,
+      settings: JSON.parse(JSON.stringify(this.settings || cloneSettings(DEFAULT_SETTINGS))),
+      orgUnits: JSON.parse(JSON.stringify(this.orgUnits || {})),
+      versions: JSON.parse(JSON.stringify(this.versions || [])),
+      examinees: JSON.parse(JSON.stringify(this.examinees || [])),
+      currentStatus: this.currentStatus || 'draft'
+    };
+    return {
+      format: 'ETMS_BACKUP_V1',
+      exportedAt: new Date().toISOString(),
+      exportedBy: this.currentUser?.id || 'ADMIN',
+      university: this.settings?.project?.universityName || 'มหาวิทยาลัยราชภัฏบุรีรัมย์',
+      summary: {
+        rooms: data.rooms.length,
+        proctors: data.proctors.length,
+        masterStaff: data.masterStaff.length,
+        sessions: data.sessions.length,
+        assignments: data.assignments.length,
+        confirmedAssignments: data.confirmedAssignments.length,
+        examinees: data.examinees.length
+      },
+      data
+    };
+  }
+
+  validateBackupPayload(rawObj) {
+    if (!rawObj || typeof rawObj !== 'object') {
+      return { valid: false, error: 'โครงสร้างไฟล์ไม่ถูกต้อง (ไม่ใช่ไฟล์ JSON ของระบบ ETMS)' };
+    }
+    const src = (rawObj.format === 'ETMS_BACKUP_V1' && rawObj.data && typeof rawObj.data === 'object')
+      ? rawObj.data
+      : rawObj;
+    if (!Array.isArray(src.rooms) || !Array.isArray(src.proctors) || !Array.isArray(src.sessions)) {
+      return { valid: false, error: 'ไม่พบข้อมูลหลัก (ห้องสอบ / ผู้คุมสอบ / รอบสอบ) ในไฟล์สำรองนี้' };
+    }
+    if (src.rooms.length === 0 || src.sessions.length === 0) {
+      return { valid: false, error: 'ไฟล์สำรองไม่มีข้อมูลห้องสอบหรือรอบสอบที่สมบูรณ์' };
+    }
+    return {
+      valid: true,
+      exportedAt: rawObj.exportedAt || null,
+      summary: {
+        rooms: src.rooms.length,
+        proctors: src.proctors.length,
+        masterStaff: Array.isArray(src.masterStaff) ? src.masterStaff.length : 0,
+        sessions: src.sessions.length,
+        assignments: Array.isArray(src.assignments) ? src.assignments.length : 0,
+        confirmedAssignments: Array.isArray(src.confirmedAssignments) ? src.confirmedAssignments.length : 0,
+        examinees: Array.isArray(src.examinees) ? src.examinees.length : 0
+      },
+      data: src
+    };
+  }
+
+  restoreFromBackupPayload(rawObj) {
+    if (!this.isAdmin()) {
+      return { ok: false, error: 'เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถกู้คืนข้อมูลได้' };
+    }
+    const checked = this.validateBackupPayload(rawObj);
+    if (!checked.valid) {
+      return { ok: false, error: checked.error };
+    }
+    const src = checked.data;
+    this.pushUndo('กู้คืนข้อมูลจากไฟล์สำรอง (.json)');
+
+    this.rooms = JSON.parse(JSON.stringify(src.rooms));
+    this.proctors = JSON.parse(JSON.stringify(src.proctors));
+    if (Array.isArray(src.masterStaff)) this.masterStaff = JSON.parse(JSON.stringify(src.masterStaff));
+    this.sessions = JSON.parse(JSON.stringify(src.sessions));
+    if (Array.isArray(src.allocations)) this.allocations = JSON.parse(JSON.stringify(src.allocations));
+    if (Array.isArray(src.unavailabilities)) this.unavailabilities = JSON.parse(JSON.stringify(src.unavailabilities));
+    this.assignments = Array.isArray(src.assignments) ? JSON.parse(JSON.stringify(src.assignments)) : [];
+    this.confirmedAssignments = Array.isArray(src.confirmedAssignments) ? JSON.parse(JSON.stringify(src.confirmedAssignments)) : [];
+    this.pendingSwaps = Array.isArray(src.pendingSwaps) ? JSON.parse(JSON.stringify(src.pendingSwaps)) : [];
+    this.swapDocIssued = Boolean(src.swapDocIssued);
+    this.swapDocHistory = Array.isArray(src.swapDocHistory) ? JSON.parse(JSON.stringify(src.swapDocHistory)) : [];
+    this.hasUnconfirmedChanges = Boolean(src.hasUnconfirmedChanges);
+    this.lastConfirmedAt = src.lastConfirmedAt || null;
+    if (src.settings && typeof src.settings === 'object') {
+      this.settings = JSON.parse(JSON.stringify(src.settings));
+    }
+    if (src.orgUnits && typeof src.orgUnits === 'object') {
+      this.orgUnits = JSON.parse(JSON.stringify(src.orgUnits));
+    }
+    if (Array.isArray(src.versions)) this.versions = JSON.parse(JSON.stringify(src.versions));
+    if (Array.isArray(src.examinees)) this.examinees = JSON.parse(JSON.stringify(src.examinees));
+    if (src.currentStatus) this.currentStatus = src.currentStatus;
+
+    this.migrateExamineesStructure();
+    this.ensureDefaultRuleSettings();
+    this.migrateProctorsStructure();
+    this.sortRoomAllocations();
+
+    this.logAudit(
+      this.currentUser?.id || 'ADMIN',
+      'RESTORE_BACKUP',
+      'SYSTEM',
+      'json_backup',
+      null,
+      checked.summary,
+      `กู้คืนข้อมูลทั้งศูนย์สอบจากไฟล์สำรอง (ผู้คุม ${checked.summary.proctors} คน, ตาราง ${checked.summary.assignments} ตำแหน่ง, ผู้เข้าสอบ ${checked.summary.examinees} คน)`
+    );
+    this.persist({ skipConflictCheck: true });
+    this.emitListenersOnly();
+    return { ok: true, summary: checked.summary };
+  }
 }
 
 // Global Singleton Instance
@@ -23935,21 +24057,86 @@ function installToolsAndSettingsViews(AppViewClass) {
                 </div>
               </section>
 
-              <!-- หมวด 2: ข้อมูลและการสำรอง -->
-              <section class="settings-section" id="section-backup" style="opacity: 0.95;">
+              <!-- หมวด 2: ข้อมูลและการสำรอง (1-Click Backup & Restore JSON) -->
+              <section class="settings-section" id="section-backup">
                 <div class="settings-section-header">
                   <div>
                     <h2 class="settings-section-title">
                       <span style="color: var(--brand-purple);">${icon('database', 18)}</span>
-                      <span>ข้อมูลและการสำรอง</span>
+                      <span>ข้อมูลและการสำรอง (Backup &amp; Restore)</span>
                     </h2>
-                    <div class="settings-section-desc">ดาวน์โหลดไฟล์สำรอง กู้คืนข้อมูลจากไฟล์ และตรวจสอบขนาดข้อมูลในเบราว์เซอร์</div>
+                    <div class="settings-section-desc">ดาวน์โหลดไฟล์สำรองข้อมูลทั้งศูนย์สอบ (.json), กู้คืนข้อมูลจากไฟล์สำรอง และตรวจสอบสถานะฐานข้อมูล PostgreSQL</div>
                   </div>
-                  <span class="badge badge-normal" style="font-size: 11px;">ขั้นตอนถัดไป (ขั้น ข)</span>
+                  <span class="badge badge-normal" style="font-size: 11.5px; font-weight: 700; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;">พร้อมใช้งาน</span>
                 </div>
-                <div style="padding: 12px 0; color: var(--text-muted); font-size: 13.5px;">
-                  หมวดนี้จะเปิดให้ใช้งานเต็มรูปแบบในขั้นตอนถัดไป (ดาวน์โหลด .json, ตรวจโครงสร้างและกู้คืนไฟล์สำรอง, ขนาดข้อมูลในเครื่อง, สถานะการซิงก์)
-                </div>
+
+                ${(() => {
+                  let storageKb = 0;
+                  try {
+                    if (typeof localStorage !== 'undefined') {
+                      const raw = localStorage.getItem('EXAM_PROCTOR_SCHEDULER_V1') || '';
+                      storageKb = Math.round((new Blob([raw]).size / 1024) * 10) / 10;
+                    }
+                  } catch (e) {}
+                  const dbSt = this._settingsDbStatus;
+                  return `
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin-bottom: 4px; border-radius: 8px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); font-size: 12.5px; color: var(--text-muted);">
+                      <span>ผู้คุมสอบ <strong style="color: var(--text-main);">${(appState.proctors || []).length}</strong> คน</span>
+                      <span>•</span>
+                      <span>ห้องสอบ <strong style="color: var(--text-main);">${(appState.rooms || []).length}</strong> ห้อง</span>
+                      <span>•</span>
+                      <span>รอบสอบ <strong style="color: var(--text-main);">${(appState.sessions || []).length}</strong> รอบ</span>
+                      <span>•</span>
+                      <span>ตารางที่จัด <strong style="color: var(--text-main);">${(appState.assignments || []).length}</strong> ตำแหน่ง</span>
+                      <span>•</span>
+                      <span>ผู้เข้าสอบ <strong style="color: var(--text-main);">${(appState.examinees || []).length}</strong> คน</span>
+                      ${storageKb > 0 ? `<span>•</span><span>ขนาดข้อมูลในเบราว์เซอร์ <strong style="color: var(--text-main);">${storageKb} KB</strong></span>` : ''}
+                    </div>
+
+                    <div class="settings-row">
+                      <div class="settings-row-info">
+                        <span class="settings-row-label">สำรองข้อมูลทั้งศูนย์สอบ (Backup JSON)</span>
+                        <span class="settings-row-desc">ดาวน์โหลดข้อมูลทั้งหมด (ผู้คุมสอบ ตารางคุมสอบ ผังห้องสอบ 10 ห้อง ผู้เข้าสอบ และการตั้งค่ากฎ H1–H10) เก็บไว้เป็นไฟล์เดียว</span>
+                      </div>
+                      <div class="settings-row-control">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-settings-backup-json" style="background: #3B1F54; border-color: #3B1F54; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                          ${icon('download', 14)} ดาวน์โหลดไฟล์สำรอง (.json)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="settings-row">
+                      <div class="settings-row-info">
+                        <span class="settings-row-label">กู้คืนข้อมูลจากไฟล์สำรอง (Restore JSON)</span>
+                        <span class="settings-row-desc">เลือกไฟล์สำรอง <code>.json</code> ที่เคยบันทึกไว้ ระบบจะตรวจโครงสร้างและให้ยืนยันก่อนนำเข้า พร้อมซิงก์ลงฐานข้อมูล PostgreSQL อัตโนมัติ</span>
+                      </div>
+                      <div class="settings-row-control">
+                        <input type="file" id="input-settings-restore-json" accept=".json,application/json" style="display: none;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-settings-restore-json" style="font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                          ${icon('upload', 14)} เลือกไฟล์กู้คืน (.json)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="settings-row">
+                      <div class="settings-row-info">
+                        <span class="settings-row-label">สถานะการเชื่อมต่อฐานข้อมูล (PostgreSQL / Server)</span>
+                        <span class="settings-row-desc">
+                          ${dbSt
+                            ? (dbSt.connected
+                              ? `<span style="color: #059669; font-weight: 700;">✓ เชื่อมต่อ PostgreSQL สำเร็จ (${this.escapeHtml(dbSt.database || 'etms')})</span>`
+                              : `<span style="color: #B45309; font-weight: 700;">โหมดสำรองไฟล์ JSON (${this.escapeHtml(dbSt.error || 'PostgreSQL ไม่ได้เชื่อมต่อ')})</span>`)
+                            : 'กดปุ่มเพื่อตรวจสอบการเชื่อมต่อฐานข้อมูล PostgreSQL บนเซิร์ฟเวอร์ปัจจุบัน'}
+                        </span>
+                      </div>
+                      <div class="settings-row-control">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-settings-check-db" style="font-weight: 600;">
+                          ตรวจสอบฐานข้อมูล
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                })()}
               </section>
 
               <!-- หมวด 3: ข้อมูลหน่วยงานสำหรับเอกสารพิมพ์ -->
@@ -34983,6 +35170,99 @@ function installEventsModalsProfile(AppViewClass) {
           nextEnabled ? 'success' : 'info'
         );
         this.render();
+      });
+    }
+
+    // --- Event Handlers สำหรับหมวด ข้อมูลและการสำรอง (Backup & Restore JSON) ในหน้าตั้งค่า ---
+    const backupJsonBtn = this.root.querySelector('#btn-settings-backup-json');
+    if (backupJsonBtn) {
+      backupJsonBtn.addEventListener('click', () => {
+        try {
+          const payload = appState.exportBackupPayload();
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const fname = `etms-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.showToast(`ดาวน์โหลดไฟล์สำรอง "${fname}" เรียบร้อยแล้ว`, 'success');
+        } catch (err) {
+          this.showToast('ไม่สามารถสร้างไฟล์สำรองข้อมูลได้', 'error');
+        }
+      });
+    }
+
+    const restoreJsonBtn = this.root.querySelector('#btn-settings-restore-json');
+    const restoreJsonInput = this.root.querySelector('#input-settings-restore-json');
+    if (restoreJsonBtn && restoreJsonInput) {
+      restoreJsonBtn.addEventListener('click', () => {
+        restoreJsonInput.value = '';
+        restoreJsonInput.click();
+      });
+      restoreJsonInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          let parsed = null;
+          try {
+            parsed = JSON.parse(text);
+          } catch (parseErr) {
+            this.showToast('ไฟล์ที่เลือกไม่ใช่รูปแบบ JSON ที่ถูกต้อง', 'error');
+            return;
+          }
+          const check = appState.validateBackupPayload(parsed);
+          if (!check.valid) {
+            this.showToast(check.error || 'โครงสร้างไฟล์สำรองไม่ถูกต้อง', 'error');
+            return;
+          }
+          const sm = check.summary;
+          const ok = await this.showOfficialConfirm(
+            `ยืนยันการกู้คืนข้อมูลจากไฟล์ "${file.name}"?\n\n` +
+            `• ผู้คุมสอบ: ${sm.proctors} คน • ห้องสอบ: ${sm.rooms} ห้อง • รอบสอบ: ${sm.sessions} รอบ\n` +
+            `• ตารางคุมสอบ: ${sm.assignments} ตำแหน่ง • ผู้เข้าสอบ: ${sm.examinees} คน\n\n` +
+            `(ข้อมูลปัจจุบันจะถูกแทนที่และซิงก์ไปยังฐานข้อมูลทันที)`
+          );
+          if (!ok) return;
+          const res = appState.restoreFromBackupPayload(parsed);
+          if (res.ok) {
+            this.showToast('กู้คืนข้อมูลจากไฟล์สำรองและซิงก์เรียบร้อยแล้ว!', 'success');
+            this.render();
+          } else {
+            this.showToast(res.error || 'กู้คืนข้อมูลไม่สำเร็จ', 'error');
+          }
+        } catch (err) {
+          this.showToast('ไม่สามารถอ่านไฟล์สำรองได้', 'error');
+        }
+      });
+    }
+
+    const checkDbBtn = this.root.querySelector('#btn-settings-check-db');
+    if (checkDbBtn) {
+      checkDbBtn.addEventListener('click', async () => {
+        checkDbBtn.disabled = true;
+        try {
+          const res = await fetch('/api/db-status').then(r => r.json());
+          this._settingsDbStatus = res;
+          this.showToast(
+            res?.connected
+              ? `เชื่อมต่อฐานข้อมูล PostgreSQL (${res.database || 'etms'}) ปกติ`
+              : 'ระบบกำลังทำงานในโหมดสำรองไฟล์ JSON',
+            res?.connected ? 'success' : 'warning'
+          );
+        } catch (err) {
+          this._settingsDbStatus = { connected: false, error: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้' };
+          this.showToast('ตรวจสอบสถานะฐานข้อมูลไม่สำเร็จ', 'error');
+        } finally {
+          this.render();
+        }
       });
     }
 

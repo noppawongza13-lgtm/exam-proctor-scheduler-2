@@ -15,6 +15,7 @@ import {
   handleTelegramCheckinCallback,
   notifyEmergencySubstitute
 } from '../src/server/checkin.js';
+import { AppState } from '../src/store/state.js';
 
 function makeTempFile(name) {
   return path.join(os.tmpdir(), `etms_checkin_test_${Date.now()}_${Math.random().toString(36).slice(2)}_${name}.json`);
@@ -310,5 +311,25 @@ describe('M13: Live Exam-Day Check-in System & Feature Flag', () => {
       const sf = tmpFile.replace(/\.json$/i, '_sessions.json');
       if (fs.existsSync(sf)) fs.unlinkSync(sf);
     }
+  });
+
+  it('Backup & Restore JSON: ส่งออก ตรวจสอบ และกู้คืนข้อมูลทั้งศูนย์สอบได้ครบถ้วนโดยไม่หลุดล็อกอิน', () => {
+    const st = new AppState();
+    const backup = st.exportBackupPayload();
+    assert.equal(backup.format, 'ETMS_BACKUP_V1');
+    assert.equal(backup.summary.rooms, st.rooms.length);
+    assert.equal(backup.summary.proctors, st.proctors.length);
+
+    // ปฏิเสธไฟล์ที่โครงสร้างไม่ถูกต้อง
+    assert.equal(st.validateBackupPayload(null).valid, false);
+    assert.equal(st.validateBackupPayload({ foo: 'bar' }).valid, false);
+
+    // ทดสอบแก้ไขแล้วกู้คืนกลับ
+    const origProctorCount = st.proctors.length;
+    st.proctors = st.proctors.slice(0, 2);
+    const restored = st.restoreFromBackupPayload(backup);
+    assert.equal(restored.ok, true);
+    assert.equal(st.proctors.length, origProctorCount);
+    assert.equal(st.currentUser?.role, 'admin');
   });
 });

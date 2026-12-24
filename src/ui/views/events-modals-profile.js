@@ -2202,6 +2202,99 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
+    // --- Event Handlers สำหรับหมวด ข้อมูลและการสำรอง (Backup & Restore JSON) ในหน้าตั้งค่า ---
+    const backupJsonBtn = this.root.querySelector('#btn-settings-backup-json');
+    if (backupJsonBtn) {
+      backupJsonBtn.addEventListener('click', () => {
+        try {
+          const payload = appState.exportBackupPayload();
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const fname = `etms-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.showToast(`ดาวน์โหลดไฟล์สำรอง "${fname}" เรียบร้อยแล้ว`, 'success');
+        } catch (err) {
+          this.showToast('ไม่สามารถสร้างไฟล์สำรองข้อมูลได้', 'error');
+        }
+      });
+    }
+
+    const restoreJsonBtn = this.root.querySelector('#btn-settings-restore-json');
+    const restoreJsonInput = this.root.querySelector('#input-settings-restore-json');
+    if (restoreJsonBtn && restoreJsonInput) {
+      restoreJsonBtn.addEventListener('click', () => {
+        restoreJsonInput.value = '';
+        restoreJsonInput.click();
+      });
+      restoreJsonInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          let parsed = null;
+          try {
+            parsed = JSON.parse(text);
+          } catch (parseErr) {
+            this.showToast('ไฟล์ที่เลือกไม่ใช่รูปแบบ JSON ที่ถูกต้อง', 'error');
+            return;
+          }
+          const check = appState.validateBackupPayload(parsed);
+          if (!check.valid) {
+            this.showToast(check.error || 'โครงสร้างไฟล์สำรองไม่ถูกต้อง', 'error');
+            return;
+          }
+          const sm = check.summary;
+          const ok = await this.showOfficialConfirm(
+            `ยืนยันการกู้คืนข้อมูลจากไฟล์ "${file.name}"?\n\n` +
+            `• ผู้คุมสอบ: ${sm.proctors} คน • ห้องสอบ: ${sm.rooms} ห้อง • รอบสอบ: ${sm.sessions} รอบ\n` +
+            `• ตารางคุมสอบ: ${sm.assignments} ตำแหน่ง • ผู้เข้าสอบ: ${sm.examinees} คน\n\n` +
+            `(ข้อมูลปัจจุบันจะถูกแทนที่และซิงก์ไปยังฐานข้อมูลทันที)`
+          );
+          if (!ok) return;
+          const res = appState.restoreFromBackupPayload(parsed);
+          if (res.ok) {
+            this.showToast('กู้คืนข้อมูลจากไฟล์สำรองและซิงก์เรียบร้อยแล้ว!', 'success');
+            this.render();
+          } else {
+            this.showToast(res.error || 'กู้คืนข้อมูลไม่สำเร็จ', 'error');
+          }
+        } catch (err) {
+          this.showToast('ไม่สามารถอ่านไฟล์สำรองได้', 'error');
+        }
+      });
+    }
+
+    const checkDbBtn = this.root.querySelector('#btn-settings-check-db');
+    if (checkDbBtn) {
+      checkDbBtn.addEventListener('click', async () => {
+        checkDbBtn.disabled = true;
+        try {
+          const res = await fetch('/api/db-status').then(r => r.json());
+          this._settingsDbStatus = res;
+          this.showToast(
+            res?.connected
+              ? `เชื่อมต่อฐานข้อมูล PostgreSQL (${res.database || 'etms'}) ปกติ`
+              : 'ระบบกำลังทำงานในโหมดสำรองไฟล์ JSON',
+            res?.connected ? 'success' : 'warning'
+          );
+        } catch (err) {
+          this._settingsDbStatus = { connected: false, error: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้' };
+          this.showToast('ตรวจสอบสถานะฐานข้อมูลไม่สำเร็จ', 'error');
+        } finally {
+          this.render();
+        }
+      });
+    }
+
     // --- Event Handlers สำหรับการ์ดเช็คอินวันสอบจริง & Modal ตาราง 10 ห้อง (Admin & Teacher) ---
     const toggleQuickOpenBtn = this.root.querySelector('#btn-toggle-checkin-quick-open');
     if (toggleQuickOpenBtn) {

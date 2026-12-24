@@ -737,21 +737,86 @@ export function installToolsAndSettingsViews(AppViewClass) {
                 </div>
               </section>
 
-              <!-- หมวด 2: ข้อมูลและการสำรอง -->
-              <section class="settings-section" id="section-backup" style="opacity: 0.95;">
+              <!-- หมวด 2: ข้อมูลและการสำรอง (1-Click Backup & Restore JSON) -->
+              <section class="settings-section" id="section-backup">
                 <div class="settings-section-header">
                   <div>
                     <h2 class="settings-section-title">
                       <span style="color: var(--brand-purple);">${icon('database', 18)}</span>
-                      <span>ข้อมูลและการสำรอง</span>
+                      <span>ข้อมูลและการสำรอง (Backup &amp; Restore)</span>
                     </h2>
-                    <div class="settings-section-desc">ดาวน์โหลดไฟล์สำรอง กู้คืนข้อมูลจากไฟล์ และตรวจสอบขนาดข้อมูลในเบราว์เซอร์</div>
+                    <div class="settings-section-desc">ดาวน์โหลดไฟล์สำรองข้อมูลทั้งศูนย์สอบ (.json), กู้คืนข้อมูลจากไฟล์สำรอง และตรวจสอบสถานะฐานข้อมูล PostgreSQL</div>
                   </div>
-                  <span class="badge badge-normal" style="font-size: 11px;">ขั้นตอนถัดไป (ขั้น ข)</span>
+                  <span class="badge badge-normal" style="font-size: 11.5px; font-weight: 700; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;">พร้อมใช้งาน</span>
                 </div>
-                <div style="padding: 12px 0; color: var(--text-muted); font-size: 13.5px;">
-                  หมวดนี้จะเปิดให้ใช้งานเต็มรูปแบบในขั้นตอนถัดไป (ดาวน์โหลด .json, ตรวจโครงสร้างและกู้คืนไฟล์สำรอง, ขนาดข้อมูลในเครื่อง, สถานะการซิงก์)
-                </div>
+
+                ${(() => {
+                  let storageKb = 0;
+                  try {
+                    if (typeof localStorage !== 'undefined') {
+                      const raw = localStorage.getItem('EXAM_PROCTOR_SCHEDULER_V1') || '';
+                      storageKb = Math.round((new Blob([raw]).size / 1024) * 10) / 10;
+                    }
+                  } catch (e) {}
+                  const dbSt = this._settingsDbStatus;
+                  return `
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin-bottom: 4px; border-radius: 8px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); font-size: 12.5px; color: var(--text-muted);">
+                      <span>ผู้คุมสอบ <strong style="color: var(--text-main);">${(appState.proctors || []).length}</strong> คน</span>
+                      <span>•</span>
+                      <span>ห้องสอบ <strong style="color: var(--text-main);">${(appState.rooms || []).length}</strong> ห้อง</span>
+                      <span>•</span>
+                      <span>รอบสอบ <strong style="color: var(--text-main);">${(appState.sessions || []).length}</strong> รอบ</span>
+                      <span>•</span>
+                      <span>ตารางที่จัด <strong style="color: var(--text-main);">${(appState.assignments || []).length}</strong> ตำแหน่ง</span>
+                      <span>•</span>
+                      <span>ผู้เข้าสอบ <strong style="color: var(--text-main);">${(appState.examinees || []).length}</strong> คน</span>
+                      ${storageKb > 0 ? `<span>•</span><span>ขนาดข้อมูลในเบราว์เซอร์ <strong style="color: var(--text-main);">${storageKb} KB</strong></span>` : ''}
+                    </div>
+
+                    <div class="settings-row">
+                      <div class="settings-row-info">
+                        <span class="settings-row-label">สำรองข้อมูลทั้งศูนย์สอบ (Backup JSON)</span>
+                        <span class="settings-row-desc">ดาวน์โหลดข้อมูลทั้งหมด (ผู้คุมสอบ ตารางคุมสอบ ผังห้องสอบ 10 ห้อง ผู้เข้าสอบ และการตั้งค่ากฎ H1–H10) เก็บไว้เป็นไฟล์เดียว</span>
+                      </div>
+                      <div class="settings-row-control">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-settings-backup-json" style="background: #3B1F54; border-color: #3B1F54; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                          ${icon('download', 14)} ดาวน์โหลดไฟล์สำรอง (.json)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="settings-row">
+                      <div class="settings-row-info">
+                        <span class="settings-row-label">กู้คืนข้อมูลจากไฟล์สำรอง (Restore JSON)</span>
+                        <span class="settings-row-desc">เลือกไฟล์สำรอง <code>.json</code> ที่เคยบันทึกไว้ ระบบจะตรวจโครงสร้างและให้ยืนยันก่อนนำเข้า พร้อมซิงก์ลงฐานข้อมูล PostgreSQL อัตโนมัติ</span>
+                      </div>
+                      <div class="settings-row-control">
+                        <input type="file" id="input-settings-restore-json" accept=".json,application/json" style="display: none;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-settings-restore-json" style="font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                          ${icon('upload', 14)} เลือกไฟล์กู้คืน (.json)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="settings-row">
+                      <div class="settings-row-info">
+                        <span class="settings-row-label">สถานะการเชื่อมต่อฐานข้อมูล (PostgreSQL / Server)</span>
+                        <span class="settings-row-desc">
+                          ${dbSt
+                            ? (dbSt.connected
+                              ? `<span style="color: #059669; font-weight: 700;">✓ เชื่อมต่อ PostgreSQL สำเร็จ (${this.escapeHtml(dbSt.database || 'etms')})</span>`
+                              : `<span style="color: #B45309; font-weight: 700;">โหมดสำรองไฟล์ JSON (${this.escapeHtml(dbSt.error || 'PostgreSQL ไม่ได้เชื่อมต่อ')})</span>`)
+                            : 'กดปุ่มเพื่อตรวจสอบการเชื่อมต่อฐานข้อมูล PostgreSQL บนเซิร์ฟเวอร์ปัจจุบัน'}
+                        </span>
+                      </div>
+                      <div class="settings-row-control">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-settings-check-db" style="font-weight: 600;">
+                          ตรวจสอบฐานข้อมูล
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                })()}
               </section>
 
               <!-- หมวด 3: ข้อมูลหน่วยงานสำหรับเอกสารพิมพ์ -->
