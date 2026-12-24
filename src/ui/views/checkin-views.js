@@ -1,5 +1,6 @@
 /**
- * หน้ากระดานเช็คอินวันสอบจริงสำหรับผู้ดูแลระบบ (Admin Live Exam-Day Check-in Board)
+ * ระบบกระดานเช็คอินวันสอบจริงสำหรับผู้ดูแลระบบ (Admin Live Exam-Day Check-in Card & Helpers)
+ * แสดงเป็นการ์ดแบบกาง/ย่อได้ภายในหน้า "ข้อมูลผู้ดูแลระบบ" (ไม่เพิ่มเมนูซ้ายให้รก)
  * Extracted as an AppView prototype mixin.
  */
 import { appState } from '../../store/state.js';
@@ -30,6 +31,12 @@ export function installCheckinViews(AppViewClass) {
       return list.find(c => String(c.sessionId) === sid && String(c.proctorId) === pid) || null;
     }
 
+    isCheckinSessionOpen(sessionId) {
+      if (!appState.isExamDayCheckinEnabled()) return false;
+      const openList = Array.isArray(this._openCheckinSessions) ? this._openCheckinSessions : [];
+      return openList.some(id => String(id) === String(sessionId || ''));
+    }
+
     async ensureCheckinsLoaded(force = false) {
       if (typeof fetch !== 'function') return;
       if (!appState.isExamDayCheckinEnabled()) return;
@@ -40,9 +47,14 @@ export function installCheckinViews(AppViewClass) {
       try {
         const res = await fetch('/api/checkins').then(r => r.json());
         if (res?.ok && Array.isArray(res.checkins)) {
+          const openSessions = Array.isArray(res.openSessions) ? res.openSessions : [];
           const prevSig = this._checkinsFingerprint || '';
-          const nextSig = JSON.stringify(res.checkins.map(c => `${c.sessionId}|${c.proctorId}|${c.status}|${c.updatedAt}`));
+          const nextSig = JSON.stringify({
+            open: openSessions,
+            rows: res.checkins.map(c => `${c.sessionId}|${c.proctorId}|${c.status}|${c.updatedAt}`)
+          });
           this._checkinsList = res.checkins;
+          this._openCheckinSessions = openSessions;
           this._checkinsLoadedAt = Date.now();
           this._checkinsFingerprint = nextSig;
           if (force || prevSig !== nextSig) {
@@ -59,23 +71,60 @@ export function installCheckinViews(AppViewClass) {
     }
 
     _startCheckinLivePoll() {
-      this._stopCheckinLivePoll();
+      if (this._checkinPollTimer) return;
       if (typeof window === 'undefined' || !appState.isExamDayCheckinEnabled()) return;
-      this.ensureCheckinsLoaded(true);
+      this.ensureCheckinsLoaded(false);
       this._checkinPollTimer = setInterval(() => {
-        if (this.currentTab !== 'checkin' || !appState.isExamDayCheckinEnabled()) {
+        if (!appState.isExamDayCheckinEnabled()) {
+          this._stopCheckinLivePoll();
+          return;
+        }
+        const shouldPoll = this.currentTab === 'checkin' || this.currentTab === 'my-profile';
+        if (!shouldPoll) {
           this._stopCheckinLivePoll();
           return;
         }
         if (typeof document !== 'undefined' && document.hidden) return;
         this.ensureCheckinsLoaded(false);
-      }, 4000);
+      }, 4500);
     }
 
     _stopCheckinLivePoll() {
       if (this._checkinPollTimer) {
         clearInterval(this._checkinPollTimer);
         this._checkinPollTimer = null;
+      }
+    }
+
+    async toggleCheckinSessionOpen(sessionId, isOpen) {
+      if (!sessionId) return false;
+      try {
+        const res = await fetch('/api/checkins/session-toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId, isOpen: Boolean(isOpen) })
+        }).then(r => r.json());
+        if (!res?.ok) {
+          this.showToast(res?.error || 'เปลี่ยนสถานะรอบเช็คอินไม่สำเร็จ', 'error');
+          return false;
+        }
+        this._openCheckinSessions = Array.isArray(res.openSessions) ? res.openSessions : [];
+        this._checkinsLoadedAt = Date.now();
+        this._checkinsFingerprint = JSON.stringify({
+          open: this._openCheckinSessions,
+          rows: (this._checkinsList || []).map(c => `${c.sessionId}|${c.proctorId}|${c.status}|${c.updatedAt}`)
+        });
+        this.showToast(
+          isOpen
+            ? `เปิดรับเช็คอินรอบ ${sessionId} แล้ว (ปุ่มรายงานตัวจะแสดงบนหน้าอาจารย์เฉพาะรอบนี้)`
+            : `ปิดรับเช็คอินรอบ ${sessionId} แล้ว`,
+          isOpen ? 'success' : 'info'
+        );
+        this.render();
+        return true;
+      } catch (e) {
+        this.showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
+        return false;
       }
     }
 
@@ -92,16 +141,20 @@ export function installCheckinViews(AppViewClass) {
           return false;
         }
 
-        // Optimistically update local list immediately for instant UI response
         const sid = String(sessionId);
         const pid = String(proctorId);
-        const cur = Array.isArray(this._checkinsList) ? this._checkinsList.filter(c => !(String(c.sessionId) === sid && String(c.proctorId) === pid)) : [];
+        const cur = Array.isArray(this._checkinsList)
+          ? this._checkinsList.filter(c => !(String(c.sessionId) === sid && String(c.proctorId) === pid))
+          : [];
         if (!res.cleared && res.checkin) {
           cur.unshift(res.checkin);
         }
         this._checkinsList = cur;
         this._checkinsLoadedAt = Date.now();
-        this._checkinsFingerprint = JSON.stringify(cur.map(c => `${c.sessionId}|${c.proctorId}|${c.status}|${c.updatedAt}`));
+        this._checkinsFingerprint = JSON.stringify({
+          open: this._openCheckinSessions || [],
+          rows: cur.map(c => `${c.sessionId}|${c.proctorId}|${c.status}|${c.updatedAt}`)
+        });
 
         if (res.cleared) {
           this.showToast('ยกเลิกสถานะเช็คอินแล้ว', 'info');
@@ -118,32 +171,16 @@ export function installCheckinViews(AppViewClass) {
       }
     }
 
-    renderCheckinTab() {
-      if (!appState.isExamDayCheckinEnabled()) {
-        return `
-          <div class="card" style="padding: 36px 24px; text-align: center; max-width: 620px; margin: 20px auto;">
-            <div style="color: var(--text-muted); margin-bottom: 12px;">${icon('check-circle', 40)}</div>
-            <h3 style="margin: 0 0 8px 0; font-size: 18px; color: var(--text-main);">ระบบเช็คอินวันสอบจริงถูกปิดใช้งานอยู่</h3>
-            <p style="margin: 0 0 18px 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">
-              ผู้ดูแลระบบสามารถเปิดใช้งานฟีเจอร์นี้ได้ทุกเมื่อที่หน้า <strong>ตั้งค่าระบบ → ฟีเจอร์วันสอบจริง</strong>
-            </p>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-checkin-goto-settings">
-              ไปที่หน้าตั้งค่าระบบ
-            </button>
-          </div>
-        `;
-      }
-
-      this.ensureCheckinsLoaded(false);
-
+    _buildCheckinBoardModel() {
       const sessions = appState.sessions || [];
       const activeAssigns = (appState.assignments && appState.assignments.length > 0)
         ? appState.assignments
         : (appState.confirmedAssignments || []);
 
       if (!this.checkinSessionId || !sessions.some(s => String(s.id) === String(this.checkinSessionId))) {
+        const firstOpen = sessions.find(s => this.isCheckinSessionOpen(s.id));
         const firstWithAssign = sessions.find(s => activeAssigns.some(a => String(a.sessionId) === String(s.id)));
-        this.checkinSessionId = (firstWithAssign || sessions[0])?.id || '';
+        this.checkinSessionId = (firstOpen || firstWithAssign || sessions[0])?.id || '';
       }
 
       const selectedSession = sessions.find(s => String(s.id) === String(this.checkinSessionId)) || null;
@@ -191,7 +228,35 @@ export function installCheckinViews(AppViewClass) {
       const totalPending = Math.max(0, totalProctors - totalCheckedIn);
       const checkedPct = totalProctors > 0 ? Math.round((totalCheckedIn / totalProctors) * 100) : 0;
       const reserveCheckedIn = reserveAssigns.filter(x => x.checkin?.status === 'checked_in').length;
-      const lastSyncStr = this._checkinsLoadedAt ? formatCheckinTimeHHMM(new Date(this._checkinsLoadedAt)) : '';
+      const isSelectedOpen = this.isCheckinSessionOpen(sid);
+
+      return {
+        sessions,
+        activeAssigns,
+        selectedSession,
+        sid,
+        rooms,
+        roomCardsData,
+        reserveAssigns,
+        totalRoomsActive,
+        readyRoomsCount,
+        totalProctors,
+        totalCheckedIn,
+        totalLate,
+        totalPending,
+        checkedPct,
+        reserveCheckedIn,
+        isSelectedOpen
+      };
+    }
+
+    _renderCheckinBoardInner(m) {
+      const {
+        sessions, activeAssigns, selectedSession, sid, rooms,
+        roomCardsData, reserveAssigns, totalRoomsActive, readyRoomsCount,
+        totalProctors, totalCheckedIn, totalLate, totalPending,
+        checkedPct, reserveCheckedIn, isSelectedOpen
+      } = m;
       const broadcastRes = this._checkinBroadcastResult && this._checkinBroadcastResult.sessionId === sid
         ? this._checkinBroadcastResult
         : null;
@@ -203,121 +268,107 @@ export function installCheckinViews(AppViewClass) {
       };
 
       return `
-        <div class="checkin-board-page" style="display: flex; flex-direction: column; gap: 16px;">
-          <!-- Header & Controls -->
-          <div class="card checkin-hero-card">
-            <div class="card-body" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                <div>
-                  <div style="display: flex; align-items: center; gap: 9px; flex-wrap: wrap;">
-                    <h2 style="margin: 0; font-size: 18px; font-weight: 800; color: var(--text-main);">กระดานเช็คอินวันสอบจริง (Live Room Readiness)</h2>
-                    <span class="checkin-live-pill">
-                      <span class="checkin-live-dot"></span>
-                      <span>อัปเดตสด${lastSyncStr ? ` • ${lastSyncStr} น.` : ''}</span>
-                    </span>
-                  </div>
-                  <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
-                    ติดตามการรายงานตัวของกรรมการคุมสอบแบบเรียลไทม์ (ซิงก์ทั้งจากหน้าเว็บอาจารย์ มือถือ และปุ่มกดใน Telegram)
-                  </div>
-                </div>
-                <div class="checkin-top-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <button type="button" class="btn btn-primary btn-sm" id="btn-checkin-broadcast-telegram" ${this._checkinBroadcasting || !sid ? 'disabled' : ''} style="background: #0284C7; border-color: #0284C7; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                    <span>${this._checkinBroadcasting ? 'กำลังส่ง Telegram...' : 'ส่งแจ้งเตือนเรียกเช็คอินทาง Telegram'}</span>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- Session Selector Pills & Action Controls -->
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="checkin-session-pills" role="tablist" aria-label="เลือกรอบสอบ">
+              ${sessions.map(s => {
+                const isAct = String(s.id) === String(sid);
+                const isOpen = this.isCheckinSessionOpen(s.id);
+                const sTotal = activeAssigns.filter(a => String(a.sessionId) === String(s.id)).length;
+                const sDone = activeAssigns.filter(a => String(a.sessionId) === String(s.id) && this.getCheckinRecord(s.id, a.proctorId)?.status === 'checked_in').length;
+                return `
+                  <button type="button" class="checkin-session-pill ${isAct ? 'active' : ''}" data-checkin-session="${this.escapeHtml(s.id)}" role="tab" aria-selected="${isAct}">
+                    ${isOpen ? `<span class="checkin-pill-open-dot" title="เปิดรับเช็คอินอยู่"></span>` : ''}
+                    <span class="checkin-pill-id">${this.escapeHtml(s.id)}</span>
+                    <span class="checkin-pill-date">${this.escapeHtml(formatThaiDate(s.date))}</span>
+                    <span class="checkin-pill-count ${sTotal > 0 && sDone >= sTotal ? 'is-full' : ''}">${sDone}/${sTotal}</span>
                   </button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="btn-checkin-refresh" style="font-weight: 600;">
-                    รีเฟรชสด
-                  </button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="btn-checkin-reset-session" ${totalCheckedIn === 0 && totalLate === 0 ? 'disabled' : ''} style="font-weight: 600; color: #B91C1C; border-color: rgba(220, 38, 38, 0.3);">
-                    ล้างเช็คอินรอบนี้
-                  </button>
-                </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <div style="font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                ${selectedSession ? `
+                  <span>รอบที่เลือก: <strong style="color: var(--text-main);">${this.escapeHtml(selectedSession.name)}</strong> (${this.escapeHtml(formatThaiTimeRange(selectedSession.startTime, selectedSession.endTime))})</span>
+                ` : ''}
+                <span class="badge" style="font-size: 11px; font-weight: 700; ${isSelectedOpen ? 'background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;' : 'background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'}">
+                  ${isSelectedOpen ? 'เปิดให้เช็คอินหน้าอาจารย์อยู่' : 'ยังไม่เปิดเช็คอินหน้าอาจารย์'}
+                </span>
               </div>
 
-              <!-- Session Selector Pills -->
-              <div class="checkin-session-pills" role="tablist" aria-label="เลือกรอบสอบ">
-                ${sessions.map(s => {
-                  const isAct = String(s.id) === String(sid);
-                  const sTotal = activeAssigns.filter(a => String(a.sessionId) === String(s.id)).length;
-                  const sDone = activeAssigns.filter(a => String(a.sessionId) === String(s.id) && this.getCheckinRecord(s.id, a.proctorId)?.status === 'checked_in').length;
-                  return `
-                    <button type="button" class="checkin-session-pill ${isAct ? 'active' : ''}" data-checkin-session="${this.escapeHtml(s.id)}" role="tab" aria-selected="${isAct}">
-                      <span class="checkin-pill-id">${this.escapeHtml(s.id)}</span>
-                      <span class="checkin-pill-date">${this.escapeHtml(formatThaiDate(s.date))}</span>
-                      <span class="checkin-pill-count ${sTotal > 0 && sDone >= sTotal ? 'is-full' : ''}">${sDone}/${sTotal}</span>
-                    </button>
-                  `;
-                }).join('')}
+              <div class="checkin-top-actions" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-checkin-broadcast-telegram" ${this._checkinBroadcasting || !sid ? 'disabled' : ''} style="background: #0284C7; border-color: #0284C7; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                  <span>${this._checkinBroadcasting ? 'กำลังส่ง Telegram...' : 'เรียกเช็คอินทาง Telegram'}</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-checkin-toggle-session-open" data-session-id="${this.escapeHtml(sid)}" data-next-open="${isSelectedOpen ? '0' : '1'}" style="font-weight: 600;">
+                  ${isSelectedOpen ? 'ปิดรับเช็คอินรอบนี้' : 'เปิดเช็คอินรอบนี้ (หน้าเว็บ)'}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-checkin-refresh" style="font-weight: 600;">
+                  รีเฟรชสด
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-checkin-reset-session" ${totalCheckedIn === 0 && totalLate === 0 && !isSelectedOpen ? 'disabled' : ''} style="font-weight: 600; color: #B91C1C; border-color: rgba(220, 38, 38, 0.3);">
+                  ล้างเช็คอินรอบนี้
+                </button>
               </div>
-
-              ${selectedSession ? `
-                <div style="font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                  <span>รอบที่เลือก: <strong style="color: var(--text-main);">${this.escapeHtml(selectedSession.name)}</strong></span>
-                  <span>• ${this.escapeHtml(formatThaiDate(selectedSession.date))}</span>
-                  <span>• เวลา ${this.escapeHtml(formatThaiTimeRange(selectedSession.startTime, selectedSession.endTime))}</span>
-                </div>
-              ` : ''}
             </div>
           </div>
 
-          <!-- Broadcast Telegram Summary Banner -->
           ${broadcastRes ? `
-            <div class="card" style="border-left: 4px solid ${broadcastRes.sentCount > 0 ? '#0284C7' : '#D97706'}; background: var(--bg-surface);">
-              <div class="card-body" style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                <div style="font-size: 13px; color: var(--text-main); line-height: 1.5;">
-                  <strong>ผลการส่งแจ้งเตือนเช็คอินทาง Telegram (${this.escapeHtml(broadcastRes.sessionName || sid)}):</strong>
-                  ส่งสำเร็จ <strong style="color: #0284C7;">${broadcastRes.sentCount} คน</strong>
-                  ${broadcastRes.skippedCheckedInCount > 0 ? ` • รายงานตัวแล้ว (ข้าม) <strong>${broadcastRes.skippedCheckedInCount} คน</strong>` : ''}
-                  ${broadcastRes.unlinkedCount > 0 ? ` • ยังไม่เชื่อม Telegram <strong style="color: #B45309;">${broadcastRes.unlinkedCount} คน</strong>` : ''}
-                  ${broadcastRes.failedCount > 0 ? ` • ส่งไม่สำเร็จ <strong style="color: #DC2626;">${broadcastRes.failedCount} คน</strong>` : ''}
-                  ${broadcastRes.sentCount > 0 ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">เมื่ออาจารย์กดปุ่ม "✅ รายงานตัวถึงห้องสอบแล้ว" ใน Telegram การ์ดห้องสอบด้านล่างจะเปลี่ยนเป็นสีเขียวให้อัตโนมัติภายในไม่กี่วินาที</div>` : ''}
-                </div>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-checkin-broadcast">ปิด</button>
+            <div style="padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-subtle); border-left: 4px solid ${broadcastRes.sentCount > 0 ? '#0284C7' : '#D97706'}; background: var(--bg-surface-elevated); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <div style="font-size: 12.5px; color: var(--text-main); line-height: 1.5;">
+                <strong>ส่งแจ้งเตือนเรียกเช็คอิน (${this.escapeHtml(broadcastRes.sessionName || sid)}):</strong>
+                ส่งสำเร็จ <strong style="color: #0284C7;">${broadcastRes.sentCount} ท่าน</strong>
+                ${broadcastRes.skippedCheckedInCount > 0 ? ` • รายงานตัวแล้ว <strong>${broadcastRes.skippedCheckedInCount} ท่าน</strong>` : ''}
+                ${broadcastRes.unlinkedCount > 0 ? ` • ยังไม่เชื่อม Telegram <strong style="color: #B45309;">${broadcastRes.unlinkedCount} ท่าน</strong>` : ''}
+                • เปิดปุ่มรายงานตัวบนหน้าเว็บอาจารย์เฉพาะรอบ <strong>${this.escapeHtml(sid)}</strong> แล้ว
               </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-checkin-broadcast">ปิด</button>
             </div>
           ` : ''}
 
-          <!-- 4 KPI Cards -->
+          <!-- 4 Compact KPI Summary Boxes -->
           <div class="unified-kpi-grid">
             <div class="card" style="border-left: 4px solid ${totalRoomsActive > 0 && readyRoomsCount >= totalRoomsActive ? '#10B981' : '#3B1F54'};">
-              <div class="card-body" style="padding: 14px 16px;">
-                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">ห้องพร้อมสอบครบ</div>
-                <div style="font-size: 24px; font-weight: 800; color: ${totalRoomsActive > 0 && readyRoomsCount >= totalRoomsActive ? '#059669' : 'var(--text-main)'}; margin-top: 4px;">
-                  ${readyRoomsCount} <span style="font-size: 13.5px; font-weight: 600; color: var(--text-muted);">/ ${totalRoomsActive || rooms.length} ห้อง</span>
+              <div class="card-body" style="padding: 12px 14px;">
+                <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">ห้องพร้อมสอบครบ</div>
+                <div style="font-size: 21px; font-weight: 800; color: ${totalRoomsActive > 0 && readyRoomsCount >= totalRoomsActive ? '#059669' : 'var(--text-main)'}; margin-top: 3px;">
+                  ${readyRoomsCount} <span style="font-size: 12.5px; font-weight: 600; color: var(--text-muted);">/ ${totalRoomsActive || rooms.length} ห้อง</span>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">อาคาร 17 ศูนย์สอบ CBT</div>
               </div>
             </div>
 
             <div class="card" style="border-left: 4px solid #10B981;">
-              <div class="card-body" style="padding: 14px 16px;">
-                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">รายงานตัวแล้ว</div>
-                <div style="font-size: 24px; font-weight: 800; color: #059669; margin-top: 4px;">
-                  ${totalCheckedIn} <span style="font-size: 13.5px; font-weight: 600; color: var(--text-muted);">/ ${totalProctors} คน (${checkedPct}%)</span>
+              <div class="card-body" style="padding: 12px 14px;">
+                <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">รายงานตัวแล้ว</div>
+                <div style="font-size: 21px; font-weight: 800; color: #059669; margin-top: 3px;">
+                  ${totalCheckedIn} <span style="font-size: 12.5px; font-weight: 600; color: var(--text-muted);">/ ${totalProctors} คน (${checkedPct}%)</span>
                 </div>
                 <div class="checkin-kpi-progress"><span style="width: ${checkedPct}%;"></span></div>
               </div>
             </div>
 
             <div class="card" style="border-left: 4px solid ${totalPending > 0 ? '#D97706' : '#10B981'};">
-              <div class="card-body" style="padding: 14px 16px;">
-                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">รอรายงานตัว / กำลังเดินทาง</div>
-                <div style="font-size: 24px; font-weight: 800; color: ${totalPending > 0 ? '#B45309' : '#059669'}; margin-top: 4px;">
-                  ${totalPending} <span style="font-size: 13.5px; font-weight: 600; color: var(--text-muted);">คน</span>
+              <div class="card-body" style="padding: 12px 14px;">
+                <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">รอรายงานตัว / กำลังเดินทาง</div>
+                <div style="font-size: 21px; font-weight: 800; color: ${totalPending > 0 ? '#B45309' : '#059669'}; margin-top: 3px;">
+                  ${totalPending} <span style="font-size: 12.5px; font-weight: 600; color: var(--text-muted);">คน</span>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
                   ${totalLate > 0 ? `แจ้งกำลังเดินทาง ${totalLate} คน` : (totalPending === 0 && totalProctors > 0 ? 'ครบทุกคนแล้ว พร้อมเริ่มสอบ' : 'ยังไม่มีรายการแจ้งกำลังเดินทาง')}
                 </div>
               </div>
             </div>
 
             <div class="card" style="border-left: 4px solid #4F46E5;">
-              <div class="card-body" style="padding: 14px 16px;">
-                <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">ผู้คุมสำรองรอบนี้</div>
-                <div style="font-size: 24px; font-weight: 800; color: #4338CA; margin-top: 4px;">
-                  ${reserveAssigns.length} <span style="font-size: 13.5px; font-weight: 600; color: var(--text-muted);">คน</span>
+              <div class="card-body" style="padding: 12px 14px;">
+                <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">ผู้คุมสำรองรอบนี้</div>
+                <div style="font-size: 21px; font-weight: 800; color: #4338CA; margin-top: 3px;">
+                  ${reserveAssigns.length} <span style="font-size: 12.5px; font-weight: 600; color: var(--text-muted);">คน</span>
                 </div>
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
                   ${reserveAssigns.length > 0 ? `รายงานตัวแล้ว ${reserveCheckedIn}/${reserveAssigns.length} คน` : 'ไม่มีตำแหน่งสำรองในรอบนี้'}
                 </div>
               </div>
@@ -325,11 +376,10 @@ export function installCheckinViews(AppViewClass) {
           </div>
 
           ${totalProctors === 0 ? `
-            <div class="card" style="padding: 28px 20px; text-align: center; color: var(--text-muted);">
-              ยังไม่มีการมอบหมายผู้คุมสอบในรอบ <strong>${this.escapeHtml(selectedSession?.name || sid)}</strong> — กรุณาจัดตารางในหน้า "จัดตารางคุมสอบ" ก่อน
+            <div style="padding: 20px; text-align: center; color: var(--text-muted); border: 1px dashed var(--border-subtle); border-radius: 8px; font-size: 13px;">
+              ยังไม่มีการมอบหมายผู้คุมสอบในรอบ <strong>${this.escapeHtml(selectedSession?.name || sid)}</strong>
             </div>
           ` : `
-            <!-- 10 Room Live Cards -->
             <div class="checkin-rooms-grid">
               ${roomCardsData.map(rc => {
                 const stateLabel = rc.roomState === 'ready'
@@ -351,7 +401,7 @@ export function installCheckinViews(AppViewClass) {
 
                     <div class="checkin-room-body">
                       ${rc.items.length === 0 ? `
-                        <div style="font-size: 12.5px; color: var(--text-muted); padding: 8px 0;">ยังไม่มีผู้คุมในห้องนี้</div>
+                        <div style="font-size: 12.5px; color: var(--text-muted); padding: 6px 0;">ยังไม่มีผู้คุมในห้องนี้</div>
                       ` : rc.items.map(({ assign, proctor, checkin }) => {
                         const pName = proctor ? appState.formatProctorDisplayName(proctor) : String(assign.proctorId);
                         const roleLbl = assign.role === 'chief' ? 'หัวหน้าห้อง' : 'ผู้ช่วย';
@@ -419,17 +469,17 @@ export function installCheckinViews(AppViewClass) {
             </div>
 
             ${reserveAssigns.length > 0 ? `
-              <div class="card">
-                <div class="card-header" style="padding: 12px 16px;">
-                  <div class="card-title" style="font-size: 14.5px; margin: 0;">ผู้คุมสำรองประจำรอบ (${reserveCheckedIn}/${reserveAssigns.length} รายงานตัวแล้ว)</div>
+              <div style="border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px; background: var(--bg-surface-elevated);">
+                <div style="font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 10px;">
+                  ผู้คุมสำรองประจำรอบ (${reserveCheckedIn}/${reserveAssigns.length} รายงานตัวแล้ว)
                 </div>
-                <div class="card-body" style="padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px;">
                   ${reserveAssigns.map(({ assign, proctor, checkin }) => {
                     const pName = proctor ? appState.formatProctorDisplayName(proctor) : String(assign.proctorId);
                     const status = checkin?.status || 'pending';
                     const timeStr = checkin ? formatCheckinTimeHHMM(checkin.updatedAt || checkin.checkedInAt) : '';
                     return `
-                      <div class="checkin-proctor-row is-${status}" style="border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
+                      <div class="checkin-proctor-row is-${status}" style="background: var(--bg-surface);">
                         <div class="checkin-proctor-info">
                           <div class="checkin-proctor-name-line">
                             <span class="checkin-role-pill is-reserve">สำรอง</span>
@@ -471,6 +521,87 @@ export function installCheckinViews(AppViewClass) {
               </div>
             ` : ''}
           `}
+        </div>
+      `;
+    }
+
+    // การ์ดเช็คอินวันสอบจริงแบบกาง/ย่อได้ วางในหน้า "ข้อมูลผู้ดูแลระบบ" คู่กับกล่องคำขอสลับตัวออนไลน์
+    renderAdminCheckinCard() {
+      if (!appState.isExamDayCheckinEnabled()) return '';
+      this.ensureCheckinsLoaded(false);
+      this._startCheckinLivePoll();
+
+      const m = this._buildCheckinBoardModel();
+      const openList = Array.isArray(this._openCheckinSessions) ? this._openCheckinSessions : [];
+      const isExpanded = Boolean(this.isAdminCheckinCardOpen);
+      const lastSyncStr = this._checkinsLoadedAt ? formatCheckinTimeHHMM(new Date(this._checkinsLoadedAt)) : '';
+
+      return `
+        <div class="card" id="admin-exam-checkin-card">
+          <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div style="min-width: 0; flex: 1;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div class="card-title" style="margin: 0;">เช็คอินวันสอบจริง (10 ห้องสอบ)</div>
+                ${isExpanded ? `
+                  <span class="checkin-live-pill">
+                    <span class="checkin-live-dot"></span>
+                    <span>อัปเดตสด${lastSyncStr ? ` • ${lastSyncStr} น.` : ''}</span>
+                  </span>
+                ` : ''}
+                ${openList.length > 0 ? `
+                  <span class="badge" style="font-size: 11px; font-weight: 700; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;">
+                    เปิดรับเช็คอิน: ${openList.map(id => this.escapeHtml(id)).join(', ')}
+                  </span>
+                ` : `
+                  <span class="badge" style="font-size: 11px; font-weight: 600; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;">
+                    ยังไม่ได้เปิดรอบเช็คอิน
+                  </span>
+                `}
+              </div>
+              <div class="card-subtitle" style="margin-top: 2px;">
+                รอบ ${this.escapeHtml(m.sid || '-')} • พร้อมสอบ <strong>${m.readyRoomsCount}/${m.totalRoomsActive || m.rooms.length}</strong> ห้อง • รายงานตัวแล้ว <strong>${m.totalCheckedIn}/${m.totalProctors}</strong> คน
+                ${m.totalLate > 0 ? ` • กำลังเดินทาง <strong>${m.totalLate}</strong> คน` : ''}
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn ${isExpanded ? 'btn-secondary' : 'btn-primary'} btn-sm" id="btn-toggle-admin-checkin-card" style="font-weight: 700; ${isExpanded ? '' : 'background: #3B1F54; border-color: #3B1F54;'}">
+                ${isExpanded ? 'ซ่อนรายละเอียด ▴' : 'เปิดดู 10 ห้อง ▾'}
+              </button>
+            </div>
+          </div>
+
+          ${isExpanded ? `
+            <div class="card-body" style="padding: 16px;">
+              ${this._renderCheckinBoardInner(m)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // คงไว้เผื่อเข้าผ่านแท็บ checkin โดยตรง
+    renderCheckinTab() {
+      if (!appState.isExamDayCheckinEnabled()) {
+        return `
+          <div class="card" style="padding: 36px 24px; text-align: center; max-width: 620px; margin: 20px auto;">
+            <div style="color: var(--text-muted); margin-bottom: 12px;">${icon('check-circle', 40)}</div>
+            <h3 style="margin: 0 0 8px 0; font-size: 18px; color: var(--text-main);">ระบบเช็คอินวันสอบจริงถูกปิดใช้งานอยู่</h3>
+            <p style="margin: 0 0 18px 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.55;">
+              ผู้ดูแลระบบสามารถเปิดใช้งานฟีเจอร์นี้ได้ทุกเมื่อที่หน้า <strong>ตั้งค่าระบบ → ฟีเจอร์วันสอบจริง</strong>
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-checkin-goto-settings">
+              ไปที่หน้าตั้งค่าระบบ
+            </button>
+          </div>
+        `;
+      }
+      this.ensureCheckinsLoaded(false);
+      const m = this._buildCheckinBoardModel();
+      return `
+        <div class="card">
+          <div class="card-body" style="padding: 18px 20px;">
+            ${this._renderCheckinBoardInner(m)}
+          </div>
         </div>
       `;
     }

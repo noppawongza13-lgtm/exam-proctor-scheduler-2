@@ -141,12 +141,14 @@ export class AppView {
     this._notifyScheduleSessionId = 'all';
     this.checkinSessionId = null;
     this._checkinsList = [];
+    this._openCheckinSessions = [];
     this._checkinsLoadedAt = 0;
     this._checkinsFingerprint = '';
     this._checkinsFetching = false;
     this._checkinPollTimer = null;
     this._checkinBroadcastResult = null;
     this._checkinBroadcasting = false;
+    this.isAdminCheckinCardOpen = false;
     this.currentThemeMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_ui_theme')) || 'light';
     this.sidebarDisplayMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_display_mode')) || 'auto';
     this.sidebarExpandMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_expand_mode')) || 'push';
@@ -232,7 +234,7 @@ export class AppView {
     if (this.currentTab === 'proctors' && (this.proctorSubTab === 'personal-summary' || this.proctorSubTab === 'docs')) {
       this.proctorSubTab = 'quota';
     }
-    if (this.currentTab === 'checkin' && appState.isExamDayCheckinEnabled()) {
+    if ((this.currentTab === 'checkin' || this.currentTab === 'my-profile') && appState.isExamDayCheckinEnabled()) {
       this._startCheckinLivePoll();
     } else {
       this._stopCheckinLivePoll();
@@ -564,12 +566,6 @@ export class AppView {
                     <span>จัดตารางคุมสอบ</span>
                     ${valResult.errorCount > 0 ? `<span class="badge-count">${valResult.errorCount}</span>` : ''}
                   </li>
-                  ${appState.isExamDayCheckinEnabled() ? `
-                    <li class="nav-item ${this.currentTab === 'checkin' ? 'active' : ''}" data-tab="checkin" title="เช็คอินวันสอบจริง">
-                      <span class="icon" aria-hidden="true">${this.svgIcon('check-circle')}</span>
-                      <span>เช็คอินวันสอบจริง</span>
-                    </li>
-                  ` : ''}
                   <li class="nav-item ${this.currentTab === 'proctors' ? 'active' : ''}" data-tab="proctors" title="จัดการผู้คุมสอบ">
                     <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
                     <span>จัดการผู้คุมสอบ</span>

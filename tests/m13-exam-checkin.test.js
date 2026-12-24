@@ -8,6 +8,8 @@ import {
   getCheckins,
   markCheckin,
   resetSessionCheckins,
+  getOpenCheckinSessions,
+  setCheckinSessionOpen,
   parseCheckinCallbackData,
   broadcastCheckinPrompts,
   handleTelegramCheckinCallback
@@ -211,7 +213,8 @@ describe('M13: Live Exam-Day Check-in System & Feature Flag', () => {
       assert.equal(okCb.status, 'checked_in');
       assert.equal(okCb.clearButtons, true);
 
-      // 3. ส่งแจ้งเตือนซ้ำอีกรอบ -> ข้าม TEST_TEACHER_1 เพราะเช็คอินแล้ว
+      // 3. ส่งแจ้งเตือนซ้ำอีกรอบ -> ข้าม TEST_TEACHER_1 เพราะเช็คอินแล้ว และต้องเปิดรับเช็คอินเฉพาะ S01
+      assert.deepEqual(bRes.openSessions, ['S01']);
       const bRes2 = await broadcastCheckinPrompts({
         pool: mockPool,
         state,
@@ -223,8 +226,16 @@ describe('M13: Live Exam-Day Check-in System & Feature Flag', () => {
       });
       assert.equal(bRes2.sentCount, 0);
       assert.equal(bRes2.skippedCheckedInCount, 1);
+
+      // 4. ปิดรับเช็คอินรอบ S01 และตรวจว่า openSessions ว่าง
+      const closed = await setCheckinSessionOpen({ pool: null, sessionId: 'S01', isOpen: false, fallbackFile: tmpFile });
+      assert.equal(closed.ok, true);
+      assert.deepEqual(closed.openSessions, []);
+      assert.deepEqual(await getOpenCheckinSessions({ pool: null, fallbackFile: tmpFile }), []);
     } finally {
       if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+      const sf = tmpFile.replace(/\.json$/i, '_sessions.json');
+      if (fs.existsSync(sf)) fs.unlinkSync(sf);
     }
   });
 });

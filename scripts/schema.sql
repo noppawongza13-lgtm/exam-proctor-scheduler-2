@@ -134,6 +134,14 @@ CREATE TABLE IF NOT EXISTS exam_checkins (
     PRIMARY KEY (session_id, proctor_id)
 );
 
+-- 9. Exam-Day Open Check-in Sessions Table (รอบสอบที่แอดมินเปิดรับเช็คอินแล้ว)
+CREATE TABLE IF NOT EXISTS exam_checkin_sessions (
+    session_id VARCHAR(80) PRIMARY KEY,
+    is_open BOOLEAN NOT NULL DEFAULT TRUE,
+    opened_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Indexes for performance
 CREATE INDEX IF NOT EXISTS idx_master_personnel_unit ON master_personnel(unit);
 CREATE INDEX IF NOT EXISTS idx_proctors_unit ON proctors(unit);

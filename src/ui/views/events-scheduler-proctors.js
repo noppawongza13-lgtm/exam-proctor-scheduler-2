@@ -1002,7 +1002,14 @@ export function installEventsSchedulerProctors(AppViewClass) {
           this.checkinSessionId = sessionSel.value;
         }
         this.activeModal = null;
-        this.setTab('checkin');
+        this.isAdminCheckinCardOpen = true;
+        this.currentTab = 'my-profile';
+        this.render();
+        this.ensureCheckinsLoaded(true);
+        setTimeout(() => {
+          const card = this.root.querySelector('#admin-exam-checkin-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
       });
     }
 
@@ -1031,12 +1038,16 @@ export function installEventsSchedulerProctors(AppViewClass) {
               this.showToast('ยังไม่ได้ตั้งค่า Telegram Bot Token', 'warning');
             } else if (mode === 'checkin') {
               this.checkinSessionId = sessionId;
+              if (Array.isArray(data.openSessions)) {
+                this._openCheckinSessions = data.openSessions;
+              }
+              this.isAdminCheckinCardOpen = true;
               this.showToast(
                 data.sentCount > 0
-                  ? `ส่งแจ้งเตือนเรียกเช็คอินทาง Telegram สำเร็จ ${data.sentCount} ท่าน`
+                  ? `ส่งแจ้งเตือนเรียกเช็คอินทาง Telegram สำเร็จ ${data.sentCount} ท่าน (เปิดรับเช็คอินรอบ ${sessionId} บนเว็บแล้ว)`
                   : (data.skippedCheckedInCount > 0
                     ? `ผู้คุมสอบที่เชื่อม Telegram ในรอบ ${sessionId} รายงานตัวครบแล้ว`
-                    : `ยังไม่พบบัญชีที่เชื่อม Telegram ในรอบ ${sessionId}`),
+                    : `เปิดรับเช็คอินรอบ ${sessionId} บนเว็บแล้ว (ยังไม่พบบัญชีที่เชื่อม Telegram ในรอบนี้)`),
                 data.sentCount > 0 ? 'success' : 'info'
               );
             } else {

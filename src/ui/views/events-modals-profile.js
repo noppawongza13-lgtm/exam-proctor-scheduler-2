@@ -2150,7 +2150,29 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
-    // --- Event Handlers สำหรับหน้ากระดานเช็คอินวันสอบจริง (Admin & Teacher) ---
+    // --- Event Handlers สำหรับการ์ดเช็คอินวันสอบจริง (Admin & Teacher) ---
+    const toggleAdminCheckinCardBtn = this.root.querySelector('#btn-toggle-admin-checkin-card');
+    if (toggleAdminCheckinCardBtn) {
+      toggleAdminCheckinCardBtn.addEventListener('click', () => {
+        this.isAdminCheckinCardOpen = !this.isAdminCheckinCardOpen;
+        this.render();
+        if (this.isAdminCheckinCardOpen) {
+          this.ensureCheckinsLoaded(true);
+        }
+      });
+    }
+
+    const toggleSessionOpenBtn = this.root.querySelector('#btn-checkin-toggle-session-open');
+    if (toggleSessionOpenBtn) {
+      toggleSessionOpenBtn.addEventListener('click', async () => {
+        const sid = toggleSessionOpenBtn.getAttribute('data-session-id');
+        const nextOpen = toggleSessionOpenBtn.getAttribute('data-next-open') === '1';
+        if (!sid) return;
+        toggleSessionOpenBtn.disabled = true;
+        await this.toggleCheckinSessionOpen(sid, nextOpen);
+      });
+    }
+
     const checkinGotoSettingsBtn = this.root.querySelector('#btn-checkin-goto-settings');
     if (checkinGotoSettingsBtn) {
       checkinGotoSettingsBtn.addEventListener('click', () => this.setTab('settings'));
@@ -2202,14 +2224,17 @@ export function installEventsModalsProfile(AppViewClass) {
             body: JSON.stringify({ sessionId: sid, onlyPending: true })
           }).then(r => r.json());
           this._checkinBroadcastResult = res;
+          if (Array.isArray(res?.openSessions)) {
+            this._openCheckinSessions = res.openSessions;
+          }
           if (!res?.ok) {
             this.showToast(res?.error || 'ส่งแจ้งเตือนไม่สำเร็จ', 'error');
           } else if (res.sentCount > 0) {
-            this.showToast(`ส่งแจ้งเตือนเช็คอินทาง Telegram สำเร็จ ${res.sentCount} คน`, 'success');
+            this.showToast(`ส่งแจ้งเตือนเช็คอินทาง Telegram สำเร็จ ${res.sentCount} ท่าน (เปิดรับเช็คอินรอบ ${sid} แล้ว)`, 'success');
           } else if (res.skippedCheckedInCount > 0 && res.unlinkedCount === 0) {
             this.showToast('ผู้คุมสอบที่เชื่อม Telegram ในรอบนี้รายงานตัวครบแล้ว', 'info');
           } else {
-            this.showToast(`ยังไม่พบบัญชีที่เชื่อม Telegram ที่รอเช็คอิน (ยังไม่เชื่อม ${res.unlinkedCount || 0} คน)`, 'warning');
+            this.showToast(`เปิดรับเช็คอินรอบ ${sid} บนหน้าเว็บแล้ว (ยังไม่เชื่อม Telegram ${res.unlinkedCount || 0} ท่าน)`, 'info');
           }
         } catch (err) {
           this.showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อส่ง Telegram ได้', 'error');
@@ -2232,12 +2257,15 @@ export function installEventsModalsProfile(AppViewClass) {
           const res = await fetch('/api/checkins/reset', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId: sid })
+            body: JSON.stringify({ sessionId: sid, closeSession: true })
           }).then(r => r.json());
           if (res?.ok) {
             this._checkinsList = (this._checkinsList || []).filter(c => String(c.sessionId) !== String(sid));
+            if (Array.isArray(res.openSessions)) {
+              this._openCheckinSessions = res.openSessions;
+            }
             this._checkinBroadcastResult = null;
-            this.showToast(`ล้างสถานะเช็คอินรอบ ${sid} เรียบร้อยแล้ว (${res.deletedCount || 0} รายการ)`, 'info');
+            this.showToast(`ล้างและปิดรับเช็คอินรอบ ${sid} เรียบร้อยแล้ว (${res.deletedCount || 0} รายการ)`, 'info');
             this.render();
           } else {
             this.showToast(res?.error || 'ล้างข้อมูลไม่สำเร็จ', 'error');

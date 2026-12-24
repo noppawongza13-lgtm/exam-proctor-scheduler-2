@@ -113,6 +113,31 @@ function writeFallbackList(list, fallbackFile = DEFAULT_CHECKIN_FILE) {
   } catch (e) {}
 }
 
+function getSessionsFallbackFile(fallbackFile = DEFAULT_CHECKIN_FILE) {
+  return String(fallbackFile).replace(/\.json$/i, '_sessions.json');
+}
+
+function readFallbackOpenSessions(fallbackFile = DEFAULT_CHECKIN_FILE) {
+  try {
+    const sf = getSessionsFallbackFile(fallbackFile);
+    if (!fs.existsSync(sf)) return [];
+    const parsed = JSON.parse(fs.readFileSync(sf, 'utf8'));
+    return Array.isArray(parsed) ? Array.from(new Set(parsed.map(x => String(x).trim()).filter(Boolean))) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function writeFallbackOpenSessions(list, fallbackFile = DEFAULT_CHECKIN_FILE) {
+  try {
+    const sf = getSessionsFallbackFile(fallbackFile);
+    const dir = path.dirname(sf);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const uniq = Array.from(new Set((list || []).map(x => String(x).trim()).filter(Boolean)));
+    fs.writeFileSync(sf, JSON.stringify(uniq, null, 2), 'utf8');
+  } catch (e) {}
+}
+
 export async function ensureCheckinTable(pool) {
   if (!pool) return;
   await pool.query(`
@@ -129,11 +154,66 @@ export async function ensureCheckinTable(pool) {
       PRIMARY KEY (session_id, proctor_id)
     );
     CREATE INDEX IF NOT EXISTS idx_exam_checkins_session ON exam_checkins(session_id);
+    CREATE TABLE IF NOT EXISTS exam_checkin_sessions (
+      session_id VARCHAR(80) PRIMARY KEY,
+      is_open BOOLEAN NOT NULL DEFAULT TRUE,
+      opened_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
   `);
+}
+
+export async function getOpenCheckinSessions({ pool, fallbackFile = DEFAULT_CHECKIN_FILE } = {}) {
+  if (pool) {
+    try {
+      const res = await pool.query('SELECT session_id FROM exam_checkin_sessions WHERE is_open = TRUE ORDER BY session_id ASC');
+      return res.rows.map(r => String(r.session_id));
+    } catch (e) {
+      // fallback below
+    }
+  }
+  return readFallbackOpenSessions(fallbackFile);
+}
+
+export async function setCheckinSessionOpen({ pool, sessionId, isOpen = true, fallbackFile = DEFAULT_CHECKIN_FILE } = {}) {
+  const sid = String(sessionId || '').trim();
+  if (!sid) return { ok: false, error: 'กรุณาระบุรอบสอบ' };
+  const openFlag = Boolean(isOpen);
+
+  if (pool) {
+    try {
+      if (sid === 'all' && !openFlag) {
+        await pool.query('UPDATE exam_checkin_sessions SET is_open = FALSE, updated_at = NOW()');
+      } else {
+        await pool.query(
+          `INSERT INTO exam_checkin_sessions (session_id, is_open, opened_at, updated_at)
+           VALUES ($1, $2, NOW(), NOW())
+           ON CONFLICT (session_id) DO UPDATE SET is_open = EXCLUDED.is_open, updated_at = NOW()`,
+          [sid, openFlag]
+        );
+      }
+      const openSessions = await getOpenCheckinSessions({ pool, fallbackFile });
+      return { ok: true, sessionId: sid, isOpen: openFlag, openSessions, storage: 'postgres' };
+    } catch (e) {
+      // fallback below
+    }
+  }
+
+  let cur = readFallbackOpenSessions(fallbackFile);
+  if (sid === 'all' && !openFlag) {
+    cur = [];
+  } else if (openFlag) {
+    if (!cur.includes(sid)) cur.push(sid);
+  } else {
+    cur = cur.filter(x => x !== sid);
+  }
+  writeFallbackOpenSessions(cur, fallbackFile);
+  return { ok: true, sessionId: sid, isOpen: openFlag, openSessions: cur, storage: 'json' };
 }
 
 export async function getCheckins({ pool, sessionId = null, fallbackFile = DEFAULT_CHECKIN_FILE } = {}) {
   const sid = sessionId && sessionId !== 'all' ? String(sessionId).trim() : null;
+  const openSessions = await getOpenCheckinSessions({ pool, fallbackFile });
   if (pool) {
     try {
       const res = sid
@@ -142,14 +222,14 @@ export async function getCheckins({ pool, sessionId = null, fallbackFile = DEFAU
             [sid]
           )
         : await pool.query('SELECT * FROM exam_checkins ORDER BY updated_at DESC');
-      return { ok: true, checkins: res.rows.map(normalizeRow).filter(Boolean), storage: 'postgres' };
+      return { ok: true, checkins: res.rows.map(normalizeRow).filter(Boolean), openSessions, storage: 'postgres' };
     } catch (e) {
       // Fallback to JSON file if PostgreSQL is temporarily unavailable
     }
   }
   const all = readFallbackList(fallbackFile);
   const filtered = sid ? all.filter(c => c.sessionId === sid) : all;
-  return { ok: true, checkins: filtered, storage: 'json' };
+  return { ok: true, checkins: filtered, openSessions, storage: 'json' };
 }
 
 export async function markCheckin({
@@ -245,23 +325,38 @@ export async function markCheckin({
   return { ok: true, checkin: record, storage: 'json' };
 }
 
-export async function resetSessionCheckins({ pool, sessionId = 'all', fallbackFile = DEFAULT_CHECKIN_FILE } = {}) {
+export async function resetSessionCheckins({ pool, sessionId = 'all', closeSession = true, fallbackFile = DEFAULT_CHECKIN_FILE } = {}) {
   const sid = String(sessionId || 'all').trim();
+  let deletedCount = 0;
+  let storage = 'json';
   if (pool) {
     try {
       const res = sid === 'all'
         ? await pool.query('DELETE FROM exam_checkins')
         : await pool.query('DELETE FROM exam_checkins WHERE session_id = $1', [sid]);
-      return { ok: true, deletedCount: res.rowCount || 0, sessionId: sid, storage: 'postgres' };
+      deletedCount = res.rowCount || 0;
+      storage = 'postgres';
     } catch (e) {
-      // fallback below
+      const all = readFallbackList(fallbackFile);
+      const kept = sid === 'all' ? [] : all.filter(c => c.sessionId !== sid);
+      deletedCount = all.length - kept.length;
+      writeFallbackList(kept, fallbackFile);
     }
+  } else {
+    const all = readFallbackList(fallbackFile);
+    const kept = sid === 'all' ? [] : all.filter(c => c.sessionId !== sid);
+    deletedCount = all.length - kept.length;
+    writeFallbackList(kept, fallbackFile);
   }
-  const all = readFallbackList(fallbackFile);
-  const kept = sid === 'all' ? [] : all.filter(c => c.sessionId !== sid);
-  const deletedCount = all.length - kept.length;
-  writeFallbackList(kept, fallbackFile);
-  return { ok: true, deletedCount, sessionId: sid, storage: 'json' };
+
+  let openSessions = [];
+  if (closeSession) {
+    const closed = await setCheckinSessionOpen({ pool, sessionId: sid, isOpen: false, fallbackFile });
+    openSessions = closed.openSessions || [];
+  } else {
+    openSessions = await getOpenCheckinSessions({ pool, fallbackFile });
+  }
+  return { ok: true, deletedCount, sessionId: sid, openSessions, storage };
 }
 
 export function parseCheckinCallbackData(cbData) {
@@ -301,6 +396,10 @@ export async function broadcastCheckinPrompts({
   if (!sid) {
     return { ok: false, error: 'กรุณาเลือกรอบสอบที่ต้องการส่งแจ้งเตือนเช็คอิน' };
   }
+
+  // เปิดรับเช็คอินสำหรับรอบสอบนี้บนหน้าเว็บอาจารย์โดยอัตโนมัติทันทีที่แอดมินสั่งแจ้งเตือน
+  const openedRes = await setCheckinSessionOpen({ pool, sessionId: sid, isOpen: true, fallbackFile });
+  const openSessions = openedRes.openSessions || [sid];
 
   const proctors = Array.isArray(state?.proctors) ? state.proctors : [];
   const sessions = Array.isArray(state?.sessions) ? state.sessions : [];
@@ -410,6 +509,7 @@ export async function broadcastCheckinPrompts({
     configured,
     sessionId: sid,
     sessionName: sessionTitle,
+    openSessions,
     totalAssigned: uniqueAssignByProctor.size,
     sentCount: sentList.length,
     skippedCheckedInCount: skippedCheckedInList.length,

@@ -28,6 +28,7 @@ import {
   getCheckins,
   markCheckin,
   resetSessionCheckins,
+  setCheckinSessionOpen,
   broadcastCheckinPrompts
 } from './src/server/checkin.js';
 import { renderSwapDocSignaturePage } from './src/server/swap-doc-html.js';
@@ -534,8 +535,29 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
     try {
       const body = await readRequestUtf8Body(req);
-      const { sessionId } = JSON.parse(body || '{}');
-      const result = await resetSessionCheckins({ pool, sessionId: sessionId || 'all' });
+      const { sessionId, closeSession } = JSON.parse(body || '{}');
+      const result = await resetSessionCheckins({
+        pool,
+        sessionId: sessionId || 'all',
+        closeSession: closeSession !== false
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/checkins/session-toggle' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { sessionId, isOpen } = JSON.parse(body || '{}');
+      const result = await setCheckinSessionOpen({
+        pool,
+        sessionId,
+        isOpen: Boolean(isOpen)
+      });
       res.end(JSON.stringify(result));
     } catch (e) {
       res.end(JSON.stringify({ ok: false, error: e.message }));
