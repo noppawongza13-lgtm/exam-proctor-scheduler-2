@@ -22,8 +22,8 @@ services:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-1234}
     volumes:
-      # เก็บข้อมูลฐานข้อมูลถาวร (รีสตาร์ตหรืออัปเดตโค้ดข้อมูลไม่หาย)
-      - etms_pgdata:/var/lib/postgresql/data
+      # เก็บข้อมูลฐานข้อมูลถาวร (สำหรับ PostgreSQL 18+ ต้อง mount ที่ /var/lib/postgresql)
+      - etms_pgdata:/var/lib/postgresql
       # นำเข้าโครงสร้าง + ข้อมูล 13 ตารางอัตโนมัติเฉพาะตอนเปิดครั้งแรกสุด
       - ./scripts/etms_backup.sql:/docker-entrypoint-initdb.d/01-etms-backup.sql:ro
     healthcheck:
