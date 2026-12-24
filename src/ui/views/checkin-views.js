@@ -106,7 +106,7 @@ export function installCheckinViews(AppViewClass) {
         if (res.cleared) {
           this.showToast('ยกเลิกสถานะเช็คอินแล้ว', 'info');
         } else if (status === 'late') {
-          this.showToast('บันทึกสถานะ "กำลังเดินทาง / ถึงช้าเล็กน้อย" แล้ว', 'warning');
+          this.showToast('บันทึกสถานะ "กำลังเดินทาง" เรียบร้อยแล้ว', 'warning');
         } else {
           this.showToast('บันทึกรายงานตัวเข้าห้องสอบเรียบร้อยแล้ว', 'success');
         }
@@ -306,7 +306,7 @@ export function installCheckinViews(AppViewClass) {
                   ${totalPending} <span style="font-size: 13.5px; font-weight: 600; color: var(--text-muted);">คน</span>
                 </div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
-                  ${totalLate > 0 ? `แจ้งกำลังเดินทาง ${totalLate} คน` : (totalPending === 0 && totalProctors > 0 ? 'ครบทุกคนแล้ว พร้อมเริ่มสอบ' : 'ยังไม่มีรายการแจ้งมาสาย')}
+                  ${totalLate > 0 ? `แจ้งกำลังเดินทาง ${totalLate} คน` : (totalPending === 0 && totalProctors > 0 ? 'ครบทุกคนแล้ว พร้อมเริ่มสอบ' : 'ยังไม่มีรายการแจ้งกำลังเดินทาง')}
                 </div>
               </div>
             </div>

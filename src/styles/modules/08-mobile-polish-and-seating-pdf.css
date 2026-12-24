@@ -1749,13 +1749,20 @@ textarea.form-input {
 .checkin-act-ok,
 .btn-checkin-primary {
   background: #059669 !important;
-  border-color: #059669 !important;
+  border: 1px solid #059669 !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
-  font-size: 11.5px !important;
-  padding: 4px 10px !important;
-  border-radius: 6px !important;
+  font-size: 12px !important;
+  height: 30px;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
 }
 
 .checkin-act-ok:hover,
@@ -1769,14 +1776,88 @@ textarea.form-input {
   border: 1px solid #F59E0B !important;
   color: #92400E !important;
   font-weight: 700 !important;
-  font-size: 11.5px !important;
-  padding: 4px 8px !important;
-  border-radius: 6px !important;
+  font-size: 12px !important;
+  height: 30px;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
 .btn-checkin-late:hover {
   background: #FEF3C7 !important;
+}
+
+/* Telegram Notify 2-Mode Selector Cards */
+.notify-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.notify-mode-card {
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle, #CBD5E1);
+  background: var(--bg-surface-elevated, #F8FAFC);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notify-mode-card:hover {
+  border-color: #3B1F54;
+}
+
+.notify-mode-card.is-active {
+  border-color: #3B1F54;
+  background: #FAF5FF;
+  box-shadow: 0 0 0 2px rgba(59, 31, 84, 0.12);
+}
+
+.notify-mode-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main, #0F172A);
+}
+
+.notify-mode-card.is-active .notify-mode-title {
+  color: #3B1F54;
+}
+
+.notify-mode-desc {
+  font-size: 11.5px;
+  color: var(--text-muted, #64748B);
+  line-height: 1.35;
+}
+
+@media (max-width: 520px) {
+  .notify-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-theme="dark"] .notify-mode-card {
+  background: var(--bg-surface-elevated, #1E293B);
+  border-color: var(--border-subtle, #334155);
+}
+
+[data-theme="dark"] .notify-mode-card.is-active {
+  background: rgba(167, 139, 250, 0.16);
+  border-color: #C4B5FD;
+  box-shadow: 0 0 0 2px rgba(196, 181, 253, 0.18);
+}
+
+[data-theme="dark"] .notify-mode-card.is-active .notify-mode-title {
+  color: #F3E8FF;
 }
 
 .checkin-act-undo,
@@ -1791,8 +1872,21 @@ textarea.form-input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.teacher-checkin-mobile-bar.is-actions {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8px;
+}
+
+.teacher-checkin-mobile-btn {
+  width: 100%;
+  height: 38px !important;
+  min-height: 38px !important;
+  font-size: 12.5px !important;
 }
 
 .teacher-checkin-done-pill {

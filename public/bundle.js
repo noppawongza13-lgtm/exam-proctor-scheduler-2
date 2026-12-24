@@ -17704,7 +17704,7 @@ function installProfileViews(AppViewClass) {
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               <button type="button" class="btn btn-primary btn-sm" id="btn-admin-notify-schedule" style="font-weight: 700; display: inline-flex; align-items: center; gap: 5px; background: #0EA5E9; border-color: #0EA5E9;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                ส่งแจ้งเตือนตาราง (Telegram)
+                ${appState.isExamDayCheckinEnabled() ? 'ส่งแจ้งเตือน (Telegram)' : 'ส่งแจ้งเตือนตาราง (Telegram)'}
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-open-swap-memo-swaps" style="font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
                 ${icon('print', 13)} ใบเซ็นสลับราชการ
@@ -18051,15 +18051,15 @@ function installProfileViews(AppViewClass) {
         <div class="card-body" style="padding: 0;">
           <!-- Desktop View: ตารางชัดเจน อ่านง่าย ไม่เบียด -->
           <div class="table-wrapper desktop-only" style="border: none;">
-            <table class="data-table teacher-duty-table" style="table-layout: fixed; width: 100%; min-width: ${isCheckinEnabled ? '1220px' : '1180px'};">
+            <table class="data-table teacher-duty-table" style="table-layout: fixed; width: 100%; min-width: ${isCheckinEnabled ? '1240px' : '1180px'};">
               <colgroup>
-                <col style="width: 102px;">
-                <col style="width: 214px;">
-                <col style="width: 112px;">
-                <col style="width: ${isCheckinEnabled ? '350px' : '382px'};">
                 <col style="width: 100px;">
-                <col style="width: 186px;">
-                <col style="width: ${isCheckinEnabled ? '156px' : '74px'};">
+                <col style="width: 204px;">
+                <col style="width: 112px;">
+                <col style="width: ${isCheckinEnabled ? '320px' : '382px'};">
+                <col style="width: 96px;">
+                <col style="width: 184px;">
+                <col style="width: ${isCheckinEnabled ? '224px' : '74px'};">
               </colgroup>
               <thead>
                 <tr>
@@ -18142,7 +18142,7 @@ function installProfileViews(AppViewClass) {
                           if (st === 'checked_in') {
                             return `
                               <div class="teacher-checkin-desktop-cell">
-                                <span class="teacher-checkin-done-pill">✓ รายงานตัวแล้ว${tm ? ` ${tm}` : ''}</span>
+                                <span class="teacher-checkin-done-pill">✓ รายงานตัวแล้ว${tm ? ` (${tm})` : ''}</span>
                                 <button type="button" class="teacher-checkin-undo-link" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="clear">ยกเลิก</button>
                               </div>
                             `;
@@ -18151,14 +18151,14 @@ function installProfileViews(AppViewClass) {
                             return `
                               <div class="teacher-checkin-desktop-cell">
                                 <span class="teacher-checkin-late-pill">🕒 กำลังเดินทาง</span>
-                                <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">ถึงแล้ว</button>
+                                <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ ถึงห้องแล้ว</button>
                               </div>
                             `;
                           }
                           return `
                             <div class="teacher-checkin-desktop-cell">
-                              <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ เช็คอิน</button>
-                              <button type="button" class="btn btn-sm btn-checkin-late" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late" title="แจ้งกำลังเดินทาง / ถึงช้าเล็กน้อย">มาสาย</button>
+                              <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ รายงานตัว</button>
+                              <button type="button" class="btn btn-sm btn-checkin-late" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late" title="แจ้งศูนย์สอบว่ากำลังเดินทางมาห้องสอบ">🕒 กำลังเดินทาง</button>
                             </div>
                           `;
                         })() : `
@@ -18300,9 +18300,9 @@ function installProfileViews(AppViewClass) {
                               `;
                             }
                             return `
-                              <div class="teacher-checkin-mobile-bar">
-                                <button type="button" class="btn btn-sm btn-checkin-primary" style="flex: 1; justify-content: center; min-height: 36px;" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ เช็คอินเข้าห้องสอบ</button>
-                                <button type="button" class="btn btn-sm btn-checkin-late" style="min-height: 36px;" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late">🕒 มาสาย</button>
+                              <div class="teacher-checkin-mobile-bar is-actions">
+                                <button type="button" class="btn btn-sm btn-checkin-primary teacher-checkin-mobile-btn" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ รายงานตัวเข้าห้อง</button>
+                                <button type="button" class="btn btn-sm btn-checkin-late teacher-checkin-mobile-btn" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late">🕒 กำลังเดินทาง</button>
                               </div>
                             `;
                           })() : ''}
@@ -24610,7 +24610,7 @@ function installCheckinViews(AppViewClass) {
         if (res.cleared) {
           this.showToast('ยกเลิกสถานะเช็คอินแล้ว', 'info');
         } else if (status === 'late') {
-          this.showToast('บันทึกสถานะ "กำลังเดินทาง / ถึงช้าเล็กน้อย" แล้ว', 'warning');
+          this.showToast('บันทึกสถานะ "กำลังเดินทาง" เรียบร้อยแล้ว', 'warning');
         } else {
           this.showToast('บันทึกรายงานตัวเข้าห้องสอบเรียบร้อยแล้ว', 'success');
         }
@@ -24810,7 +24810,7 @@ function installCheckinViews(AppViewClass) {
                   ${totalPending} <span style="font-size: 13.5px; font-weight: 600; color: var(--text-muted);">คน</span>
                 </div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
-                  ${totalLate > 0 ? `แจ้งกำลังเดินทาง ${totalLate} คน` : (totalPending === 0 && totalProctors > 0 ? 'ครบทุกคนแล้ว พร้อมเริ่มสอบ' : 'ยังไม่มีรายการแจ้งมาสาย')}
+                  ${totalLate > 0 ? `แจ้งกำลังเดินทาง ${totalLate} คน` : (totalPending === 0 && totalProctors > 0 ? 'ครบทุกคนแล้ว พร้อมเริ่มสอบ' : 'ยังไม่มีรายการแจ้งกำลังเดินทาง')}
                 </div>
               </div>
             </div>
@@ -25499,32 +25499,64 @@ function installModalsRender(AppViewClass) {
       `;
     }
 
-    // Modal: ส่งแจ้งเตือนตารางคุมสอบเข้า Telegram (Admin)
+    // Modal: ส่งแจ้งเตือนเข้า Telegram (Admin — รองรับเลือก แจ้งเตือนตาราง / เรียกเช็คอินวันสอบจริง เมื่อเปิดฟีเจอร์ไว้)
     if (this.activeModal.type === 'telegram-notify-schedule') {
       const res = this._notifyScheduleResult;
       const sessions = appState.sessions || [];
+      const checkinEnabled = appState.isExamDayCheckinEnabled();
+      const mode = (checkinEnabled && this._notifyTelegramMode === 'checkin') ? 'checkin' : 'schedule';
+      const defaultCheckinSid = (this._notifyScheduleSessionId && this._notifyScheduleSessionId !== 'all')
+        ? this._notifyScheduleSessionId
+        : (sessions[0]?.id || '');
+      const selectedVal = mode === 'checkin' ? defaultCheckinSid : (this._notifyScheduleSessionId || 'all');
+
       return `
         <div class="modal-overlay">
-          <div class="modal-content" style="max-width: 560px;">
+          <div class="modal-content" style="max-width: 580px;">
             <div class="modal-header">
               <div>
-                <div class="card-title">ส่งแจ้งเตือนตารางคุมสอบเข้า Telegram</div>
-                <div class="card-subtitle">แจ้งเตือนรายชื่อผู้คุมสอบที่เชื่อมต่อ Telegram แล้ว และสรุปรายชื่อผู้ที่ยังไม่ได้เชื่อมต่อ</div>
+                <div class="card-title">${checkinEnabled ? 'ส่งแจ้งเตือนกรรมการคุมสอบทาง Telegram' : 'ส่งแจ้งเตือนตารางคุมสอบเข้า Telegram'}</div>
+                <div class="card-subtitle">${mode === 'checkin'
+                  ? 'ส่งข้อความเรียกเช็คอินพร้อมปุ่มกดรายงานตัวใน Telegram (สถานะจะอัปเดตสดบนกระดาน 10 ห้อง)'
+                  : 'แจ้งกำหนดการปฏิบัติหน้าที่และรอบสอบให้กรรมการที่เชื่อมต่อ Telegram แล้ว'}</div>
               </div>
               <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+              ${checkinEnabled ? `
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" style="margin-bottom: 6px;">เลือกรูปแบบการแจ้งเตือน</label>
+                  <div class="notify-mode-grid" role="radiogroup" aria-label="รูปแบบการแจ้งเตือน Telegram">
+                    <button type="button" class="notify-mode-card ${mode === 'schedule' ? 'is-active' : ''}" data-notify-mode="schedule" ${this._notifyScheduleSending ? 'disabled' : ''}>
+                      <div class="notify-mode-title">แจ้งเตือนตารางคุมสอบ</div>
+                      <div class="notify-mode-desc">ส่งกำหนดการ วัน เวลา และห้องสอบทั้งหมดให้กรรมการ</div>
+                    </button>
+                    <button type="button" class="notify-mode-card ${mode === 'checkin' ? 'is-active' : ''}" data-notify-mode="checkin" ${this._notifyScheduleSending ? 'disabled' : ''}>
+                      <div class="notify-mode-title">เรียกเช็คอินวันสอบจริง</div>
+                      <div class="notify-mode-desc">ส่งปุ่มกดรายงานตัวถึงห้องสอบ &amp; กำลังเดินทางในแชท</div>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+
               <div class="form-group" style="margin: 0;">
-                <label class="form-label">เลือกรอบสอบที่ต้องการแจ้งเตือน</label>
+                <label class="form-label">${mode === 'checkin' ? 'เลือกรอบสอบที่ต้องการเรียกเช็คอิน' : 'เลือกรอบสอบที่ต้องการแจ้งเตือน'}</label>
                 <select class="form-select" id="select-notify-session" ${this._notifyScheduleSending ? 'disabled' : ''}>
-                  <option value="all" ${this._notifyScheduleSessionId === 'all' ? 'selected' : ''}>ทุกรอบสอบที่จัดไว้ในตารางปัจจุบัน</option>
-                  ${sessions.map(s => `<option value="${this.escapeHtml(s.id)}" ${this._notifyScheduleSessionId === s.id ? 'selected' : ''}>${this.escapeHtml(s.id)} — ${this.escapeHtml(s.name)} (${formatThaiDate(s.date)})</option>`).join('')}
+                  ${mode === 'schedule' ? `<option value="all" ${selectedVal === 'all' ? 'selected' : ''}>ทุกรอบสอบที่จัดไว้ในตารางปัจจุบัน</option>` : ''}
+                  ${sessions.map(s => `<option value="${this.escapeHtml(s.id)}" ${String(selectedVal) === String(s.id) ? 'selected' : ''}>${this.escapeHtml(s.id)} — ${this.escapeHtml(s.name)} (${formatThaiDate(s.date)})</option>`).join('')}
                 </select>
               </div>
 
-              <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-primary btn-sm" id="btn-submit-notify-schedule" ${this._notifyScheduleSending ? 'disabled' : ''} style="background: #0EA5E9; border-color: #0EA5E9; font-weight: 700;">
-                  ${this._notifyScheduleSending ? 'กำลังส่งแจ้งเตือน...' : 'ส่งแจ้งเตือนเข้า Telegram'}
+              <div style="display: flex; align-items: center; justify-content: ${mode === 'checkin' ? 'space-between' : 'flex-end'}; gap: 8px; flex-wrap: wrap;">
+                ${mode === 'checkin' ? `
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-notify-open-checkin-board" style="font-weight: 600;">
+                    เปิดกระดานเช็คอิน 10 ห้อง →
+                  </button>
+                ` : ''}
+                <button type="button" class="btn btn-primary btn-sm" id="btn-submit-notify-schedule" ${this._notifyScheduleSending ? 'disabled' : ''} style="background: ${mode === 'checkin' ? '#059669' : '#0EA5E9'}; border-color: ${mode === 'checkin' ? '#059669' : '#0EA5E9'}; font-weight: 700;">
+                  ${this._notifyScheduleSending
+                    ? 'กำลังส่งแจ้งเตือน...'
+                    : (mode === 'checkin' ? 'ส่งแจ้งเตือนเรียกเช็คอินเข้า Telegram' : 'ส่งแจ้งเตือนตารางเข้า Telegram')}
                 </button>
               </div>
 
@@ -25535,14 +25567,20 @@ function installModalsRender(AppViewClass) {
                       ระบบยังไม่ได้ตั้งค่า Telegram Bot Token ในไฟล์ .env จึงไม่สามารถส่งข้อความได้
                     </div>
                   ` : `
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
                       <div style="padding: 10px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3);">
                         <div style="font-size: 11.5px; color: var(--success-500, #059669); font-weight: 600;">ส่งแจ้งเตือนสำเร็จ</div>
-                        <div style="font-size: 20px; font-weight: 800; color: var(--success-500, #059669);">${res.sentCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                        <div style="font-size: 20px; font-weight: 800; color: var(--success-500, #059669);">${res.sentCount || 0} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
                       </div>
+                      ${res.skippedCheckedInCount > 0 ? `
+                        <div style="padding: 10px 12px; border-radius: 8px; background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.3);">
+                          <div style="font-size: 11.5px; color: #0284C7; font-weight: 600;">รายงานตัวแล้ว (ข้าม)</div>
+                          <div style="font-size: 20px; font-weight: 800; color: #0284C7;">${res.skippedCheckedInCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                        </div>
+                      ` : ''}
                       <div style="padding: 10px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.32);">
                         <div style="font-size: 11.5px; color: var(--warning-500, #D97706); font-weight: 600;">ยังไม่ได้เชื่อม Telegram (ข้าม)</div>
-                        <div style="font-size: 20px; font-weight: 800; color: var(--warning-500, #D97706);">${res.unlinkedCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                        <div style="font-size: 20px; font-weight: 800; color: var(--warning-500, #D97706);">${res.unlinkedCount || 0} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
                       </div>
                       ${res.failedCount > 0 ? `
                         <div style="padding: 10px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3);">
@@ -25564,7 +25602,7 @@ function installModalsRender(AppViewClass) {
                                 <strong>${this.escapeHtml(u.name)}</strong>
                                 ${u.department ? `<span style="color: var(--text-muted); font-size: 11.5px;"> (${this.escapeHtml(u.department)})</span>` : ''}
                               </div>
-                              <span class="badge badge-warning" style="font-size: 11px;">${u.roundsCount} รอบ</span>
+                              <span class="badge badge-warning" style="font-size: 11px;">${u.room ? `ห้อง ${this.escapeHtml(u.room)}` : `${u.roundsCount || 1} รอบ`}</span>
                             </div>
                           `).join('')}
                         </div>
@@ -31306,30 +31344,72 @@ function installEventsSchedulerProctors(AppViewClass) {
       adminNotifyScheduleBtn.addEventListener('click', () => {
         this._notifyScheduleResult = null;
         this._notifyScheduleSending = false;
+        if (!appState.isExamDayCheckinEnabled()) {
+          this._notifyTelegramMode = 'schedule';
+        }
         this.activeModal = { type: 'telegram-notify-schedule' };
         this.render();
+      });
+    }
+
+    this.root.querySelectorAll('[data-notify-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.getAttribute('data-notify-mode') === 'checkin' ? 'checkin' : 'schedule';
+        if (!appState.isExamDayCheckinEnabled() && nextMode === 'checkin') return;
+        this._notifyTelegramMode = nextMode;
+        this._notifyScheduleResult = null;
+        if (nextMode === 'checkin' && (!this._notifyScheduleSessionId || this._notifyScheduleSessionId === 'all')) {
+          this._notifyScheduleSessionId = (appState.sessions && appState.sessions[0]?.id) || 'S01';
+        }
+        this.render();
+      });
+    });
+
+    const openCheckinBoardFromNotifyBtn = this.root.querySelector('#btn-notify-open-checkin-board');
+    if (openCheckinBoardFromNotifyBtn) {
+      openCheckinBoardFromNotifyBtn.addEventListener('click', () => {
+        const sessionSel = this.root.querySelector('#select-notify-session');
+        if (sessionSel && sessionSel.value && sessionSel.value !== 'all') {
+          this.checkinSessionId = sessionSel.value;
+        }
+        this.activeModal = null;
+        this.setTab('checkin');
       });
     }
 
     const submitNotifyScheduleBtn = this.root.querySelector('#btn-submit-notify-schedule');
     if (submitNotifyScheduleBtn) {
       submitNotifyScheduleBtn.addEventListener('click', async () => {
+        const checkinEnabled = appState.isExamDayCheckinEnabled();
+        const mode = (checkinEnabled && this._notifyTelegramMode === 'checkin') ? 'checkin' : 'schedule';
         const sessionSel = this.root.querySelector('#select-notify-session');
-        const sessionId = sessionSel ? sessionSel.value : 'all';
+        const sessionId = sessionSel ? sessionSel.value : (mode === 'checkin' ? (appState.sessions?.[0]?.id || 'S01') : 'all');
         this._notifyScheduleSessionId = sessionId;
         this._notifyScheduleSending = true;
         this.render();
         try {
-          const resp = await fetch('/api/telegram/notify-schedule', {
+          const endpoint = mode === 'checkin' ? '/api/telegram/notify-checkin' : '/api/telegram/notify-schedule';
+          const payload = mode === 'checkin' ? { sessionId, onlyPending: true } : { sessionId };
+          const resp = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId })
+            body: JSON.stringify(payload)
           });
           const data = await resp.json();
           this._notifyScheduleResult = data;
           if (data?.ok) {
             if (!data.configured) {
               this.showToast('ยังไม่ได้ตั้งค่า Telegram Bot Token', 'warning');
+            } else if (mode === 'checkin') {
+              this.checkinSessionId = sessionId;
+              this.showToast(
+                data.sentCount > 0
+                  ? `ส่งแจ้งเตือนเรียกเช็คอินทาง Telegram สำเร็จ ${data.sentCount} ท่าน`
+                  : (data.skippedCheckedInCount > 0
+                    ? `ผู้คุมสอบที่เชื่อม Telegram ในรอบ ${sessionId} รายงานตัวครบแล้ว`
+                    : `ยังไม่พบบัญชีที่เชื่อม Telegram ในรอบ ${sessionId}`),
+                data.sentCount > 0 ? 'success' : 'info'
+              );
             } else {
               this.showToast(`ส่งแจ้งเตือนสำเร็จ ${data.sentCount} ท่าน (ข้าม ${data.unlinkedCount} ท่านที่ยังไม่เชื่อม Telegram)`, 'success');
             }

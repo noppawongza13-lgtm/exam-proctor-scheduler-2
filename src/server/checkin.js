@@ -386,7 +386,7 @@ export async function broadcastCheckinPrompts({
       `🚪 ห้องสอบ: <b>${escapeHtml(roomLabel)}${escapeHtml(floorLabel)}</b>`,
       `👤 หน้าที่: <b>${escapeHtml(roleLabel)}</b>`,
       '',
-      `กรุณากดปุ่มด้านล่างเพื่อรายงานตัวเมื่อถึงหน้าห้องสอบ (หรือแจ้งกรณีถึงช้าเล็กน้อย):`
+      `กรุณากดปุ่มด้านล่างเพื่อรายงานตัวเมื่อถึงหน้าห้องสอบ (หรือแจ้งกรณีที่กำลังเดินทาง):`
     ];
     if (publicBaseUrl) {
       msgLines.push(`<a href="${escapeHtml(publicBaseUrl)}">เปิดระบบ ETMS บนเว็บ</a>`);
@@ -394,7 +394,7 @@ export async function broadcastCheckinPrompts({
 
     const keyboard = [
       [{ text: '✅ รายงานตัวถึงห้องสอบแล้ว', callback_data: `checkin_ok:${sid}:${pid}` }],
-      [{ text: '🕒 กำลังเดินทาง (ถึงช้าเล็กน้อย)', callback_data: `checkin_late:${sid}:${pid}` }]
+      [{ text: '🕒 กำลังเดินทาง', callback_data: `checkin_late:${sid}:${pid}` }]
     ];
 
     const sendRes = await sendTelegramMessageFn(chatId, msgLines.join('\n'), keyboard);

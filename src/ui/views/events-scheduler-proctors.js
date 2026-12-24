@@ -973,30 +973,72 @@ export function installEventsSchedulerProctors(AppViewClass) {
       adminNotifyScheduleBtn.addEventListener('click', () => {
         this._notifyScheduleResult = null;
         this._notifyScheduleSending = false;
+        if (!appState.isExamDayCheckinEnabled()) {
+          this._notifyTelegramMode = 'schedule';
+        }
         this.activeModal = { type: 'telegram-notify-schedule' };
         this.render();
+      });
+    }
+
+    this.root.querySelectorAll('[data-notify-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.getAttribute('data-notify-mode') === 'checkin' ? 'checkin' : 'schedule';
+        if (!appState.isExamDayCheckinEnabled() && nextMode === 'checkin') return;
+        this._notifyTelegramMode = nextMode;
+        this._notifyScheduleResult = null;
+        if (nextMode === 'checkin' && (!this._notifyScheduleSessionId || this._notifyScheduleSessionId === 'all')) {
+          this._notifyScheduleSessionId = (appState.sessions && appState.sessions[0]?.id) || 'S01';
+        }
+        this.render();
+      });
+    });
+
+    const openCheckinBoardFromNotifyBtn = this.root.querySelector('#btn-notify-open-checkin-board');
+    if (openCheckinBoardFromNotifyBtn) {
+      openCheckinBoardFromNotifyBtn.addEventListener('click', () => {
+        const sessionSel = this.root.querySelector('#select-notify-session');
+        if (sessionSel && sessionSel.value && sessionSel.value !== 'all') {
+          this.checkinSessionId = sessionSel.value;
+        }
+        this.activeModal = null;
+        this.setTab('checkin');
       });
     }
 
     const submitNotifyScheduleBtn = this.root.querySelector('#btn-submit-notify-schedule');
     if (submitNotifyScheduleBtn) {
       submitNotifyScheduleBtn.addEventListener('click', async () => {
+        const checkinEnabled = appState.isExamDayCheckinEnabled();
+        const mode = (checkinEnabled && this._notifyTelegramMode === 'checkin') ? 'checkin' : 'schedule';
         const sessionSel = this.root.querySelector('#select-notify-session');
-        const sessionId = sessionSel ? sessionSel.value : 'all';
+        const sessionId = sessionSel ? sessionSel.value : (mode === 'checkin' ? (appState.sessions?.[0]?.id || 'S01') : 'all');
         this._notifyScheduleSessionId = sessionId;
         this._notifyScheduleSending = true;
         this.render();
         try {
-          const resp = await fetch('/api/telegram/notify-schedule', {
+          const endpoint = mode === 'checkin' ? '/api/telegram/notify-checkin' : '/api/telegram/notify-schedule';
+          const payload = mode === 'checkin' ? { sessionId, onlyPending: true } : { sessionId };
+          const resp = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId })
+            body: JSON.stringify(payload)
           });
           const data = await resp.json();
           this._notifyScheduleResult = data;
           if (data?.ok) {
             if (!data.configured) {
               this.showToast('ยังไม่ได้ตั้งค่า Telegram Bot Token', 'warning');
+            } else if (mode === 'checkin') {
+              this.checkinSessionId = sessionId;
+              this.showToast(
+                data.sentCount > 0
+                  ? `ส่งแจ้งเตือนเรียกเช็คอินทาง Telegram สำเร็จ ${data.sentCount} ท่าน`
+                  : (data.skippedCheckedInCount > 0
+                    ? `ผู้คุมสอบที่เชื่อม Telegram ในรอบ ${sessionId} รายงานตัวครบแล้ว`
+                    : `ยังไม่พบบัญชีที่เชื่อม Telegram ในรอบ ${sessionId}`),
+                data.sentCount > 0 ? 'success' : 'info'
+              );
             } else {
               this.showToast(`ส่งแจ้งเตือนสำเร็จ ${data.sentCount} ท่าน (ข้าม ${data.unlinkedCount} ท่านที่ยังไม่เชื่อม Telegram)`, 'success');
             }

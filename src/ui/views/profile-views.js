@@ -430,7 +430,7 @@ export function installProfileViews(AppViewClass) {
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               <button type="button" class="btn btn-primary btn-sm" id="btn-admin-notify-schedule" style="font-weight: 700; display: inline-flex; align-items: center; gap: 5px; background: #0EA5E9; border-color: #0EA5E9;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                ส่งแจ้งเตือนตาราง (Telegram)
+                ${appState.isExamDayCheckinEnabled() ? 'ส่งแจ้งเตือน (Telegram)' : 'ส่งแจ้งเตือนตาราง (Telegram)'}
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-open-swap-memo-swaps" style="font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
                 ${icon('print', 13)} ใบเซ็นสลับราชการ
@@ -777,15 +777,15 @@ export function installProfileViews(AppViewClass) {
         <div class="card-body" style="padding: 0;">
           <!-- Desktop View: ตารางชัดเจน อ่านง่าย ไม่เบียด -->
           <div class="table-wrapper desktop-only" style="border: none;">
-            <table class="data-table teacher-duty-table" style="table-layout: fixed; width: 100%; min-width: ${isCheckinEnabled ? '1220px' : '1180px'};">
+            <table class="data-table teacher-duty-table" style="table-layout: fixed; width: 100%; min-width: ${isCheckinEnabled ? '1240px' : '1180px'};">
               <colgroup>
-                <col style="width: 102px;">
-                <col style="width: 214px;">
-                <col style="width: 112px;">
-                <col style="width: ${isCheckinEnabled ? '350px' : '382px'};">
                 <col style="width: 100px;">
-                <col style="width: 186px;">
-                <col style="width: ${isCheckinEnabled ? '156px' : '74px'};">
+                <col style="width: 204px;">
+                <col style="width: 112px;">
+                <col style="width: ${isCheckinEnabled ? '320px' : '382px'};">
+                <col style="width: 96px;">
+                <col style="width: 184px;">
+                <col style="width: ${isCheckinEnabled ? '224px' : '74px'};">
               </colgroup>
               <thead>
                 <tr>
@@ -868,7 +868,7 @@ export function installProfileViews(AppViewClass) {
                           if (st === 'checked_in') {
                             return `
                               <div class="teacher-checkin-desktop-cell">
-                                <span class="teacher-checkin-done-pill">✓ รายงานตัวแล้ว${tm ? ` ${tm}` : ''}</span>
+                                <span class="teacher-checkin-done-pill">✓ รายงานตัวแล้ว${tm ? ` (${tm})` : ''}</span>
                                 <button type="button" class="teacher-checkin-undo-link" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="clear">ยกเลิก</button>
                               </div>
                             `;
@@ -877,14 +877,14 @@ export function installProfileViews(AppViewClass) {
                             return `
                               <div class="teacher-checkin-desktop-cell">
                                 <span class="teacher-checkin-late-pill">🕒 กำลังเดินทาง</span>
-                                <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">ถึงแล้ว</button>
+                                <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ ถึงห้องแล้ว</button>
                               </div>
                             `;
                           }
                           return `
                             <div class="teacher-checkin-desktop-cell">
-                              <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ เช็คอิน</button>
-                              <button type="button" class="btn btn-sm btn-checkin-late" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late" title="แจ้งกำลังเดินทาง / ถึงช้าเล็กน้อย">มาสาย</button>
+                              <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ รายงานตัว</button>
+                              <button type="button" class="btn btn-sm btn-checkin-late" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late" title="แจ้งศูนย์สอบว่ากำลังเดินทางมาห้องสอบ">🕒 กำลังเดินทาง</button>
                             </div>
                           `;
                         })() : `
@@ -1026,9 +1026,9 @@ export function installProfileViews(AppViewClass) {
                               `;
                             }
                             return `
-                              <div class="teacher-checkin-mobile-bar">
-                                <button type="button" class="btn btn-sm btn-checkin-primary" style="flex: 1; justify-content: center; min-height: 36px;" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ เช็คอินเข้าห้องสอบ</button>
-                                <button type="button" class="btn btn-sm btn-checkin-late" style="min-height: 36px;" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late">🕒 มาสาย</button>
+                              <div class="teacher-checkin-mobile-bar is-actions">
+                                <button type="button" class="btn btn-sm btn-checkin-primary teacher-checkin-mobile-btn" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ รายงานตัวเข้าห้อง</button>
+                                <button type="button" class="btn btn-sm btn-checkin-late teacher-checkin-mobile-btn" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late">🕒 กำลังเดินทาง</button>
                               </div>
                             `;
                           })() : ''}

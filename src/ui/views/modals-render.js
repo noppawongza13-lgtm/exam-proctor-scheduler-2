@@ -541,32 +541,64 @@ export function installModalsRender(AppViewClass) {
       `;
     }
 
-    // Modal: ส่งแจ้งเตือนตารางคุมสอบเข้า Telegram (Admin)
+    // Modal: ส่งแจ้งเตือนเข้า Telegram (Admin — รองรับเลือก แจ้งเตือนตาราง / เรียกเช็คอินวันสอบจริง เมื่อเปิดฟีเจอร์ไว้)
     if (this.activeModal.type === 'telegram-notify-schedule') {
       const res = this._notifyScheduleResult;
       const sessions = appState.sessions || [];
+      const checkinEnabled = appState.isExamDayCheckinEnabled();
+      const mode = (checkinEnabled && this._notifyTelegramMode === 'checkin') ? 'checkin' : 'schedule';
+      const defaultCheckinSid = (this._notifyScheduleSessionId && this._notifyScheduleSessionId !== 'all')
+        ? this._notifyScheduleSessionId
+        : (sessions[0]?.id || '');
+      const selectedVal = mode === 'checkin' ? defaultCheckinSid : (this._notifyScheduleSessionId || 'all');
+
       return `
         <div class="modal-overlay">
-          <div class="modal-content" style="max-width: 560px;">
+          <div class="modal-content" style="max-width: 580px;">
             <div class="modal-header">
               <div>
-                <div class="card-title">ส่งแจ้งเตือนตารางคุมสอบเข้า Telegram</div>
-                <div class="card-subtitle">แจ้งเตือนรายชื่อผู้คุมสอบที่เชื่อมต่อ Telegram แล้ว และสรุปรายชื่อผู้ที่ยังไม่ได้เชื่อมต่อ</div>
+                <div class="card-title">${checkinEnabled ? 'ส่งแจ้งเตือนกรรมการคุมสอบทาง Telegram' : 'ส่งแจ้งเตือนตารางคุมสอบเข้า Telegram'}</div>
+                <div class="card-subtitle">${mode === 'checkin'
+                  ? 'ส่งข้อความเรียกเช็คอินพร้อมปุ่มกดรายงานตัวใน Telegram (สถานะจะอัปเดตสดบนกระดาน 10 ห้อง)'
+                  : 'แจ้งกำหนดการปฏิบัติหน้าที่และรอบสอบให้กรรมการที่เชื่อมต่อ Telegram แล้ว'}</div>
               </div>
               <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
             <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+              ${checkinEnabled ? `
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" style="margin-bottom: 6px;">เลือกรูปแบบการแจ้งเตือน</label>
+                  <div class="notify-mode-grid" role="radiogroup" aria-label="รูปแบบการแจ้งเตือน Telegram">
+                    <button type="button" class="notify-mode-card ${mode === 'schedule' ? 'is-active' : ''}" data-notify-mode="schedule" ${this._notifyScheduleSending ? 'disabled' : ''}>
+                      <div class="notify-mode-title">แจ้งเตือนตารางคุมสอบ</div>
+                      <div class="notify-mode-desc">ส่งกำหนดการ วัน เวลา และห้องสอบทั้งหมดให้กรรมการ</div>
+                    </button>
+                    <button type="button" class="notify-mode-card ${mode === 'checkin' ? 'is-active' : ''}" data-notify-mode="checkin" ${this._notifyScheduleSending ? 'disabled' : ''}>
+                      <div class="notify-mode-title">เรียกเช็คอินวันสอบจริง</div>
+                      <div class="notify-mode-desc">ส่งปุ่มกดรายงานตัวถึงห้องสอบ &amp; กำลังเดินทางในแชท</div>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+
               <div class="form-group" style="margin: 0;">
-                <label class="form-label">เลือกรอบสอบที่ต้องการแจ้งเตือน</label>
+                <label class="form-label">${mode === 'checkin' ? 'เลือกรอบสอบที่ต้องการเรียกเช็คอิน' : 'เลือกรอบสอบที่ต้องการแจ้งเตือน'}</label>
                 <select class="form-select" id="select-notify-session" ${this._notifyScheduleSending ? 'disabled' : ''}>
-                  <option value="all" ${this._notifyScheduleSessionId === 'all' ? 'selected' : ''}>ทุกรอบสอบที่จัดไว้ในตารางปัจจุบัน</option>
-                  ${sessions.map(s => `<option value="${this.escapeHtml(s.id)}" ${this._notifyScheduleSessionId === s.id ? 'selected' : ''}>${this.escapeHtml(s.id)} — ${this.escapeHtml(s.name)} (${formatThaiDate(s.date)})</option>`).join('')}
+                  ${mode === 'schedule' ? `<option value="all" ${selectedVal === 'all' ? 'selected' : ''}>ทุกรอบสอบที่จัดไว้ในตารางปัจจุบัน</option>` : ''}
+                  ${sessions.map(s => `<option value="${this.escapeHtml(s.id)}" ${String(selectedVal) === String(s.id) ? 'selected' : ''}>${this.escapeHtml(s.id)} — ${this.escapeHtml(s.name)} (${formatThaiDate(s.date)})</option>`).join('')}
                 </select>
               </div>
 
-              <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="button" class="btn btn-primary btn-sm" id="btn-submit-notify-schedule" ${this._notifyScheduleSending ? 'disabled' : ''} style="background: #0EA5E9; border-color: #0EA5E9; font-weight: 700;">
-                  ${this._notifyScheduleSending ? 'กำลังส่งแจ้งเตือน...' : 'ส่งแจ้งเตือนเข้า Telegram'}
+              <div style="display: flex; align-items: center; justify-content: ${mode === 'checkin' ? 'space-between' : 'flex-end'}; gap: 8px; flex-wrap: wrap;">
+                ${mode === 'checkin' ? `
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-notify-open-checkin-board" style="font-weight: 600;">
+                    เปิดกระดานเช็คอิน 10 ห้อง →
+                  </button>
+                ` : ''}
+                <button type="button" class="btn btn-primary btn-sm" id="btn-submit-notify-schedule" ${this._notifyScheduleSending ? 'disabled' : ''} style="background: ${mode === 'checkin' ? '#059669' : '#0EA5E9'}; border-color: ${mode === 'checkin' ? '#059669' : '#0EA5E9'}; font-weight: 700;">
+                  ${this._notifyScheduleSending
+                    ? 'กำลังส่งแจ้งเตือน...'
+                    : (mode === 'checkin' ? 'ส่งแจ้งเตือนเรียกเช็คอินเข้า Telegram' : 'ส่งแจ้งเตือนตารางเข้า Telegram')}
                 </button>
               </div>
 
@@ -577,14 +609,20 @@ export function installModalsRender(AppViewClass) {
                       ระบบยังไม่ได้ตั้งค่า Telegram Bot Token ในไฟล์ .env จึงไม่สามารถส่งข้อความได้
                     </div>
                   ` : `
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
                       <div style="padding: 10px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3);">
                         <div style="font-size: 11.5px; color: var(--success-500, #059669); font-weight: 600;">ส่งแจ้งเตือนสำเร็จ</div>
-                        <div style="font-size: 20px; font-weight: 800; color: var(--success-500, #059669);">${res.sentCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                        <div style="font-size: 20px; font-weight: 800; color: var(--success-500, #059669);">${res.sentCount || 0} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
                       </div>
+                      ${res.skippedCheckedInCount > 0 ? `
+                        <div style="padding: 10px 12px; border-radius: 8px; background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.3);">
+                          <div style="font-size: 11.5px; color: #0284C7; font-weight: 600;">รายงานตัวแล้ว (ข้าม)</div>
+                          <div style="font-size: 20px; font-weight: 800; color: #0284C7;">${res.skippedCheckedInCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                        </div>
+                      ` : ''}
                       <div style="padding: 10px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.32);">
                         <div style="font-size: 11.5px; color: var(--warning-500, #D97706); font-weight: 600;">ยังไม่ได้เชื่อม Telegram (ข้าม)</div>
-                        <div style="font-size: 20px; font-weight: 800; color: var(--warning-500, #D97706);">${res.unlinkedCount} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
+                        <div style="font-size: 20px; font-weight: 800; color: var(--warning-500, #D97706);">${res.unlinkedCount || 0} <span style="font-size: 12px; font-weight: 600;">ท่าน</span></div>
                       </div>
                       ${res.failedCount > 0 ? `
                         <div style="padding: 10px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3);">
@@ -606,7 +644,7 @@ export function installModalsRender(AppViewClass) {
                                 <strong>${this.escapeHtml(u.name)}</strong>
                                 ${u.department ? `<span style="color: var(--text-muted); font-size: 11.5px;"> (${this.escapeHtml(u.department)})</span>` : ''}
                               </div>
-                              <span class="badge badge-warning" style="font-size: 11px;">${u.roundsCount} รอบ</span>
+                              <span class="badge badge-warning" style="font-size: 11px;">${u.room ? `ห้อง ${this.escapeHtml(u.room)}` : `${u.roundsCount || 1} รอบ`}</span>
                             </div>
                           `).join('')}
                         </div>
