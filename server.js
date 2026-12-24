@@ -18,8 +18,18 @@ import {
   clearSwapRequests,
   deleteSwapRequest,
   broadcastScheduleNotifications,
+  sendTelegramMessage,
+  isTelegramConfigured,
+  getPublicBaseUrl,
   startTelegramPolling
 } from './src/server/telegram.js';
+import {
+  ensureCheckinTable,
+  getCheckins,
+  markCheckin,
+  resetSessionCheckins,
+  broadcastCheckinPrompts
+} from './src/server/checkin.js';
 import { renderSwapDocSignaturePage } from './src/server/swap-doc-html.js';
 import { analyzeWorkloadWithPython } from './src/server/analytics-bridge.js';
 
@@ -475,6 +485,87 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // --- API ระบบเช็คอินวันสอบจริง (Live Exam-Day Check-in) ---
+  if (reqPath === '/api/checkins' && req.method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    try {
+      const queryStr = req.url.split('?')[1] || '';
+      const params = new URLSearchParams(queryStr);
+      const sessionId = params.get('sessionId') || null;
+      const result = await getCheckins({ pool, sessionId });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, checkins: [], error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/checkins/mark' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const payload = JSON.parse(body || '{}');
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const state = await getAppState(stateFile).catch(() => null);
+      const result = await markCheckin({
+        pool,
+        state,
+        sessionId: payload.sessionId,
+        proctorId: payload.proctorId,
+        roomId: payload.roomId || null,
+        role: payload.role || null,
+        status: payload.status || 'checked_in',
+        note: payload.note || '',
+        source: payload.source || 'web',
+        bypassFlag: Boolean(payload.bypassFlag)
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/checkins/reset' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { sessionId } = JSON.parse(body || '{}');
+      const result = await resetSessionCheckins({ pool, sessionId: sessionId || 'all' });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
+  if (reqPath === '/api/telegram/notify-checkin' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+    try {
+      const body = await readRequestUtf8Body(req);
+      const { sessionId, onlyPending } = JSON.parse(body || '{}');
+      const stateFile = path.join(__dirname, 'data', 'shared_state.json');
+      const state = await getAppState(stateFile);
+      const result = await broadcastCheckinPrompts({
+        pool,
+        state,
+        sessionId,
+        onlyPending: onlyPending !== false,
+        sendTelegramMessageFn: sendTelegramMessage,
+        isTelegramConfiguredFn: isTelegramConfigured,
+        publicBaseUrl: getPublicBaseUrl()
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.end(JSON.stringify({ ok: false, error: e.message }));
+    }
+    return;
+  }
+
   if (reqPath === '/api/swap-requests' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-cache' });
     try {
@@ -850,6 +941,9 @@ server.listen(PORT, () => {
     console.log(`💡 เปิดหรือรีเฟรชหน้าเว็บได้ที่ ${url} (กด Ctrl+C เพื่อหยุด)`);
     console.log('============================================================\n');
   }
+
+  // ตรวจสอบ/สร้างตาราง exam_checkins ใน PostgreSQL อัตโนมัติ
+  ensureCheckinTable(pool).catch(() => {});
 
   // เริ่ม Telegram Long Polling (ทำงานอัตโนมัติเมื่อตั้งค่า TELEGRAM_BOT_TOKEN ใน .env)
   startTelegramPolling({

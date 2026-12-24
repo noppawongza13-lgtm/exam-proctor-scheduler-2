@@ -113,6 +113,11 @@ export const DEFAULT_SETTINGS = {
     backupName: 'Head Admin (660112230048)',
     backupTitle: 'ผู้อนุมัติสำรอง (ชั่วคราวสำหรับทดลอง)',
     backupProctorId: '660112230048',
+  },
+
+  // สวิตช์เปิด-ปิดฟีเจอร์เสริมของระบบ (Feature Flags — แอดมินปรับได้ในหน้าตั้งค่า)
+  features: {
+    enableExamDayCheckin: true,
   }
 };
 

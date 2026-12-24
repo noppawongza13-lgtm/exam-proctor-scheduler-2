@@ -61,6 +61,7 @@ import { installProctorsViews } from './views/proctors-views.js';
 import { installRoomsViews } from './views/rooms-views.js';
 import { installMasterDataViews } from './views/master-data-views.js';
 import { installToolsAndSettingsViews } from './views/tools-and-settings-views.js';
+import { installCheckinViews } from './views/checkin-views.js';
 import { installModalsRender } from './views/modals-render.js';
 import { installEventsCoreRooms } from './views/events-core-rooms.js';
 import { installEventsSchedulerProctors } from './views/events-scheduler-proctors.js';
@@ -138,6 +139,14 @@ export class AppView {
     this._notifyScheduleResult = null;
     this._notifyScheduleSending = false;
     this._notifyScheduleSessionId = 'all';
+    this.checkinSessionId = null;
+    this._checkinsList = [];
+    this._checkinsLoadedAt = 0;
+    this._checkinsFingerprint = '';
+    this._checkinsFetching = false;
+    this._checkinPollTimer = null;
+    this._checkinBroadcastResult = null;
+    this._checkinBroadcasting = false;
     this.currentThemeMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_ui_theme')) || 'light';
     this.sidebarDisplayMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_display_mode')) || 'auto';
     this.sidebarExpandMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_expand_mode')) || 'push';
@@ -222,6 +231,11 @@ export class AppView {
     }
     if (this.currentTab === 'proctors' && (this.proctorSubTab === 'personal-summary' || this.proctorSubTab === 'docs')) {
       this.proctorSubTab = 'quota';
+    }
+    if (this.currentTab === 'checkin' && appState.isExamDayCheckinEnabled()) {
+      this._startCheckinLivePoll();
+    } else {
+      this._stopCheckinLivePoll();
     }
     document.body.style.overflow = '';
     this.render();
@@ -408,10 +422,16 @@ export class AppView {
 
     // ป้องกันการเข้าถึงเมนูแอดมินเมื่อเข้าสู่ระบบในฐานะอาจารย์หรือผู้คุมสอบ
     if (appState.isAuthenticated() && !appState.isAdmin()) {
-      const adminOnlyTabs = ['dashboard', 'scheduler', 'proctors', 'rooms', 'rooms-overview', 'master-data', 'what-if', 'versions', 'audit', 'settings', 'tests'];
+      const adminOnlyTabs = ['dashboard', 'scheduler', 'checkin', 'proctors', 'rooms', 'rooms-overview', 'master-data', 'what-if', 'versions', 'audit', 'settings', 'tests'];
       if (adminOnlyTabs.includes(this.currentTab)) {
         this.currentTab = 'my-profile';
       }
+    }
+
+    // หากผู้ดูแลระบบปิดฟีเจอร์เช็คอินวันสอบจริง ให้ย้ายออกจากหน้า checkin อัตโนมัติ
+    if (this.currentTab === 'checkin' && !appState.isExamDayCheckinEnabled()) {
+      this._stopCheckinLivePoll();
+      this.currentTab = 'dashboard';
     }
 
     const isBoardMode = this.currentTab === 'scheduler' && this.scheduleSubView === 'board';
@@ -544,6 +564,12 @@ export class AppView {
                     <span>จัดตารางคุมสอบ</span>
                     ${valResult.errorCount > 0 ? `<span class="badge-count">${valResult.errorCount}</span>` : ''}
                   </li>
+                  ${appState.isExamDayCheckinEnabled() ? `
+                    <li class="nav-item ${this.currentTab === 'checkin' ? 'active' : ''}" data-tab="checkin" title="เช็คอินวันสอบจริง">
+                      <span class="icon" aria-hidden="true">${this.svgIcon('check-circle')}</span>
+                      <span>เช็คอินวันสอบจริง</span>
+                    </li>
+                  ` : ''}
                   <li class="nav-item ${this.currentTab === 'proctors' ? 'active' : ''}" data-tab="proctors" title="จัดการผู้คุมสอบ">
                     <span class="icon" aria-hidden="true">${this.svgIcon('user')}</span>
                     <span>จัดการผู้คุมสอบ</span>
@@ -730,7 +756,7 @@ export class AppView {
                 <span class="admin-bottom-nav-icon">${this.svgIcon('user')}</span>
                 <span>ผู้คุมสอบ</span>
               </button>
-              <button type="button" class="admin-bottom-nav-item ${['rooms', 'master-data', 'export-print', 'settings', 'audit', 'tests'].includes(this.currentTab) ? 'active' : ''}" id="btn-admin-bottom-more">
+              <button type="button" class="admin-bottom-nav-item ${['checkin', 'rooms', 'master-data', 'export-print', 'settings', 'audit', 'tests'].includes(this.currentTab) ? 'active' : ''}" id="btn-admin-bottom-more">
                 <span class="admin-bottom-nav-icon">${this.svgIcon('menu')}</span>
                 <span>เมนูอื่น</span>
               </button>
@@ -797,6 +823,7 @@ export class AppView {
         return 'แดชบอร์ดภาพรวมการจัดสอบ';
       }
       case 'scheduler': return 'จัดตารางคุมสอบและตรวจสอบ';
+      case 'checkin': return 'เช็คอินวันสอบจริง (Live Exam-Day Check-in)';
       case 'proctors': {
         if (this.proctorSubTab === 'quota') return 'จัดการผู้คุมสอบ: กำหนดกลุ่มบุคลากร & โควต้า (Core & Reserve Pool)';
         if (this.proctorSubTab === 'info') return 'จัดการผู้คุมสอบ';
@@ -842,6 +869,8 @@ export class AppView {
         return this.renderDashboardTab(valResult, totalSlots, assignedSlots, isComplete);
       case 'scheduler':
         return this.renderSchedulerTab(valResult, totalSlots, assignedSlots);
+      case 'checkin':
+        return this.renderCheckinTab();
       case 'proctors':
         return this.renderProctorsPage();
       case 'rooms':
@@ -1336,6 +1365,7 @@ installProctorsViews(AppView);
 installRoomsViews(AppView);
 installMasterDataViews(AppView);
 installToolsAndSettingsViews(AppView);
+installCheckinViews(AppView);
 installModalsRender(AppView);
 installEventsCoreRooms(AppView);
 installEventsSchedulerProctors(AppView);

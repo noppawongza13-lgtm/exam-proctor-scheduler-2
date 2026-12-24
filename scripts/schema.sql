@@ -120,6 +120,20 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 8. Exam-Day Live Check-ins Table (ระบบเช็คอินวันสอบจริง)
+CREATE TABLE IF NOT EXISTS exam_checkins (
+    session_id VARCHAR(80) NOT NULL,
+    proctor_id VARCHAR(50) NOT NULL,
+    room_id VARCHAR(80),
+    role VARCHAR(40),
+    status VARCHAR(30) NOT NULL DEFAULT 'checked_in',
+    note TEXT DEFAULT '',
+    source VARCHAR(30) NOT NULL DEFAULT 'web',
+    checked_in_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (session_id, proctor_id)
+);
+
 -- Indexes for performance
 CREATE INDEX IF NOT EXISTS idx_master_personnel_unit ON master_personnel(unit);
 CREATE INDEX IF NOT EXISTS idx_proctors_unit ON proctors(unit);
@@ -127,3 +141,4 @@ CREATE INDEX IF NOT EXISTS idx_proctors_email ON proctors(email);
 CREATE INDEX IF NOT EXISTS idx_assignments_session ON assignments(session_id);
 CREATE INDEX IF NOT EXISTS idx_assignments_proctor ON assignments(proctor_id);
 CREATE INDEX IF NOT EXISTS idx_examinees_session ON examinees(session_id);
+CREATE INDEX IF NOT EXISTS idx_exam_checkins_session ON exam_checkins(session_id);

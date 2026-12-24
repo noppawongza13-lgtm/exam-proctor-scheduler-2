@@ -2128,6 +2128,173 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
+    // สวิตช์เปิด/ปิด ฟีเจอร์ "ระบบเช็คอินวันสอบจริง" (Feature Flag ซิงก์ทุกอุปกรณ์ผ่าน appState.settings.features)
+    const enableExamCheckinToggle = this.root.querySelector('#setting-enable-exam-checkin-toggle');
+    if (enableExamCheckinToggle) {
+      enableExamCheckinToggle.addEventListener('change', (e) => {
+        const nextEnabled = Boolean(e.target.checked);
+        appState.setFeatureFlag('enableExamDayCheckin', nextEnabled);
+        if (!nextEnabled) {
+          this._stopCheckinLivePoll();
+          if (this.currentTab === 'checkin') {
+            this.currentTab = 'dashboard';
+          }
+        }
+        this.showToast(
+          nextEnabled
+            ? 'เปิดใช้งานระบบ "เช็คอินวันสอบจริง" แล้ว (แสดงเมนูแอดมิน ปุ่มหน้าอาจารย์ และ Telegram)'
+            : 'ปิดการแสดงผลระบบ "เช็คอินวันสอบจริง" แล้ว (ซ่อนจากทุกหน้าจอโดยไม่ลบข้อมูล)',
+          nextEnabled ? 'success' : 'info'
+        );
+        this.render();
+      });
+    }
+
+    // --- Event Handlers สำหรับหน้ากระดานเช็คอินวันสอบจริง (Admin & Teacher) ---
+    const checkinGotoSettingsBtn = this.root.querySelector('#btn-checkin-goto-settings');
+    if (checkinGotoSettingsBtn) {
+      checkinGotoSettingsBtn.addEventListener('click', () => this.setTab('settings'));
+    }
+
+    this.root.querySelectorAll('[data-checkin-session]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sid = btn.getAttribute('data-checkin-session');
+        if (sid && sid !== this.checkinSessionId) {
+          this.checkinSessionId = sid;
+          this.render();
+          this.ensureCheckinsLoaded(true);
+        }
+      });
+    });
+
+    const checkinRefreshBtn = this.root.querySelector('#btn-checkin-refresh');
+    if (checkinRefreshBtn) {
+      checkinRefreshBtn.addEventListener('click', async () => {
+        await this.ensureCheckinsLoaded(true);
+        this.showToast('อัปเดตสถานะเช็คอินล่าสุดแล้ว', 'info');
+      });
+    }
+
+    const dismissBroadcastBtn = this.root.querySelector('#btn-dismiss-checkin-broadcast');
+    if (dismissBroadcastBtn) {
+      dismissBroadcastBtn.addEventListener('click', () => {
+        this._checkinBroadcastResult = null;
+        this.render();
+      });
+    }
+
+    const checkinBroadcastBtn = this.root.querySelector('#btn-checkin-broadcast-telegram');
+    if (checkinBroadcastBtn) {
+      checkinBroadcastBtn.addEventListener('click', async () => {
+        const sid = this.checkinSessionId;
+        if (!sid || this._checkinBroadcasting) return;
+        const sess = (appState.sessions || []).find(s => String(s.id) === String(sid));
+        const ok = await this.showOfficialConfirm(
+          `ส่งข้อความแจ้งเตือนเรียกเช็คอินทาง Telegram ไปยังกรรมการคุมสอบในรอบ "${sess?.name || sid}" (เฉพาะผู้ที่ยังไม่ได้เช็คอินและเชื่อม Telegram แล้ว) ใช่หรือไม่?`
+        );
+        if (!ok) return;
+        this._checkinBroadcasting = true;
+        this.render();
+        try {
+          const res = await fetch('/api/telegram/notify-checkin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: sid, onlyPending: true })
+          }).then(r => r.json());
+          this._checkinBroadcastResult = res;
+          if (!res?.ok) {
+            this.showToast(res?.error || 'ส่งแจ้งเตือนไม่สำเร็จ', 'error');
+          } else if (res.sentCount > 0) {
+            this.showToast(`ส่งแจ้งเตือนเช็คอินทาง Telegram สำเร็จ ${res.sentCount} คน`, 'success');
+          } else if (res.skippedCheckedInCount > 0 && res.unlinkedCount === 0) {
+            this.showToast('ผู้คุมสอบที่เชื่อม Telegram ในรอบนี้รายงานตัวครบแล้ว', 'info');
+          } else {
+            this.showToast(`ยังไม่พบบัญชีที่เชื่อม Telegram ที่รอเช็คอิน (ยังไม่เชื่อม ${res.unlinkedCount || 0} คน)`, 'warning');
+          }
+        } catch (err) {
+          this.showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อส่ง Telegram ได้', 'error');
+        } finally {
+          this._checkinBroadcasting = false;
+          this.render();
+        }
+      });
+    }
+
+    const checkinResetBtn = this.root.querySelector('#btn-checkin-reset-session');
+    if (checkinResetBtn) {
+      checkinResetBtn.addEventListener('click', async () => {
+        const sid = this.checkinSessionId;
+        if (!sid) return;
+        const sess = (appState.sessions || []).find(s => String(s.id) === String(sid));
+        const ok = await this.showOfficialConfirm(`ต้องการล้างข้อมูลการเช็คอินทั้งหมดของรอบ "${sess?.name || sid}" เพื่อเริ่มนับใหม่ใช่หรือไม่?`);
+        if (!ok) return;
+        try {
+          const res = await fetch('/api/checkins/reset', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: sid })
+          }).then(r => r.json());
+          if (res?.ok) {
+            this._checkinsList = (this._checkinsList || []).filter(c => String(c.sessionId) !== String(sid));
+            this._checkinBroadcastResult = null;
+            this.showToast(`ล้างสถานะเช็คอินรอบ ${sid} เรียบร้อยแล้ว (${res.deletedCount || 0} รายการ)`, 'info');
+            this.render();
+          } else {
+            this.showToast(res?.error || 'ล้างข้อมูลไม่สำเร็จ', 'error');
+          }
+        } catch (err) {
+          this.showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
+        }
+      });
+    }
+
+    this.root.querySelectorAll('[data-action="admin-checkin"], [data-action="teacher-checkin"]').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const isAdminAction = btn.getAttribute('data-action') === 'admin-checkin';
+        const sessionId = btn.getAttribute('data-session-id') || '';
+        const proctorId = btn.getAttribute('data-proctor-id') || '';
+        const roomId = btn.getAttribute('data-room-id') || null;
+        const role = btn.getAttribute('data-role') || 'assistant';
+        const status = btn.getAttribute('data-status') || 'checked_in';
+        if (!sessionId || !proctorId) return;
+        btn.disabled = true;
+        await this.submitCheckinMark({
+          sessionId,
+          proctorId,
+          roomId,
+          role,
+          status,
+          note: isAdminAction ? 'บันทึกโดยผู้ดูแลระบบ' : (status === 'late' ? 'แจ้งกำลังเดินทางจากหน้าเว็บ' : 'รายงานตัวผ่านหน้าเว็บ'),
+          source: isAdminAction ? 'admin' : 'web'
+        });
+      });
+    });
+
+    this.root.querySelectorAll('[data-action="checkin-open-slot"]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!appState.isAdmin()) return;
+        const sessionId = btn.getAttribute('data-session-id') || '';
+        const allocationId = btn.getAttribute('data-allocation-id') || '';
+        const roomId = btn.getAttribute('data-room-id') || '';
+        const role = btn.getAttribute('data-role') || 'assistant';
+        const assignId = btn.getAttribute('data-assign-id') || '';
+        const currentAssign = (appState.assignments || []).find(a => String(a.id) === String(assignId)) || null;
+        this.activeModal = {
+          type: 'edit-slot',
+          data: {
+            sessionId,
+            allocationId,
+            roomId,
+            role,
+            currentAssign
+          }
+        };
+        this.render();
+      });
+    });
+
     // ปุ่มลัดในหน้าข้อมูลผู้ดูแลระบบ (Admin Profile)
     const adminRolesBtn = this.root.querySelector('#btn-admin-profile-roles');
     if (adminRolesBtn) {

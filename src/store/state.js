@@ -3683,7 +3683,7 @@ export class AppState {
     this.notify();
   }
 
-  // --- กฎคู่บุคลากรที่ห้ามปฏิบัติหน้าที่ชนกัน (H10: Mutual Exclusion Pairs) ---
+  // --- กฎคู่บุคลากรที่ห้ามปฏิบัติหน้าที่ชนกัน (H10: Mutual Exclusion Pairs) และ Feature Flags ---
   ensureDefaultRuleSettings() {
     if (!this.settings) this.settings = cloneSettings(DEFAULT_SETTINGS);
     if (!this.settings.hardConstraints) this.settings.hardConstraints = cloneSettings(DEFAULT_SETTINGS).hardConstraints;
@@ -3700,7 +3700,36 @@ export class AppState {
       );
       changed = true;
     }
+    if (!this.settings.features || typeof this.settings.features !== 'object') {
+      this.settings.features = { enableExamDayCheckin: true };
+      changed = true;
+    } else if (this.settings.features.enableExamDayCheckin === undefined) {
+      this.settings.features.enableExamDayCheckin = true;
+      changed = true;
+    }
     return changed;
+  }
+
+  isExamDayCheckinEnabled() {
+    return this.settings?.features?.enableExamDayCheckin !== false;
+  }
+
+  setFeatureFlag(flagName, enabled) {
+    this.ensureDefaultRuleSettings();
+    const prev = Boolean(this.settings.features[flagName]);
+    const next = Boolean(enabled);
+    this.settings.features[flagName] = next;
+    this.logAudit(
+      this.currentUser?.id || 'ADMIN',
+      'UPDATE_FEATURE_FLAG',
+      'SETTINGS',
+      String(flagName),
+      prev,
+      next,
+      `ตั้งค่าฟีเจอร์ ${flagName}: ${next ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}`
+    );
+    this.notify();
+    return next;
   }
 
   saveMutuallyExclusivePair({ id = '', proctorId1, proctorId2, scope = 'same_session', reason = '' } = {}) {

@@ -605,6 +605,18 @@ export function installProfileViews(AppViewClass) {
     const projectQuota = proctor.projectQuota || 6;
 
     const quotaPct = projectQuota > 0 ? Math.min(100, Math.round((myAssignments.length / projectQuota) * 100)) : 0;
+    const isCheckinEnabled = appState.isExamDayCheckinEnabled();
+    if (isCheckinEnabled) {
+      this.ensureCheckinsLoaded(false);
+    }
+    const fmtCheckinTime = (iso) => {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+      } catch (e) { return ''; }
+    };
 
     return `
       <!-- โปรไฟล์และสรุปภาระงานส่วนบุคคล (BRU Purple & Gold Teacher Portal) -->
@@ -765,15 +777,15 @@ export function installProfileViews(AppViewClass) {
         <div class="card-body" style="padding: 0;">
           <!-- Desktop View: ตารางชัดเจน อ่านง่าย ไม่เบียด -->
           <div class="table-wrapper desktop-only" style="border: none;">
-            <table class="data-table teacher-duty-table" style="table-layout: fixed; width: 100%; min-width: 1180px;">
+            <table class="data-table teacher-duty-table" style="table-layout: fixed; width: 100%; min-width: ${isCheckinEnabled ? '1220px' : '1180px'};">
               <colgroup>
-                <col style="width: 104px;">
-                <col style="width: 226px;">
-                <col style="width: 114px;">
-                <col style="width: 382px;">
                 <col style="width: 102px;">
-                <col style="width: 196px;">
-                <col style="width: 74px;">
+                <col style="width: 214px;">
+                <col style="width: 112px;">
+                <col style="width: ${isCheckinEnabled ? '350px' : '382px'};">
+                <col style="width: 100px;">
+                <col style="width: 186px;">
+                <col style="width: ${isCheckinEnabled ? '156px' : '74px'};">
               </colgroup>
               <thead>
                 <tr>
@@ -783,7 +795,7 @@ export function installProfileViews(AppViewClass) {
                   <th>ห้องสอบ / อาคาร</th>
                   <th style="text-align: center; padding-right: 16px;">หน้าที่</th>
                   <th style="padding-left: 20px;">ผู้ร่วมคุมห้อง</th>
-                  <th style="text-align: center;">สถานะ</th>
+                  <th style="text-align: center;">${isCheckinEnabled ? 'เช็คอินวันสอบ' : 'สถานะ'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -849,9 +861,37 @@ export function installProfileViews(AppViewClass) {
                         <div class="teacher-co-list">${coProctorHtml}</div>
                       </td>
                       <td style="text-align: center; white-space: nowrap;">
-                        <span class="badge ${a.status === 'locked' ? 'badge-locked' : 'badge-normal'}" style="font-weight: 700;">
-                          ${a.status === 'locked' ? 'ยืนยันแล้ว' : 'ปกติ'}
-                        </span>
+                        ${isCheckinEnabled ? (() => {
+                          const ck = this.getCheckinRecord(a.sessionId, proctor.id);
+                          const st = ck?.status || 'pending';
+                          const tm = ck ? fmtCheckinTime(ck.updatedAt || ck.checkedInAt) : '';
+                          if (st === 'checked_in') {
+                            return `
+                              <div class="teacher-checkin-desktop-cell">
+                                <span class="teacher-checkin-done-pill">✓ รายงานตัวแล้ว${tm ? ` ${tm}` : ''}</span>
+                                <button type="button" class="teacher-checkin-undo-link" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="clear">ยกเลิก</button>
+                              </div>
+                            `;
+                          }
+                          if (st === 'late') {
+                            return `
+                              <div class="teacher-checkin-desktop-cell">
+                                <span class="teacher-checkin-late-pill">🕒 กำลังเดินทาง</span>
+                                <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">ถึงแล้ว</button>
+                              </div>
+                            `;
+                          }
+                          return `
+                            <div class="teacher-checkin-desktop-cell">
+                              <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ เช็คอิน</button>
+                              <button type="button" class="btn btn-sm btn-checkin-late" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late" title="แจ้งกำลังเดินทาง / ถึงช้าเล็กน้อย">มาสาย</button>
+                            </div>
+                          `;
+                        })() : `
+                          <span class="badge ${a.status === 'locked' ? 'badge-locked' : 'badge-normal'}" style="font-weight: 700;">
+                            ${a.status === 'locked' ? 'ยืนยันแล้ว' : 'ปกติ'}
+                          </span>
+                        `}
                       </td>
                     </tr>
                   `;
@@ -964,6 +1004,34 @@ export function installProfileViews(AppViewClass) {
                               `).join('')}
                             </div>
                           ` : ''}
+
+                          ${isCheckinEnabled ? (() => {
+                            const ck = this.getCheckinRecord(a.sessionId, proctor.id);
+                            const st = ck?.status || 'pending';
+                            const tm = ck ? fmtCheckinTime(ck.updatedAt || ck.checkedInAt) : '';
+                            if (st === 'checked_in') {
+                              return `
+                                <div class="teacher-checkin-mobile-bar is-done">
+                                  <span class="teacher-checkin-mobile-status">✓ รายงานตัวถึงห้องสอบแล้ว${tm ? ` (${tm} น.)` : ''}</span>
+                                  <button type="button" class="teacher-checkin-undo-link" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="clear">ยกเลิก</button>
+                                </div>
+                              `;
+                            }
+                            if (st === 'late') {
+                              return `
+                                <div class="teacher-checkin-mobile-bar is-late">
+                                  <span class="teacher-checkin-mobile-status">🕒 แจ้งกำลังเดินทาง${tm ? ` (${tm} น.)` : ''}</span>
+                                  <button type="button" class="btn btn-sm btn-checkin-primary" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ ถึงห้องแล้ว</button>
+                                </div>
+                              `;
+                            }
+                            return `
+                              <div class="teacher-checkin-mobile-bar">
+                                <button type="button" class="btn btn-sm btn-checkin-primary" style="flex: 1; justify-content: center; min-height: 36px;" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="checked_in">✓ เช็คอินเข้าห้องสอบ</button>
+                                <button type="button" class="btn btn-sm btn-checkin-late" style="min-height: 36px;" data-action="teacher-checkin" data-session-id="${this.escapeHtml(a.sessionId)}" data-proctor-id="${this.escapeHtml(proctor.id)}" data-room-id="${this.escapeHtml(a.roomId || '')}" data-role="${this.escapeHtml(a.role || 'assistant')}" data-status="late">🕒 มาสาย</button>
+                              </div>
+                            `;
+                          })() : ''}
                         </div>
                       `;
                     }).join('')}

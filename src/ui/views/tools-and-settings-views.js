@@ -498,6 +498,10 @@ export function installToolsAndSettingsViews(AppViewClass) {
               <span>การแสดงผล</span>
             </a>
             ${appState.isAdmin() ? `
+              <a class="settings-nav-item" data-settings-nav="#section-features">
+                <span class="icon">${icon('check-circle', 16)}</span>
+                <span>ฟีเจอร์วันสอบจริง</span>
+              </a>
               <a class="settings-nav-item" data-settings-nav="#section-backup">
                 <span class="icon">${icon('database', 16)}</span>
                 <span>ข้อมูล & การสำรอง</span>
@@ -701,6 +705,38 @@ export function installToolsAndSettingsViews(AppViewClass) {
 
             <!-- โครงร่างหมวด 2-6 (สำหรับขั้น ข: หลังจากผู้ใช้ตรวจรายงานการตรวจสอบหมวด 3) -->
             ${appState.isAdmin() ? `
+              <!-- หมวด 1.5: สวิตช์เปิด-ปิดฟีเจอร์วันสอบจริง (Feature Flags) -->
+              <section class="settings-section" id="section-features">
+                <div class="settings-section-header">
+                  <div>
+                    <h2 class="settings-section-title">
+                      <span style="color: var(--brand-purple);">${icon('check-circle', 18)}</span>
+                      <span>ฟีเจอร์วันสอบจริง (เปิด-ปิดการแสดงผลได้)</span>
+                    </h2>
+                    <div class="settings-section-desc">ควบคุมการแสดงผลฟีเจอร์เสริมของระบบสำหรับทั้งผู้ดูแลระบบและอาจารย์ผู้คุมสอบ โดยไม่ต้องลบโค้ด</div>
+                  </div>
+                  <span class="badge ${appState.isExamDayCheckinEnabled() ? 'badge-normal' : ''}" style="font-size: 11.5px; font-weight: 700; ${appState.isExamDayCheckinEnabled() ? 'background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;' : 'background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;'}">
+                    ${appState.isExamDayCheckinEnabled() ? 'เปิดใช้งานอยู่' : 'ปิดการแสดงผลอยู่'}
+                  </span>
+                </div>
+
+                <div class="settings-row">
+                  <div class="settings-row-info">
+                    <span class="settings-row-label">ระบบเช็คอินวันสอบจริง (Live Exam-Day Check-in)</span>
+                    <span class="settings-row-desc">
+                      แสดงเมนู "เช็คอินวันสอบจริง" ในฝั่งผู้ดูแลระบบ ปุ่มกดรายงานตัวในหน้าตารางของอาจารย์ (ทั้งคอมและมือถือ) และรองรับการกดเช็คอินผ่าน Telegram
+                      — <strong>หากปิดสวิตช์นี้</strong> ปุ่มและหน้าเช็คอินทั้งหมดจะถูกซ่อนจากทุกหน้าจอทันที
+                    </span>
+                  </div>
+                  <div class="settings-row-control">
+                    <label class="toggle-switch" title="เปิด/ปิด ระบบเช็คอินวันสอบจริง">
+                      <input type="checkbox" id="setting-enable-exam-checkin-toggle" ${appState.isExamDayCheckinEnabled() ? 'checked' : ''}>
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </section>
+
               <!-- หมวด 2: ข้อมูลและการสำรอง -->
               <section class="settings-section" id="section-backup" style="opacity: 0.95;">
                 <div class="settings-section-header">

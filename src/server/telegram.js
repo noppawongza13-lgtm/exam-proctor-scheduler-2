@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import os from 'node:os';
 import { canProctorTakeSlot } from '../rules/validator.js';
+import { ensureCheckinTable, handleTelegramCheckinCallback } from './checkin.js';
 
 let cachedBotUsername = (process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, '').trim();
 let pollingStarted = false;
@@ -14,7 +15,7 @@ function getBotToken() {
   return String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
 }
 
-function getPublicBaseUrl() {
+export function getPublicBaseUrl() {
   const configured = String(process.env.PUBLIC_BASE_URL || '').trim().replace(/\/$/, '');
   if (configured) return configured;
   const port = Number(process.env.PORT) || 8080;
@@ -173,6 +174,7 @@ export async function ensureTelegramTables(pool) {
     ALTER TABLE swap_requests ADD COLUMN IF NOT EXISTS sign_token_b VARCHAR(80);
     ALTER TABLE swap_requests ADD COLUMN IF NOT EXISTS view_token_approver VARCHAR(80);
   `);
+  await ensureCheckinTable(pool);
 }
 
 export async function getTelegramLinkStatus(pool, proctorId) {
@@ -890,8 +892,27 @@ export function startTelegramPolling({ pool, getAppState, saveAppState, stateFil
             if (update.callback_query) {
               const cb = update.callback_query;
               const cbData = String(cb.data || '');
-              const [action, reqId] = cbData.split(':');
               const fromChatId = String(cb.from?.id || '');
+
+              if (cbData.startsWith('checkin_')) {
+                const checkinResult = await handleTelegramCheckinCallback({
+                  pool,
+                  getAppState,
+                  stateFile,
+                  cbData,
+                  fromChatId
+                });
+                await answerCallback(cb.id, checkinResult.toastText || (checkinResult.ok ? 'บันทึกเช็คอินเรียบร้อย' : 'ไม่สามารถเช็คอินได้'));
+                if (checkinResult.clearButtons && cb.message?.chat?.id && cb.message?.message_id) {
+                  await clearInlineButtons(cb.message.chat.id, cb.message.message_id);
+                }
+                if (checkinResult.notifyText && cb.message?.chat?.id) {
+                  await sendTelegramMessage(cb.message.chat.id, checkinResult.notifyText);
+                }
+                continue;
+              }
+
+              const [action, reqId] = cbData.split(':');
               const reqRes = await pool.query('SELECT * FROM swap_requests WHERE id = $1', [reqId || '']);
               if (reqRes.rows.length === 0) {
                 await answerCallback(cb.id, 'ไม่พบคำขอนี้ในระบบ');
