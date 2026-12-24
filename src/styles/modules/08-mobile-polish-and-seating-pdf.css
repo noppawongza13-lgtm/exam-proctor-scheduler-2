@@ -1803,14 +1803,31 @@ textarea.form-input {
 .notify-mode-card {
   text-align: left;
   padding: 11px 13px;
+  min-height: 76px;
   border-radius: 10px;
   border: 1.5px solid var(--border-subtle, #CBD5E1);
   background: var(--bg-surface-elevated, #F8FAFC);
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 3px;
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.telegram-notify-modal-content {
+  width: 94vw !important;
+  max-width: 580px !important;
+}
+
+.telegram-notify-modal-content .card-subtitle {
+  min-height: 20px;
+  line-height: 1.4;
+}
+
+.form-input.has-leading-icon,
+#modal-slot-proctor-search {
+  padding-left: 36px !important;
 }
 
 .notify-mode-card:hover {

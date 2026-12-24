@@ -115,7 +115,7 @@ clean_html = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/styles/app.css?v=7.5">
+  <link rel="stylesheet" href="src/styles/app.css?v=7.6">
   <style>
     #etms-boot-splash {
       position: fixed;
@@ -286,7 +286,7 @@ clean_html = """<!DOCTYPE html>
     <div class="etms-splash-sub">กำลังเตรียมข้อมูลศูนย์สอบ...</div>
   </div>
   <div id="app"></div>
-  <script src="bundle.js?v=8.1"></script>
+  <script src="bundle.js?v=8.2"></script>
 </body>
 </html>
 """

@@ -154,8 +154,8 @@ export function installModalsRender(AppViewClass) {
                 </div>
 
                 <div style="position: relative; display: flex; align-items: center;">
-                  <span style="position: absolute; left: 11px; color: var(--text-muted); display: inline-flex; pointer-events: none;">${icon('search', 15)}</span>
-                  <input type="text" id="modal-slot-proctor-search" class="form-input" placeholder="พิมพ์ชื่อ สกุล สังกัด หรือตำแหน่งเพื่อค้นหา..." autocomplete="off" style="width: 100%; padding: 8px 12px 8px 34px; font-size: 13px; border-radius: 6px;">
+                  <span style="position: absolute; left: 11px; color: var(--text-muted); display: inline-flex; pointer-events: none; z-index: 1;">${icon('search', 15)}</span>
+                  <input type="text" id="modal-slot-proctor-search" class="form-input has-leading-icon" placeholder="พิมพ์ชื่อ สกุล สังกัด หรือตำแหน่งเพื่อค้นหา..." autocomplete="off" style="width: 100%; font-size: 13px; border-radius: 6px;">
                 </div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px;">
                   * ระบบตรวจสอบสถานะความพร้อม กฎ H1-H9 และภาระงานอัตโนมัติ เพื่อป้องกันการมอบหมายซ้ำซ้อนในรอบสอบเดียวกัน
@@ -559,13 +559,13 @@ export function installModalsRender(AppViewClass) {
 
       return `
         <div class="modal-overlay">
-          <div class="modal-content" style="max-width: 580px;">
+          <div class="modal-content telegram-notify-modal-content" style="width: 94vw; max-width: 580px;">
             <div class="modal-header">
-              <div>
+              <div style="min-width: 0; flex: 1;">
                 <div class="card-title">${checkinEnabled ? 'ส่งแจ้งเตือนกรรมการคุมสอบทาง Telegram' : 'ส่งแจ้งเตือนตารางคุมสอบเข้า Telegram'}</div>
                 <div class="card-subtitle">${mode === 'checkin'
-                  ? 'ส่งข้อความเรียกเช็คอินพร้อมปุ่มกดรายงานตัวใน Telegram (สถานะจะอัปเดตสดบนกระดาน 10 ห้อง)'
-                  : 'แจ้งกำหนดการปฏิบัติหน้าที่และรอบสอบให้กรรมการที่เชื่อมต่อ Telegram แล้ว'}</div>
+                  ? 'ส่งข้อความเรียกเช็คอินพร้อมปุ่มกดรายงานตัวใน Telegram สำหรับรอบสอบที่เลือก'
+                  : 'ส่งกำหนดการปฏิบัติหน้าที่และรอบสอบให้กรรมการที่เชื่อมต่อ Telegram แล้ว'}</div>
               </div>
               <button class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิด">${icon('close', 14)}</button>
             </div>
@@ -594,12 +594,14 @@ export function installModalsRender(AppViewClass) {
                 </select>
               </div>
 
-              <div style="display: flex; align-items: center; justify-content: ${mode === 'checkin' ? 'space-between' : 'flex-end'}; gap: 8px; flex-wrap: wrap;">
-                ${mode === 'checkin' ? `
-                  <button type="button" class="btn btn-secondary btn-sm" id="btn-notify-open-checkin-board" style="font-weight: 600;">
-                    เปิดกระดานเช็คอิน 10 ห้อง →
-                  </button>
-                ` : ''}
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 36px;">
+                <div>
+                  ${mode === 'checkin' ? `
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-notify-open-checkin-board" style="font-weight: 600;">
+                      เปิดกระดานเช็คอิน 10 ห้อง →
+                    </button>
+                  ` : ''}
+                </div>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-submit-notify-schedule" ${this._notifyScheduleSending ? 'disabled' : ''} style="background: ${mode === 'checkin' ? '#059669' : '#0EA5E9'}; border-color: ${mode === 'checkin' ? '#059669' : '#0EA5E9'}; font-weight: 700;">
                   ${this._notifyScheduleSending
                     ? 'กำลังส่งแจ้งเตือน...'
