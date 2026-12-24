@@ -2173,6 +2173,52 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
+    // คลิกการ์ด KPI เพื่อกรองตารางเช็คอิน (ทั้งหมด / พร้อมครบ / ยังไม่ครบ)
+    this.root.querySelectorAll('[data-checkin-filter]').forEach(card => {
+      const applyFilter = () => {
+        const nextF = card.getAttribute('data-checkin-filter') || 'all';
+        this.checkinRoomFilter = (this.checkinRoomFilter === nextF && nextF !== 'all') ? 'all' : nextF;
+        this.render();
+      };
+      card.addEventListener('click', applyFilter);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          applyFilter();
+        }
+      });
+    });
+
+    // เปิด Modal รายละเอียดเช็คอินรายห้อง (กดปุ่มรูปตา หรือ ดับเบิลคลิกที่แถวห้องสอบ)
+    const openCheckinRoomModal = (roomId, sessionId) => {
+      if (!roomId) return;
+      this.activeModal = {
+        type: 'checkin-room-detail',
+        data: { roomId, sessionId: sessionId || this.checkinSessionId }
+      };
+      this.render();
+    };
+
+    this.root.querySelectorAll('.btn-view-checkin-room').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCheckinRoomModal(
+          btn.getAttribute('data-checkin-room-id'),
+          btn.getAttribute('data-checkin-session-id')
+        );
+      });
+    });
+
+    this.root.querySelectorAll('.checkin-table-row').forEach(row => {
+      row.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, a')) return;
+        openCheckinRoomModal(
+          row.getAttribute('data-checkin-room-id'),
+          row.getAttribute('data-checkin-session-id')
+        );
+      });
+    });
+
     const checkinGotoSettingsBtn = this.root.querySelector('#btn-checkin-goto-settings');
     if (checkinGotoSettingsBtn) {
       checkinGotoSettingsBtn.addEventListener('click', () => this.setTab('settings'));

@@ -149,6 +149,7 @@ export class AppView {
     this._checkinBroadcastResult = null;
     this._checkinBroadcasting = false;
     this.isAdminCheckinCardOpen = false;
+    this.checkinRoomFilter = 'all'; // all | ready | pending
     this.currentThemeMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_ui_theme')) || 'light';
     this.sidebarDisplayMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_display_mode')) || 'auto';
     this.sidebarExpandMode = (typeof localStorage !== 'undefined' && localStorage.getItem('bru_sidebar_expand_mode')) || 'push';

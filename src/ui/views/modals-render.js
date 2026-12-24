@@ -541,6 +541,11 @@ export function installModalsRender(AppViewClass) {
       `;
     }
 
+    // Modal: รายละเอียดและจัดการเช็คอินรายห้อง (เปิดเมื่อดับเบิลคลิกแถวห้องหรือกดปุ่มรูปตา)
+    if (this.activeModal.type === 'checkin-room-detail') {
+      return this.renderCheckinRoomDetailModal(this.activeModal.data);
+    }
+
     // Modal: ส่งแจ้งเตือนเข้า Telegram (Admin — รองรับเลือก แจ้งเตือนตาราง / เรียกเช็คอินวันสอบจริง เมื่อเปิดฟีเจอร์ไว้)
     if (this.activeModal.type === 'telegram-notify-schedule') {
       const res = this._notifyScheduleResult;

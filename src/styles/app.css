@@ -15125,6 +15125,157 @@ textarea.form-input {
   white-space: nowrap;
 }
 
+/* Compact 10-Room Check-in Summary Table (matching Admin Swap table aesthetics) */
+.checkin-table-wrap {
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  border-radius: 10px;
+  overflow-x: auto;
+  background: var(--bg-surface, #FFFFFF);
+}
+
+.checkin-table-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+  background: var(--bg-surface-elevated, #F8FAFC);
+  border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+}
+
+.checkin-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.checkin-summary-table thead th {
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #475569);
+  background: var(--bg-surface-elevated, #F8FAFC);
+  border-bottom: 1px solid var(--border-subtle, #E2E8F0);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.checkin-summary-table tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-subtle, #F1F5F9);
+  vertical-align: middle;
+}
+
+.checkin-summary-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.checkin-table-row {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.checkin-table-row:hover {
+  background: rgba(59, 31, 84, 0.04);
+}
+
+.checkin-table-row.is-ready td:first-child {
+  box-shadow: inset 3px 0 0 #10B981;
+}
+
+.checkin-table-row.is-partial td:first-child {
+  box-shadow: inset 3px 0 0 #F59E0B;
+}
+
+.checkin-tbl-room-code {
+  font-size: 13px;
+  color: var(--text-main, #0F172A);
+  white-space: nowrap;
+}
+
+.checkin-tbl-room-sub {
+  font-size: 11.5px;
+  color: var(--text-muted, #64748B);
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.checkin-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.checkin-name-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  background: var(--bg-surface-elevated, #F8FAFC);
+  color: var(--text-main, #1E293B);
+}
+
+.checkin-name-chip.is-checked_in {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+.checkin-name-chip.is-late {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.checkin-chip-role {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.07);
+  color: inherit;
+}
+
+.checkin-chip-role.is-chief {
+  background: #3B1F54;
+  color: #FDE047;
+}
+
+.checkin-chip-name {
+  font-weight: 600;
+}
+
+.checkin-chip-time {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .checkin-table-row:hover {
+  background: rgba(167, 139, 250, 0.08);
+}
+
+[data-theme="dark"] .checkin-name-chip.is-checked_in {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.38);
+  color: #6EE7B7;
+}
+
+[data-theme="dark"] .checkin-name-chip.is-late {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #FDE68A;
+}
+
+[data-theme="dark"] .checkin-chip-role {
+  background: rgba(255, 255, 255, 0.1);
+}
+
 .teacher-checkin-done-pill {
   display: inline-flex;
   align-items: center;
