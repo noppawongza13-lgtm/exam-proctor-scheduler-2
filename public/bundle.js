@@ -24976,7 +24976,7 @@ function installCheckinViews(AppViewClass) {
                       <tr>
                         <th style="width: 175px;">ห้องสอบ</th>
                         <th style="width: 112px; text-align: center;">ความพร้อม</th>
-                        <th>กรรมการคุมสอบ • สถานะ • จัดการ</th>
+                        <th>กรรมการคุมสอบ &amp; สถานะการเช็คอิน</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -25005,6 +25005,11 @@ function installCheckinViews(AppViewClass) {
                                   const roleTag = assign.role === 'chief' ? 'หัวหน้า' : 'ผู้ช่วย';
                                   const status = checkin?.status || 'pending';
                                   const timeStr = checkin ? formatCheckinTimeHHMM(checkin.updatedAt || checkin.checkedInAt) : '';
+                                  const statusPillHtml = status === 'checked_in'
+                                    ? `${sourceBadge(checkin.source)}<span class="checkin-status-pill is-checked_in">✓ เช็คอินแล้ว${timeStr ? ` ${timeStr}` : ''}</span>`
+                                    : (status === 'late'
+                                      ? `${sourceBadge(checkin.source)}<span class="checkin-status-pill is-late">🕒 กำลังเดินทาง</span>`
+                                      : `<span class="checkin-status-pill is-pending">รอรายงานตัว</span>`);
                                   return `
                                     <div class="checkin-inline-proctor-item is-${status}">
                                       <div class="checkin-inline-proctor-left">
@@ -25013,42 +25018,22 @@ function installCheckinViews(AppViewClass) {
                                         ${proctor?.phone && proctor.phone !== '081-000-0000'
                                           ? `<a href="tel:${this.escapeHtml(proctor.phone)}" class="checkin-phone-link">${icon('phone', 11)} ${this.escapeHtml(proctor.phone)}</a>`
                                           : ''}
-                                        ${status === 'checked_in'
-                                          ? `<span class="checkin-status-text is-ok">✓ ${timeStr ? `${timeStr} น.` : 'รายงานตัวแล้ว'}</span> ${sourceBadge(checkin.source)}`
-                                          : (status === 'late'
-                                            ? `<span class="checkin-status-text is-late">🕒 กำลังเดินทาง</span> ${sourceBadge(checkin.source)}`
-                                            : `<span class="checkin-status-text is-pending">รอรายงานตัว</span>`)}
                                       </div>
-                                      <div class="checkin-inline-proctor-btns">
-                                        ${status !== 'checked_in' ? `
-                                          <button type="button" class="btn btn-sm checkin-act-ok" style="height: 26px; font-size: 11.5px !important; padding: 0 9px !important;"
-                                            data-action="admin-checkin"
-                                            data-session-id="${this.escapeHtml(m.sid)}"
-                                            data-proctor-id="${this.escapeHtml(assign.proctorId)}"
-                                            data-room-id="${this.escapeHtml(rc.room.id)}"
-                                            data-role="${this.escapeHtml(assign.role || 'assistant')}"
-                                            data-status="checked_in">
-                                            ✓ เช็คอิน
-                                          </button>
-                                        ` : `
-                                          <button type="button" class="btn btn-secondary btn-sm checkin-act-undo" style="height: 26px; font-size: 11.5px !important; padding: 0 8px !important;"
-                                            data-action="admin-checkin"
-                                            data-session-id="${this.escapeHtml(m.sid)}"
-                                            data-proctor-id="${this.escapeHtml(assign.proctorId)}"
-                                            data-room-id="${this.escapeHtml(rc.room.id)}"
-                                            data-role="${this.escapeHtml(assign.role || 'assistant')}"
-                                            data-status="clear">
-                                            ยกเลิก
-                                          </button>
-                                        `}
-                                        <button type="button" class="btn btn-secondary btn-sm checkin-act-swap" style="height: 26px; font-size: 11.5px !important; padding: 0 8px !important;"
-                                          data-action="checkin-open-slot"
+                                      <div class="checkin-inline-proctor-right">
+                                        ${statusPillHtml}
+                                        <button type="button" class="btn-checkin-proctor-more"
                                           data-session-id="${this.escapeHtml(m.sid)}"
-                                          data-allocation-id="${this.escapeHtml(assign.allocationId || '')}"
+                                          data-proctor-id="${this.escapeHtml(assign.proctorId)}"
+                                          data-proctor-name="${this.escapeHtml(pName)}"
                                           data-room-id="${this.escapeHtml(rc.room.id)}"
+                                          data-allocation-id="${this.escapeHtml(assign.allocationId || '')}"
                                           data-role="${this.escapeHtml(assign.role || 'assistant')}"
-                                          data-assign-id="${this.escapeHtml(assign.id || '')}">
-                                          เปลี่ยนตัว
+                                          data-assign-id="${this.escapeHtml(assign.id || '')}"
+                                          data-status="${this.escapeHtml(status)}"
+                                          data-is-reserve="0"
+                                          title="จัดการสถานะ / เปลี่ยนตัวผู้คุม"
+                                          aria-label="ตัวเลือกจัดการของ ${this.escapeHtml(pName)}">
+                                          &#8943;
                                         </button>
                                       </div>
                                     </div>
@@ -25074,37 +25059,36 @@ function installCheckinViews(AppViewClass) {
                                 const pName = proctor ? appState.formatProctorDisplayName(proctor) : String(assign.proctorId);
                                 const status = checkin?.status || 'pending';
                                 const timeStr = checkin ? formatCheckinTimeHHMM(checkin.updatedAt || checkin.checkedInAt) : '';
+                                const statusPillHtml = status === 'checked_in'
+                                  ? `${sourceBadge(checkin.source)}<span class="checkin-status-pill is-checked_in">✓ เช็คอินแล้ว${timeStr ? ` ${timeStr}` : ''}</span>`
+                                  : (status === 'late'
+                                    ? `${sourceBadge(checkin.source)}<span class="checkin-status-pill is-late">🕒 กำลังเดินทาง</span>`
+                                    : `<span class="checkin-status-pill is-pending">รอรายงานตัว</span>`);
                                 return `
                                   <div class="checkin-inline-proctor-item is-${status}">
                                     <div class="checkin-inline-proctor-left">
                                       <span class="checkin-chip-role">สำรอง</span>
                                       <strong class="checkin-inline-name">${this.escapeHtml(pName)}</strong>
-                                      ${status === 'checked_in'
-                                        ? `<span class="checkin-status-text is-ok">✓ ${timeStr ? `${timeStr} น.` : 'รายงานตัวแล้ว'}</span> ${sourceBadge(checkin.source)}`
-                                        : `<span class="checkin-status-text is-pending">รอรายงานตัว</span>`}
+                                      ${proctor?.phone && proctor.phone !== '081-000-0000'
+                                        ? `<a href="tel:${this.escapeHtml(proctor.phone)}" class="checkin-phone-link">${icon('phone', 11)} ${this.escapeHtml(proctor.phone)}</a>`
+                                        : ''}
                                     </div>
-                                    <div class="checkin-inline-proctor-btns">
-                                      ${status !== 'checked_in' ? `
-                                        <button type="button" class="btn btn-sm checkin-act-ok" style="height: 26px; font-size: 11.5px !important; padding: 0 9px !important;"
-                                          data-action="admin-checkin"
-                                          data-session-id="${this.escapeHtml(m.sid)}"
-                                          data-proctor-id="${this.escapeHtml(assign.proctorId)}"
-                                          data-room-id=""
-                                          data-role="reserve"
-                                          data-status="checked_in">
-                                          ✓ เช็คอิน
-                                        </button>
-                                      ` : `
-                                        <button type="button" class="btn btn-secondary btn-sm checkin-act-undo" style="height: 26px; font-size: 11.5px !important; padding: 0 8px !important;"
-                                          data-action="admin-checkin"
-                                          data-session-id="${this.escapeHtml(m.sid)}"
-                                          data-proctor-id="${this.escapeHtml(assign.proctorId)}"
-                                          data-room-id=""
-                                          data-role="reserve"
-                                          data-status="clear">
-                                          ยกเลิก
-                                        </button>
-                                      `}
+                                    <div class="checkin-inline-proctor-right">
+                                      ${statusPillHtml}
+                                      <button type="button" class="btn-checkin-proctor-more"
+                                        data-session-id="${this.escapeHtml(m.sid)}"
+                                        data-proctor-id="${this.escapeHtml(assign.proctorId)}"
+                                        data-proctor-name="${this.escapeHtml(pName)}"
+                                        data-room-id=""
+                                        data-allocation-id=""
+                                        data-role="reserve"
+                                        data-assign-id="${this.escapeHtml(assign.id || '')}"
+                                        data-status="${this.escapeHtml(status)}"
+                                        data-is-reserve="1"
+                                        title="จัดการสถานะเช็คอิน"
+                                        aria-label="ตัวเลือกจัดการของ ${this.escapeHtml(pName)}">
+                                        &#8943;
+                                      </button>
                                     </div>
                                   </div>
                                 `;
@@ -35183,6 +35167,141 @@ function installEventsModalsProfile(AppViewClass) {
         }
       });
     }
+
+    // ปิดเมนูลอย 3 จุดของตารางเช็คอิน (ถ้ามีค้างอยู่จากการ render รอบก่อน)
+    const closeCheckinPopover = () => {
+      const existing = document.getElementById('checkin-proctor-popover');
+      if (existing) existing.remove();
+    };
+    closeCheckinPopover();
+
+    // ปุ่ม ⋯ (3 จุด) ในตารางเช็คอิน 10 ห้อง: เปิดเมนูลอยจัดการเช็คอินแทน / กำลังเดินทาง / ยกเลิก / เปลี่ยนตัว
+    this.root.querySelectorAll('.btn-checkin-proctor-more').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const existing = document.getElementById('checkin-proctor-popover');
+        const btnKey = `${btn.getAttribute('data-session-id')}|${btn.getAttribute('data-proctor-id')}`;
+        if (existing && existing.getAttribute('data-key') === btnKey) {
+          existing.remove();
+          return;
+        }
+        closeCheckinPopover();
+
+        const sessionId = btn.getAttribute('data-session-id') || '';
+        const proctorId = btn.getAttribute('data-proctor-id') || '';
+        const proctorName = btn.getAttribute('data-proctor-name') || proctorId;
+        const roomId = btn.getAttribute('data-room-id') || '';
+        const allocationId = btn.getAttribute('data-allocation-id') || '';
+        const role = btn.getAttribute('data-role') || 'assistant';
+        const assignId = btn.getAttribute('data-assign-id') || '';
+        const status = btn.getAttribute('data-status') || 'pending';
+        const isReserve = btn.getAttribute('data-is-reserve') === '1';
+
+        const pop = document.createElement('div');
+        pop.id = 'checkin-proctor-popover';
+        pop.className = 'checkin-proctor-popover';
+        pop.setAttribute('data-key', btnKey);
+        pop.innerHTML = `
+          <div class="checkin-popover-header">${this.escapeHtml(proctorName)}</div>
+          ${status !== 'checked_in' ? `
+            <button type="button" class="checkin-popover-item is-ok" data-pop-act="checked_in">
+              <span>✓</span><span>เช็คอินแทน (รายงานตัวแล้ว)</span>
+            </button>
+          ` : ''}
+          ${status === 'pending' ? `
+            <button type="button" class="checkin-popover-item is-late" data-pop-act="late">
+              <span>🕒</span><span>บันทึกว่ากำลังเดินทาง</span>
+            </button>
+          ` : ''}
+          ${status !== 'pending' ? `
+            <button type="button" class="checkin-popover-item is-danger" data-pop-act="clear">
+              <span>↺</span><span>ยกเลิกสถานะเช็คอิน</span>
+            </button>
+          ` : ''}
+          ${!isReserve ? `
+            <div class="checkin-popover-divider"></div>
+            <button type="button" class="checkin-popover-item" data-pop-act="swap">
+              <span>⇄</span><span>เปลี่ยนตัวผู้คุม (ฉุกเฉิน)</span>
+            </button>
+          ` : ''}
+        `;
+        document.body.appendChild(pop);
+
+        const rect = btn.getBoundingClientRect();
+        const popRect = pop.getBoundingClientRect();
+        const margin = 10;
+        let left = rect.right - popRect.width;
+        if (left < margin) left = margin;
+        if (left + popRect.width > window.innerWidth - margin) {
+          left = window.innerWidth - popRect.width - margin;
+        }
+        let top = rect.bottom + 6;
+        if (top + popRect.height > window.innerHeight - margin) {
+          top = Math.max(margin, rect.top - popRect.height - 6);
+        }
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+
+        pop.querySelectorAll('[data-pop-act]').forEach(item => {
+          item.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            const act = item.getAttribute('data-pop-act');
+            closeCheckinPopover();
+            if (act === 'swap') {
+              if (!appState.isAdmin()) return;
+              const currentAssign = (appState.assignments || []).find(a => String(a.id) === String(assignId)) || null;
+              this.activeModal = {
+                type: 'edit-slot',
+                data: { sessionId, allocationId, roomId, role, currentAssign }
+              };
+              this.render();
+              return;
+            }
+            await this.submitCheckinMark({
+              sessionId,
+              proctorId,
+              roomId: roomId || null,
+              role,
+              status: act,
+              note: act === 'late' ? 'บันทึกกำลังเดินทางโดยผู้ดูแลระบบ' : 'เช็คอินแทนโดยผู้ดูแลระบบ',
+              source: 'admin'
+            });
+          });
+        });
+
+        const cleanupListeners = () => {
+          document.removeEventListener('click', onDocClick);
+          document.removeEventListener('keydown', onKeyDown);
+          const modalBody = this.root.querySelector('.checkin-board-modal-content .modal-body');
+          if (modalBody) modalBody.removeEventListener('scroll', onScroll);
+        };
+        const onDocClick = (ev) => {
+          if (!pop.isConnected) { cleanupListeners(); return; }
+          if (!pop.contains(ev.target) && ev.target !== btn) {
+            closeCheckinPopover();
+            cleanupListeners();
+          }
+        };
+        const onKeyDown = (ev) => {
+          if (ev.key === 'Escape') {
+            closeCheckinPopover();
+            cleanupListeners();
+          }
+        };
+        const onScroll = () => {
+          closeCheckinPopover();
+          cleanupListeners();
+        };
+        setTimeout(() => {
+          document.addEventListener('click', onDocClick);
+          document.addEventListener('keydown', onKeyDown);
+          const modalBody = this.root.querySelector('.checkin-board-modal-content .modal-body');
+          if (modalBody) modalBody.addEventListener('scroll', onScroll, { passive: true });
+        }, 0);
+      });
+    });
 
     this.root.querySelectorAll('[data-action="admin-checkin"], [data-action="teacher-checkin"]').forEach(btn => {
       btn.addEventListener('click', async (e) => {
