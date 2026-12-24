@@ -2150,17 +2150,114 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
-    // --- Event Handlers สำหรับการ์ดเช็คอินวันสอบจริง (Admin & Teacher) ---
-    const toggleAdminCheckinCardBtn = this.root.querySelector('#btn-toggle-admin-checkin-card');
-    if (toggleAdminCheckinCardBtn) {
-      toggleAdminCheckinCardBtn.addEventListener('click', () => {
-        this.isAdminCheckinCardOpen = !this.isAdminCheckinCardOpen;
+    // --- Event Handlers สำหรับการ์ดเช็คอินวันสอบจริง & Modal ตาราง 10 ห้อง (Admin & Teacher) ---
+    const toggleQuickOpenBtn = this.root.querySelector('#btn-toggle-checkin-quick-open');
+    if (toggleQuickOpenBtn) {
+      toggleQuickOpenBtn.addEventListener('click', () => {
+        this._showCheckinQuickOpenPicker = !this._showCheckinQuickOpenPicker;
         this.render();
-        if (this.isAdminCheckinCardOpen) {
-          this.ensureCheckinsLoaded(true);
+      });
+    }
+
+    const confirmQuickOpenWebBtn = this.root.querySelector('#btn-confirm-quick-open-web');
+    if (confirmQuickOpenWebBtn) {
+      confirmQuickOpenWebBtn.addEventListener('click', async () => {
+        const sel = this.root.querySelector('#select-quick-open-checkin-session');
+        const sid = sel?.value;
+        if (!sid) return;
+        confirmQuickOpenWebBtn.disabled = true;
+        this._showCheckinQuickOpenPicker = false;
+        this.checkinSessionId = sid;
+        await this.toggleCheckinSessionOpen(sid, true);
+      });
+    }
+
+    const confirmQuickOpenTgBtn = this.root.querySelector('#btn-confirm-quick-open-tg');
+    if (confirmQuickOpenTgBtn) {
+      confirmQuickOpenTgBtn.addEventListener('click', async () => {
+        const sel = this.root.querySelector('#select-quick-open-checkin-session');
+        const sid = sel?.value;
+        if (!sid) return;
+        confirmQuickOpenTgBtn.disabled = true;
+        this._showCheckinQuickOpenPicker = false;
+        this.checkinSessionId = sid;
+        try {
+          const res = await fetch('/api/telegram/notify-checkin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: sid, onlyPending: true })
+          }).then(r => r.json());
+          if (Array.isArray(res?.openSessions)) this._openCheckinSessions = res.openSessions;
+          this._checkinBroadcastResult = res;
+          if (res?.ok) {
+            this.showToast(
+              res.sentCount > 0
+                ? `เปิดรอบ ${sid} และส่งแจ้งเตือน Telegram สำเร็จ ${res.sentCount} ท่าน`
+                : `เปิดรับเช็คอินรอบ ${sid} บนหน้าเว็บแล้ว (ยังไม่เชื่อม Telegram ${res.unlinkedCount || 0} ท่าน)`,
+              'success'
+            );
+          } else {
+            this.showToast(res?.error || 'ส่งแจ้งเตือนไม่สำเร็จ', 'error');
+          }
+        } catch (err) {
+          this.showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
+        } finally {
+          this.render();
         }
       });
     }
+
+    const openCheckinSessionModal = (sessionId) => {
+      if (!sessionId) return;
+      this.checkinSessionId = sessionId;
+      this.checkinRoomFilter = 'all';
+      this.activeModal = { type: 'checkin-session-board', data: { sessionId } };
+      this.render();
+      this.ensureCheckinsLoaded(true);
+    };
+
+    this.root.querySelectorAll('.btn-open-checkin-session-modal').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCheckinSessionModal(btn.getAttribute('data-checkin-session-open'));
+      });
+    });
+
+    this.root.querySelectorAll('.admin-checkin-session-row').forEach(row => {
+      row.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, a')) return;
+        openCheckinSessionModal(row.getAttribute('data-checkin-session-open'));
+      });
+    });
+
+    this.root.querySelectorAll('.btn-reset-checkin-session-row').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const sid = btn.getAttribute('data-checkin-session-reset');
+        if (!sid) return;
+        const sess = (appState.sessions || []).find(s => String(s.id) === String(sid));
+        const ok = await this.showOfficialConfirm(`ต้องการล้างข้อมูลและปิดรอบเช็คอิน "${sess?.name || sid}" ใช่หรือไม่?`);
+        if (!ok) return;
+        try {
+          const res = await fetch('/api/checkins/reset', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: sid, closeSession: true })
+          }).then(r => r.json());
+          if (res?.ok) {
+            this._checkinsList = (this._checkinsList || []).filter(c => String(c.sessionId) !== String(sid));
+            if (Array.isArray(res.openSessions)) this._openCheckinSessions = res.openSessions;
+            this._checkinBroadcastResult = null;
+            this.showToast(`ล้างและปิดรอบเช็คอิน ${sid} เรียบร้อยแล้ว`, 'info');
+            this.render();
+          } else {
+            this.showToast(res?.error || 'ล้างข้อมูลไม่สำเร็จ', 'error');
+          }
+        } catch (err) {
+          this.showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้', 'error');
+        }
+      });
+    });
 
     const toggleSessionOpenBtn = this.root.querySelector('#btn-checkin-toggle-session-open');
     if (toggleSessionOpenBtn) {
@@ -2173,7 +2270,7 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
-    // คลิกการ์ด KPI เพื่อกรองตารางเช็คอิน (ทั้งหมด / พร้อมครบ / ยังไม่ครบ)
+    // คลิกกล่อง KPI กะทัดรัดใน Modal เพื่อกรองตาราง 10 ห้อง (ทั้งหมด / พร้อมครบ / ยังไม่ครบ)
     this.root.querySelectorAll('[data-checkin-filter]').forEach(card => {
       const applyFilter = () => {
         const nextF = card.getAttribute('data-checkin-filter') || 'all';
@@ -2181,42 +2278,6 @@ export function installEventsModalsProfile(AppViewClass) {
         this.render();
       };
       card.addEventListener('click', applyFilter);
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          applyFilter();
-        }
-      });
-    });
-
-    // เปิด Modal รายละเอียดเช็คอินรายห้อง (กดปุ่มรูปตา หรือ ดับเบิลคลิกที่แถวห้องสอบ)
-    const openCheckinRoomModal = (roomId, sessionId) => {
-      if (!roomId) return;
-      this.activeModal = {
-        type: 'checkin-room-detail',
-        data: { roomId, sessionId: sessionId || this.checkinSessionId }
-      };
-      this.render();
-    };
-
-    this.root.querySelectorAll('.btn-view-checkin-room').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openCheckinRoomModal(
-          btn.getAttribute('data-checkin-room-id'),
-          btn.getAttribute('data-checkin-session-id')
-        );
-      });
-    });
-
-    this.root.querySelectorAll('.checkin-table-row').forEach(row => {
-      row.addEventListener('dblclick', (e) => {
-        if (e.target.closest('button, a')) return;
-        openCheckinRoomModal(
-          row.getAttribute('data-checkin-room-id'),
-          row.getAttribute('data-checkin-session-id')
-        );
-      });
     });
 
     const checkinGotoSettingsBtn = this.root.querySelector('#btn-checkin-goto-settings');
@@ -2254,7 +2315,7 @@ export function installEventsModalsProfile(AppViewClass) {
     const checkinBroadcastBtn = this.root.querySelector('#btn-checkin-broadcast-telegram');
     if (checkinBroadcastBtn) {
       checkinBroadcastBtn.addEventListener('click', async () => {
-        const sid = this.checkinSessionId;
+        const sid = checkinBroadcastBtn.getAttribute('data-session-id') || this.checkinSessionId;
         if (!sid || this._checkinBroadcasting) return;
         const sess = (appState.sessions || []).find(s => String(s.id) === String(sid));
         const ok = await this.showOfficialConfirm(
@@ -2294,10 +2355,10 @@ export function installEventsModalsProfile(AppViewClass) {
     const checkinResetBtn = this.root.querySelector('#btn-checkin-reset-session');
     if (checkinResetBtn) {
       checkinResetBtn.addEventListener('click', async () => {
-        const sid = this.checkinSessionId;
+        const sid = checkinResetBtn.getAttribute('data-session-id') || this.checkinSessionId;
         if (!sid) return;
         const sess = (appState.sessions || []).find(s => String(s.id) === String(sid));
-        const ok = await this.showOfficialConfirm(`ต้องการล้างข้อมูลการเช็คอินทั้งหมดของรอบ "${sess?.name || sid}" เพื่อเริ่มนับใหม่ใช่หรือไม่?`);
+        const ok = await this.showOfficialConfirm(`ต้องการล้างข้อมูลและปิดรับเช็คอินทั้งหมดของรอบ "${sess?.name || sid}" ใช่หรือไม่?`);
         if (!ok) return;
         try {
           const res = await fetch('/api/checkins/reset', {
@@ -2311,6 +2372,9 @@ export function installEventsModalsProfile(AppViewClass) {
               this._openCheckinSessions = res.openSessions;
             }
             this._checkinBroadcastResult = null;
+            if (this.activeModal?.type === 'checkin-session-board') {
+              this.activeModal = null;
+            }
             this.showToast(`ล้างและปิดรับเช็คอินรอบ ${sid} เรียบร้อยแล้ว (${res.deletedCount || 0} รายการ)`, 'info');
             this.render();
           } else {

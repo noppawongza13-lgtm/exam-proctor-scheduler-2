@@ -998,18 +998,14 @@ export function installEventsSchedulerProctors(AppViewClass) {
     if (openCheckinBoardFromNotifyBtn) {
       openCheckinBoardFromNotifyBtn.addEventListener('click', () => {
         const sessionSel = this.root.querySelector('#select-notify-session');
-        if (sessionSel && sessionSel.value && sessionSel.value !== 'all') {
-          this.checkinSessionId = sessionSel.value;
-        }
-        this.activeModal = null;
-        this.isAdminCheckinCardOpen = true;
-        this.currentTab = 'my-profile';
+        const targetSid = (sessionSel && sessionSel.value && sessionSel.value !== 'all')
+          ? sessionSel.value
+          : (this.checkinSessionId || appState.sessions?.[0]?.id || 'S01');
+        this.checkinSessionId = targetSid;
+        this.checkinRoomFilter = 'all';
+        this.activeModal = { type: 'checkin-session-board', data: { sessionId: targetSid } };
         this.render();
         this.ensureCheckinsLoaded(true);
-        setTimeout(() => {
-          const card = this.root.querySelector('#admin-exam-checkin-card');
-          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 60);
       });
     }
 
