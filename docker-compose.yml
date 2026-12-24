@@ -1,0 +1,96 @@
+# ==============================================================================
+# ETMS Proctor Scheduler — Production Docker Compose (3 Microservices)
+# มหาวิทยาลัยราชภัฏบุรีรัมย์ (ศูนย์สอบคอมพิวเตอร์ อาคาร 17)
+# ------------------------------------------------------------------------------
+# วิธีใช้งาน:
+#   1. คัดลอก .env.example เป็น .env และตั้งค่า DB_PASSWORD, PUBLIC_BASE_URL, TELEGRAM_BOT_TOKEN
+#   2. เปิดระบบทั้งหมด:      docker compose up -d --build
+#   3. ดูสถานะ/Log:          docker compose ps  |  docker compose logs -f web
+#   4. อัปเดตโค้ดใหม่:       git pull && docker compose up -d --build
+#   5. ปิดระบบ (ข้อมูลอยู่): docker compose down
+# ==============================================================================
+
+services:
+  # 1. ฐานข้อมูลหลัก PostgreSQL 18 (13 ตาราง + Volume เก็บข้อมูลถาวร)
+  db:
+    image: postgres:18-alpine
+    container_name: etms-db
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Bangkok
+      POSTGRES_DB: ${DB_NAME:-etms}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-1234}
+    volumes:
+      # เก็บข้อมูลฐานข้อมูลถาวร (รีสตาร์ตหรืออัปเดตโค้ดข้อมูลไม่หาย)
+      - etms_pgdata:/var/lib/postgresql/data
+      # นำเข้าโครงสร้าง + ข้อมูล 13 ตารางอัตโนมัติเฉพาะตอนเปิดครั้งแรกสุด
+      - ./scripts/etms_backup.sql:/docker-entrypoint-initdb.d/01-etms-backup.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-etms}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - etms_net
+
+  # 2. บริการวิเคราะห์ความยุติธรรมและภาระงาน (Python 3.11)
+  analytics:
+    build:
+      context: ./services/python_analytics
+      dockerfile: Dockerfile
+    container_name: etms-analytics
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Bangkok
+      PYTHON_ANALYTICS_HOST: 0.0.0.0
+      PYTHON_ANALYTICS_PORT: 8001
+    networks:
+      - etms_net
+
+  # 3. เว็บแอปพลิเคชันหลัก, REST API และ Telegram Bot (Node.js 22)
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: etms-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      analytics:
+        condition: service_started
+    ports:
+      # เปิดพอร์ตเดียวออกสู่ภายนอก (บนเซิร์ฟเวอร์มหาลัยแนะนำให้ผูก Nginx HTTPS 443 -> 8080)
+      - "${PORT:-8080}:8080"
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      TZ: Asia/Bangkok
+      PORT: 8080
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-etms}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-1234}
+      PYTHON_ANALYTICS_URL: http://analytics:8001
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      ALLOW_SHARED_TEST_TELEGRAM: ${ALLOW_SHARED_TEST_TELEGRAM:-false}
+    volumes:
+      # เก็บไฟล์ state สำรอง/checkins เผื่อกรณีสำรองนอก DB
+      - etms_appdata:/app/data
+    networks:
+      - etms_net
+
+volumes:
+  etms_pgdata:
+    name: etms_pgdata
+  etms_appdata:
+    name: etms_appdata
+
+networks:
+  etms_net:
+    name: etms_net
+    driver: bridge

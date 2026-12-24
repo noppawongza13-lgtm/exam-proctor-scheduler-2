@@ -1,0 +1,24 @@
+# Dependencies & Git
+node_modules
+.git
+.gitignore
+
+# Secrets (อ่านจาก env_file ตอนรันจริง ห้ามฝังลงใน Docker Image)
+.env
+.env.local
+.env.*.local
+
+# Dev / Temporary / Tests
+scratch
+reference_docs
+tests
+tools
+*.log
+*.bak
+data/elms_scheduler.sqlite
+data/shared_state.json
+data/checkins.json
+data/checkins_sessions.json
+services/python_analytics/__pycache__
+__pycache__
+*.pyc

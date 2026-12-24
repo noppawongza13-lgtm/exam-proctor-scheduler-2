@@ -11,6 +11,7 @@
 3. [วิธีติดตั้งและเปิดใช้งาน (สำหรับอาจารย์/ผู้ตรวจระบบ)](#3-วิธีติดตั้งและเปิดใช้งาน-สำหรับอาจารย์ผู้ตรวจระบบ)
    - [แบบที่ 1: เปิดใช้งานทันที (ไม่ต้องติดตั้ง PostgreSQL)](#แบบที่-1-เปิดใช้งานทันที-ไม่ต้องติดตั้ง-postgresql)
    - [แบบที่ 2: ใช้งานร่วมกับฐานข้อมูล PostgreSQL จริง](#แบบที่-2-ใช้งานร่วมกับฐานข้อมูล-postgresql-จริง)
+   - [แบบที่ 3: รันด้วย Docker Compose (แนะนำสำหรับขึ้นเซิร์ฟเวอร์มหาวิทยาลัย)](#แบบที่-3-รันด้วย-docker-compose-แนะนำสำหรับขึ้นเซิร์ฟเวอร์มหาวิทยาลัย)
 4. [การตั้งค่าไฟล์สภาพแวดล้อม (.env)](#4-การตั้งค่าไฟล์สภาพแวดล้อม-env)
 5. [การรันชุดทดสอบและสร้างไฟล์บันเดิล](#5-การรันชุดทดสอบและสร้างไฟล์บันเดิล)
 6. [โครงสร้างไฟล์และโฟลเดอร์สำคัญ](#6-โครงสร้างไฟล์และโฟลเดอร์สำคัญ)
@@ -143,6 +144,35 @@
 
 ---
 
+### แบบที่ 3: รันด้วย Docker Compose (แนะนำสำหรับขึ้นเซิร์ฟเวอร์มหาวิทยาลัย)
+*เปิดครบทั้ง 3 บริการในคำสั่งเดียว (`etms-db` PostgreSQL 18 + `etms-analytics` Python 3.11 + `etms-web` Node.js 22) พร้อมนำเข้าฐานข้อมูล 13 ตารางอัตโนมัติตั้งแต่ครั้งแรก และแยก Docker Volume เก็บข้อมูลถาวร*
+
+1. คัดลอกไฟล์ `.env.example` เป็น `.env` และตั้งค่าให้เหมาะกับเซิร์ฟเวอร์จริง:
+   * ตั้งรหัสผ่าน `DB_PASSWORD` ใหม่
+   * ตั้ง `PUBLIC_BASE_URL=https://etms.bru.ac.th` (โดเมนจริงของมหาวิทยาลัย)
+   * ใส่ `TELEGRAM_BOT_TOKEN` และตั้ง `ALLOW_SHARED_TEST_TELEGRAM=false`
+2. สั่งเปิดทั้ง 3 คอนเทนเนอร์ด้วยคำสั่งเดียว (พิมพ์ใน PowerShell / Terminal ที่โฟลเดอร์โปรเจกต์):
+   ```powershell
+   docker compose up -d --build
+   ```
+3. ตรวจสอบสถานะการทำงานและ Log:
+   ```powershell
+   docker compose ps
+   docker compose logs -f web
+   ```
+4. **วิธีอัปเดตโค้ดใหม่ในอนาคต** *(ข้อมูลในฐานข้อมูล PostgreSQL ไม่หายเพราะเก็บใน Volume `etms_pgdata`)*:
+   ```powershell
+   git pull
+   docker compose up -d --build
+   ```
+5. **วิธีปิดระบบ** *(ข้อมูลยังอยู่ครบ)*:
+   ```powershell
+   docker compose down
+   ```
+6. สำหรับการผูกโดเมนและ **HTTPS (SSL)** บนเซิร์ฟเวอร์มหาวิทยาลัย มีตัวอย่างไฟล์ตั้งค่า Nginx พร้อมใช้ที่ [`deploy/nginx.conf.example`](deploy/nginx.conf.example)
+
+---
+
 ## 4. การตั้งค่าไฟล์สภาพแวดล้อม (`.env`)
 
 * ไฟล์ `.env` จริงจะไม่ถูกอัปขึ้น Git เพื่อความปลอดภัย (ดูแม่แบบใน [`.env.example`](.env.example))
@@ -190,8 +220,13 @@
 ├── data/
 │   ├── shared_state.json      # ไฟล์สถานะล่าสุดของระบบ (ใช้ร่วม/สำรองจาก PostgreSQL)
 │   └── bru_personnel_reference.csv
+├── Dockerfile                 # Docker Image สำหรับเว็บและ API (Node.js 22 Alpine)
+├── docker-compose.yml         # รันครบ 3 บริการ (PostgreSQL 18 + Python Analytics + Node.js Web)
+├── .dockerignore              # กันไฟล์ node_modules, .env และไฟล์ชั่วคราวออกจาก Docker Image
+├── deploy/
+│   └── nginx.conf.example     # ตัวอย่างตั้งค่า Nginx Reverse Proxy + HTTPS สำหรับเซิร์ฟเวอร์มหาลัย
 ├── services/
-│   └── python_analytics/      # บริการ Python วิเคราะห์ Jain's Fairness Index & สถิติภาระงาน
+│   └── python_analytics/      # บริการ Python วิเคราะห์ Jain's Fairness Index + Dockerfile
 ├── scripts/
 │   ├── schema.sql             # โครงสร้างตาราง PostgreSQL (etms)
 │   ├── etms_backup.sql        # ไฟล์สำรองฐานข้อมูล PostgreSQL ล่าสุด (pg_dump ครบ 13 ตาราง)
@@ -323,3 +358,5 @@
   * **แก้ไขบั๊กซิงก์ข้อมูลตอน Login/Logout ([`state.js`](src/store/state.js)):** ป้องกันไม่ให้เบราว์เซอร์/มือถือที่มีแคชเก่าส่งข้อมูลเดิมไปทับฐานข้อมูล PostgreSQL ตอนเข้า-ออกจากระบบ พร้อมดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์อัตโนมัติหลังเข้าสู่ระบบ
   * แก้ไอคอนแว่นขยายทับช่องค้นหาในหน้าต่างเปลี่ยนตัวผู้คุม ([`modals-render.js`](src/ui/views/modals-render.js)), ลบสคริปต์เก่า `test_migrate.js`, และอัปเดตไฟล์สำรองฐานข้อมูล [`scripts/etms_backup.sql`](scripts/etms_backup.sql) เป็นข้อมูลล่าสุดวันที่ 24 ธ.ค. 2569 ครบทั้ง **13 ตาราง** (พร้อมตารางคุมสอบยืนยันครบ 126 ตำแหน่ง)
   * **ชุดทดสอบ ([`tests/m13-exam-checkin.test.js`](tests/m13-exam-checkin.test.js)):** `npm test` ผ่านครบ **76/76 รายการ** และ `node tests/run-tests.js` ผ่านครบ **40/40 รายการ**
+* **เตรียมชุด Docker & Production Deployment พร้อมขึ้นเซิร์ฟเวอร์มหาวิทยาลัย:**
+  * เพิ่ม [`Dockerfile`](Dockerfile), [`services/python_analytics/Dockerfile`](services/python_analytics/Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`.dockerignore`](.dockerignore) และ [`deploy/nginx.conf.example`](deploy/nginx.conf.example) รองรับรันครบ 3 บริการ (`etms-db` PostgreSQL 18 + `etms-analytics` Python 3.11 + `etms-web` Node.js 22) ในคำสั่งเดียว `docker compose up -d --build` พร้อม Healthcheck, Volume เก็บข้อมูลถาวร และนำเข้า `scripts/etms_backup.sql` อัตโนมัติตอนเริ่มครั้งแรก
