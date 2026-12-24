@@ -23829,29 +23829,15 @@ function installToolsAndSettingsViews(AppViewClass) {
                 <span class="icon">${icon('database', 16)}</span>
                 <span>ข้อมูล & การสำรอง</span>
               </a>
-              <a class="settings-nav-item" data-settings-nav="#section-organization">
-                <span class="icon">${icon('building', 16)}</span>
-                <span>ข้อมูลหน่วยงาน & เอกสาร</span>
-              </a>
               <a class="settings-nav-item" data-settings-nav="#section-rules">
                 <span class="icon">${icon('sliders', 16)}</span>
                 <span>กฎห้ามจัดคู่ชนกัน (H10)</span>
-              </a>
-              <a class="settings-nav-item" data-settings-nav="#section-security">
-                <span class="icon">${icon('shield', 16)}</span>
-                <span>ความปลอดภัย</span>
               </a>
             ` : ''}
             <a class="settings-nav-item" data-settings-nav="#section-about">
               <span class="icon">${icon('info', 16)}</span>
               <span>เกี่ยวกับระบบ</span>
             </a>
-            ${appState.isAdmin() ? `
-              <a class="settings-nav-item" data-settings-nav="#section-danger" style="color: var(--danger-600);">
-                <span class="icon">${icon('alert-triangle', 16)}</span>
-                <span>โซนอันตราย</span>
-              </a>
-            ` : ''}
           </nav>
 
           <!-- เนื้อหาการตั้งค่า (Settings Content Panels) -->
@@ -24142,24 +24128,7 @@ function installToolsAndSettingsViews(AppViewClass) {
                 })()}
               </section>
 
-              <!-- หมวด 3: ข้อมูลหน่วยงานสำหรับเอกสารพิมพ์ -->
-              <section class="settings-section" id="section-organization" style="opacity: 0.95;">
-                <div class="settings-section-header">
-                  <div>
-                    <h2 class="settings-section-title">
-                      <span style="color: var(--brand-purple);">${icon('building', 18)}</span>
-                      <span>ข้อมูลหน่วยงานสำหรับเอกสารพิมพ์</span>
-                    </h2>
-                    <div class="settings-section-desc">กำหนดชื่อหน่วยงาน โครงการสอบ และชื่อ-ตำแหน่งผู้ลงนามสำหรับเอกสารทางการ</div>
-                  </div>
-                  <span class="badge badge-normal" style="font-size: 11px;">ขั้นตอนถัดไป (ขั้น ข)</span>
-                </div>
-                <div style="padding: 12px 0; color: var(--text-muted); font-size: 13.5px;">
-                  หมวดนี้จะเปิดให้แก้ไขค่าและเชื่อมโยงกับเอกสารพิมพ์ในขั้นตอนถัดไป พร้อมรายงานจุดอ้างอิงเดิมให้ผู้ใช้ตรวจทาน
-                </div>
-              </section>
-
-              <!-- หมวด 3.5: กฎคู่บุคลากรห้ามปฏิบัติหน้าที่ชนกัน (H10) -->
+              <!-- หมวด 3: กฎคู่บุคลากรห้ามปฏิบัติหน้าที่ชนกัน (H10) -->
               <section class="settings-section" id="section-rules">
                 <div class="settings-section-header">
                   <div>
@@ -24242,60 +24211,35 @@ function installToolsAndSettingsViews(AppViewClass) {
                   `;
                 })()}
               </section>
-
-              <!-- หมวด 4: ความปลอดภัยการใช้งาน -->
-              <section class="settings-section" id="section-security" style="opacity: 0.95;">
-                <div class="settings-section-header">
-                  <div>
-                    <h2 class="settings-section-title">
-                      <span style="color: var(--brand-purple);">${icon('shield', 18)}</span>
-                      <span>ความปลอดภัยการใช้งาน</span>
-                    </h2>
-                    <div class="settings-section-desc">ตั้งค่าการยืนยันก่อนทำรายการสำคัญเพื่อป้องกันการทำงานผิดพลาด</div>
-                  </div>
-                  <span class="badge badge-normal" style="font-size: 11px;">ขั้นตอนถัดไป (ขั้น ข)</span>
-                </div>
-                <div style="padding: 12px 0; color: var(--text-muted); font-size: 13.5px;">
-                  หมวดนี้จะเปิดให้เปิด/ปิดสวิตช์ยืนยันก่อนล้างตารางหรือจัดตารางทับของเดิมในขั้นตอนถัดไป
-                </div>
-              </section>
             ` : ''}
 
-            <!-- หมวด 5: เกี่ยวกับระบบ -->
-            <section class="settings-section" id="section-about" style="opacity: 0.95;">
+            <!-- หมวด 4: เกี่ยวกับระบบ -->
+            <section class="settings-section" id="section-about">
               <div class="settings-section-header">
                 <div>
                   <h2 class="settings-section-title">
                     <span style="color: var(--brand-purple);">${icon('info', 18)}</span>
                     <span>เกี่ยวกับระบบ</span>
                   </h2>
-                  <div class="settings-section-desc">ข้อมูลเวอร์ชัน วันที่อัปเดตระบบ และลิงก์ไปยังชุดทดสอบระบบ</div>
+                  <div class="settings-section-desc">ข้อมูลเวอร์ชัน โครงสร้างระบบ และเครื่องมือตรวจสอบคุณภาพ</div>
                 </div>
-                <span class="badge badge-normal" style="font-size: 11px;">ขั้นตอนถัดไป (ขั้น ข)</span>
+                <span class="badge badge-normal" style="font-size: 11.5px; font-weight: 700; background: #F5F2F9; color: #3B1F54; border: 1px solid #D5C7E6;">ETMS v6.0</span>
               </div>
-              <div style="padding: 12px 0; color: var(--text-muted); font-size: 13.5px;">
-                หมวดนี้จะแสดงเลขเวอร์ชัน (5.2), วันที่ build และปุ่มเปิดชุดทดสอบระบบในขั้นตอนถัดไป
+
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">${this.escapeHtml(s?.project?.name || 'ระบบบริหารจัดการศูนย์สอบ ETMS')}</span>
+                  <span class="settings-row-desc">${this.escapeHtml(s?.project?.campusLocation || 'ศูนย์สอบคอมพิวเตอร์ อาคาร 17 มหาวิทยาลัยราชภัฏบุรีรัมย์')} • รองรับกฎจัดตาราง H1–H10, ผังห้องสอบสถาปัตยกรรม 10 ห้อง, PostgreSQL, Python Analytics และ Telegram Bot</span>
+                </div>
+                ${appState.isAdmin() ? `
+                  <div class="settings-row-control">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-settings-open-tests" style="font-weight: 600;">
+                      ${icon('check-circle', 14)} เปิดชุดทดสอบระบบ
+                    </button>
+                  </div>
+                ` : ''}
               </div>
             </section>
-
-            ${appState.isAdmin() ? `
-              <!-- หมวด 6: โซนอันตราย -->
-              <section class="settings-section" id="section-danger" style="border-color: var(--danger-200, #fecaca); background: var(--bg-surface); opacity: 0.95;">
-                <div class="settings-section-header" style="border-bottom-color: var(--danger-200, #fecaca);">
-                  <div>
-                    <h2 class="settings-section-title" style="color: var(--danger-600);">
-                      <span style="color: var(--danger-600);">${icon('alert-triangle', 18)}</span>
-                      <span>โซนอันตราย</span>
-                    </h2>
-                    <div class="settings-section-desc">ล้างข้อมูลทั้งหมดและเริ่มใหม่ พร้อมระบบป้องกันการกดพลาด</div>
-                  </div>
-                  <span class="badge badge-normal" style="font-size: 11px;">ขั้นตอนถัดไป (ขั้น ข)</span>
-                </div>
-                <div style="padding: 12px 0; color: var(--text-muted); font-size: 13.5px;">
-                  หมวดนี้จะเปิดปุ่มแดงทึบสำหรับล้างข้อมูล พร้อมการพิมพ์ยืนยันและปุ่มสำรองข้อมูลก่อนเริ่มใหม่ในขั้นตอนถัดไป
-                </div>
-              </section>
-            ` : ''}
           </div>
         </div>
 
@@ -35267,6 +35211,11 @@ function installEventsModalsProfile(AppViewClass) {
           this.render();
         }
       });
+    }
+
+    const openTestsFromSettingsBtn = this.root.querySelector('#btn-settings-open-tests');
+    if (openTestsFromSettingsBtn) {
+      openTestsFromSettingsBtn.addEventListener('click', () => this.setTab('tests'));
     }
 
     // --- Event Handlers สำหรับการ์ดเช็คอินวันสอบจริง & Modal ตาราง 10 ห้อง (Admin & Teacher) ---

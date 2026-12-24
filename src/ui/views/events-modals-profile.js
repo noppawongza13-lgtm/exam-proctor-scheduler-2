@@ -2295,6 +2295,11 @@ export function installEventsModalsProfile(AppViewClass) {
       });
     }
 
+    const openTestsFromSettingsBtn = this.root.querySelector('#btn-settings-open-tests');
+    if (openTestsFromSettingsBtn) {
+      openTestsFromSettingsBtn.addEventListener('click', () => this.setTab('tests'));
+    }
+
     // --- Event Handlers สำหรับการ์ดเช็คอินวันสอบจริง & Modal ตาราง 10 ห้อง (Admin & Teacher) ---
     const toggleQuickOpenBtn = this.root.querySelector('#btn-toggle-checkin-quick-open');
     if (toggleQuickOpenBtn) {

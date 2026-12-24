@@ -286,7 +286,7 @@ clean_html = """<!DOCTYPE html>
     <div class="etms-splash-sub">กำลังเตรียมข้อมูลศูนย์สอบ...</div>
   </div>
   <div id="app"></div>
-  <script src="bundle.js?v=8.4"></script>
+  <script src="bundle.js?v=8.5"></script>
 </body>
 </html>
 """
