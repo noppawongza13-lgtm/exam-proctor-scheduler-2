@@ -1,0 +1,70 @@
+# ==============================================================================
+# ETMS Proctor Scheduler — Docker Compose (External University PostgreSQL Mode)
+# ใช้เมื่อเชื่อมฐานข้อมูล PostgreSQL กลางของมหาวิทยาลัย (เช่น 192.168.14.76:5432)
+# ------------------------------------------------------------------------------
+# วิธีใช้งาน:
+#   1. ตั้งค่าในไฟล์ .env:
+#        DB_HOST=192.168.14.76
+#        DB_PORT=5432
+#        DB_NAME=etms
+#        DB_USER=etms
+#        DB_PASSWORD=<รหัสผ่านฐานข้อมูล>
+#        PUBLIC_BASE_URL=<URL จริงของเว็บ>
+#   2. เปิดระบบ (2 กล่อง: web + analytics ไม่สร้างกล่อง db ซ้ำ):
+#        docker compose -f docker-compose.external-db.yml up -d --build
+# ==============================================================================
+
+services:
+  # 1. บริการวิเคราะห์ความยุติธรรมและภาระงาน (Python 3.11)
+  analytics:
+    build:
+      context: ./services/python_analytics
+      dockerfile: Dockerfile
+    container_name: etms-analytics
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Bangkok
+      PYTHON_ANALYTICS_HOST: 0.0.0.0
+      PYTHON_ANALYTICS_PORT: 8001
+    networks:
+      - etms_net
+
+  # 2. เว็บแอปพลิเคชันหลัก, REST API และ Telegram Bot (Node.js 22)
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: etms-web
+    restart: unless-stopped
+    depends_on:
+      analytics:
+        condition: service_started
+    ports:
+      - "${PORT:-8080}:8080"
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      TZ: Asia/Bangkok
+      PORT: 8080
+      DB_HOST: ${DB_HOST:?DB_HOST must be set in .env}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-etms}
+      DB_USER: ${DB_USER:-etms}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      PYTHON_ANALYTICS_URL: http://analytics:8001
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      ALLOW_SHARED_TEST_TELEGRAM: ${ALLOW_SHARED_TEST_TELEGRAM:-false}
+    volumes:
+      - etms_appdata:/app/data
+    networks:
+      - etms_net
+
+volumes:
+  etms_appdata:
+    name: etms_appdata
+
+networks:
+  etms_net:
+    name: etms_net
+    driver: bridge
