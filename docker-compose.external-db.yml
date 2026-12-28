@@ -1,27 +1,52 @@
 # ==============================================================================
-# ETMS Proctor Scheduler — Docker Compose (External University PostgreSQL Mode)
-# ใช้เมื่อเชื่อมฐานข้อมูล PostgreSQL กลางของมหาวิทยาลัย (เช่น 192.168.14.76:5432)
+# ETMS Proctor Scheduler — Production Docker Compose
+# สำหรับเซิร์ฟเวอร์ที่มี Docker Host และฐานข้อมูล PostgreSQL รันอยู่แล้ว (External DB)
+# ประกอบด้วย 3 กล่อง: Nginx Reverse Proxy -> Node.js Web/API -> Python Analytics
 # ------------------------------------------------------------------------------
-# วิธีใช้งาน:
-#   1. ตั้งค่าในไฟล์ .env:
-#        DB_HOST=192.168.14.76
-#        DB_PORT=5432
-#        DB_NAME=etms
-#        DB_USER=etms
-#        DB_PASSWORD=<รหัสผ่านฐานข้อมูล>
-#        PUBLIC_BASE_URL=<URL จริงของเว็บ>
-#   2. เปิดระบบ (2 กล่อง: web + analytics ไม่สร้างกล่อง db ซ้ำ):
+# วิธีใช้งานบนเซิร์ฟเวอร์มหาวิทยาลัย:
+#   1. คัดลอก .env.server.example เป็น .env และกรอกรหัส DB, BRU SSO, Telegram
+#   2. บิ้ว Image และเปิดระบบทั้งหมด:
 #        docker compose -f docker-compose.external-db.yml up -d --build
+#   3. ตรวจสอบสถานะ:
+#        docker compose -f docker-compose.external-db.yml ps
+#        docker compose -f docker-compose.external-db.yml logs -f web
+#   4. หยุดระบบ:
+#        docker compose -f docker-compose.external-db.yml down
 # ==============================================================================
 
 services:
-  # 1. บริการวิเคราะห์ความยุติธรรมและภาระงาน (Python 3.11)
+  # 1. Nginx Reverse Proxy (หน้าด่านรับ Traffic ภายนอกแล้วส่งต่อเข้า web:8080)
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: etms-nginx
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      # กำหนดพอร์ตหน้าบ้านใน .env (เช่น PORT=80 หรือ PORT=8080)
+      - "${PORT:-8080}:80"
+    volumes:
+      - ./deploy/nginx.docker.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/nginx-health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - etms_net
+
+  # 2. บริการวิเคราะห์ความยุติธรรมและภาระงาน (Python 3.11 — ใช้งานเฉพาะภายใน Docker)
   analytics:
+    image: etms-scheduler-analytics:latest
     build:
       context: ./services/python_analytics
       dockerfile: Dockerfile
     container_name: etms-analytics
     restart: unless-stopped
+    expose:
+      - "8001"
     environment:
       TZ: Asia/Bangkok
       PYTHON_ANALYTICS_HOST: 0.0.0.0
@@ -29,8 +54,9 @@ services:
     networks:
       - etms_net
 
-  # 2. เว็บแอปพลิเคชันหลัก, REST API และ Telegram Bot (Node.js 22)
+  # 3. เว็บแอปพลิเคชันหลัก, REST API และ Telegram Bot (Node.js 22 — ซ่อนพอร์ตไว้หลัง Nginx)
   web:
+    image: etms-scheduler-web:latest
     build:
       context: .
       dockerfile: Dockerfile
@@ -39,8 +65,8 @@ services:
     depends_on:
       analytics:
         condition: service_started
-    ports:
-      - "${PORT:-8080}:8080"
+    expose:
+      - "8080"
     env_file:
       - path: ./.env
         required: false
